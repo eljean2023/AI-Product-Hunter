@@ -16,20 +16,212 @@ enum LeadStatus {
   CITA_AGENDADA
 }
 
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum TeamMemberStatus {
+  INVITED
+  ACTIVE
+  REMOVED
+}
+
+enum ActivityType {
+  LEAD_CREATED
+  LEAD_STATUS_CHANGED
+  LEAD_SCORED
+  APPOINTMENT_SCHEDULED
+  NOTE_ADDED
+  NOTIFICATION_SENT
+  USER_REGISTERED
+  USER_LOGIN
+}
+
+enum NotificationChannel {
+  EMAIL
+  SLACK
+  TEAMS
+  WEBHOOK
+  WHATSAPP
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String
+  industry  String?
+  website   String?
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  users               User[]
+  teamMembers         TeamMember[]
+  leads               Lead[]
+  activityLogs        ActivityLog[]
+  notifications       Notification[]
+  notificationConfigs NotificationChannelConfig[]
+  apiKeys             ApiKey[]
+}
+
+model User {
+  id                     String    @id @default(cuid())
+  email                  String    @unique
+  name                   String
+  passwordHash           String
+  role                   UserRole  @default(USER)
+  companyId              String
+  company                Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  passwordResetTokenHash String?
+  passwordResetExpiresAt DateTime?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @updatedAt
+
+  activityLogs ActivityLog[]
+  leadNotes    LeadNote[]
+
+  @@index([companyId])
+}
+
+model TeamMember {
+  id        String           @id @default(cuid())
+  companyId String
+  company   Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  email     String
+  role      UserRole         @default(USER)
+  status    TeamMemberStatus @default(INVITED)
+  userId    String?
+  invitedAt DateTime         @default(now())
+  joinedAt  DateTime?
+
+  @@unique([companyId, email])
+  @@index([companyId])
+}
+
 model Lead {
-  id             String     @id @default(cuid())
-  name           String
-  email          String
-  phone          String
-  nicho          String
-  message        String
-  leadScore      Int        @default(0)
-  intentAnalysis String?
-  status         LeadStatus @default(PENDIENTE)
-  scheduledDate  DateTime?
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  id        String   @id @default(cuid())
+  companyId String?
+  company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
+
+  name        String
+  email       String
+  phone       String
+  nicho       String
+  companyName String?
+  message     String
+
+  leadScore         Int     @default(0)
+  intentAnalysis    String?
+  clientIntent      String?
+  recommendedAction String?
+  confidenceScore   Float?
+
+  status        LeadStatus @default(PENDIENTE)
+  scheduledDate DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  scoreHistory  LeadScore[]
+  notes         LeadNote[]
+  activityLogs  ActivityLog[]
+  notifications Notification[]
 
   @@index([status])
   @@index([nicho])
+  @@index([companyId])
+}
+
+model LeadScore {
+  id        String     @id @default(cuid())
+  leadId    String
+  lead      Lead       @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  score     Int
+  status    LeadStatus
+  reason    String?
+  createdAt DateTime   @default(now())
+
+  @@index([leadId])
+}
+
+model LeadNote {
+  id        String   @id @default(cuid())
+  leadId    String
+  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User     @relation(fields: [authorId], references: [id])
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([leadId])
+}
+
+model ActivityLog {
+  id        String       @id @default(cuid())
+  companyId String?
+  company   Company?     @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  leadId    String?
+  lead      Lead?        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
+  type      ActivityType
+  message   String
+  metadata  Json?
+  createdAt DateTime     @default(now())
+
+  @@index([companyId])
+  @@index([leadId])
+  @@index([createdAt])
+}
+
+model Notification {
+  id        String              @id @default(cuid())
+  companyId String
+  company   Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  leadId    String?
+  lead      Lead?               @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  channel   NotificationChannel
+  status    NotificationStatus  @default(PENDING)
+  payload   Json?
+  error     String?
+  sentAt    DateTime?
+  createdAt DateTime            @default(now())
+
+  @@index([companyId])
+  @@index([status])
+}
+
+// Per-tenant channel config (Settings page, Phase 2). Schema-only in Phase 1.
+model NotificationChannelConfig {
+  id        String              @id @default(cuid())
+  companyId String
+  company   Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  channel   NotificationChannel
+  isEnabled Boolean             @default(false)
+  config    Json?
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
+
+  @@unique([companyId, channel])
+}
+
+// Settings > API keys (Phase 2 UI). Schema-only in Phase 1.
+model ApiKey {
+  id         String    @id @default(cuid())
+  companyId  String
+  company    Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name       String
+  keyHash    String    @unique
+  keyPrefix  String
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+  revokedAt  DateTime?
+
+  @@index([companyId])
 }

@@ -1,6 +1,78 @@
+import type { ClientIntentCode, RecommendedActionCode } from "../lib/leads/scoring";
+
 export type Locale = "en" | "es";
 
+interface PricingPlan {
+  name: string;
+  price: string;
+  priceSuffix: string;
+  description: string;
+  cta: string;
+  featured: boolean;
+}
+
+interface HowItWorksStep {
+  title: string;
+  description: string;
+}
+
+interface RoiBenefit {
+  title: string;
+  description: string;
+}
+
+interface Testimonial {
+  quote: string;
+  name: string;
+  title: string;
+  company: string;
+}
+
 export interface LanguageDictionary {
+  nav: {
+    appName: string;
+    overview: string;
+    leads: string;
+    analytics: string;
+    settings: string;
+    signOut: string;
+    signIn: string;
+  };
+  marketing: {
+    header: {
+      getStarted: string;
+      bookDemo: string;
+      login: string;
+    };
+    hero: {
+      headline: string;
+      subheadline: string;
+      primaryCtaGetStarted: string;
+      primaryCtaBookDemo: string;
+      secondaryCtaWatchDemo: string;
+    };
+    howItWorks: {
+      title: string;
+      subtitle: string;
+      steps: HowItWorksStep[];
+    };
+    roi: {
+      title: string;
+      highlight: string;
+      benefits: RoiBenefit[];
+    };
+    testimonials: {
+      title: string;
+      subtitle: string;
+      items: Testimonial[];
+    };
+    pricing: {
+      title: string;
+      subtitle: string;
+      plans: PricingPlan[];
+      features: string[];
+    };
+  };
   form: {
     title: string;
     subtitle: string;
@@ -19,6 +91,8 @@ export interface LanguageDictionary {
       lawFirm: string;
       autoDealership: string;
     };
+    companyNameLabel: string;
+    companyNamePlaceholder: string;
     messageLabel: string;
     messagePlaceholder: string;
     submitButton: string;
@@ -53,10 +127,202 @@ export interface LanguageDictionary {
     leadScoreLabel: string;
     appointmentConfirmedTitle: string;
   };
+  auth: {
+    login: {
+      title: string;
+      subtitle: string;
+      emailLabel: string;
+      passwordLabel: string;
+      submitButton: string;
+      submitButtonLoading: string;
+      forgotPasswordLink: string;
+      registerPrompt: string;
+      registerLink: string;
+      invalidCredentials: string;
+    };
+    register: {
+      title: string;
+      subtitle: string;
+      nameLabel: string;
+      emailLabel: string;
+      companyNameLabel: string;
+      passwordLabel: string;
+      confirmPasswordLabel: string;
+      submitButton: string;
+      submitButtonLoading: string;
+      loginPrompt: string;
+      loginLink: string;
+      emailTakenError: string;
+      passwordMismatchError: string;
+      genericError: string;
+    };
+    forgotPassword: {
+      title: string;
+      subtitle: string;
+      emailLabel: string;
+      submitButton: string;
+      submitButtonLoading: string;
+      successMessage: string;
+      backToLoginLink: string;
+    };
+    resetPassword: {
+      title: string;
+      subtitle: string;
+      passwordLabel: string;
+      confirmPasswordLabel: string;
+      submitButton: string;
+      submitButtonLoading: string;
+      successMessage: string;
+      invalidTokenError: string;
+      backToLoginLink: string;
+    };
+  };
+  leads: {
+    title: string;
+    subtitle: string;
+    searchPlaceholder: string;
+    columns: {
+      name: string;
+      company: string;
+      email: string;
+      industry: string;
+      score: string;
+      status: string;
+      date: string;
+    };
+    filters: {
+      statusLabel: string;
+      allStatuses: string;
+      industryLabel: string;
+      allIndustries: string;
+    };
+    emptyTitle: string;
+    emptyDescription: string;
+    pagination: {
+      previous: string;
+      next: string;
+      pageOf: string;
+    };
+  };
+  leadDetail: {
+    backToLeads: string;
+    leadInfoTitle: string;
+    companyInfoTitle: string;
+    aiAnalysisTitle: string;
+    intentLabel: string;
+    recommendedActionLabel: string;
+    confidenceLabel: string;
+    notesTitle: string;
+    notesEmpty: string;
+    notesPlaceholder: string;
+    addNoteButton: string;
+    timelineTitle: string;
+    timelineEmpty: string;
+    intentLabels: Record<ClientIntentCode, string>;
+    actionLabels: Record<RecommendedActionCode, string>;
+  };
+  dashboardHome: {
+    title: string;
+    subtitle: string;
+    totalLeads: string;
+    hotLeads: string;
+    averageLeadScore: string;
+    newLeadsToday: string;
+    leadsByDayChartTitle: string;
+    leadsByScoreChartTitle: string;
+    conversionTrendChartTitle: string;
+    recentActivityTitle: string;
+    noActivity: string;
+    emptyStateTitle: string;
+    emptyStateDescription: string;
+  };
 }
 
 export const languages: Record<Locale, LanguageDictionary> = {
   en: {
+    nav: {
+      appName: "AI Sales Assistant",
+      overview: "Overview",
+      leads: "Leads",
+      analytics: "Analytics",
+      settings: "Settings",
+      signOut: "Sign Out",
+      signIn: "Sign In",
+    },
+    marketing: {
+      header: {
+        getStarted: "Get Started",
+        bookDemo: "Book a Demo",
+        login: "Log In",
+      },
+      hero: {
+        headline: "Never Lose a Lead Again",
+        subheadline: "Respond, qualify, and prioritize your prospects in under 60 seconds using AI.",
+        primaryCtaGetStarted: "Get Started",
+        primaryCtaBookDemo: "Book a Demo",
+        secondaryCtaWatchDemo: "Watch Demo",
+      },
+      howItWorks: {
+        title: "How It Works",
+        subtitle: "From form submission to a notified sales rep in seconds.",
+        steps: [
+          { title: "Customer submits a form", description: "A prospect fills out your bilingual intake form in seconds." },
+          { title: "AI enriches company information", description: "We automatically enrich the lead with company and industry context." },
+          { title: "AI scores the lead", description: "A composite score and buying-intent analysis are generated instantly." },
+          { title: "Your team gets notified instantly", description: "Hot leads trigger real-time alerts so your team responds first." },
+        ],
+      },
+      roi: {
+        title: "The ROI Is Obvious",
+        highlight: "If losing a single customer costs your business $5,000, AI Sales Assistant pays for itself.",
+        benefits: [
+          { title: "Faster response time", description: "Engage prospects in seconds, not hours, while intent is highest." },
+          { title: "Higher conversion rates", description: "Prioritized, pre-qualified leads convert more often." },
+          { title: "Better lead prioritization", description: "Your team spends time on the leads most likely to close." },
+          { title: "Less manual work", description: "Automated scoring and routing removes manual triage entirely." },
+        ],
+      },
+      testimonials: {
+        title: "Trusted by Growing Teams",
+        subtitle: "See what sales leaders are saying.",
+        items: [
+          {
+            quote: "We stopped losing leads to slow response times. Our close rate jumped in the first month.",
+            name: "Sarah Mitchell",
+            title: "VP of Sales",
+            company: "Northgate Realty",
+          },
+          {
+            quote: "The lead scoring alone paid for the subscription. Our reps only chase leads worth chasing now.",
+            name: "David Chen",
+            title: "Director of Growth",
+            company: "Chen & Associates Law",
+          },
+          {
+            quote: "Setup took an afternoon. The instant notifications changed how fast our team follows up.",
+            name: "Maria Alvarez",
+            title: "Operations Manager",
+            company: "Alvarez Auto Group",
+          },
+        ],
+      },
+      pricing: {
+        title: "Simple, Transparent Pricing",
+        subtitle: "Start free, upgrade as your pipeline grows.",
+        plans: [
+          { name: "Starter", price: "$99", priceSuffix: "/month", description: "For small teams getting started with lead automation.", cta: "Get Started", featured: false },
+          { name: "Professional", price: "$299", priceSuffix: "/month", description: "For growing teams that need deeper insights and priority support.", cta: "Get Started", featured: true },
+          { name: "Enterprise", price: "Custom", priceSuffix: "pricing", description: "For organizations with advanced security and integration needs.", cta: "Book a Demo", featured: false },
+        ],
+        features: [
+          "Unlimited lead scoring",
+          "AI enrichment",
+          "Real-time notifications",
+          "Operations dashboard",
+          "Priority support",
+        ],
+      },
+    },
     form: {
       title: "AI Sales Assistant",
       subtitle: "Tell us about your business and we'll get back to you fast.",
@@ -75,6 +341,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         lawFirm: "Law Firm",
         autoDealership: "Auto Dealership",
       },
+      companyNameLabel: "Company Name (optional)",
+      companyNamePlaceholder: "Acme Inc.",
       messageLabel: "Message",
       messagePlaceholder: "Tell us what you're looking for...",
       submitButton: "Submit",
@@ -109,8 +377,209 @@ export const languages: Record<Locale, LanguageDictionary> = {
       leadScoreLabel: "Lead Score",
       appointmentConfirmedTitle: "Appointment Confirmed",
     },
+    auth: {
+      login: {
+        title: "Welcome Back",
+        subtitle: "Log in to your operations dashboard.",
+        emailLabel: "Email Address",
+        passwordLabel: "Password",
+        submitButton: "Log In",
+        submitButtonLoading: "Logging in...",
+        forgotPasswordLink: "Forgot your password?",
+        registerPrompt: "Don't have an account?",
+        registerLink: "Register",
+        invalidCredentials: "Invalid email or password.",
+      },
+      register: {
+        title: "Create Your Account",
+        subtitle: "Start capturing and qualifying leads in minutes.",
+        nameLabel: "Full Name",
+        emailLabel: "Email Address",
+        companyNameLabel: "Company Name",
+        passwordLabel: "Password",
+        confirmPasswordLabel: "Confirm Password",
+        submitButton: "Create Account",
+        submitButtonLoading: "Creating account...",
+        loginPrompt: "Already have an account?",
+        loginLink: "Log In",
+        emailTakenError: "An account with this email already exists.",
+        passwordMismatchError: "Passwords do not match.",
+        genericError: "Something went wrong. Please try again.",
+      },
+      forgotPassword: {
+        title: "Reset Your Password",
+        subtitle: "Enter your email and we'll send you a reset link.",
+        emailLabel: "Email Address",
+        submitButton: "Send Reset Link",
+        submitButtonLoading: "Sending...",
+        successMessage: "If an account exists for that email, a reset link has been sent.",
+        backToLoginLink: "Back to Log In",
+      },
+      resetPassword: {
+        title: "Set a New Password",
+        subtitle: "Choose a new password for your account.",
+        passwordLabel: "New Password",
+        confirmPasswordLabel: "Confirm New Password",
+        submitButton: "Reset Password",
+        submitButtonLoading: "Resetting...",
+        successMessage: "Your password has been reset. You can now log in.",
+        invalidTokenError: "This reset link is invalid or has expired.",
+        backToLoginLink: "Back to Log In",
+      },
+    },
+    leads: {
+      title: "Leads",
+      subtitle: "Search, filter, and manage every lead in your pipeline.",
+      searchPlaceholder: "Search by name, email, or company...",
+      columns: {
+        name: "Name",
+        company: "Company",
+        email: "Email",
+        industry: "Industry",
+        score: "Score",
+        status: "Status",
+        date: "Date",
+      },
+      filters: {
+        statusLabel: "Status",
+        allStatuses: "All Statuses",
+        industryLabel: "Industry",
+        allIndustries: "All Industries",
+      },
+      emptyTitle: "No leads yet",
+      emptyDescription: "Leads submitted through your intake form will appear here.",
+      pagination: {
+        previous: "Previous",
+        next: "Next",
+        pageOf: "Page {current} of {total}",
+      },
+    },
+    leadDetail: {
+      backToLeads: "Back to Leads",
+      leadInfoTitle: "Lead Information",
+      companyInfoTitle: "Company Information",
+      aiAnalysisTitle: "AI Analysis",
+      intentLabel: "Client Intent",
+      recommendedActionLabel: "Recommended Action",
+      confidenceLabel: "Confidence",
+      notesTitle: "Notes",
+      notesEmpty: "No notes yet.",
+      notesPlaceholder: "Add a note about this lead...",
+      addNoteButton: "Add Note",
+      timelineTitle: "Timeline",
+      timelineEmpty: "No activity recorded yet.",
+      intentLabels: {
+        READY_TO_BUY: "Ready to Buy",
+        PRICE_EVALUATION: "Evaluating Price",
+        EARLY_RESEARCH: "Early Research",
+        GENERAL_INQUIRY: "General Inquiry",
+      },
+      actionLabels: {
+        CONFIRM_APPOINTMENT: "Confirm the scheduled appointment",
+        SCHEDULE_FOLLOWUP: "Schedule a follow-up call",
+        NURTURE_SEQUENCE: "Add to nurture sequence",
+      },
+    },
+    dashboardHome: {
+      title: "Overview",
+      subtitle: "Your pipeline at a glance.",
+      totalLeads: "Total Leads",
+      hotLeads: "Hot Leads",
+      averageLeadScore: "Average Lead Score",
+      newLeadsToday: "New Leads Today",
+      leadsByDayChartTitle: "Leads by Day",
+      leadsByScoreChartTitle: "Leads by Score",
+      conversionTrendChartTitle: "Conversion Trends",
+      recentActivityTitle: "Recent Activity",
+      noActivity: "No activity yet",
+      emptyStateTitle: "No leads yet",
+      emptyStateDescription: "Once leads start coming in for your company, they'll show up here.",
+    },
   },
   es: {
+    nav: {
+      appName: "Asistente de Ventas IA",
+      overview: "Resumen",
+      leads: "Clientes Potenciales",
+      analytics: "Analítica",
+      settings: "Configuración",
+      signOut: "Cerrar Sesión",
+      signIn: "Iniciar Sesión",
+    },
+    marketing: {
+      header: {
+        getStarted: "Comenzar",
+        bookDemo: "Agendar Demo",
+        login: "Iniciar Sesión",
+      },
+      hero: {
+        headline: "Nunca Pierdas un Cliente Potencial",
+        subheadline: "Responde, califica y prioriza a tus prospectos en menos de 60 segundos usando IA.",
+        primaryCtaGetStarted: "Comenzar",
+        primaryCtaBookDemo: "Agendar Demo",
+        secondaryCtaWatchDemo: "Ver Demo",
+      },
+      howItWorks: {
+        title: "Cómo Funciona",
+        subtitle: "Desde el envío del formulario hasta notificar a un representante en segundos.",
+        steps: [
+          { title: "El cliente envía un formulario", description: "Un prospecto completa tu formulario bilingüe en segundos." },
+          { title: "La IA enriquece la información de la empresa", description: "Enriquecemos automáticamente el cliente potencial con contexto de empresa e industria." },
+          { title: "La IA califica al cliente potencial", description: "Se genera al instante un puntaje compuesto y un análisis de intención de compra." },
+          { title: "Tu equipo recibe una notificación instantánea", description: "Los clientes potenciales calientes activan alertas en tiempo real para que tu equipo responda primero." },
+        ],
+      },
+      roi: {
+        title: "El Retorno de Inversión Es Evidente",
+        highlight: "Si perder un solo cliente le cuesta a tu negocio $5,000, AI Sales Assistant se paga solo.",
+        benefits: [
+          { title: "Tiempo de respuesta más rápido", description: "Contacta a los prospectos en segundos, no en horas, cuando la intención es más alta." },
+          { title: "Mayores tasas de conversión", description: "Los clientes potenciales priorizados y precalificados convierten más." },
+          { title: "Mejor priorización de clientes potenciales", description: "Tu equipo dedica tiempo a los clientes potenciales con más probabilidad de cerrar." },
+          { title: "Menos trabajo manual", description: "La calificación y enrutamiento automatizados eliminan por completo la clasificación manual." },
+        ],
+      },
+      testimonials: {
+        title: "La Confianza de Equipos en Crecimiento",
+        subtitle: "Esto dicen los líderes de ventas.",
+        items: [
+          {
+            quote: "Dejamos de perder clientes potenciales por respuestas lentas. Nuestra tasa de cierre subió en el primer mes.",
+            name: "Sarah Mitchell",
+            title: "VP de Ventas",
+            company: "Northgate Realty",
+          },
+          {
+            quote: "Solo la calificación de clientes potenciales pagó la suscripción. Nuestros representantes ahora solo persiguen lo que vale la pena.",
+            name: "David Chen",
+            title: "Director de Crecimiento",
+            company: "Chen & Associates Law",
+          },
+          {
+            quote: "La configuración tomó una tarde. Las notificaciones instantáneas cambiaron la velocidad de seguimiento de nuestro equipo.",
+            name: "Maria Alvarez",
+            title: "Gerente de Operaciones",
+            company: "Alvarez Auto Group",
+          },
+        ],
+      },
+      pricing: {
+        title: "Precios Simples y Transparentes",
+        subtitle: "Comienza gratis, mejora a medida que crece tu cartera.",
+        plans: [
+          { name: "Starter", price: "$99", priceSuffix: "/mes", description: "Para equipos pequeños que inician con la automatización de clientes potenciales.", cta: "Comenzar", featured: false },
+          { name: "Professional", price: "$299", priceSuffix: "/mes", description: "Para equipos en crecimiento que necesitan más información y soporte prioritario.", cta: "Comenzar", featured: true },
+          { name: "Enterprise", price: "Personalizado", priceSuffix: "", description: "Para organizaciones con necesidades avanzadas de seguridad e integración.", cta: "Agendar Demo", featured: false },
+        ],
+        features: [
+          "Calificación ilimitada de clientes potenciales",
+          "Enriquecimiento con IA",
+          "Notificaciones en tiempo real",
+          "Panel de operaciones",
+          "Soporte prioritario",
+        ],
+      },
+    },
     form: {
       title: "Asistente de Ventas IA",
       subtitle: "Cuéntanos sobre tu negocio y te responderemos pronto.",
@@ -129,6 +598,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         lawFirm: "Bufete de Abogados",
         autoDealership: "Concesionario de Autos",
       },
+      companyNameLabel: "Nombre de la Empresa (opcional)",
+      companyNamePlaceholder: "Acme Inc.",
       messageLabel: "Mensaje",
       messagePlaceholder: "Cuéntanos qué estás buscando...",
       submitButton: "Enviar",
@@ -162,6 +633,124 @@ export const languages: Record<Locale, LanguageDictionary> = {
       intentAnalysisTitle: "Análisis de Intención",
       leadScoreLabel: "Puntaje del Cliente",
       appointmentConfirmedTitle: "Cita Confirmada",
+    },
+    auth: {
+      login: {
+        title: "Bienvenido de Nuevo",
+        subtitle: "Inicia sesión en tu panel de operaciones.",
+        emailLabel: "Correo Electrónico",
+        passwordLabel: "Contraseña",
+        submitButton: "Iniciar Sesión",
+        submitButtonLoading: "Iniciando sesión...",
+        forgotPasswordLink: "¿Olvidaste tu contraseña?",
+        registerPrompt: "¿No tienes una cuenta?",
+        registerLink: "Regístrate",
+        invalidCredentials: "Correo electrónico o contraseña inválidos.",
+      },
+      register: {
+        title: "Crea Tu Cuenta",
+        subtitle: "Comienza a capturar y calificar clientes potenciales en minutos.",
+        nameLabel: "Nombre Completo",
+        emailLabel: "Correo Electrónico",
+        companyNameLabel: "Nombre de la Empresa",
+        passwordLabel: "Contraseña",
+        confirmPasswordLabel: "Confirmar Contraseña",
+        submitButton: "Crear Cuenta",
+        submitButtonLoading: "Creando cuenta...",
+        loginPrompt: "¿Ya tienes una cuenta?",
+        loginLink: "Iniciar Sesión",
+        emailTakenError: "Ya existe una cuenta con este correo electrónico.",
+        passwordMismatchError: "Las contraseñas no coinciden.",
+        genericError: "Algo salió mal. Por favor intenta de nuevo.",
+      },
+      forgotPassword: {
+        title: "Restablece Tu Contraseña",
+        subtitle: "Ingresa tu correo y te enviaremos un enlace de restablecimiento.",
+        emailLabel: "Correo Electrónico",
+        submitButton: "Enviar Enlace",
+        submitButtonLoading: "Enviando...",
+        successMessage: "Si existe una cuenta con ese correo, se ha enviado un enlace de restablecimiento.",
+        backToLoginLink: "Volver a Iniciar Sesión",
+      },
+      resetPassword: {
+        title: "Establece una Nueva Contraseña",
+        subtitle: "Elige una nueva contraseña para tu cuenta.",
+        passwordLabel: "Nueva Contraseña",
+        confirmPasswordLabel: "Confirmar Nueva Contraseña",
+        submitButton: "Restablecer Contraseña",
+        submitButtonLoading: "Restableciendo...",
+        successMessage: "Tu contraseña ha sido restablecida. Ya puedes iniciar sesión.",
+        invalidTokenError: "Este enlace de restablecimiento no es válido o ha expirado.",
+        backToLoginLink: "Volver a Iniciar Sesión",
+      },
+    },
+    leads: {
+      title: "Clientes Potenciales",
+      subtitle: "Busca, filtra y gestiona cada cliente potencial en tu cartera.",
+      searchPlaceholder: "Buscar por nombre, correo o empresa...",
+      columns: {
+        name: "Nombre",
+        company: "Empresa",
+        email: "Correo",
+        industry: "Industria",
+        score: "Puntaje",
+        status: "Estado",
+        date: "Fecha",
+      },
+      filters: {
+        statusLabel: "Estado",
+        allStatuses: "Todos los Estados",
+        industryLabel: "Industria",
+        allIndustries: "Todas las Industrias",
+      },
+      emptyTitle: "Aún no hay clientes potenciales",
+      emptyDescription: "Los clientes potenciales enviados a través de tu formulario aparecerán aquí.",
+      pagination: {
+        previous: "Anterior",
+        next: "Siguiente",
+        pageOf: "Página {current} de {total}",
+      },
+    },
+    leadDetail: {
+      backToLeads: "Volver a Clientes Potenciales",
+      leadInfoTitle: "Información del Cliente",
+      companyInfoTitle: "Información de la Empresa",
+      aiAnalysisTitle: "Análisis de IA",
+      intentLabel: "Intención del Cliente",
+      recommendedActionLabel: "Acción Recomendada",
+      confidenceLabel: "Confianza",
+      notesTitle: "Notas",
+      notesEmpty: "Aún no hay notas.",
+      notesPlaceholder: "Agrega una nota sobre este cliente potencial...",
+      addNoteButton: "Agregar Nota",
+      timelineTitle: "Cronología",
+      timelineEmpty: "Aún no hay actividad registrada.",
+      intentLabels: {
+        READY_TO_BUY: "Listo para Comprar",
+        PRICE_EVALUATION: "Evaluando Precio",
+        EARLY_RESEARCH: "Investigación Temprana",
+        GENERAL_INQUIRY: "Consulta General",
+      },
+      actionLabels: {
+        CONFIRM_APPOINTMENT: "Confirmar la cita agendada",
+        SCHEDULE_FOLLOWUP: "Agendar una llamada de seguimiento",
+        NURTURE_SEQUENCE: "Agregar a secuencia de nutrición",
+      },
+    },
+    dashboardHome: {
+      title: "Resumen",
+      subtitle: "Tu cartera de un vistazo.",
+      totalLeads: "Clientes Potenciales Totales",
+      hotLeads: "Clientes Potenciales Calientes",
+      averageLeadScore: "Puntaje Promedio",
+      newLeadsToday: "Nuevos Hoy",
+      leadsByDayChartTitle: "Clientes Potenciales por Día",
+      leadsByScoreChartTitle: "Clientes Potenciales por Puntaje",
+      conversionTrendChartTitle: "Tendencias de Conversión",
+      recentActivityTitle: "Actividad Reciente",
+      noActivity: "Aún no hay actividad",
+      emptyStateTitle: "Aún no hay clientes potenciales",
+      emptyStateDescription: "Cuando empiecen a llegar clientes potenciales para tu empresa, aparecerán aquí.",
     },
   },
 };
