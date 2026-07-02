@@ -5,7 +5,7 @@ import { Card } from "../../../components/ui/card";
 import { EmptyChartState } from "./empty-chart-state";
 import type { LeadsByScorePoint } from "../../../lib/leads/queries";
 
-const EMERALD = "#34d399";
+const CHART_PRIMARY = "#2563eb";
 
 export function LeadsByScoreChart({
   data,
@@ -47,9 +47,9 @@ export function LeadsByScoreChart({
                 fontSize: 12,
               }}
               labelStyle={{ color: "var(--chart-tooltip-label)" }}
-              itemStyle={{ color: EMERALD }}
+              itemStyle={{ color: CHART_PRIMARY }}
             />
-            <Bar dataKey="count" fill={EMERALD} radius={[4, 4, 0, 0]} maxBarSize={40} />
+            <Bar dataKey="count" fill={CHART_PRIMARY} radius={[4, 4, 0, 0]} maxBarSize={40} />
           </BarChart>
         </ResponsiveContainer>
       ) : (

@@ -1,7 +1,7 @@
 import { LeadStatus } from "../../generated/prisma/client";
-import { HOT_LEAD_SCORE_THRESHOLD } from "./constants";
+import { HOT_LEAD_SCORE_THRESHOLD, QUALIFIED_THRESHOLD, APPOINTMENT_THRESHOLD } from "./constants";
 
-export { HOT_LEAD_SCORE_THRESHOLD };
+export { HOT_LEAD_SCORE_THRESHOLD, QUALIFIED_THRESHOLD, APPOINTMENT_THRESHOLD };
 
 // Base weight per high-value niche, mirrors the intake form's niche selector values.
 const NICHE_BASE_SCORE: Record<string, number> = {
@@ -22,9 +22,6 @@ const INTENT_KEYWORDS = [
   "today",
   "quote",
 ];
-
-export const QUALIFIED_THRESHOLD = 70;
-export const APPOINTMENT_THRESHOLD = 85;
 
 export type ClientIntentCode =
   | "READY_TO_BUY"

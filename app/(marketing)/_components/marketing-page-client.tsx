@@ -7,23 +7,31 @@ import { MarketingHeader } from "./marketing-header";
 import { HeroSection } from "./hero-section";
 import { HowItWorksSection } from "./how-it-works-section";
 import { RoiSection } from "./roi-section";
+import { FeaturesSection } from "./features-section";
+import { IntegrationsSection } from "./integrations-section";
 import { TestimonialsSection } from "./testimonials-section";
 import { PricingSection } from "./pricing-section";
+import { FaqSection } from "./faq-section";
 import { LeadIntakeSection } from "./lead-intake-section";
+import { FinalCtaSection } from "./final-cta-section";
 
 export function MarketingPageClient({ theme }: { theme: Theme }) {
   const [locale, setLocale] = useState<Locale>("en");
   const dict = getDictionary(locale);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <MarketingHeader locale={locale} onLocaleChange={setLocale} dict={dict} theme={theme} />
       <HeroSection dict={dict} />
       <HowItWorksSection dict={dict} />
       <RoiSection dict={dict} />
+      <FeaturesSection dict={dict} />
+      <IntegrationsSection dict={dict} />
       <TestimonialsSection dict={dict} />
       <PricingSection dict={dict} />
+      <FaqSection dict={dict} />
       <LeadIntakeSection locale={locale} dict={dict} />
+      <FinalCtaSection dict={dict} />
     </div>
   );
 }

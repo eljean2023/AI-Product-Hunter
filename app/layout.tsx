@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { getTheme } from "../lib/theme/cookie";
+import { ToastProvider } from "../components/toast/toast-provider";
 
 export const metadata: Metadata = {
   title: "AI Sales Assistant",
@@ -12,7 +13,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="en" className={theme === "dark" ? "dark" : undefined}>
-      <body className="bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">{children}</body>
+      <body className="bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+        <ToastProvider>{children}</ToastProvider>
+      </body>
     </html>
   );
 }

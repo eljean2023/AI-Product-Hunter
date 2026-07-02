@@ -10,7 +10,7 @@ export function RoiSection({ dict }: { dict: LanguageDictionary }) {
       <div className="mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.marketing.roi.title}</h2>
-          <p className="mt-4 text-lg font-medium text-emerald-700 dark:text-emerald-300">{dict.marketing.roi.highlight}</p>
+          <p className="mt-4 text-lg font-medium text-blue-700 dark:text-blue-300">{dict.marketing.roi.highlight}</p>
         </div>
 
         <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -18,7 +18,7 @@ export function RoiSection({ dict }: { dict: LanguageDictionary }) {
             const Icon = BENEFIT_ICONS[index];
             return (
               <Card key={benefit.title}>
-                <Icon className="h-5 w-5 text-emerald-400" />
+                <Icon className="h-5 w-5 text-blue-500" />
                 <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-slate-100">{benefit.title}</h3>
                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{benefit.description}</p>
               </Card>

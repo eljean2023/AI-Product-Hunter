@@ -28,6 +28,21 @@ interface Testimonial {
   company: string;
 }
 
+interface FeatureItem {
+  title: string;
+  description: string;
+}
+
+interface IntegrationItem {
+  name: string;
+  description: string;
+}
+
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
 export interface LanguageDictionary {
   nav: {
     appName: string;
@@ -71,6 +86,7 @@ export interface LanguageDictionary {
       primaryCtaGetStarted: string;
       primaryCtaBookDemo: string;
       secondaryCtaWatchDemo: string;
+      trustMicrocopy: string;
     };
     howItWorks: {
       title: string;
@@ -90,13 +106,43 @@ export interface LanguageDictionary {
     pricing: {
       title: string;
       subtitle: string;
+      mostPopularLabel: string;
       plans: PricingPlan[];
       features: string[];
+    };
+    features: {
+      title: string;
+      subtitle: string;
+      items: FeatureItem[];
+    };
+    integrations: {
+      title: string;
+      subtitle: string;
+      comingSoonLabel: string;
+      items: IntegrationItem[];
+    };
+    faq: {
+      title: string;
+      subtitle: string;
+      items: FaqItem[];
+    };
+    finalCta: {
+      headline: string;
+      subheadline: string;
+      button: string;
+    };
+    trustBadges: {
+      security: string;
+      gdpr: string;
+      fastResponse: string;
+      aiPowered: string;
     };
   };
   form: {
     title: string;
     subtitle: string;
+    tryDemoButton: string;
+    tryDemoButtonLoading: string;
     nameLabel: string;
     namePlaceholder: string;
     emailLabel: string;
@@ -147,6 +193,11 @@ export interface LanguageDictionary {
     intentAnalysisTitle: string;
     leadScoreLabel: string;
     appointmentConfirmedTitle: string;
+    riskLevelLabel: string;
+    confidenceLabel: string;
+    riskHigh: string;
+    riskMedium: string;
+    riskLow: string;
   };
   auth: {
     login: {
@@ -251,6 +302,7 @@ export interface LanguageDictionary {
     newLeadsToday: string;
     leadsByDayChartTitle: string;
     leadsByScoreChartTitle: string;
+    leadsByIndustryChartTitle: string;
     conversionTrendChartTitle: string;
     recentActivityTitle: string;
     noActivity: string;
@@ -303,6 +355,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         primaryCtaGetStarted: "Get Started",
         primaryCtaBookDemo: "Book a Demo",
         secondaryCtaWatchDemo: "Watch Demo",
+        trustMicrocopy: "No credit card required · Cancel anytime",
       },
       howItWorks: {
         title: "How It Works",
@@ -351,6 +404,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       pricing: {
         title: "Simple, Transparent Pricing",
         subtitle: "Start free, upgrade as your pipeline grows.",
+        mostPopularLabel: "Most Popular",
         plans: [
           { name: "Starter", price: "$99", priceSuffix: "/month", description: "For small teams getting started with lead automation.", cta: "Get Started", featured: false },
           { name: "Professional", price: "$299", priceSuffix: "/month", description: "For growing teams that need deeper insights and priority support.", cta: "Get Started", featured: true },
@@ -364,10 +418,77 @@ export const languages: Record<Locale, LanguageDictionary> = {
           "Priority support",
         ],
       },
+      features: {
+        title: "Everything You Need to Convert More Leads",
+        subtitle: "Purpose-built for high-value niches that can't afford slow follow-up.",
+        items: [
+          { title: "Instant Lead Scoring", description: "AI evaluates buying intent the moment a lead comes in, not hours later." },
+          { title: "Smart Scheduling", description: "Qualified leads are automatically booked into your next open time slot." },
+          { title: "Bilingual Intake", description: "Capture leads in English and Spanish with zero extra setup." },
+          { title: "Real-Time Alerts", description: "Your team is notified the second a lead goes hot, on the channel they use." },
+          { title: "Pipeline Analytics", description: "Track conversion trends, lead quality, and rep performance in one view." },
+          { title: "Team Collaboration", description: "Notes, timelines, and activity logs keep your whole team aligned." },
+        ],
+      },
+      integrations: {
+        title: "Works With Your Existing Stack",
+        subtitle: "Connect AI Sales Assistant to the tools your team already uses.",
+        comingSoonLabel: "Coming Soon",
+        items: [
+          { name: "Slack", description: "Get hot lead alerts posted straight to your team channel." },
+          { name: "HubSpot", description: "Sync qualified leads and activity into your CRM automatically." },
+          { name: "Salesforce", description: "Push scored leads into your existing Salesforce pipeline." },
+          { name: "Microsoft Teams", description: "Route notifications to Teams for teams that live in Microsoft 365." },
+          { name: "Gmail", description: "Trigger follow-up emails the moment a lead is qualified." },
+        ],
+      },
+      faq: {
+        title: "Frequently Asked Questions",
+        subtitle: "Everything you need to know before getting started.",
+        items: [
+          {
+            question: "How fast does AI Sales Assistant respond to new leads?",
+            answer: "Leads are scored and routed in under 60 seconds, so your team can respond while intent is highest.",
+          },
+          {
+            question: "Do I need to install anything?",
+            answer: "No. Add our intake form to your site or connect our API — no engineering lift required.",
+          },
+          {
+            question: "Is my data secure?",
+            answer: "Yes. All data is encrypted in transit and at rest, and we never share or sell your leads.",
+          },
+          {
+            question: "Can I use this in Spanish and English?",
+            answer: "Yes — the entire intake experience and dashboard support both languages out of the box.",
+          },
+          {
+            question: "What happens to leads that aren't ready to buy?",
+            answer: "They're automatically added to a nurture sequence so your team can follow up at the right time.",
+          },
+          {
+            question: "Can I cancel anytime?",
+            answer: "Yes, every plan is month-to-month with no long-term contract required.",
+          },
+        ],
+      },
+      finalCta: {
+        headline: "Stop losing leads to slow follow-up.",
+        subheadline: "Join sales teams who respond in seconds, not hours.",
+        button: "Book a Demo",
+      },
+      trustBadges: {
+        security: "Bank-Level Security",
+        gdpr: "GDPR Compliant",
+        fastResponse: "< 60s Response Time",
+        aiPowered: "AI-Powered",
+      },
     },
     form: {
       title: "AI Sales Assistant",
       subtitle: "Tell us about your business and we'll get back to you fast.",
+      tryDemoButton: "Try Demo",
+      tryDemoButtonLoading: "Loading Demo...",
       nameLabel: "Full Name",
       namePlaceholder: "John Doe",
       emailLabel: "Email Address",
@@ -418,6 +539,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
       intentAnalysisTitle: "Intent Analysis",
       leadScoreLabel: "Lead Score",
       appointmentConfirmedTitle: "Appointment Confirmed",
+      riskLevelLabel: "Follow-Up Urgency",
+      confidenceLabel: "AI Confidence",
+      riskHigh: "High — act now",
+      riskMedium: "Medium",
+      riskLow: "Low",
     },
     auth: {
       login: {
@@ -531,6 +657,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       newLeadsToday: "New Leads Today",
       leadsByDayChartTitle: "Leads by Day",
       leadsByScoreChartTitle: "Leads by Score",
+      leadsByIndustryChartTitle: "Leads by Industry",
       conversionTrendChartTitle: "Conversion Trends",
       recentActivityTitle: "Recent Activity",
       noActivity: "No activity yet",
@@ -582,6 +709,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         primaryCtaGetStarted: "Comenzar",
         primaryCtaBookDemo: "Agendar Demo",
         secondaryCtaWatchDemo: "Ver Demo",
+        trustMicrocopy: "No se requiere tarjeta de crédito · Cancela cuando quieras",
       },
       howItWorks: {
         title: "Cómo Funciona",
@@ -630,6 +758,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       pricing: {
         title: "Precios Simples y Transparentes",
         subtitle: "Comienza gratis, mejora a medida que crece tu cartera.",
+        mostPopularLabel: "Más Popular",
         plans: [
           { name: "Starter", price: "$99", priceSuffix: "/mes", description: "Para equipos pequeños que inician con la automatización de clientes potenciales.", cta: "Comenzar", featured: false },
           { name: "Professional", price: "$299", priceSuffix: "/mes", description: "Para equipos en crecimiento que necesitan más información y soporte prioritario.", cta: "Comenzar", featured: true },
@@ -643,10 +772,77 @@ export const languages: Record<Locale, LanguageDictionary> = {
           "Soporte prioritario",
         ],
       },
+      features: {
+        title: "Todo lo que Necesitas para Convertir Más Clientes",
+        subtitle: "Diseñado para nichos de alto valor que no pueden permitirse un seguimiento lento.",
+        items: [
+          { title: "Calificación Instantánea", description: "La IA evalúa la intención de compra en el momento en que llega un cliente potencial." },
+          { title: "Agenda Inteligente", description: "Los clientes potenciales calificados se agendan automáticamente en el próximo horario disponible." },
+          { title: "Recepción Bilingüe", description: "Captura clientes potenciales en inglés y español sin configuración adicional." },
+          { title: "Alertas en Tiempo Real", description: "Tu equipo es notificado en el momento en que un cliente potencial se pone caliente." },
+          { title: "Analítica de Cartera", description: "Sigue las tendencias de conversión, calidad y desempeño del equipo en un solo lugar." },
+          { title: "Colaboración en Equipo", description: "Notas, cronologías y registros de actividad mantienen a todo el equipo alineado." },
+        ],
+      },
+      integrations: {
+        title: "Funciona con tus Herramientas Actuales",
+        subtitle: "Conecta AI Sales Assistant con las herramientas que tu equipo ya usa.",
+        comingSoonLabel: "Próximamente",
+        items: [
+          { name: "Slack", description: "Recibe alertas de clientes potenciales calientes directo en tu canal de equipo." },
+          { name: "HubSpot", description: "Sincroniza clientes potenciales calificados y actividad con tu CRM automáticamente." },
+          { name: "Salesforce", description: "Envía clientes potenciales calificados a tu cartera existente en Salesforce." },
+          { name: "Microsoft Teams", description: "Enruta notificaciones a Teams para equipos que trabajan en Microsoft 365." },
+          { name: "Gmail", description: "Activa correos de seguimiento en el momento en que un cliente potencial se califica." },
+        ],
+      },
+      faq: {
+        title: "Preguntas Frecuentes",
+        subtitle: "Todo lo que necesitas saber antes de comenzar.",
+        items: [
+          {
+            question: "¿Qué tan rápido responde AI Sales Assistant a nuevos clientes potenciales?",
+            answer: "Los clientes potenciales se califican y enrutan en menos de 60 segundos, para que tu equipo responda cuando la intención es más alta.",
+          },
+          {
+            question: "¿Necesito instalar algo?",
+            answer: "No. Agrega nuestro formulario a tu sitio o conecta nuestra API — sin esfuerzo de ingeniería.",
+          },
+          {
+            question: "¿Mis datos están seguros?",
+            answer: "Sí. Todos los datos se cifran en tránsito y en reposo, y nunca compartimos ni vendemos tus clientes potenciales.",
+          },
+          {
+            question: "¿Puedo usarlo en español e inglés?",
+            answer: "Sí — toda la experiencia de recepción y el panel de control soportan ambos idiomas de forma nativa.",
+          },
+          {
+            question: "¿Qué pasa con los clientes potenciales que no están listos para comprar?",
+            answer: "Se agregan automáticamente a una secuencia de nutrición para que tu equipo dé seguimiento en el momento adecuado.",
+          },
+          {
+            question: "¿Puedo cancelar cuando quiera?",
+            answer: "Sí, todos los planes son mes a mes sin contrato a largo plazo.",
+          },
+        ],
+      },
+      finalCta: {
+        headline: "Deja de perder clientes potenciales por respuestas lentas.",
+        subheadline: "Únete a los equipos de ventas que responden en segundos, no en horas.",
+        button: "Agendar Demo",
+      },
+      trustBadges: {
+        security: "Seguridad de Nivel Bancario",
+        gdpr: "Cumple con GDPR",
+        fastResponse: "Respuesta en < 60s",
+        aiPowered: "Impulsado por IA",
+      },
     },
     form: {
       title: "Asistente de Ventas IA",
       subtitle: "Cuéntanos sobre tu negocio y te responderemos pronto.",
+      tryDemoButton: "Probar Demo",
+      tryDemoButtonLoading: "Cargando Demo...",
       nameLabel: "Nombre Completo",
       namePlaceholder: "Juan Pérez",
       emailLabel: "Correo Electrónico",
@@ -697,6 +893,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
       intentAnalysisTitle: "Análisis de Intención",
       leadScoreLabel: "Puntaje del Cliente",
       appointmentConfirmedTitle: "Cita Confirmada",
+      riskLevelLabel: "Urgencia de Seguimiento",
+      confidenceLabel: "Confianza de la IA",
+      riskHigh: "Alta — actuar ahora",
+      riskMedium: "Media",
+      riskLow: "Baja",
     },
     auth: {
       login: {
@@ -810,6 +1011,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       newLeadsToday: "Nuevos Hoy",
       leadsByDayChartTitle: "Clientes Potenciales por Día",
       leadsByScoreChartTitle: "Clientes Potenciales por Puntaje",
+      leadsByIndustryChartTitle: "Clientes Potenciales por Industria",
       conversionTrendChartTitle: "Tendencias de Conversión",
       recentActivityTitle: "Actividad Reciente",
       noActivity: "Aún no hay actividad",

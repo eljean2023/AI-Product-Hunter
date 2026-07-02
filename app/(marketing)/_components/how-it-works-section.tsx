@@ -18,8 +18,8 @@ export function HowItWorksSection({ dict }: { dict: LanguageDictionary }) {
           return (
             <Card key={step.title} className="relative">
               <span className="absolute right-5 top-5 text-3xl font-semibold text-slate-200 dark:text-slate-800">{index + 1}</span>
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10">
-                <Icon className="h-5 w-5 text-emerald-400" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-blue-600/30 bg-blue-600/10">
+                <Icon className="h-5 w-5 text-blue-500" />
               </div>
               <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-slate-100">{step.title}</h3>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{step.description}</p>

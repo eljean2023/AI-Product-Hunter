@@ -5,7 +5,7 @@ import { Card } from "../../../components/ui/card";
 import { EmptyChartState } from "./empty-chart-state";
 import type { ConversionTrendPoint } from "../../../lib/leads/queries";
 
-const EMERALD = "#34d399";
+const CHART_PRIMARY = "#2563eb";
 
 export function ConversionTrendChart({
   data,
@@ -26,8 +26,8 @@ export function ConversionTrendChart({
           <AreaChart data={data} margin={{ left: -20, right: 8, top: 4, bottom: 0 }}>
             <defs>
               <linearGradient id="conversionFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor={EMERALD} stopOpacity={0.25} />
-                <stop offset="100%" stopColor={EMERALD} stopOpacity={0.02} />
+                <stop offset="0%" stopColor={CHART_PRIMARY} stopOpacity={0.25} />
+                <stop offset="100%" stopColor={CHART_PRIMARY} stopOpacity={0.02} />
               </linearGradient>
             </defs>
             <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
@@ -57,16 +57,16 @@ export function ConversionTrendChart({
                 fontSize: 12,
               }}
               labelStyle={{ color: "var(--chart-tooltip-label)" }}
-              itemStyle={{ color: EMERALD }}
+              itemStyle={{ color: CHART_PRIMARY }}
             />
             <Area
               type="monotone"
               dataKey="conversionRate"
-              stroke={EMERALD}
+              stroke={CHART_PRIMARY}
               strokeWidth={2}
               fill="url(#conversionFill)"
-              dot={{ r: 3, fill: EMERALD, stroke: "var(--chart-tooltip-bg)", strokeWidth: 2 }}
-              activeDot={{ r: 5, fill: EMERALD, stroke: "var(--chart-tooltip-bg)", strokeWidth: 2 }}
+              dot={{ r: 3, fill: CHART_PRIMARY, stroke: "var(--chart-tooltip-bg)", strokeWidth: 2 }}
+              activeDot={{ r: 5, fill: CHART_PRIMARY, stroke: "var(--chart-tooltip-bg)", strokeWidth: 2 }}
             />
           </AreaChart>
         </ResponsiveContainer>

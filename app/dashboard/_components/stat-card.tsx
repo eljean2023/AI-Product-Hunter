@@ -19,11 +19,11 @@ export function StatCard({
         className={cn(
           "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border",
           accent
-            ? "border-emerald-500/30 bg-emerald-500/10"
+            ? "border-blue-600/30 bg-blue-600/10"
             : "border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40",
         )}
       >
-        <Icon className={cn("h-5 w-5", accent ? "text-emerald-400" : "text-slate-500 dark:text-slate-400")} />
+        <Icon className={cn("h-5 w-5", accent ? "text-blue-500" : "text-slate-500 dark:text-slate-400")} />
       </div>
       <div>
         <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>

@@ -32,3 +32,17 @@
 .animate-fade-in-up {
   animation: fade-in-up 0.35s ease-out both;
 }
+
+/* Consistent, on-brand keyboard focus ring for every interactive element —
+   relying on browser-default outlines gives inconsistent (and sometimes
+   invisible) results across Chrome/Safari/Firefox. */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+  border-radius: 4px;
+}

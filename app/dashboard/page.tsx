@@ -2,16 +2,19 @@ import { Flame, Gauge, Sparkles, Users } from "lucide-react";
 import { requireSession } from "../../lib/auth/session";
 import { getLocale } from "../../lib/locale/cookie";
 import { getDictionary } from "../../utils/languages";
+import { NICHE_LABEL_KEYS } from "../../lib/leads/constants";
 import {
   getConversionTrend,
   getDashboardStats,
   getLeadsByDayChartData,
+  getLeadsByIndustryChartData,
   getLeadsByScoreChartData,
   getRecentActivity,
 } from "../../lib/leads/queries";
 import { StatCard } from "./_components/stat-card";
 import { LeadsByDayChart } from "./_components/leads-by-day-chart";
 import { LeadsByScoreChart } from "./_components/leads-by-score-chart";
+import { LeadsByIndustryChart } from "./_components/leads-by-industry-chart";
 import { ConversionTrendChart } from "./_components/conversion-trend-chart";
 import { RecentActivityTable } from "./_components/recent-activity-table";
 
@@ -21,13 +24,19 @@ export default async function DashboardOverviewPage() {
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
 
-  const [stats, leadsByDay, leadsByScore, conversionTrend, recentActivity] = await Promise.all([
+  const [stats, leadsByDay, leadsByScore, leadsByIndustry, conversionTrend, recentActivity] = await Promise.all([
     getDashboardStats(companyId),
     getLeadsByDayChartData(companyId),
     getLeadsByScoreChartData(companyId),
+    getLeadsByIndustryChartData(companyId),
     getConversionTrend(companyId),
     getRecentActivity(companyId),
   ]);
+
+  const translatedIndustryData = leadsByIndustry.map((point) => {
+    const labelKey = NICHE_LABEL_KEYS[point.industry];
+    return { industry: labelKey ? dict.form.nicheOptions[labelKey] : point.industry, count: point.count };
+  });
 
   return (
     <div className="space-y-6">
@@ -43,7 +52,7 @@ export default async function DashboardOverviewPage() {
         <StatCard label={dict.dashboardHome.newLeadsToday} value={stats.newLeadsToday} icon={Sparkles} />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <LeadsByDayChart
           data={leadsByDay}
           title={dict.dashboardHome.leadsByDayChartTitle}
@@ -52,6 +61,11 @@ export default async function DashboardOverviewPage() {
         <LeadsByScoreChart
           data={leadsByScore}
           title={dict.dashboardHome.leadsByScoreChartTitle}
+          emptyLabel={dict.dashboardHome.emptyStateTitle}
+        />
+        <LeadsByIndustryChart
+          data={translatedIndustryData}
+          title={dict.dashboardHome.leadsByIndustryChartTitle}
           emptyLabel={dict.dashboardHome.emptyStateTitle}
         />
       </div>

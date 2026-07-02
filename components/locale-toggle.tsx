@@ -22,10 +22,12 @@ export function LocaleToggle({
       <button
         type="button"
         onClick={() => onChange("en")}
+        aria-pressed={locale === "en"}
+        aria-label="Switch to English"
         className={cn(
           "px-4 py-2 text-sm font-medium transition-colors duration-200",
           locale === "en"
-            ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+            ? "bg-blue-600/20 text-blue-700 dark:text-blue-300"
             : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200",
         )}
       >
@@ -34,10 +36,12 @@ export function LocaleToggle({
       <button
         type="button"
         onClick={() => onChange("es")}
+        aria-pressed={locale === "es"}
+        aria-label="Cambiar a español"
         className={cn(
           "px-4 py-2 text-sm font-medium transition-colors duration-200",
           locale === "es"
-            ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+            ? "bg-blue-600/20 text-blue-700 dark:text-blue-300"
             : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200",
         )}
       >

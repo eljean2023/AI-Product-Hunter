@@ -5,9 +5,11 @@ import { requireSession } from "../../../../lib/auth/session";
 import { getLocale } from "../../../../lib/locale/cookie";
 import { getDictionary } from "../../../../utils/languages";
 import { getLeadById, HOT_LEAD_SCORE_THRESHOLD } from "../../../../lib/leads/queries";
+import { QUALIFIED_THRESHOLD, APPOINTMENT_THRESHOLD } from "../../../../lib/leads/scoring";
 import { Card } from "../../../../components/ui/card";
-import { Badge } from "../../../../components/ui/badge";
+import { Badge, type BadgeVariant } from "../../../../components/ui/badge";
 import { HotLeadBadge } from "../../../../components/ui/hot-lead-badge";
+import { CopyButton } from "../../../../components/ui/copy-button";
 import { LeadNotes } from "./_components/lead-notes";
 import { LeadTimeline, type TimelineEntry } from "./_components/lead-timeline";
 
@@ -16,6 +18,12 @@ const STATUS_VARIANT: Record<string, "neutral" | "success" | "info"> = {
   CALIFICADO: "info",
   CITA_AGENDADA: "success",
 };
+
+function riskLevelForScore(score: number): { variant: BadgeVariant; key: "riskHigh" | "riskMedium" | "riskLow" } {
+  if (score >= APPOINTMENT_THRESHOLD) return { variant: "warning", key: "riskHigh" };
+  if (score >= QUALIFIED_THRESHOLD) return { variant: "info", key: "riskMedium" };
+  return { variant: "neutral", key: "riskLow" };
+}
 
 export default async function LeadDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -57,12 +65,13 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
     ? (dict.leadDetail.actionLabels[lead.recommendedAction as keyof typeof dict.leadDetail.actionLabels] ??
       lead.recommendedAction)
     : "—";
+  const risk = riskLevelForScore(lead.leadScore);
 
   return (
     <div className="space-y-6">
       <Link
         href="/dashboard/leads"
-        className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-300"
+        className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-300"
       >
         <ArrowLeft className="h-4 w-4" />
         {dict.leadDetail.backToLeads}
@@ -71,8 +80,16 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{lead.name}</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {lead.email} · {lead.phone}
+          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400">
+            <span className="inline-flex items-center gap-1">
+              {lead.email}
+              <CopyButton value={lead.email} label="Copy email" />
+            </span>
+            <span>·</span>
+            <span className="inline-flex items-center gap-1">
+              {lead.phone}
+              <CopyButton value={lead.phone} label="Copy phone number" />
+            </span>
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -103,15 +120,39 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
 
         <Card>
           <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.leadDetail.aiAnalysisTitle}</h2>
-          <dl className="space-y-2 text-sm">
-            <InfoRow label={dict.dashboard.leadScoreLabel} value={String(lead.leadScore)} />
-            <InfoRow label={dict.leadDetail.intentLabel} value={intentLabel} />
-            <InfoRow label={dict.leadDetail.recommendedActionLabel} value={actionLabel} />
-            <InfoRow
-              label={dict.leadDetail.confidenceLabel}
-              value={lead.confidenceScore != null ? `${Math.round(lead.confidenceScore * 100)}%` : "—"}
-            />
-          </dl>
+
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs uppercase tracking-wide text-slate-500">{dict.dashboard.leadScoreLabel}</p>
+              <p className="text-2xl font-semibold text-slate-900 dark:text-slate-50">{lead.leadScore}</p>
+            </div>
+            <Badge variant={risk.variant}>{dict.dashboard[risk.key]}</Badge>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            <Badge variant="info">{intentLabel}</Badge>
+          </div>
+
+          <div className="mt-4">
+            <div className="mb-1.5 flex items-center justify-between">
+              <p className="text-xs uppercase tracking-wide text-slate-500">{dict.leadDetail.confidenceLabel}</p>
+              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                {lead.confidenceScore != null ? `${Math.round(lead.confidenceScore * 100)}%` : "—"}
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+              <div
+                className="h-full rounded-full bg-blue-600 transition-[width] duration-700 ease-out"
+                style={{ width: `${lead.confidenceScore != null ? Math.round(lead.confidenceScore * 100) : 0}%` }}
+              />
+            </div>
+          </div>
+
+          <div className="mt-4 border-t border-slate-200 pt-3 dark:border-slate-800">
+            <p className="text-xs uppercase tracking-wide text-slate-500">{dict.leadDetail.recommendedActionLabel}</p>
+            <p className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{actionLabel}</p>
+          </div>
+
           {lead.intentAnalysis && (
             <p className="mt-3 border-t border-slate-200 pt-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
               {lead.intentAnalysis}

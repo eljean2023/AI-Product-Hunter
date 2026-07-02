@@ -126,6 +126,23 @@ export async function getConversionTrend(companyId: string): Promise<ConversionT
   }));
 }
 
+export interface LeadsByIndustryPoint {
+  industry: string;
+  count: number;
+}
+
+export async function getLeadsByIndustryChartData(companyId: string): Promise<LeadsByIndustryPoint[]> {
+  const grouped = await prisma.lead.groupBy({
+    by: ["nicho"],
+    where: { companyId },
+    _count: { _all: true },
+  });
+
+  return grouped
+    .map((group) => ({ industry: group.nicho, count: group._count._all }))
+    .sort((a, b) => b.count - a.count);
+}
+
 export interface RecentActivityItem {
   id: string;
   type: ActivityLog["type"];

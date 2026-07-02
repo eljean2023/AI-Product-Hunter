@@ -10,18 +10,25 @@ import {
   Send,
   Sparkles,
   TriangleAlert,
+  Wand2,
 } from "lucide-react";
 import type { Locale, LanguageDictionary } from "../../../utils/languages";
+import type { ClientIntentCode, RecommendedActionCode } from "../../../lib/leads/scoring";
 import { HotLeadBadge } from "../../../components/ui/hot-lead-badge";
-import { HOT_LEAD_SCORE_THRESHOLD } from "../../../lib/leads/constants";
+import { Badge } from "../../../components/ui/badge";
+import { HOT_LEAD_SCORE_THRESHOLD, QUALIFIED_THRESHOLD, APPOINTMENT_THRESHOLD } from "../../../lib/leads/constants";
 
 type SubmissionState = "idle" | "loading" | "success" | "error";
+type RiskLevel = "high" | "medium" | "low";
 
 interface LeadApiResult {
   leadScore: number;
   status: "PENDIENTE" | "CALIFICADO" | "CITA_AGENDADA";
   scheduledDate: string | null;
   intentAnalysis: string;
+  clientIntent: ClientIntentCode | null;
+  recommendedAction: RecommendedActionCode | null;
+  confidenceScore: number | null;
 }
 
 interface FormState {
@@ -50,7 +57,22 @@ const INITIAL_FORM_STATE: FormState = {
   message: "",
 };
 
+const DEMO_FORM_STATE: FormState = {
+  name: "John Smith",
+  email: "john.smith@acmerealestate.com",
+  phone: "+1 (555) 234-9821",
+  nicho: "BienesRaices",
+  companyName: "Acme Real Estate",
+  message: "We're ready to buy today and have the budget approved — please send a quote.",
+};
+
 const TELEMETRY_STEP_DELAY_MS = 450;
+
+function riskLevelForScore(score: number): RiskLevel {
+  if (score >= APPOINTMENT_THRESHOLD) return "high";
+  if (score >= QUALIFIED_THRESHOLD) return "medium";
+  return "low";
+}
 
 export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: LanguageDictionary }) {
   const [formData, setFormData] = useState<FormState>(INITIAL_FORM_STATE);
@@ -58,6 +80,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
   const [telemetryLog, setTelemetryLog] = useState<string[]>([]);
   const [result, setResult] = useState<LeadApiResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isDemo, setIsDemo] = useState(false);
 
   const statusLabel: Record<LeadApiResult["status"], string> = {
     PENDIENTE: dict.status.pending,
@@ -69,19 +92,13 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
     setFormData((prev) => ({ ...prev, [field]: value }));
   }
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
+  async function submitLead(data: FormState) {
     setSubmissionState("loading");
     setResult(null);
     setErrorMessage(null);
     setTelemetryLog([]);
 
-    const pipelineSteps = [
-      dict.status.logAnalyzing,
-      dict.status.logScored,
-      dict.status.logSchedulingAttempt,
-    ];
+    const pipelineSteps = [dict.status.logAnalyzing, dict.status.logScored, dict.status.logSchedulingAttempt];
 
     for (const step of pipelineSteps) {
       await new Promise((resolve) => setTimeout(resolve, TELEMETRY_STEP_DELAY_MS));
@@ -92,7 +109,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
       const response = await fetch("/api/v1/sales/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(data),
       });
 
       const json = await response.json();
@@ -112,6 +129,9 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
         status: json.lead.status,
         scheduledDate: json.lead.scheduledDate,
         intentAnalysis: json.lead.intentAnalysis,
+        clientIntent: json.lead.clientIntent,
+        recommendedAction: json.lead.recommendedAction,
+        confidenceScore: json.lead.confidenceScore,
       });
       setSubmissionState("success");
       setFormData(INITIAL_FORM_STATE);
@@ -121,11 +141,37 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
     }
   }
 
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setIsDemo(false);
+    await submitLead(formData);
+  }
+
+  async function handleTryDemo() {
+    if (submissionState === "loading") return;
+    setIsDemo(true);
+    setFormData(DEMO_FORM_STATE);
+    await submitLead(DEMO_FORM_STATE);
+  }
+
   return (
     <section id="demo" className="mx-auto max-w-6xl px-6 py-20">
       <div className="mx-auto mb-10 max-w-2xl text-center">
         <h2 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.form.title}</h2>
         <p className="mt-3 text-slate-600 dark:text-slate-400">{dict.form.subtitle}</p>
+        <button
+          type="button"
+          onClick={handleTryDemo}
+          disabled={submissionState === "loading"}
+          className="mt-5 inline-flex items-center gap-2 rounded-lg border border-blue-600/30 bg-blue-600/10 px-5 py-2.5 text-sm font-medium text-blue-700 transition-colors duration-200 hover:bg-blue-600/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-300"
+        >
+          {submissionState === "loading" && isDemo ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Wand2 className="h-4 w-4" />
+          )}
+          {submissionState === "loading" && isDemo ? dict.form.tryDemoButtonLoading : dict.form.tryDemoButton}
+        </button>
       </div>
 
       <div className="lg:grid lg:grid-cols-2 lg:gap-8">
@@ -143,7 +189,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
                 value={formData.name}
                 onChange={(e) => updateField("name", e.target.value)}
                 placeholder={dict.form.namePlaceholder}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
               />
             </div>
 
@@ -158,7 +204,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
                 value={formData.email}
                 onChange={(e) => updateField("email", e.target.value)}
                 placeholder={dict.form.emailPlaceholder}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
               />
             </div>
 
@@ -173,7 +219,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
                 value={formData.phone}
                 onChange={(e) => updateField("phone", e.target.value)}
                 placeholder={dict.form.phonePlaceholder}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
               />
             </div>
 
@@ -186,7 +232,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
                 required
                 value={formData.nicho}
                 onChange={(e) => updateField("nicho", e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
               >
                 {NICHE_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -206,7 +252,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
                 value={formData.companyName}
                 onChange={(e) => updateField("companyName", e.target.value)}
                 placeholder={dict.form.companyNamePlaceholder}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
               />
             </div>
 
@@ -221,16 +267,16 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
                 value={formData.message}
                 onChange={(e) => updateField("message", e.target.value)}
                 placeholder={dict.form.messagePlaceholder}
-                className="w-full resize-none rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30"
+                className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
               />
             </div>
 
             <button
               type="submit"
               disabled={submissionState === "loading"}
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-700 transition-colors duration-200 hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-emerald-300"
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-blue-600/30 bg-blue-600/10 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors duration-200 hover:bg-blue-600/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-300"
             >
-              {submissionState === "loading" ? (
+              {submissionState === "loading" && !isDemo ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
                   {dict.form.submitButtonLoading}
@@ -248,7 +294,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
         {/* Right column: sticky telemetry dashboard */}
         <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/40 lg:sticky lg:top-24 lg:mt-0 lg:self-start">
           <div className="mb-4 flex items-center gap-2">
-            <Bot className="h-5 w-5 text-emerald-400" />
+            <Bot className="h-5 w-5 text-blue-500" />
             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">{dict.dashboard.telemetryTitle}</h2>
           </div>
 
@@ -262,7 +308,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
           {submissionState === "loading" && (
             <div className="space-y-4">
               <div className="flex items-center justify-center gap-3 py-6">
-                <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
+                <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
               </div>
               <ul className="space-y-2">
                 {telemetryLog.map((line, index) => (
@@ -270,7 +316,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
                     key={`${index}-${line}`}
                     className="animate-fade-in-up flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-300"
                   >
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400" />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
                     {line}
                   </li>
                 ))}
@@ -286,50 +332,102 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
           )}
 
           {submissionState === "success" && result && (
-            <div className="animate-fade-in-up space-y-5">
-              <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-emerald-700 dark:text-emerald-300">
-                <CheckCircle2 className="h-5 w-5 shrink-0" />
-                <span className="text-sm font-medium">{dict.dashboard.appointmentConfirmedTitle}</span>
-              </div>
-
-              <div className="flex items-center gap-6 rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-950/50">
-                <LeadScoreGauge score={result.leadScore} />
-                <div>
-                  <p className="text-xs uppercase tracking-wide text-slate-500">{dict.dashboard.leadScoreLabel}</p>
-                  <p className="text-3xl font-semibold text-slate-900 dark:text-slate-50">{result.leadScore}</p>
-                  <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                    <span className="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
-                      {statusLabel[result.status]}
-                    </span>
-                    {result.leadScore >= HOT_LEAD_SCORE_THRESHOLD && <HotLeadBadge label={dict.common.hotLeadLabel} />}
-                  </div>
-                </div>
-              </div>
-
-              {result.scheduledDate && (
-                <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
-                  <Calendar className="h-5 w-5 shrink-0 text-emerald-400" />
-                  <div>
-                    <p className="text-xs uppercase tracking-wide text-slate-500">{dict.dashboard.nextAvailableSlot}</p>
-                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
-                      {new Date(result.scheduledDate).toLocaleString(locale === "es" ? "es-ES" : "en-US", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })}
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
-                <p className="mb-1 text-xs uppercase tracking-wide text-slate-500">{dict.dashboard.intentAnalysisTitle}</p>
-                <p className="text-sm text-slate-700 dark:text-slate-300">{result.intentAnalysis}</p>
-              </div>
-            </div>
+            <AiResultPanel result={result} dict={dict} locale={locale} statusLabel={statusLabel} />
           )}
         </section>
       </div>
     </section>
+  );
+}
+
+function AiResultPanel({
+  result,
+  dict,
+  locale,
+  statusLabel,
+}: {
+  result: LeadApiResult;
+  dict: LanguageDictionary;
+  locale: Locale;
+  statusLabel: Record<LeadApiResult["status"], string>;
+}) {
+  const risk = riskLevelForScore(result.leadScore);
+  const riskBadgeVariant = risk === "high" ? "warning" : risk === "medium" ? "info" : "neutral";
+  const riskLabel = risk === "high" ? dict.dashboard.riskHigh : risk === "medium" ? dict.dashboard.riskMedium : dict.dashboard.riskLow;
+  const confidencePct = Math.round((result.confidenceScore ?? 0) * 100);
+
+  return (
+    <div className="animate-fade-in-up space-y-5">
+      <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-emerald-700 dark:text-emerald-300">
+        <CheckCircle2 className="h-5 w-5 shrink-0" />
+        <span className="text-sm font-medium">{dict.dashboard.appointmentConfirmedTitle}</span>
+      </div>
+
+      <div className="flex items-center gap-6 rounded-xl border border-slate-200 bg-slate-50 p-5 dark:border-slate-800 dark:bg-slate-950/50">
+        <LeadScoreGauge score={result.leadScore} />
+        <div>
+          <p className="text-xs uppercase tracking-wide text-slate-500">{dict.dashboard.leadScoreLabel}</p>
+          <p className="text-3xl font-semibold text-slate-900 dark:text-slate-50">{result.leadScore}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+            <span className="inline-block rounded-full border border-blue-600/30 bg-blue-600/10 px-2.5 py-0.5 text-xs font-medium text-blue-700 dark:text-blue-300">
+              {statusLabel[result.status]}
+            </span>
+            {result.leadScore >= HOT_LEAD_SCORE_THRESHOLD && <HotLeadBadge label={dict.common.hotLeadLabel} />}
+          </div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
+          <p className="mb-1.5 text-xs uppercase tracking-wide text-slate-500">{dict.leadDetail.intentLabel}</p>
+          <Badge variant="info">{result.clientIntent ? dict.leadDetail.intentLabels[result.clientIntent] : "—"}</Badge>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
+          <p className="mb-1.5 text-xs uppercase tracking-wide text-slate-500">{dict.dashboard.riskLevelLabel}</p>
+          <Badge variant={riskBadgeVariant}>{riskLabel}</Badge>
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
+        <div className="mb-2 flex items-center justify-between">
+          <p className="text-xs uppercase tracking-wide text-slate-500">{dict.dashboard.confidenceLabel}</p>
+          <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{confidencePct}%</span>
+        </div>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+          <div
+            className="h-full rounded-full bg-blue-600 transition-[width] duration-700 ease-out"
+            style={{ width: `${confidencePct}%` }}
+          />
+        </div>
+      </div>
+
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
+        <p className="mb-1 text-xs uppercase tracking-wide text-slate-500">{dict.leadDetail.recommendedActionLabel}</p>
+        <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+          {result.recommendedAction ? dict.leadDetail.actionLabels[result.recommendedAction] : "—"}
+        </p>
+      </div>
+
+      {result.scheduledDate && (
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
+          <Calendar className="h-5 w-5 shrink-0 text-blue-500" />
+          <div>
+            <p className="text-xs uppercase tracking-wide text-slate-500">{dict.dashboard.nextAvailableSlot}</p>
+            <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
+              {new Date(result.scheduledDate).toLocaleString(locale === "es" ? "es-ES" : "en-US", {
+                dateStyle: "medium",
+                timeStyle: "short",
+              })}
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
+        <p className="mb-1 text-xs uppercase tracking-wide text-slate-500">{dict.dashboard.intentAnalysisTitle}</p>
+        <p className="text-sm text-slate-700 dark:text-slate-300">{result.intentAnalysis}</p>
+      </div>
+    </div>
   );
 }
 
@@ -338,6 +436,7 @@ function LeadScoreGauge({ score }: { score: number }) {
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.min(100, Math.max(0, score));
   const dashOffset = circumference - (clamped / 100) * circumference;
+  const ringColorClass = score >= APPOINTMENT_THRESHOLD ? "text-emerald-500" : score >= QUALIFIED_THRESHOLD ? "text-blue-500" : "text-slate-400";
 
   return (
     <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
@@ -361,10 +460,10 @@ function LeadScoreGauge({ score }: { score: number }) {
           strokeLinecap="round"
           strokeDasharray={circumference}
           strokeDashoffset={dashOffset}
-          className="text-emerald-400 transition-[stroke-dashoffset] duration-700 ease-out"
+          className={`${ringColorClass} transition-[stroke-dashoffset] duration-700 ease-out`}
         />
       </svg>
-      <Gauge className="absolute h-5 w-5 text-emerald-400" />
+      <Gauge className={`absolute h-5 w-5 ${ringColorClass}`} />
     </div>
   );
 }
