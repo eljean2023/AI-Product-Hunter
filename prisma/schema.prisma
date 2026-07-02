@@ -1,0 +1,35 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum LeadStatus {
+  PENDIENTE
+  CALIFICADO
+  CITA_AGENDADA
+}
+
+model Lead {
+  id             String     @id @default(cuid())
+  name           String
+  email          String
+  phone          String
+  nicho          String
+  message        String
+  leadScore      Int        @default(0)
+  intentAnalysis String?
+  status         LeadStatus @default(PENDIENTE)
+  scheduledDate  DateTime?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([status])
+  @@index([nicho])
+}
