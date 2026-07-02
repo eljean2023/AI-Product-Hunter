@@ -1,0 +1,128 @@
+"use client";
+
+import { useActionState } from "react";
+import { CheckCircle2, Hash, Loader2, Mail, TriangleAlert, Webhook } from "lucide-react";
+import { Card } from "../../../../components/ui/card";
+import {
+  INITIAL_NOTIFICATION_SETTINGS_STATE,
+  updateNotificationSettingsAction,
+} from "../actions";
+import type { LanguageDictionary } from "../../../../utils/languages";
+
+export function NotificationSettingsForm({
+  dict,
+  adminEmail,
+  slackEnabled,
+  slackUrl,
+  webhookEnabled,
+  webhookUrl,
+}: {
+  dict: LanguageDictionary;
+  adminEmail: string;
+  slackEnabled: boolean;
+  slackUrl: string;
+  webhookEnabled: boolean;
+  webhookUrl: string;
+}) {
+  const [state, formAction, isPending] = useActionState(
+    updateNotificationSettingsAction,
+    INITIAL_NOTIFICATION_SETTINGS_STATE,
+  );
+
+  return (
+    <form action={formAction} className="space-y-4">
+      <Card className="flex items-start gap-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40">
+          <Mail className="h-5 w-5 text-slate-500 dark:text-slate-400" />
+        </div>
+        <div>
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{dict.settingsPage.emailChannelTitle}</h2>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.settingsPage.emailChannelDescription}</p>
+          <p className="mt-2 text-xs text-slate-500">{adminEmail}</p>
+        </div>
+      </Card>
+
+      <Card className="flex items-start gap-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40">
+          <Hash className="h-5 w-5 text-slate-500 dark:text-slate-400" />
+        </div>
+        <div className="flex-1 space-y-3">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{dict.settingsPage.slackChannelTitle}</h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.settingsPage.slackChannelDescription}</p>
+            </div>
+            <label className="flex shrink-0 items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+              <input
+                type="checkbox"
+                name="slackEnabled"
+                defaultChecked={slackEnabled}
+                className="h-4 w-4 rounded border-slate-300 bg-white accent-emerald-500 dark:border-slate-700 dark:bg-slate-950"
+              />
+              {dict.settingsPage.enabledLabel}
+            </label>
+          </div>
+          <input
+            type="url"
+            name="slackUrl"
+            defaultValue={slackUrl}
+            placeholder={dict.settingsPage.webhookUrlPlaceholder}
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+          />
+        </div>
+      </Card>
+
+      <Card className="flex items-start gap-4">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40">
+          <Webhook className="h-5 w-5 text-slate-500 dark:text-slate-400" />
+        </div>
+        <div className="flex-1 space-y-3">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{dict.settingsPage.webhookChannelTitle}</h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.settingsPage.webhookChannelDescription}</p>
+            </div>
+            <label className="flex shrink-0 items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+              <input
+                type="checkbox"
+                name="webhookEnabled"
+                defaultChecked={webhookEnabled}
+                className="h-4 w-4 rounded border-slate-300 bg-white accent-emerald-500 dark:border-slate-700 dark:bg-slate-950"
+              />
+              {dict.settingsPage.enabledLabel}
+            </label>
+          </div>
+          <input
+            type="url"
+            name="webhookUrl"
+            defaultValue={webhookUrl}
+            placeholder={dict.settingsPage.webhookUrlPlaceholder}
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+          />
+        </div>
+      </Card>
+
+      {state.status === "error" && (
+        <div className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
+          <TriangleAlert className="h-4 w-4 shrink-0" />
+          {state.errorMessage}
+        </div>
+      )}
+      {state.status === "success" && (
+        <div className="flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
+          {dict.settingsPage.savedMessage}
+        </div>
+      )}
+
+      <button
+        type="submit"
+        disabled={isPending}
+        className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-700 transition-colors duration-200 hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-emerald-300"
+      >
+        {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
+        {isPending ? dict.settingsPage.saveButtonLoading : dict.settingsPage.saveButton}
+      </button>
+    </form>
+  );
+}

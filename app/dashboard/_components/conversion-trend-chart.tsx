@@ -20,7 +20,7 @@ export function ConversionTrendChart({
 
   return (
     <Card>
-      <h3 className="mb-4 text-sm font-semibold text-slate-200">{title}</h3>
+      <h3 className="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
       {hasData ? (
         <ResponsiveContainer width="100%" height={220}>
           <AreaChart data={data} margin={{ left: -20, right: 8, top: 4, bottom: 0 }}>
@@ -30,28 +30,33 @@ export function ConversionTrendChart({
                 <stop offset="100%" stopColor={EMERALD} stopOpacity={0.02} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="#1e293b" />
+            <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
             <XAxis
               dataKey="date"
               tickFormatter={(value: string) => value.slice(5)}
-              tick={{ fill: "#64748b", fontSize: 11 }}
+              tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
               tickLine={false}
-              axisLine={{ stroke: "#1e293b" }}
+              axisLine={{ stroke: "var(--chart-grid)" }}
               interval={Math.ceil(data.length / 7)}
             />
             <YAxis
               domain={[0, 100]}
               tickFormatter={(value: number) => `${value}%`}
-              tick={{ fill: "#64748b", fontSize: 11 }}
+              tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
               tickLine={false}
               axisLine={false}
               width={36}
             />
             <Tooltip
-              cursor={{ stroke: "#334155", strokeWidth: 1 }}
+              cursor={{ stroke: "var(--chart-grid)", strokeWidth: 1 }}
               formatter={(value) => [`${value}%`, ""]}
-              contentStyle={{ background: "#0f172a", border: "1px solid #1e293b", borderRadius: 8, fontSize: 12 }}
-              labelStyle={{ color: "#cbd5e1" }}
+              contentStyle={{
+                background: "var(--chart-tooltip-bg)",
+                border: "1px solid var(--chart-tooltip-border)",
+                borderRadius: 8,
+                fontSize: 12,
+              }}
+              labelStyle={{ color: "var(--chart-tooltip-label)" }}
               itemStyle={{ color: EMERALD }}
             />
             <Area
@@ -60,8 +65,8 @@ export function ConversionTrendChart({
               stroke={EMERALD}
               strokeWidth={2}
               fill="url(#conversionFill)"
-              dot={{ r: 3, fill: EMERALD, stroke: "#0f172a", strokeWidth: 2 }}
-              activeDot={{ r: 5, fill: EMERALD, stroke: "#0f172a", strokeWidth: 2 }}
+              dot={{ r: 3, fill: EMERALD, stroke: "var(--chart-tooltip-bg)", strokeWidth: 2 }}
+              activeDot={{ r: 5, fill: EMERALD, stroke: "var(--chart-tooltip-bg)", strokeWidth: 2 }}
             />
           </AreaChart>
         </ResponsiveContainer>

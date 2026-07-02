@@ -59,7 +59,7 @@ export function LeadsFilters({ dict, industries }: { dict: LanguageDictionary; i
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={dict.leads.searchPlaceholder}
-          className="w-full rounded-lg border border-slate-800 bg-slate-950/60 py-2 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30"
+          className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
         />
       </div>
 
@@ -67,7 +67,7 @@ export function LeadsFilters({ dict, industries }: { dict: LanguageDictionary; i
         aria-label={dict.leads.filters.statusLabel}
         defaultValue={searchParams.get("status") ?? ""}
         onChange={(e) => updateParam("status", e.target.value)}
-        className="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30"
+        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
       >
         <option value="">{dict.leads.filters.allStatuses}</option>
         {STATUS_OPTIONS.map((status) => (
@@ -81,7 +81,7 @@ export function LeadsFilters({ dict, industries }: { dict: LanguageDictionary; i
         aria-label={dict.leads.filters.industryLabel}
         defaultValue={searchParams.get("industry") ?? ""}
         onChange={(e) => updateParam("industry", e.target.value)}
-        className="rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2 text-sm text-slate-100 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30"
+        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
       >
         <option value="">{dict.leads.filters.allIndustries}</option>
         {industries.map((industry) => (

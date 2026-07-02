@@ -5,22 +5,22 @@ import type { LanguageDictionary } from "../../../utils/languages";
 export function HeroSection({ dict }: { dict: LanguageDictionary }) {
   return (
     <section className="mx-auto max-w-4xl px-6 py-24 text-center">
-      <h1 className="text-4xl font-semibold tracking-tight text-slate-50 sm:text-5xl">
+      <h1 className="text-4xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 sm:text-5xl">
         {dict.marketing.hero.headline}
       </h1>
-      <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-400">{dict.marketing.hero.subheadline}</p>
+      <p className="mx-auto mt-5 max-w-2xl text-lg text-slate-600 dark:text-slate-400">{dict.marketing.hero.subheadline}</p>
 
       <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
         <Link
           href="/register"
-          className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-6 py-3 text-sm font-medium text-emerald-300 transition-colors duration-200 hover:bg-emerald-500/20"
+          className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-6 py-3 text-sm font-medium text-emerald-700 transition-colors duration-200 hover:bg-emerald-500/20 dark:text-emerald-300"
         >
           <Rocket className="h-4 w-4" />
           {dict.marketing.hero.primaryCtaGetStarted}
         </Link>
         <a
           href="#demo"
-          className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-900/60 px-6 py-3 text-sm font-medium text-slate-200 transition-colors duration-200 hover:border-slate-600 hover:bg-slate-900"
+          className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-medium text-slate-700 transition-colors duration-200 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-900"
         >
           {dict.marketing.hero.primaryCtaBookDemo}
           <ArrowRight className="h-4 w-4" />
@@ -29,7 +29,7 @@ export function HeroSection({ dict }: { dict: LanguageDictionary }) {
 
       <a
         href="#demo"
-        className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-slate-400 transition-colors hover:text-emerald-300"
+        className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-300"
       >
         <PlayCircle className="h-4 w-4" />
         {dict.marketing.hero.secondaryCtaWatchDemo}

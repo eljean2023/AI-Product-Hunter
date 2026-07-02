@@ -4,9 +4,10 @@ import { ArrowLeft } from "lucide-react";
 import { requireSession } from "../../../../lib/auth/session";
 import { getLocale } from "../../../../lib/locale/cookie";
 import { getDictionary } from "../../../../utils/languages";
-import { getLeadById } from "../../../../lib/leads/queries";
+import { getLeadById, HOT_LEAD_SCORE_THRESHOLD } from "../../../../lib/leads/queries";
 import { Card } from "../../../../components/ui/card";
 import { Badge } from "../../../../components/ui/badge";
+import { HotLeadBadge } from "../../../../components/ui/hot-lead-badge";
 import { LeadNotes } from "./_components/lead-notes";
 import { LeadTimeline, type TimelineEntry } from "./_components/lead-timeline";
 
@@ -61,7 +62,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
     <div className="space-y-6">
       <Link
         href="/dashboard/leads"
-        className="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-emerald-300"
+        className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-emerald-600 dark:text-slate-400 dark:hover:text-emerald-300"
       >
         <ArrowLeft className="h-4 w-4" />
         {dict.leadDetail.backToLeads}
@@ -69,17 +70,20 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-50">{lead.name}</h1>
-          <p className="mt-1 text-sm text-slate-400">
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{lead.name}</h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             {lead.email} · {lead.phone}
           </p>
         </div>
-        <Badge variant={STATUS_VARIANT[lead.status] ?? "neutral"}>{statusLabel[lead.status] ?? lead.status}</Badge>
+        <div className="flex items-center gap-2">
+          {lead.leadScore >= HOT_LEAD_SCORE_THRESHOLD && <HotLeadBadge label={dict.common.hotLeadLabel} />}
+          <Badge variant={STATUS_VARIANT[lead.status] ?? "neutral"}>{statusLabel[lead.status] ?? lead.status}</Badge>
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-200">{dict.leadDetail.leadInfoTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.leadDetail.leadInfoTitle}</h2>
           <dl className="space-y-2 text-sm">
             <InfoRow label={dict.form.nameLabel} value={lead.name} />
             <InfoRow label={dict.form.emailLabel} value={lead.email} />
@@ -90,7 +94,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-200">{dict.leadDetail.companyInfoTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.leadDetail.companyInfoTitle}</h2>
           <dl className="space-y-2 text-sm">
             <InfoRow label={dict.form.companyNameLabel} value={lead.companyName ?? "—"} />
             <InfoRow label={dict.form.nicheLabel} value={lead.nicho} />
@@ -98,7 +102,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-200">{dict.leadDetail.aiAnalysisTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.leadDetail.aiAnalysisTitle}</h2>
           <dl className="space-y-2 text-sm">
             <InfoRow label={dict.dashboard.leadScoreLabel} value={String(lead.leadScore)} />
             <InfoRow label={dict.leadDetail.intentLabel} value={intentLabel} />
@@ -109,14 +113,16 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             />
           </dl>
           {lead.intentAnalysis && (
-            <p className="mt-3 border-t border-slate-800 pt-3 text-xs text-slate-400">{lead.intentAnalysis}</p>
+            <p className="mt-3 border-t border-slate-200 pt-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
+              {lead.intentAnalysis}
+            </p>
           )}
         </Card>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-200">{dict.leadDetail.notesTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.leadDetail.notesTitle}</h2>
           <LeadNotes
             leadId={lead.id}
             notes={lead.notes.map((note) => ({
@@ -131,7 +137,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-200">{dict.leadDetail.timelineTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.leadDetail.timelineTitle}</h2>
           <LeadTimeline entries={timelineEntries} dict={dict} locale={locale} />
         </Card>
       </div>
@@ -143,7 +149,7 @@ function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4">
       <dt className="text-slate-500">{label}</dt>
-      <dd className="text-right text-slate-200">{value}</dd>
+      <dd className="text-right text-slate-800 dark:text-slate-200">{value}</dd>
     </div>
   );
 }

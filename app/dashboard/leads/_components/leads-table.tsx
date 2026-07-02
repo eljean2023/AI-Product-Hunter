@@ -3,10 +3,11 @@ import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 import { Card } from "../../../../components/ui/card";
 import { Badge } from "../../../../components/ui/badge";
+import { HotLeadBadge } from "../../../../components/ui/hot-lead-badge";
 import { buildLeadsHref } from "../../../../lib/leads/url";
 import type { Lead } from "../../../../generated/prisma/client";
 import type { LanguageDictionary, Locale } from "../../../../utils/languages";
-import type { LeadSortField, SortDirection } from "../../../../lib/leads/queries";
+import { HOT_LEAD_SCORE_THRESHOLD, type LeadSortField, type SortDirection } from "../../../../lib/leads/queries";
 
 const STATUS_VARIANT: Record<string, "neutral" | "success" | "info"> = {
   PENDIENTE: "neutral",
@@ -42,7 +43,7 @@ export function LeadsTable({
   if (leads.length === 0) {
     return (
       <Card className="flex flex-col items-center justify-center gap-2 py-16 text-center">
-        <p className="text-sm font-medium text-slate-300">{dict.leads.emptyTitle}</p>
+        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{dict.leads.emptyTitle}</p>
         <p className="max-w-sm text-sm text-slate-500">{dict.leads.emptyDescription}</p>
       </Card>
     );
@@ -54,7 +55,7 @@ export function LeadsTable({
   }
 
   function sortIcon(field: LeadSortField): ReactNode {
-    if (sortField !== field) return <ArrowUpDown className="h-3.5 w-3.5 text-slate-600" />;
+    if (sortField !== field) return <ArrowUpDown className="h-3.5 w-3.5 text-slate-400 dark:text-slate-600" />;
     return sortDirection === "asc" ? (
       <ArrowUp className="h-3.5 w-3.5 text-emerald-400" />
     ) : (
@@ -65,7 +66,7 @@ export function LeadsTable({
   return (
     <Card className="overflow-x-auto p-0">
       <table className="w-full min-w-[720px] text-left text-sm">
-        <thead className="border-b border-slate-800 text-xs uppercase tracking-wide text-slate-500">
+        <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800">
           <tr>
             <SortableHeader label={dict.leads.columns.name} href={sortHref("name")} icon={sortIcon("name")} />
             <th className="px-4 py-3 font-medium">{dict.leads.columns.company}</th>
@@ -76,22 +77,30 @@ export function LeadsTable({
             <SortableHeader label={dict.leads.columns.date} href={sortHref("createdAt")} icon={sortIcon("createdAt")} />
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-800">
+        <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
           {leads.map((lead) => (
-            <tr key={lead.id} className="transition-colors hover:bg-slate-900/60">
+            <tr key={lead.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-900/60">
               <td className="px-4 py-3">
-                <Link href={`/dashboard/leads/${lead.id}`} className="font-medium text-slate-100 hover:text-emerald-300">
+                <Link
+                  href={`/dashboard/leads/${lead.id}`}
+                  className="font-medium text-slate-900 hover:text-emerald-600 dark:text-slate-100 dark:hover:text-emerald-300"
+                >
                   {lead.name}
                 </Link>
               </td>
-              <td className="px-4 py-3 text-slate-400">{lead.companyName ?? "—"}</td>
-              <td className="px-4 py-3 text-slate-400">{lead.email}</td>
-              <td className="px-4 py-3 text-slate-400">{lead.nicho}</td>
-              <td className="px-4 py-3 font-medium text-slate-200">{lead.leadScore}</td>
+              <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{lead.companyName ?? "—"}</td>
+              <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{lead.email}</td>
+              <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{lead.nicho}</td>
+              <td className="px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-slate-800 dark:text-slate-200">{lead.leadScore}</span>
+                  {lead.leadScore >= HOT_LEAD_SCORE_THRESHOLD && <HotLeadBadge label={dict.common.hotLeadLabel} />}
+                </div>
+              </td>
               <td className="px-4 py-3">
                 <Badge variant={STATUS_VARIANT[lead.status] ?? "neutral"}>{statusLabel[lead.status] ?? lead.status}</Badge>
               </td>
-              <td className="px-4 py-3 text-slate-400">{formatDate(lead.createdAt, locale)}</td>
+              <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{formatDate(lead.createdAt, locale)}</td>
             </tr>
           ))}
         </tbody>
@@ -103,7 +112,7 @@ export function LeadsTable({
 function SortableHeader({ label, href, icon }: { label: string; href: string; icon: ReactNode }) {
   return (
     <th className="px-4 py-3 font-medium">
-      <Link href={href} className="flex items-center gap-1.5 hover:text-slate-300">
+      <Link href={href} className="flex items-center gap-1.5 hover:text-slate-700 dark:hover:text-slate-300">
         {label}
         {icon}
       </Link>

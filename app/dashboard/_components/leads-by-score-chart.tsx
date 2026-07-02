@@ -20,22 +20,33 @@ export function LeadsByScoreChart({
 
   return (
     <Card>
-      <h3 className="mb-4 text-sm font-semibold text-slate-200">{title}</h3>
+      <h3 className="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
       {hasData ? (
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={data} margin={{ left: -20, right: 8, top: 4, bottom: 0 }}>
-            <CartesianGrid vertical={false} stroke="#1e293b" />
+            <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
             <XAxis
               dataKey="range"
-              tick={{ fill: "#64748b", fontSize: 11 }}
+              tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
               tickLine={false}
-              axisLine={{ stroke: "#1e293b" }}
+              axisLine={{ stroke: "var(--chart-grid)" }}
             />
-            <YAxis allowDecimals={false} tick={{ fill: "#64748b", fontSize: 11 }} tickLine={false} axisLine={false} width={28} />
+            <YAxis
+              allowDecimals={false}
+              tick={{ fill: "var(--chart-tick)", fontSize: 11 }}
+              tickLine={false}
+              axisLine={false}
+              width={28}
+            />
             <Tooltip
               cursor={{ fill: "rgba(148, 163, 184, 0.08)" }}
-              contentStyle={{ background: "#0f172a", border: "1px solid #1e293b", borderRadius: 8, fontSize: 12 }}
-              labelStyle={{ color: "#cbd5e1" }}
+              contentStyle={{
+                background: "var(--chart-tooltip-bg)",
+                border: "1px solid var(--chart-tooltip-border)",
+                borderRadius: 8,
+                fontSize: 12,
+              }}
+              labelStyle={{ color: "var(--chart-tooltip-label)" }}
               itemStyle={{ color: EMERALD }}
             />
             <Bar dataKey="count" fill={EMERALD} radius={[4, 4, 0, 0]} maxBarSize={40} />

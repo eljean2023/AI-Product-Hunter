@@ -52,8 +52,8 @@ export default async function LeadsPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-50">{dict.leads.title}</h1>
-        <p className="mt-1 text-sm text-slate-400">{dict.leads.subtitle}</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.leads.title}</h1>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.leads.subtitle}</p>
       </div>
 
       <LeadsFilters dict={dict} industries={industries} />

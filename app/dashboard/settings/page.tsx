@@ -1,0 +1,39 @@
+import { requireAdmin } from "../../../lib/auth/session";
+import { getLocale } from "../../../lib/locale/cookie";
+import { getDictionary } from "../../../utils/languages";
+import { prisma } from "../../../lib/prisma";
+import { NotificationChannel } from "../../../generated/prisma/client";
+import { NotificationSettingsForm } from "./_components/notification-settings-form";
+
+export default async function SettingsPage() {
+  const session = await requireAdmin();
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
+  const companyId = session.user.companyId;
+
+  const [admin, configs] = await Promise.all([
+    prisma.user.findFirst({ where: { companyId, role: "ADMIN" }, orderBy: { createdAt: "asc" } }),
+    prisma.notificationChannelConfig.findMany({ where: { companyId } }),
+  ]);
+
+  const slackConfig = configs.find((config) => config.channel === NotificationChannel.SLACK);
+  const webhookConfig = configs.find((config) => config.channel === NotificationChannel.WEBHOOK);
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.settingsPage.title}</h1>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.settingsPage.subtitle}</p>
+      </div>
+
+      <NotificationSettingsForm
+        dict={dict}
+        adminEmail={admin?.email ?? session.user.email}
+        slackEnabled={slackConfig?.isEnabled ?? false}
+        slackUrl={(slackConfig?.config as { url?: string } | null)?.url ?? ""}
+        webhookEnabled={webhookConfig?.isEnabled ?? false}
+        webhookUrl={(webhookConfig?.config as { url?: string } | null)?.url ?? ""}
+      />
+    </div>
+  );
+}

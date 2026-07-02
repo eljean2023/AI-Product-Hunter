@@ -26,8 +26,10 @@ export function Pagination({
         <Link
           href={buildLeadsHref(searchParams, { page: String(Math.max(1, page - 1)) })}
           aria-disabled={!hasPrevious}
-          className={`flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-1.5 text-sm text-slate-300 transition-colors duration-200 ${
-            hasPrevious ? "hover:border-slate-600 hover:bg-slate-900" : "pointer-events-none opacity-40"
+          className={`flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 ${
+            hasPrevious
+              ? "hover:border-slate-300 hover:bg-slate-50 dark:hover:border-slate-600 dark:hover:bg-slate-900"
+              : "pointer-events-none opacity-40"
           }`}
         >
           <ChevronLeft className="h-4 w-4" />
@@ -36,8 +38,10 @@ export function Pagination({
         <Link
           href={buildLeadsHref(searchParams, { page: String(page + 1) })}
           aria-disabled={!hasNext}
-          className={`flex items-center gap-1 rounded-lg border border-slate-800 bg-slate-900/60 px-3 py-1.5 text-sm text-slate-300 transition-colors duration-200 ${
-            hasNext ? "hover:border-slate-600 hover:bg-slate-900" : "pointer-events-none opacity-40"
+          className={`flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 ${
+            hasNext
+              ? "hover:border-slate-300 hover:bg-slate-50 dark:hover:border-slate-600 dark:hover:bg-slate-900"
+              : "pointer-events-none opacity-40"
           }`}
         >
           {dict.leads.pagination.next}

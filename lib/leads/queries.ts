@@ -1,7 +1,8 @@
 import { prisma } from "../prisma";
 import { LeadStatus, type Lead, type ActivityLog } from "../../generated/prisma/client";
+import { HOT_LEAD_SCORE_THRESHOLD } from "./scoring";
 
-export const HOT_LEAD_SCORE_THRESHOLD = 80;
+export { HOT_LEAD_SCORE_THRESHOLD };
 const RECENT_DAYS_WINDOW = 14;
 const SCORE_BUCKETS = [
   { label: "0-39", min: 0, max: 39 },

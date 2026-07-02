@@ -8,6 +8,9 @@ import {
   deriveLeadStatus,
   getNextAvailableHour,
 } from "../../../../../lib/leads/scoring";
+import { getOrCreateDemoCompany } from "../../../../../lib/leads/demo-company";
+import { HOT_LEAD_SCORE_THRESHOLD } from "../../../../../lib/leads/queries";
+import { notifyHotLead } from "../../../../../lib/notifications/send";
 
 export async function POST(request: NextRequest) {
   let rawBody: unknown;
@@ -34,9 +37,12 @@ export async function POST(request: NextRequest) {
   }. Composite score: ${score}/100.`;
 
   try {
+    const demoCompany = await getOrCreateDemoCompany();
+
     const lead = await prisma.$transaction(async (tx) => {
       const createdLead = await tx.lead.create({
         data: {
+          companyId: demoCompany.id,
           name: data.name,
           email: data.email,
           phone: data.phone,
@@ -64,6 +70,7 @@ export async function POST(request: NextRequest) {
 
       await tx.activityLog.create({
         data: {
+          companyId: demoCompany.id,
           leadId: createdLead.id,
           type: ActivityType.LEAD_CREATED,
           message: `Lead "${createdLead.name}" submitted the public intake form.`,
@@ -72,6 +79,21 @@ export async function POST(request: NextRequest) {
 
       return createdLead;
     });
+
+    if (score >= HOT_LEAD_SCORE_THRESHOLD) {
+      try {
+        await notifyHotLead({
+          id: lead.id,
+          name: lead.name,
+          email: lead.email,
+          nicho: lead.nicho,
+          leadScore: lead.leadScore,
+          companyId: lead.companyId,
+        });
+      } catch (err) {
+        console.error("[sales-assistant] Hot lead notification failed:", err);
+      }
+    }
 
     return NextResponse.json({ lead }, { status: 201 });
   } catch (err) {

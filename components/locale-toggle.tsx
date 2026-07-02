@@ -15,7 +15,7 @@ export function LocaleToggle({
   return (
     <div
       className={cn(
-        "flex overflow-hidden rounded-full border border-slate-800 bg-slate-900/60 shadow-lg shadow-black/20 backdrop-blur-md",
+        "flex overflow-hidden rounded-full border border-slate-200 bg-white shadow-lg shadow-black/5 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/60 dark:shadow-black/20",
         className,
       )}
     >
@@ -24,7 +24,9 @@ export function LocaleToggle({
         onClick={() => onChange("en")}
         className={cn(
           "px-4 py-2 text-sm font-medium transition-colors duration-200",
-          locale === "en" ? "bg-emerald-500/20 text-emerald-300" : "text-slate-400 hover:text-slate-200",
+          locale === "en"
+            ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+            : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200",
         )}
       >
         🇺🇸 EN
@@ -34,7 +36,9 @@ export function LocaleToggle({
         onClick={() => onChange("es")}
         className={cn(
           "px-4 py-2 text-sm font-medium transition-colors duration-200",
-          locale === "es" ? "bg-emerald-500/20 text-emerald-300" : "text-slate-400 hover:text-slate-200",
+          locale === "es"
+            ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+            : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200",
         )}
       >
         🇲🇽 ES

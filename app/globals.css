@@ -1,5 +1,23 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --chart-grid: #e2e8f0;
+  --chart-tick: #64748b;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #e2e8f0;
+  --chart-tooltip-label: #334155;
+}
+
+.dark {
+  --chart-grid: #1e293b;
+  --chart-tick: #64748b;
+  --chart-tooltip-bg: #0f172a;
+  --chart-tooltip-border: #1e293b;
+  --chart-tooltip-label: #cbd5e1;
+}
+
 @keyframes fade-in-up {
   from {
     opacity: 0;

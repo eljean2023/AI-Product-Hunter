@@ -1,4 +1,7 @@
 import { LeadStatus } from "../../generated/prisma/client";
+import { HOT_LEAD_SCORE_THRESHOLD } from "./constants";
+
+export { HOT_LEAD_SCORE_THRESHOLD };
 
 // Base weight per high-value niche, mirrors the intake form's niche selector values.
 const NICHE_BASE_SCORE: Record<string, number> = {

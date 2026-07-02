@@ -38,6 +38,27 @@ export interface LanguageDictionary {
     signOut: string;
     signIn: string;
   };
+  common: {
+    hotLeadLabel: string;
+    themeLight: string;
+    themeDark: string;
+  };
+  settingsPage: {
+    title: string;
+    subtitle: string;
+    emailChannelTitle: string;
+    emailChannelDescription: string;
+    slackChannelTitle: string;
+    slackChannelDescription: string;
+    webhookChannelTitle: string;
+    webhookChannelDescription: string;
+    enabledLabel: string;
+    webhookUrlLabel: string;
+    webhookUrlPlaceholder: string;
+    saveButton: string;
+    saveButtonLoading: string;
+    savedMessage: string;
+  };
   marketing: {
     header: {
       getStarted: string;
@@ -248,6 +269,27 @@ export const languages: Record<Locale, LanguageDictionary> = {
       settings: "Settings",
       signOut: "Sign Out",
       signIn: "Sign In",
+    },
+    common: {
+      hotLeadLabel: "Hot Lead",
+      themeLight: "Light",
+      themeDark: "Dark",
+    },
+    settingsPage: {
+      title: "Notification Settings",
+      subtitle: "Choose how your team is alerted when a lead scores 80 or higher.",
+      emailChannelTitle: "Email",
+      emailChannelDescription: "Hot lead alerts are always sent to your workspace admin's email.",
+      slackChannelTitle: "Slack",
+      slackChannelDescription: "Post hot lead alerts to a Slack channel via an incoming webhook.",
+      webhookChannelTitle: "Webhook",
+      webhookChannelDescription: "Send a JSON payload to your own endpoint when a lead goes hot.",
+      enabledLabel: "Enabled",
+      webhookUrlLabel: "Webhook URL",
+      webhookUrlPlaceholder: "https://hooks.example.com/...",
+      saveButton: "Save Settings",
+      saveButtonLoading: "Saving...",
+      savedMessage: "Settings saved.",
     },
     marketing: {
       header: {
@@ -505,6 +547,28 @@ export const languages: Record<Locale, LanguageDictionary> = {
       settings: "Configuración",
       signOut: "Cerrar Sesión",
       signIn: "Iniciar Sesión",
+    },
+    common: {
+      hotLeadLabel: "Cliente Potencial Caliente",
+      themeLight: "Claro",
+      themeDark: "Oscuro",
+    },
+    settingsPage: {
+      title: "Configuración de Notificaciones",
+      subtitle: "Elige cómo se alerta a tu equipo cuando un cliente potencial obtiene 80 puntos o más.",
+      emailChannelTitle: "Correo Electrónico",
+      emailChannelDescription:
+        "Las alertas de clientes potenciales calientes siempre se envían al correo del administrador del equipo.",
+      slackChannelTitle: "Slack",
+      slackChannelDescription: "Publica alertas en un canal de Slack mediante un webhook entrante.",
+      webhookChannelTitle: "Webhook",
+      webhookChannelDescription: "Envía un payload JSON a tu propio endpoint cuando un cliente potencial se caliente.",
+      enabledLabel: "Habilitado",
+      webhookUrlLabel: "URL del Webhook",
+      webhookUrlPlaceholder: "https://hooks.ejemplo.com/...",
+      saveButton: "Guardar Configuración",
+      saveButtonLoading: "Guardando...",
+      savedMessage: "Configuración guardada.",
     },
     marketing: {
       header: {
