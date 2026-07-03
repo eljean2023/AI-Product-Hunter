@@ -2,7 +2,15 @@ import { prisma } from "../prisma";
 import { ActivityType, NotificationChannel, NotificationStatus, type Prisma } from "../../generated/prisma/client";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
-const RESEND_FROM = process.env.RESEND_FROM_EMAIL ?? "AI Sales Assistant <alerts@aisalesassistant.dev>";
+
+// FROM_EMAIL is the intended production env var. Until it's configured (Resend domain
+// verification pending, etc.), fall back to the administrator's own inbox so outbound
+// mail still has a valid, deliverable From address instead of a placeholder domain.
+const RESEND_FROM = process.env.FROM_EMAIL ?? "eliacejeanultidev@gmail.com";
+
+// Platform-operator inbox for cross-tenant alerts (hot leads / demo bookings on the
+// public marketing site, where there's no real per-tenant admin to notify).
+export const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "eliacejeanultidev@gmail.com";
 
 interface DeliveryResult {
   ok: boolean;
@@ -16,7 +24,9 @@ interface DeliveryResult {
 export async function sendEmailNotification(to: string, subject: string, html: string): Promise<DeliveryResult> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
-    console.log(`[notifications] (simulated email — set RESEND_API_KEY to send for real) to=${to} subject="${subject}"`);
+    console.log(
+      `[notifications] (simulated email — set RESEND_API_KEY to send for real) to=${to} subject="${subject}"\n${html}`,
+    );
     return { ok: true };
   }
 
@@ -131,6 +141,66 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
       message: `Hot lead alert sent for "${lead.name}" (score ${lead.leadScore}).`,
     },
   });
+}
+
+export interface DemoBookingInput {
+  id: string;
+  name: string;
+  email: string;
+  nicho: string;
+  companyName: string | null;
+  scheduledDate: Date;
+  companyId: string | null;
+}
+
+// Fires when a public intake submission scores high enough to auto-schedule an
+// appointment (status CITA_AGENDADA). Distinct from notifyHotLead: a booked demo is
+// notable even at a score below the hot-lead threshold, and the operator needs to know
+// a specific time slot was promised to a prospect.
+export async function notifyDemoBooked(lead: DemoBookingInput): Promise<void> {
+  const formattedDate = lead.scheduledDate.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+  const subject = `Demo booked: ${lead.name}`;
+  const summary = `${lead.name} (${lead.email})${lead.companyName ? ` from ${lead.companyName}` : ""} booked a demo for ${formattedDate}.`;
+  const html = `<p>${summary}</p>`;
+
+  const result = await sendEmailNotification(ADMIN_EMAIL, subject, html);
+
+  if (!lead.companyId) return;
+
+  await prisma.notification.create({
+    data: {
+      companyId: lead.companyId,
+      leadId: lead.id,
+      channel: NotificationChannel.EMAIL,
+      status: result.ok ? NotificationStatus.SENT : NotificationStatus.FAILED,
+      payload: { to: ADMIN_EMAIL, subject } as Prisma.InputJsonValue,
+      error: result.error ?? null,
+      sentAt: result.ok ? new Date() : null,
+    },
+  });
+
+  await prisma.activityLog.create({
+    data: {
+      companyId: lead.companyId,
+      leadId: lead.id,
+      type: ActivityType.NOTIFICATION_SENT,
+      message: `Demo booking alert sent for "${lead.name}" (${formattedDate}).`,
+    },
+  });
+}
+
+// Password reset is account-security-critical and not tied to a lead/notification-channel
+// config, so it bypasses the per-tenant Notification bookkeeping used above and just
+// delivers directly. Caller is responsible for not leaking delivery failures to the
+// requester (to avoid user-enumeration via error responses).
+export async function sendPasswordResetEmail(to: string, resetUrl: string): Promise<DeliveryResult> {
+  const subject = "Reset your password";
+  const html = `
+    <p>We received a request to reset your AI Sales Assistant password.</p>
+    <p><a href="${resetUrl}">Click here to choose a new password</a>. This link expires in 1 hour.</p>
+    <p>If you didn't request this, you can safely ignore this email.</p>
+  `;
+  return sendEmailNotification(to, subject, html);
 }
 
 async function deliverAndRecord(

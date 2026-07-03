@@ -81,6 +81,8 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
   const [result, setResult] = useState<LeadApiResult | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [isDemo, setIsDemo] = useState(false);
+  // Honeypot: real visitors never see or fill this field. Any value here means a bot.
+  const [website, setWebsite] = useState("");
 
   const statusLabel: Record<LeadApiResult["status"], string> = {
     PENDIENTE: dict.status.pending,
@@ -109,7 +111,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
       const response = await fetch("/api/v1/sales/assistant", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, website }),
       });
 
       const json = await response.json();
@@ -178,6 +180,21 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
         {/* Left column: intake form */}
         <section className="rounded-2xl border border-slate-200 bg-white p-6 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/40">
           <form onSubmit={handleSubmit} className="space-y-5">
+            {/* Honeypot — hidden from sighted and screen-reader users; bots that
+                auto-fill every input tend to fill this one too. */}
+            <div className="absolute left-[-9999px] top-auto h-0 w-0 overflow-hidden" aria-hidden="true">
+              <label htmlFor="website">Leave this field blank</label>
+              <input
+                id="website"
+                name="website"
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+              />
+            </div>
+
             <div>
               <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
                 {dict.form.nameLabel}

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../../lib/prisma";
-import { ActivityType } from "../../../../../generated/prisma/client";
+import { ActivityType, Prisma } from "../../../../../generated/prisma/client";
 import { leadIntakeSchema } from "../../../../../lib/leads/lead.schemas";
 import {
   calculateLeadScore,
@@ -10,9 +10,19 @@ import {
 } from "../../../../../lib/leads/scoring";
 import { getOrCreateDemoCompany } from "../../../../../lib/leads/demo-company";
 import { HOT_LEAD_SCORE_THRESHOLD } from "../../../../../lib/leads/queries";
-import { notifyHotLead } from "../../../../../lib/notifications/send";
+import { notifyHotLead, notifyDemoBooked } from "../../../../../lib/notifications/send";
+import { checkRateLimit, getClientIp } from "../../../../../lib/leads/rate-limit";
 
 export async function POST(request: NextRequest) {
+  const ip = getClientIp(request);
+  const rateLimit = checkRateLimit(ip);
+  if (!rateLimit.allowed) {
+    return NextResponse.json(
+      { error: "Too many submissions. Please try again shortly." },
+      { status: 429, headers: { "Retry-After": String(rateLimit.retryAfterSeconds ?? 60) } },
+    );
+  }
+
   let rawBody: unknown;
   try {
     rawBody = await request.json();
@@ -26,6 +36,27 @@ export async function POST(request: NextRequest) {
   }
 
   const data = parsed.data;
+
+  // Honeypot tripped: a bot filled a field real users never see. Report success (with a
+  // plausible-shaped, never-persisted lead) so the bot gets no signal to adjust its
+  // behavior, without ever touching the database.
+  if (data.website) {
+    console.warn(`[sales-assistant] Honeypot triggered from ip=${ip}; discarding submission.`);
+    return NextResponse.json(
+      {
+        lead: {
+          leadScore: 0,
+          status: "PENDIENTE",
+          scheduledDate: null,
+          intentAnalysis: "",
+          clientIntent: null,
+          recommendedAction: null,
+          confidenceScore: null,
+        },
+      },
+      { status: 201 },
+    );
+  }
 
   const { score, matchedKeywords } = calculateLeadScore(data.nicho, data.message);
   const status = deriveLeadStatus(score);
@@ -77,6 +108,17 @@ export async function POST(request: NextRequest) {
         },
       });
 
+      if (createdLead.status === "CITA_AGENDADA") {
+        await tx.activityLog.create({
+          data: {
+            companyId: demoCompany.id,
+            leadId: createdLead.id,
+            type: ActivityType.APPOINTMENT_SCHEDULED,
+            message: `Demo appointment auto-scheduled for "${createdLead.name}".`,
+          },
+        });
+      }
+
       return createdLead;
     });
 
@@ -95,9 +137,50 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    if (lead.status === "CITA_AGENDADA" && lead.scheduledDate) {
+      try {
+        await notifyDemoBooked({
+          id: lead.id,
+          name: lead.name,
+          email: lead.email,
+          nicho: lead.nicho,
+          companyName: lead.companyName,
+          scheduledDate: lead.scheduledDate,
+          companyId: lead.companyId,
+        });
+      } catch (err) {
+        console.error("[sales-assistant] Demo booking notification failed:", err);
+      }
+    }
+
     return NextResponse.json({ lead }, { status: 201 });
   } catch (err) {
-    console.error("[sales-assistant] Failed to persist lead:", err);
+    logLeadPersistenceFailure(err);
     return NextResponse.json({ error: "Failed to synchronize lead with the database." }, { status: 500 });
   }
+}
+
+// The client only ever sees the generic message above — surfacing DB internals to a
+// public, unauthenticated endpoint would leak infrastructure details. This function is
+// where the *real* diagnosis belongs, structured so it's actually greppable in production
+// log aggregation instead of buried inside a stringified Error object.
+function logLeadPersistenceFailure(err: unknown): void {
+  if (err instanceof Prisma.PrismaClientInitializationError) {
+    console.error("[sales-assistant] Database connection failed (check DATABASE_URL / DB availability):", {
+      message: err.message,
+      errorCode: err.errorCode,
+    });
+    return;
+  }
+
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    console.error("[sales-assistant] Prisma request error while persisting lead:", {
+      code: err.code,
+      message: err.message,
+      meta: err.meta,
+    });
+    return;
+  }
+
+  console.error("[sales-assistant] Failed to persist lead:", err);
 }

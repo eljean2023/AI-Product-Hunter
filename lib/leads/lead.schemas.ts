@@ -20,6 +20,9 @@ export const leadIntakeSchema = z.object({
     .optional()
     .transform((value) => (value ? value : undefined)),
   message: z.string().trim().min(1, "Field 'message' is required.").max(2000),
+  // Honeypot: real users never see or fill this field (hidden off-screen in the form).
+  // Any non-empty value here means a bot filled every input it could find.
+  website: z.string().trim().max(200).optional().default(""),
 });
 
 export type LeadIntakePayload = z.infer<typeof leadIntakeSchema>;

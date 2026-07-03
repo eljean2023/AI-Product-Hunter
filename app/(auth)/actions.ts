@@ -5,6 +5,7 @@ import { AuthError } from "next-auth";
 import { prisma } from "../../lib/prisma";
 import { signIn } from "../../lib/auth/auth";
 import { hashPassword, generateResetToken, hashResetToken } from "../../lib/auth/password";
+import { sendPasswordResetEmail } from "../../lib/notifications/send";
 import {
   registerSchema,
   loginSchema,
@@ -127,8 +128,10 @@ export async function requestPasswordResetAction(
     });
 
     const resetUrl = `${process.env.NEXTAUTH_URL ?? "http://localhost:3000"}/reset-password?token=${token}`;
-    // TODO(Phase 2): send this link via Resend instead of logging it to the server console.
-    console.log("[dev] Password reset link:", resetUrl);
+    const result = await sendPasswordResetEmail(user.email, resetUrl);
+    if (!result.ok) {
+      console.error("[auth] Failed to send password reset email:", result.error);
+    }
   }
 
   // Always report success, whether or not the email exists, to avoid user enumeration.
