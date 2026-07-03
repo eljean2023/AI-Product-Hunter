@@ -24,12 +24,12 @@ export function PricingSection({ dict }: { dict: LanguageDictionary }) {
               className={cn(
                 "relative flex flex-col rounded-2xl border p-8 backdrop-blur-md",
                 plan.featured
-                  ? "border-blue-600/50 bg-blue-600/5 shadow-lg shadow-blue-600/10"
+                  ? "border-emerald-500/50 bg-emerald-500/5 shadow-lg shadow-emerald-500/10 dark:border-emerald-500/20 dark:bg-slate-950/80 dark:shadow-2xl dark:backdrop-blur-2xl"
                   : "border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900/40",
               )}
             >
               {plan.featured && (
-                <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-blue-600 px-3 py-1 text-xs font-medium text-white shadow-sm shadow-blue-600/30">
+                <span className="absolute -top-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-emerald-500 px-3 py-1 text-xs font-medium text-white shadow-sm shadow-emerald-500/30">
                   <Star className="h-3 w-3 fill-current" />
                   {dict.marketing.pricing.mostPopularLabel}
                 </span>
@@ -44,7 +44,7 @@ export function PricingSection({ dict }: { dict: LanguageDictionary }) {
               <ul className="mt-6 flex-1 space-y-2.5">
                 {dict.marketing.pricing.features.map((feature) => (
                   <li key={feature} className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-                    <Check className="h-4 w-4 shrink-0 text-blue-500" />
+                    <Check className="h-4 w-4 shrink-0 text-emerald-500" />
                     {feature}
                   </li>
                 ))}
@@ -58,7 +58,7 @@ export function PricingSection({ dict }: { dict: LanguageDictionary }) {
                   className={cn(
                     "mt-8 flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition-colors duration-200",
                     plan.featured
-                      ? "bg-blue-600 text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700"
+                      ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/20 hover:bg-emerald-600"
                       : "border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-900",
                   )}
                 >
@@ -70,7 +70,7 @@ export function PricingSection({ dict }: { dict: LanguageDictionary }) {
                   className={cn(
                     "mt-8 flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition-colors duration-200",
                     plan.featured
-                      ? "bg-blue-600 text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700"
+                      ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/20 hover:bg-emerald-600"
                       : "border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-900",
                   )}
                 >

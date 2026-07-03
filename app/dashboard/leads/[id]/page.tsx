@@ -12,6 +12,8 @@ import { HotLeadBadge } from "../../../../components/ui/hot-lead-badge";
 import { CopyButton } from "../../../../components/ui/copy-button";
 import { LeadNotes } from "./_components/lead-notes";
 import { LeadTimeline, type TimelineEntry } from "./_components/lead-timeline";
+import { LeadStatusControl } from "./_components/lead-status-control";
+import { DeleteLeadButton } from "./_components/delete-lead-button";
 
 const STATUS_VARIANT: Record<string, "neutral" | "success" | "info"> = {
   PENDIENTE: "neutral",
@@ -66,12 +68,13 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
       lead.recommendedAction)
     : "—";
   const risk = riskLevelForScore(lead.leadScore);
+  const isAdmin = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN";
 
   return (
     <div className="space-y-6">
       <Link
         href="/dashboard/leads"
-        className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-blue-600 dark:text-slate-400 dark:hover:text-blue-300"
+        className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-emerald-500 dark:text-slate-400 dark:hover:text-emerald-300"
       >
         <ArrowLeft className="h-4 w-4" />
         {dict.leadDetail.backToLeads}
@@ -94,7 +97,12 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         </div>
         <div className="flex items-center gap-2">
           {lead.leadScore >= HOT_LEAD_SCORE_THRESHOLD && <HotLeadBadge label={dict.common.hotLeadLabel} />}
-          <Badge variant={STATUS_VARIANT[lead.status] ?? "neutral"}>{statusLabel[lead.status] ?? lead.status}</Badge>
+          {isAdmin ? (
+            <LeadStatusControl leadId={lead.id} currentStatus={lead.status} dict={dict} />
+          ) : (
+            <Badge variant={STATUS_VARIANT[lead.status] ?? "neutral"}>{statusLabel[lead.status] ?? lead.status}</Badge>
+          )}
+          {isAdmin && <DeleteLeadButton leadId={lead.id} dict={dict} />}
         </div>
       </div>
 
@@ -142,7 +150,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             </div>
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
               <div
-                className="h-full rounded-full bg-blue-600 transition-[width] duration-700 ease-out"
+                className="h-full rounded-full bg-emerald-500 transition-[width] duration-700 ease-out"
                 style={{ width: `${lead.confidenceScore != null ? Math.round(lead.confidenceScore * 100) : 0}%` }}
               />
             </div>

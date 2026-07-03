@@ -35,6 +35,8 @@ export async function updateNotificationSettingsAction(
   const whatsappEnabled = formData.get("whatsappEnabled") === "on";
   const whatsappApiToken = String(formData.get("whatsappApiToken") ?? "").trim();
   const whatsappPhoneNumber = String(formData.get("whatsappPhoneNumber") ?? "").trim();
+  const smsEnabled = formData.get("smsEnabled") === "on";
+  const smsPhoneNumber = String(formData.get("smsPhoneNumber") ?? "").trim();
 
   if (slackEnabled && !isValidUrl(slackUrl)) {
     return { status: "error", errorMessage: "Enter a valid Slack webhook URL." };
@@ -47,6 +49,9 @@ export async function updateNotificationSettingsAction(
   }
   if (whatsappEnabled && !isValidPhoneNumber(whatsappPhoneNumber)) {
     return { status: "error", errorMessage: "Enter a valid manager phone number (e.g. +15552349821)." };
+  }
+  if (smsEnabled && !isValidPhoneNumber(smsPhoneNumber)) {
+    return { status: "error", errorMessage: "Enter a valid recipient phone number (e.g. +15552349821)." };
   }
 
   const companyId = session.user.companyId;
@@ -71,6 +76,11 @@ export async function updateNotificationSettingsAction(
         isEnabled: whatsappEnabled,
         config: { apiToken: whatsappApiToken, phoneNumber: whatsappPhoneNumber },
       },
+    }),
+    prisma.notificationChannelConfig.upsert({
+      where: { companyId_channel: { companyId, channel: NotificationChannel.SMS } },
+      update: { isEnabled: smsEnabled, config: { phoneNumber: smsPhoneNumber } },
+      create: { companyId, channel: NotificationChannel.SMS, isEnabled: smsEnabled, config: { phoneNumber: smsPhoneNumber } },
     }),
   ]);
 

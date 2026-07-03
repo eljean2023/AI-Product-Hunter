@@ -11,7 +11,15 @@ export async function requireSession() {
 
 export async function requireAdmin() {
   const session = await requireSession();
-  if (session.user.role !== "ADMIN") {
+  if (session.user.role !== "ADMIN" && session.user.role !== "SUPER_ADMIN") {
+    redirect("/dashboard");
+  }
+  return session;
+}
+
+export async function requireSuperAdmin() {
+  const session = await requireSession();
+  if (session.user.role !== "SUPER_ADMIN") {
     redirect("/dashboard");
   }
   return session;

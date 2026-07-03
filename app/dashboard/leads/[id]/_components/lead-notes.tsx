@@ -45,7 +45,7 @@ export function LeadNotes({
           required
           rows={3}
           placeholder={dict.leadDetail.notesPlaceholder}
-          className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+          className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
         />
         {state.status === "error" && (
           <div className="flex items-center gap-2 text-xs text-red-600 dark:text-red-400">
@@ -56,7 +56,7 @@ export function LeadNotes({
         <button
           type="submit"
           disabled={isPending}
-          className="flex items-center gap-2 rounded-lg border border-blue-600/30 bg-blue-600/10 px-4 py-2 text-sm font-medium text-blue-700 transition-colors duration-200 hover:bg-blue-600/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-300"
+          className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2 text-sm font-medium text-emerald-700 transition-colors duration-200 hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-emerald-300"
         >
           {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageSquarePlus className="h-4 w-4" />}
           {dict.leadDetail.addNoteButton}

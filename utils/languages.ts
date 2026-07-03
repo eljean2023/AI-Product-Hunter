@@ -1,6 +1,6 @@
 import type { ClientIntentCode, RecommendedActionCode } from "../lib/leads/scoring";
 
-export type Locale = "en" | "es";
+export type Locale = "en" | "es" | "fr";
 
 interface PricingPlan {
   name: string;
@@ -49,6 +49,7 @@ export interface LanguageDictionary {
     overview: string;
     leads: string;
     analytics: string;
+    superAdmin: string;
     settings: string;
     signOut: string;
     signIn: string;
@@ -73,6 +74,10 @@ export interface LanguageDictionary {
     whatsappTokenPlaceholder: string;
     whatsappPhoneLabel: string;
     whatsappPhonePlaceholder: string;
+    smsChannelTitle: string;
+    smsChannelDescription: string;
+    smsPhoneLabel: string;
+    smsPhonePlaceholder: string;
     enabledLabel: string;
     webhookUrlLabel: string;
     webhookUrlPlaceholder: string;
@@ -116,6 +121,7 @@ export interface LanguageDictionary {
       primaryCtaBookDemo: string;
       secondaryCtaWatchDemo: string;
       trustMicrocopy: string;
+      demoComingSoon: string;
     };
     howItWorks: {
       title: string;
@@ -323,6 +329,9 @@ export interface LanguageDictionary {
     timelineEmpty: string;
     intentLabels: Record<ClientIntentCode, string>;
     actionLabels: Record<RecommendedActionCode, string>;
+    statusUpdateLabel: string;
+    deleteLeadButton: string;
+    deleteLeadConfirm: string;
   };
   dashboardHome: {
     title: string;
@@ -356,6 +365,44 @@ export interface LanguageDictionary {
     agentResponseSpeedAverageLabel: string;
     emptyStateTitle: string;
   };
+  superAdminPage: {
+    title: string;
+    subtitle: string;
+    statTotalCompanies: string;
+    statTotalUsers: string;
+    statTotalLeads: string;
+    statHotLeads: string;
+    statNotificationsSent: string;
+    companyTableTitle: string;
+    companyTableName: string;
+    companyTableUsers: string;
+    companyTableLeads: string;
+    companyTableCreated: string;
+    companyTableEmpty: string;
+    activityFeedTitle: string;
+    activityFeedEmpty: string;
+  };
+  teamSettings: {
+    title: string;
+    subtitle: string;
+    inviteEmailLabel: string;
+    inviteEmailPlaceholder: string;
+    inviteRoleLabel: string;
+    roleUser: string;
+    roleAdmin: string;
+    inviteButton: string;
+    inviteButtonLoading: string;
+    tableEmail: string;
+    tableRole: string;
+    tableStatus: string;
+    tableActions: string;
+    removeButton: string;
+    statusInvited: string;
+    statusActive: string;
+    statusRemoved: string;
+    emptyState: string;
+    errorInvalidEmail: string;
+  };
 }
 
 export const languages: Record<Locale, LanguageDictionary> = {
@@ -365,6 +412,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       overview: "Overview",
       leads: "Leads",
       analytics: "Analytics",
+      superAdmin: "Platform Admin",
       settings: "Settings",
       signOut: "Sign Out",
       signIn: "Sign In",
@@ -389,6 +437,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
       whatsappTokenPlaceholder: "EAAG...",
       whatsappPhoneLabel: "Target Manager Phone Number",
       whatsappPhonePlaceholder: "+15552349821",
+      smsChannelTitle: "SMS (Twilio)",
+      smsChannelDescription: "Send a text message straight to your sales team manager when a lead goes hot.",
+      smsPhoneLabel: "Target Manager Phone Number",
+      smsPhonePlaceholder: "+15552349821",
       enabledLabel: "Enabled",
       webhookUrlLabel: "Webhook URL",
       webhookUrlPlaceholder: "https://hooks.example.com/...",
@@ -433,6 +485,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         primaryCtaBookDemo: "Book a Demo",
         secondaryCtaWatchDemo: "Watch Demo",
         trustMicrocopy: "No credit card required · Cancel anytime",
+        demoComingSoon: "Demo video coming soon",
       },
       howItWorks: {
         title: "How It Works",
@@ -727,6 +780,9 @@ export const languages: Record<Locale, LanguageDictionary> = {
         SCHEDULE_FOLLOWUP: "Schedule a follow-up call",
         NURTURE_SEQUENCE: "Add to nurture sequence",
       },
+      statusUpdateLabel: "Update status",
+      deleteLeadButton: "Delete lead",
+      deleteLeadConfirm: "Delete this lead? This cannot be undone.",
     },
     dashboardHome: {
       title: "Overview",
@@ -760,6 +816,44 @@ export const languages: Record<Locale, LanguageDictionary> = {
       agentResponseSpeedAverageLabel: "Average",
       emptyStateTitle: "No data yet",
     },
+    superAdminPage: {
+      title: "Platform Admin",
+      subtitle: "Cross-tenant platform activity — lead, notification, and workspace volume across every company.",
+      statTotalCompanies: "Total Companies",
+      statTotalUsers: "Total Users",
+      statTotalLeads: "Total Leads",
+      statHotLeads: "Hot Leads",
+      statNotificationsSent: "Notifications Sent",
+      companyTableTitle: "Companies",
+      companyTableName: "Company",
+      companyTableUsers: "Users",
+      companyTableLeads: "Leads",
+      companyTableCreated: "Created",
+      companyTableEmpty: "No companies yet.",
+      activityFeedTitle: "Global Activity",
+      activityFeedEmpty: "No activity recorded yet.",
+    },
+    teamSettings: {
+      title: "Team Members",
+      subtitle: "Invite teammates and manage their access to this workspace.",
+      inviteEmailLabel: "Email address",
+      inviteEmailPlaceholder: "teammate@company.com",
+      inviteRoleLabel: "Role",
+      roleUser: "User",
+      roleAdmin: "Admin",
+      inviteButton: "Send Invite",
+      inviteButtonLoading: "Sending...",
+      tableEmail: "Email",
+      tableRole: "Role",
+      tableStatus: "Status",
+      tableActions: "Actions",
+      removeButton: "Remove",
+      statusInvited: "Invited",
+      statusActive: "Active",
+      statusRemoved: "Removed",
+      emptyState: "No team members yet.",
+      errorInvalidEmail: "Enter a valid email address.",
+    },
   },
   es: {
     nav: {
@@ -767,6 +861,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       overview: "Resumen",
       leads: "Clientes Potenciales",
       analytics: "Analítica",
+      superAdmin: "Administración de Plataforma",
       settings: "Configuración",
       signOut: "Cerrar Sesión",
       signIn: "Iniciar Sesión",
@@ -793,6 +888,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
       whatsappTokenPlaceholder: "EAAG...",
       whatsappPhoneLabel: "Número de Teléfono del Gerente Destinatario",
       whatsappPhonePlaceholder: "+15552349821",
+      smsChannelTitle: "SMS (Twilio)",
+      smsChannelDescription: "Envía un mensaje de texto directamente al gerente de tu equipo de ventas cuando un cliente potencial se caliente.",
+      smsPhoneLabel: "Número de Teléfono del Gerente Destinatario",
+      smsPhonePlaceholder: "+15552349821",
       enabledLabel: "Habilitado",
       webhookUrlLabel: "URL del Webhook",
       webhookUrlPlaceholder: "https://hooks.ejemplo.com/...",
@@ -837,6 +936,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         primaryCtaBookDemo: "Agendar Demo",
         secondaryCtaWatchDemo: "Ver Demo",
         trustMicrocopy: "No se requiere tarjeta de crédito · Cancela cuando quieras",
+        demoComingSoon: "Video de demostración próximamente",
       },
       howItWorks: {
         title: "Cómo Funciona",
@@ -1131,6 +1231,9 @@ export const languages: Record<Locale, LanguageDictionary> = {
         SCHEDULE_FOLLOWUP: "Agendar una llamada de seguimiento",
         NURTURE_SEQUENCE: "Agregar a secuencia de nutrición",
       },
+      statusUpdateLabel: "Actualizar estado",
+      deleteLeadButton: "Eliminar cliente potencial",
+      deleteLeadConfirm: "¿Eliminar este cliente potencial? Esta acción no se puede deshacer.",
     },
     dashboardHome: {
       title: "Resumen",
@@ -1163,6 +1266,493 @@ export const languages: Record<Locale, LanguageDictionary> = {
       agentResponseSpeedTitle: "Métricas de Velocidad de Respuesta del Agente",
       agentResponseSpeedAverageLabel: "Promedio",
       emptyStateTitle: "Aún no hay datos",
+    },
+    superAdminPage: {
+      title: "Administración de Plataforma",
+      subtitle: "Actividad de la plataforma entre inquilinos: volumen de clientes potenciales, notificaciones y espacios de trabajo en todas las empresas.",
+      statTotalCompanies: "Empresas Totales",
+      statTotalUsers: "Usuarios Totales",
+      statTotalLeads: "Clientes Potenciales Totales",
+      statHotLeads: "Clientes Potenciales Calientes",
+      statNotificationsSent: "Notificaciones Enviadas",
+      companyTableTitle: "Empresas",
+      companyTableName: "Empresa",
+      companyTableUsers: "Usuarios",
+      companyTableLeads: "Clientes Potenciales",
+      companyTableCreated: "Creada",
+      companyTableEmpty: "Aún no hay empresas.",
+      activityFeedTitle: "Actividad Global",
+      activityFeedEmpty: "Aún no hay actividad registrada.",
+    },
+    teamSettings: {
+      title: "Miembros del Equipo",
+      subtitle: "Invita a tus compañeros y administra su acceso a este espacio de trabajo.",
+      inviteEmailLabel: "Correo electrónico",
+      inviteEmailPlaceholder: "compañero@empresa.com",
+      inviteRoleLabel: "Rol",
+      roleUser: "Usuario",
+      roleAdmin: "Administrador",
+      inviteButton: "Enviar Invitación",
+      inviteButtonLoading: "Enviando...",
+      tableEmail: "Correo Electrónico",
+      tableRole: "Rol",
+      tableStatus: "Estado",
+      tableActions: "Acciones",
+      removeButton: "Eliminar",
+      statusInvited: "Invitado",
+      statusActive: "Activo",
+      statusRemoved: "Eliminado",
+      emptyState: "Aún no hay miembros del equipo.",
+      errorInvalidEmail: "Introduce una dirección de correo electrónico válida.",
+    },
+  },
+  fr: {
+    nav: {
+      appName: "Assistant de Ventes IA",
+      overview: "Aperçu",
+      leads: "Prospects",
+      analytics: "Analytique",
+      superAdmin: "Administration de la Plateforme",
+      settings: "Paramètres",
+      signOut: "Se Déconnecter",
+      signIn: "Se Connecter",
+    },
+    common: {
+      hotLeadLabel: "Prospect Chaud",
+      themeLight: "Clair",
+      themeDark: "Sombre",
+    },
+    settingsPage: {
+      title: "Paramètres de Notification",
+      subtitle: "Choisissez comment votre équipe est alertée lorsqu'un prospect atteint un score de 80 ou plus.",
+      emailChannelTitle: "Courriel",
+      emailChannelDescription: "Les alertes de prospects chauds sont toujours envoyées au courriel de l'administrateur de l'espace de travail.",
+      slackChannelTitle: "Slack",
+      slackChannelDescription: "Publiez les alertes de prospects chauds dans un canal Slack via un webhook entrant.",
+      webhookChannelTitle: "Webhook",
+      webhookChannelDescription: "Envoyez une charge JSON à votre propre point de terminaison lorsqu'un prospect devient chaud.",
+      whatsappChannelTitle: "Configuration de l'Intégration WhatsApp",
+      whatsappChannelDescription: "Envoyez une alerte WhatsApp directement au gestionnaire de votre équipe de ventes lorsqu'un prospect devient chaud.",
+      whatsappTokenLabel: "Jeton API WhatsApp Business",
+      whatsappTokenPlaceholder: "EAAG...",
+      whatsappPhoneLabel: "Numéro de Téléphone du Gestionnaire Cible",
+      whatsappPhonePlaceholder: "+15145550123",
+      smsChannelTitle: "SMS (Twilio)",
+      smsChannelDescription: "Envoyez un message texte directement au gestionnaire de votre équipe de ventes lorsqu'un prospect devient chaud.",
+      smsPhoneLabel: "Numéro de Téléphone du Gestionnaire Cible",
+      smsPhonePlaceholder: "+15145550123",
+      enabledLabel: "Activé",
+      webhookUrlLabel: "URL du Webhook",
+      webhookUrlPlaceholder: "https://hooks.exemple.com/...",
+      saveButton: "Enregistrer les Paramètres",
+      saveButtonLoading: "Enregistrement...",
+      savedMessage: "Paramètres enregistrés.",
+    },
+    apiKeysSettings: {
+      title: "Clés API d'Ingestion de Prospects en Direct",
+      subtitle:
+        "Générez une clé pour soumettre de vrais prospects à cet espace de travail via l'API d'ingestion. Le premier prospect réel soumis avec une clé efface automatiquement les 5 prospects d'exemple créés pour l'intégration.",
+      nameLabel: "Nom de la clé",
+      namePlaceholder: "p. ex. Site Web de Production",
+      generateButton: "Générer une Nouvelle Clé",
+      generateButtonLoading: "Génération...",
+      newKeyRevealTitle: "Copiez votre nouvelle clé API maintenant",
+      newKeyRevealDescription: "Cette clé n'est affichée qu'une seule fois. Conservez-la en lieu sûr — vous ne pourrez plus la revoir.",
+      copyButton: "Copier",
+      copiedMessage: "Copié!",
+      tableName: "Nom",
+      tableKey: "Clé",
+      tableCreated: "Créée",
+      tableLastUsed: "Dernière Utilisation",
+      tableStatus: "Statut",
+      tableActions: "Actions",
+      revokeButton: "Révoquer",
+      statusActive: "Active",
+      statusRevoked: "Révoquée",
+      neverUsed: "Jamais",
+      emptyState: "Aucune clé API pour le moment.",
+    },
+    marketing: {
+      header: {
+        getStarted: "Commencer",
+        bookDemo: "Réserver une Démo",
+        login: "Se Connecter",
+      },
+      hero: {
+        headline: "Ne Perdez Plus Jamais un Prospect",
+        subheadline: "Répondez, qualifiez et priorisez vos prospects en moins de 60 secondes grâce à l'IA.",
+        primaryCtaGetStarted: "Commencer",
+        primaryCtaBookDemo: "Réserver une Démo",
+        secondaryCtaWatchDemo: "Regarder la Démo",
+        trustMicrocopy: "Aucune carte de crédit requise · Annulez à tout moment",
+        demoComingSoon: "Vidéo de démonstration à venir",
+      },
+      howItWorks: {
+        title: "Comment Ça Fonctionne",
+        subtitle: "De la soumission du formulaire à la notification d'un représentant en quelques secondes.",
+        steps: [
+          { title: "Le client soumet un formulaire", description: "Un prospect remplit votre formulaire de saisie bilingue en quelques secondes." },
+          { title: "L'IA enrichit les informations de l'entreprise", description: "Nous enrichissons automatiquement le prospect avec le contexte de l'entreprise et du secteur." },
+          { title: "L'IA évalue le prospect", description: "Un score composite et une analyse de l'intention d'achat sont générés instantanément." },
+          { title: "Votre équipe est notifiée instantanément", description: "Les prospects chauds déclenchent des alertes en temps réel pour que votre équipe réponde en premier." },
+        ],
+      },
+      roi: {
+        title: "Le Retour sur Investissement Est Évident",
+        highlight: "Si la perte d'un seul client coûte 5 000 $ à votre entreprise, AI Sales Assistant se rentabilise de lui-même.",
+        benefits: [
+          { title: "Temps de réponse plus rapide", description: "Engagez les prospects en quelques secondes, pas en heures, lorsque l'intention est la plus forte." },
+          { title: "Taux de conversion plus élevés", description: "Les prospects priorisés et préqualifiés convertissent plus souvent." },
+          { title: "Meilleure priorisation des prospects", description: "Votre équipe consacre du temps aux prospects les plus susceptibles de conclure." },
+          { title: "Moins de travail manuel", description: "L'évaluation et l'acheminement automatisés éliminent entièrement le tri manuel." },
+        ],
+      },
+      testimonials: {
+        title: "La Confiance d'Équipes en Croissance",
+        subtitle: "Découvrez ce que disent les chefs de vente.",
+        items: [
+          {
+            quote: "Nous avons cessé de perdre des prospects à cause de temps de réponse lents. Notre taux de conclusion a bondi dès le premier mois.",
+            name: "Sarah Mitchell",
+            title: "VP des Ventes",
+            company: "Northgate Realty",
+          },
+          {
+            quote: "L'évaluation des prospects à elle seule a payé l'abonnement. Nos représentants ne poursuivent maintenant que les prospects qui en valent la peine.",
+            name: "David Chen",
+            title: "Directeur de la Croissance",
+            company: "Chen & Associates Law",
+          },
+          {
+            quote: "La configuration a pris un après-midi. Les notifications instantanées ont changé la rapidité du suivi de notre équipe.",
+            name: "Maria Alvarez",
+            title: "Gestionnaire des Opérations",
+            company: "Alvarez Auto Group",
+          },
+        ],
+      },
+      pricing: {
+        title: "Tarification Simple et Transparente",
+        subtitle: "Commencez gratuitement, évoluez à mesure que votre portefeuille grandit.",
+        mostPopularLabel: "Le Plus Populaire",
+        plans: [
+          { name: "Starter", price: "99 $", priceSuffix: "/mois", description: "Pour les petites équipes qui débutent avec l'automatisation des prospects.", cta: "Commencer", featured: false },
+          { name: "Professional", price: "299 $", priceSuffix: "/mois", description: "Pour les équipes en croissance qui ont besoin d'analyses approfondies et d'un soutien prioritaire.", cta: "Commencer", featured: true },
+          { name: "Enterprise", price: "Personnalisé", priceSuffix: "", description: "Pour les organisations ayant des besoins avancés en matière de sécurité et d'intégration.", cta: "Réserver une Démo", featured: false },
+        ],
+        features: [
+          "Évaluation illimitée des prospects",
+          "Enrichissement par IA",
+          "Notifications en temps réel",
+          "Tableau de bord des opérations",
+          "Soutien prioritaire",
+        ],
+      },
+      features: {
+        title: "Tout Ce Qu'il Faut pour Convertir Plus de Prospects",
+        subtitle: "Conçu pour les secteurs à forte valeur qui ne peuvent pas se permettre un suivi lent.",
+        items: [
+          { title: "Évaluation Instantanée des Prospects", description: "L'IA évalue l'intention d'achat dès l'arrivée d'un prospect, pas des heures plus tard." },
+          { title: "Planification Intelligente", description: "Les prospects qualifiés sont automatiquement réservés au prochain créneau disponible." },
+          { title: "Saisie Bilingue", description: "Capturez des prospects en anglais et en espagnol sans configuration supplémentaire." },
+          { title: "Alertes en Temps Réel", description: "Votre équipe est notifiée à la seconde où un prospect devient chaud, sur le canal qu'elle utilise." },
+          { title: "Analytique du Portefeuille", description: "Suivez les tendances de conversion, la qualité des prospects et la performance des représentants en un seul endroit." },
+          { title: "Collaboration d'Équipe", description: "Notes, chronologies et journaux d'activité gardent toute votre équipe alignée." },
+        ],
+      },
+      integrations: {
+        title: "Fonctionne avec Vos Outils Actuels",
+        subtitle: "Connectez AI Sales Assistant aux outils que votre équipe utilise déjà.",
+        comingSoonLabel: "Bientôt Disponible",
+        items: [
+          { name: "Slack", description: "Recevez les alertes de prospects chauds directement dans le canal de votre équipe." },
+          { name: "HubSpot", description: "Synchronisez automatiquement les prospects qualifiés et l'activité avec votre CRM." },
+          { name: "Salesforce", description: "Envoyez les prospects évalués vers votre portefeuille Salesforce existant." },
+          { name: "Microsoft Teams", description: "Acheminez les notifications vers Teams pour les équipes qui travaillent dans Microsoft 365." },
+          { name: "Gmail", description: "Déclenchez des courriels de suivi dès qu'un prospect est qualifié." },
+        ],
+      },
+      faq: {
+        title: "Questions Fréquemment Posées",
+        subtitle: "Tout ce que vous devez savoir avant de commencer.",
+        items: [
+          {
+            question: "À quelle vitesse AI Sales Assistant répond-il aux nouveaux prospects?",
+            answer: "Les prospects sont évalués et acheminés en moins de 60 secondes, afin que votre équipe puisse répondre lorsque l'intention est la plus forte.",
+          },
+          {
+            question: "Dois-je installer quelque chose?",
+            answer: "Non. Ajoutez notre formulaire de saisie à votre site ou connectez notre API — aucun effort d'ingénierie requis.",
+          },
+          {
+            question: "Mes données sont-elles sécurisées?",
+            answer: "Oui. Toutes les données sont chiffrées en transit et au repos, et nous ne partageons ni ne vendons jamais vos prospects.",
+          },
+          {
+            question: "Puis-je l'utiliser en français et en anglais?",
+            answer: "Oui — toute l'expérience de saisie et le tableau de bord prennent en charge plusieurs langues dès le départ.",
+          },
+          {
+            question: "Qu'advient-il des prospects qui ne sont pas prêts à acheter?",
+            answer: "Ils sont automatiquement ajoutés à une séquence de maturation afin que votre équipe puisse assurer un suivi au bon moment.",
+          },
+          {
+            question: "Puis-je annuler à tout moment?",
+            answer: "Oui, chaque forfait est mensuel, sans contrat à long terme requis.",
+          },
+        ],
+      },
+      finalCta: {
+        headline: "Cessez de perdre des prospects à cause d'un suivi lent.",
+        subheadline: "Joignez-vous aux équipes de ventes qui répondent en secondes, pas en heures.",
+        button: "Réserver une Démo",
+      },
+      trustBadges: {
+        security: "Sécurité de Niveau Bancaire",
+        gdpr: "Conforme au RGPD",
+        fastResponse: "Réponse en < 60s",
+        aiPowered: "Propulsé par l'IA",
+      },
+    },
+    form: {
+      title: "Assistant de Ventes IA",
+      subtitle: "Parlez-nous de votre entreprise et nous vous répondrons rapidement.",
+      tryDemoButton: "Essayer la Démo",
+      tryDemoButtonLoading: "Chargement de la Démo...",
+      nameLabel: "Nom Complet",
+      namePlaceholder: "Jean Tremblay",
+      emailLabel: "Adresse Courriel",
+      emailPlaceholder: "jean@entreprise.com",
+      phoneLabel: "Numéro de Téléphone",
+      phonePlaceholder: "+1 (514) 555-0123",
+      nicheLabel: "Secteur / Créneau",
+      nichePlaceholder: "Sélectionnez votre secteur",
+      nicheOptions: {
+        clinic: "Clinique",
+        realEstate: "Immobilier",
+        insurance: "Assurance",
+        lawFirm: "Cabinet d'Avocats",
+        autoDealership: "Concessionnaire Automobile",
+      },
+      companyNameLabel: "Nom de l'Entreprise (facultatif)",
+      companyNamePlaceholder: "Acme Inc.",
+      messageLabel: "Message",
+      messagePlaceholder: "Dites-nous ce que vous recherchez...",
+      submitButton: "Envoyer",
+      submitButtonLoading: "Envoi en cours...",
+    },
+    status: {
+      pending: "En Attente",
+      qualified: "Qualifié",
+      appointmentScheduled: "Rendez-vous Fixé",
+      logAnalyzing: "Analyse de l'intention du prospect...",
+      logScored: "Prospect évalué avec succès",
+      logSchedulingAttempt: "Demande du prochain créneau disponible...",
+      logAppointmentConfirmed: "Rendez-vous confirmé",
+      logSyncSuccess: "Enregistrement synchronisé avec la base de données",
+      logSyncError: "Échec de la synchronisation avec la base de données",
+      logValidationError: "Veuillez vérifier les champs soumis",
+      logWhatsAppSent: "NotificationAgent : Alerte WhatsApp à haute priorité envoyée au gestionnaire de l'équipe de ventes... Terminé.",
+      logPushSent:
+        "NotificationAgent : Réseau de notifications push universel déclenché. Alerte à haute priorité envoyée aux appareils iOS et Android... Terminé.",
+    },
+    dashboard: {
+      title: "Tableau de Bord des Opérations",
+      subtitle: "Intelligence des prospects et aperçu de la planification en temps réel",
+      telemetryTitle: "Télémétrie de l'Agent",
+      idleMessage: "En attente de la saisie du formulaire. Soumettez un prospect pour démarrer l'analyse.",
+      totalLeads: "Prospects Totaux",
+      qualifiedLeads: "Prospects Qualifiés",
+      appointmentsScheduled: "Rendez-vous Fixés",
+      averageLeadScore: "Score Moyen des Prospects",
+      recentActivity: "Activité Récente",
+      noActivity: "Aucune activité pour le moment",
+      calendarWidgetTitle: "Calendrier",
+      nextAvailableSlot: "Prochain Créneau Disponible",
+      intentAnalysisTitle: "Analyse de l'Intention",
+      leadScoreLabel: "Score du Prospect",
+      appointmentConfirmedTitle: "Rendez-vous Confirmé",
+      riskLevelLabel: "Urgence de Suivi",
+      confidenceLabel: "Confiance de l'IA",
+      riskHigh: "Élevée — agir maintenant",
+      riskMedium: "Moyenne",
+      riskLow: "Faible",
+    },
+    auth: {
+      login: {
+        title: "Content de Vous Revoir",
+        subtitle: "Connectez-vous à votre tableau de bord des opérations.",
+        emailLabel: "Adresse Courriel",
+        passwordLabel: "Mot de Passe",
+        submitButton: "Se Connecter",
+        submitButtonLoading: "Connexion...",
+        forgotPasswordLink: "Mot de passe oublié?",
+        registerPrompt: "Vous n'avez pas de compte?",
+        registerLink: "S'inscrire",
+        invalidCredentials: "Courriel ou mot de passe invalide.",
+      },
+      register: {
+        title: "Créez Votre Compte",
+        subtitle: "Commencez à capturer et à qualifier des prospects en quelques minutes.",
+        nameLabel: "Nom Complet",
+        emailLabel: "Adresse Courriel",
+        companyNameLabel: "Nom de l'Entreprise",
+        passwordLabel: "Mot de Passe",
+        confirmPasswordLabel: "Confirmer le Mot de Passe",
+        submitButton: "Créer un Compte",
+        submitButtonLoading: "Création du compte...",
+        loginPrompt: "Vous avez déjà un compte?",
+        loginLink: "Se Connecter",
+        emailTakenError: "Un compte avec ce courriel existe déjà.",
+        passwordMismatchError: "Les mots de passe ne correspondent pas.",
+        genericError: "Une erreur s'est produite. Veuillez réessayer.",
+      },
+      forgotPassword: {
+        title: "Réinitialisez Votre Mot de Passe",
+        subtitle: "Entrez votre courriel et nous vous enverrons un lien de réinitialisation.",
+        emailLabel: "Adresse Courriel",
+        submitButton: "Envoyer le Lien",
+        submitButtonLoading: "Envoi en cours...",
+        successMessage: "Si un compte existe pour ce courriel, un lien de réinitialisation a été envoyé.",
+        backToLoginLink: "Retour à la Connexion",
+      },
+      resetPassword: {
+        title: "Définir un Nouveau Mot de Passe",
+        subtitle: "Choisissez un nouveau mot de passe pour votre compte.",
+        passwordLabel: "Nouveau Mot de Passe",
+        confirmPasswordLabel: "Confirmer le Nouveau Mot de Passe",
+        submitButton: "Réinitialiser le Mot de Passe",
+        submitButtonLoading: "Réinitialisation...",
+        successMessage: "Votre mot de passe a été réinitialisé. Vous pouvez maintenant vous connecter.",
+        invalidTokenError: "Ce lien de réinitialisation est invalide ou a expiré.",
+        backToLoginLink: "Retour à la Connexion",
+      },
+    },
+    leads: {
+      title: "Prospects",
+      subtitle: "Recherchez, filtrez et gérez chaque prospect de votre portefeuille.",
+      searchPlaceholder: "Rechercher par nom, courriel ou entreprise...",
+      columns: {
+        name: "Nom",
+        company: "Entreprise",
+        email: "Courriel",
+        industry: "Secteur",
+        score: "Score",
+        status: "Statut",
+        date: "Date",
+      },
+      filters: {
+        statusLabel: "Statut",
+        allStatuses: "Tous les Statuts",
+        industryLabel: "Secteur",
+        allIndustries: "Tous les Secteurs",
+      },
+      emptyTitle: "Aucun prospect pour le moment",
+      emptyDescription: "Les prospects soumis via votre formulaire de saisie apparaîtront ici.",
+      pagination: {
+        previous: "Précédent",
+        next: "Suivant",
+        pageOf: "Page {current} sur {total}",
+      },
+    },
+    leadDetail: {
+      backToLeads: "Retour aux Prospects",
+      leadInfoTitle: "Informations sur le Prospect",
+      companyInfoTitle: "Informations sur l'Entreprise",
+      aiAnalysisTitle: "Analyse par IA",
+      intentLabel: "Intention du Client",
+      recommendedActionLabel: "Action Recommandée",
+      confidenceLabel: "Confiance",
+      notesTitle: "Notes",
+      notesEmpty: "Aucune note pour le moment.",
+      notesPlaceholder: "Ajouter une note sur ce prospect...",
+      addNoteButton: "Ajouter une Note",
+      timelineTitle: "Chronologie",
+      timelineEmpty: "Aucune activité enregistrée pour le moment.",
+      intentLabels: {
+        READY_TO_BUY: "Prêt à Acheter",
+        PRICE_EVALUATION: "Évaluation du Prix",
+        EARLY_RESEARCH: "Recherche Préliminaire",
+        GENERAL_INQUIRY: "Demande Générale",
+      },
+      actionLabels: {
+        CONFIRM_APPOINTMENT: "Confirmer le rendez-vous fixé",
+        SCHEDULE_FOLLOWUP: "Planifier un appel de suivi",
+        NURTURE_SEQUENCE: "Ajouter à la séquence de maturation",
+      },
+      statusUpdateLabel: "Mettre à jour le statut",
+      deleteLeadButton: "Supprimer le prospect",
+      deleteLeadConfirm: "Supprimer ce prospect? Cette action est irréversible.",
+    },
+    dashboardHome: {
+      title: "Aperçu",
+      subtitle: "Votre portefeuille en un coup d'œil.",
+      totalLeads: "Prospects Totaux",
+      hotLeads: "Prospects Chauds",
+      averageLeadScore: "Score Moyen des Prospects",
+      newLeadsToday: "Nouveaux Prospects Aujourd'hui",
+      leadsByDayChartTitle: "Prospects par Jour",
+      leadsByScoreChartTitle: "Prospects par Score",
+      leadsByIndustryChartTitle: "Prospects par Secteur",
+      conversionTrendChartTitle: "Tendances de Conversion",
+      recentActivityTitle: "Activité Récente",
+      noActivity: "Aucune activité pour le moment",
+      emptyStateTitle: "Aucun prospect pour le moment",
+      emptyStateDescription: "Une fois que des prospects commenceront à arriver pour votre entreprise, ils apparaîtront ici.",
+    },
+    analyticsPage: {
+      title: "Analytique",
+      subtitle: "Prévision du portefeuille, performance par secteur et vitesse de réponse de l'agent.",
+      statActivePushDevices: "Appareils Push Actifs",
+      statIosDevices: "Appareils iOS",
+      statAndroidDevices: "Appareils Android",
+      statAvgResponseTime: "Temps de Réponse Moyen (sec)",
+      leadVolumeForecastTitle: "Prévision du Volume de Prospects",
+      leadVolumeNewLeadsLabel: "Nouveaux Prospects",
+      leadVolumeCumulativeLabel: "Prospects Cumulés",
+      industryDominanceMatrixTitle: "Matrice de Dominance par Secteur",
+      industryDominancePipelineValueLabel: "Valeur du Portefeuille",
+      agentResponseSpeedTitle: "Métriques de Vitesse de Réponse de l'Agent",
+      agentResponseSpeedAverageLabel: "Moyenne",
+      emptyStateTitle: "Aucune donnée pour le moment",
+    },
+    superAdminPage: {
+      title: "Administration de la Plateforme",
+      subtitle: "Activité de la plateforme entre locataires — volume de prospects, de notifications et d'espaces de travail dans toutes les entreprises.",
+      statTotalCompanies: "Entreprises Totales",
+      statTotalUsers: "Utilisateurs Totaux",
+      statTotalLeads: "Prospects Totaux",
+      statHotLeads: "Prospects Chauds",
+      statNotificationsSent: "Notifications Envoyées",
+      companyTableTitle: "Entreprises",
+      companyTableName: "Entreprise",
+      companyTableUsers: "Utilisateurs",
+      companyTableLeads: "Prospects",
+      companyTableCreated: "Créée",
+      companyTableEmpty: "Aucune entreprise pour le moment.",
+      activityFeedTitle: "Activité Globale",
+      activityFeedEmpty: "Aucune activité enregistrée pour le moment.",
+    },
+    teamSettings: {
+      title: "Membres de l'Équipe",
+      subtitle: "Invitez des coéquipiers et gérez leur accès à cet espace de travail.",
+      inviteEmailLabel: "Adresse courriel",
+      inviteEmailPlaceholder: "coequipier@entreprise.com",
+      inviteRoleLabel: "Rôle",
+      roleUser: "Utilisateur",
+      roleAdmin: "Administrateur",
+      inviteButton: "Envoyer l'Invitation",
+      inviteButtonLoading: "Envoi en cours...",
+      tableEmail: "Courriel",
+      tableRole: "Rôle",
+      tableStatus: "Statut",
+      tableActions: "Actions",
+      removeButton: "Retirer",
+      statusInvited: "Invité",
+      statusActive: "Actif",
+      statusRemoved: "Retiré",
+      emptyState: "Aucun membre d'équipe pour le moment.",
+      errorInvalidEmail: "Entrez une adresse courriel valide.",
     },
   },
 };

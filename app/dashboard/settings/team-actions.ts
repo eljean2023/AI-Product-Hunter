@@ -1,0 +1,79 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { requireAdmin } from "../../../lib/auth/session";
+import { prisma } from "../../../lib/prisma";
+import { sendTeamInviteEmail } from "../../../lib/notifications/send";
+import { ActivityType, UserRole } from "../../../generated/prisma/client";
+import type { TeamMemberSettingsState } from "./team-member-settings-state";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const INVITABLE_ROLES = new Set<string>([UserRole.USER, UserRole.ADMIN]);
+
+export async function inviteTeamMemberAction(
+  _prevState: TeamMemberSettingsState,
+  formData: FormData,
+): Promise<TeamMemberSettingsState> {
+  const session = await requireAdmin();
+  const companyId = session.user.companyId;
+
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const role = String(formData.get("role") ?? "USER");
+
+  if (!EMAIL_REGEX.test(email)) {
+    return { status: "error", errorMessage: "Enter a valid email address." };
+  }
+  // Never allow granting SUPER_ADMIN through this form — it's a platform-operator role,
+  // provisioned manually, not something a tenant admin can hand out.
+  if (!INVITABLE_ROLES.has(role)) {
+    return { status: "error", errorMessage: "Invalid role." };
+  }
+
+  const company = await prisma.company.findUnique({ where: { id: companyId }, select: { name: true } });
+
+  await prisma.teamMember.upsert({
+    where: { companyId_email: { companyId, email } },
+    create: { companyId, email, role: role as UserRole, status: "INVITED" },
+    update: { role: role as UserRole, status: "INVITED", invitedAt: new Date() },
+  });
+
+  await sendTeamInviteEmail(email, company?.name ?? "your team", session.user.name ?? "An admin");
+
+  await prisma.activityLog.create({
+    data: {
+      companyId,
+      userId: session.user.id,
+      type: ActivityType.TEAM_MEMBER_INVITED,
+      message: `${session.user.name} invited ${email} to join the team.`,
+    },
+  });
+
+  revalidatePath("/dashboard/settings");
+  return { status: "success" };
+}
+
+export async function removeTeamMemberAction(formData: FormData): Promise<void> {
+  const session = await requireAdmin();
+  const companyId = session.user.companyId;
+  const memberId = String(formData.get("memberId") ?? "");
+  if (!memberId) return;
+
+  const member = await prisma.teamMember.findFirst({ where: { id: memberId, companyId } });
+  if (!member) return;
+
+  await prisma.teamMember.updateMany({
+    where: { id: memberId, companyId },
+    data: { status: "REMOVED" },
+  });
+
+  await prisma.activityLog.create({
+    data: {
+      companyId,
+      userId: session.user.id,
+      type: ActivityType.TEAM_MEMBER_REMOVED,
+      message: `${session.user.name} removed ${member.email} from the team.`,
+    },
+  });
+
+  revalidatePath("/dashboard/settings");
+}

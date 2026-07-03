@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { CheckCircle2, Hash, Loader2, Mail, MessageCircle, TriangleAlert, Webhook } from "lucide-react";
+import { CheckCircle2, Hash, Loader2, Mail, MessageCircle, MessageSquareText, TriangleAlert, Webhook } from "lucide-react";
 import { Card } from "../../../../components/ui/card";
 import { updateNotificationSettingsAction } from "../actions";
 import { INITIAL_NOTIFICATION_SETTINGS_STATE } from "../notification-settings-state";
@@ -17,6 +17,8 @@ export function NotificationSettingsForm({
   whatsappEnabled,
   whatsappApiToken,
   whatsappPhoneNumber,
+  smsEnabled,
+  smsPhoneNumber,
 }: {
   dict: LanguageDictionary;
   adminEmail: string;
@@ -27,6 +29,8 @@ export function NotificationSettingsForm({
   whatsappEnabled: boolean;
   whatsappApiToken: string;
   whatsappPhoneNumber: string;
+  smsEnabled: boolean;
+  smsPhoneNumber: string;
 }) {
   const [state, formAction, isPending] = useActionState(
     updateNotificationSettingsAction,
@@ -61,7 +65,7 @@ export function NotificationSettingsForm({
                 type="checkbox"
                 name="slackEnabled"
                 defaultChecked={slackEnabled}
-                className="h-4 w-4 rounded border-slate-300 bg-white accent-blue-600 dark:border-slate-700 dark:bg-slate-950"
+                className="h-4 w-4 rounded border-slate-300 bg-white accent-emerald-600 dark:border-slate-700 dark:bg-slate-950"
               />
               {dict.settingsPage.enabledLabel}
             </label>
@@ -71,7 +75,7 @@ export function NotificationSettingsForm({
             name="slackUrl"
             defaultValue={slackUrl}
             placeholder={dict.settingsPage.webhookUrlPlaceholder}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
           />
         </div>
       </Card>
@@ -91,7 +95,7 @@ export function NotificationSettingsForm({
                 type="checkbox"
                 name="webhookEnabled"
                 defaultChecked={webhookEnabled}
-                className="h-4 w-4 rounded border-slate-300 bg-white accent-blue-600 dark:border-slate-700 dark:bg-slate-950"
+                className="h-4 w-4 rounded border-slate-300 bg-white accent-emerald-600 dark:border-slate-700 dark:bg-slate-950"
               />
               {dict.settingsPage.enabledLabel}
             </label>
@@ -101,7 +105,7 @@ export function NotificationSettingsForm({
             name="webhookUrl"
             defaultValue={webhookUrl}
             placeholder={dict.settingsPage.webhookUrlPlaceholder}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
           />
         </div>
       </Card>
@@ -156,6 +160,42 @@ export function NotificationSettingsForm({
         </div>
       </Card>
 
+      <Card className="flex items-start gap-4 border-emerald-500/30 ring-1 ring-emerald-500/10 dark:border-emerald-500/20">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10">
+          <MessageSquareText className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+        </div>
+        <div className="flex-1 space-y-3">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{dict.settingsPage.smsChannelTitle}</h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.settingsPage.smsChannelDescription}</p>
+            </div>
+            <label className="flex shrink-0 items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+              <input
+                type="checkbox"
+                name="smsEnabled"
+                defaultChecked={smsEnabled}
+                className="h-4 w-4 rounded border-slate-300 bg-white accent-emerald-600 dark:border-slate-700 dark:bg-slate-950"
+              />
+              {dict.settingsPage.enabledLabel}
+            </label>
+          </div>
+          <div>
+            <label htmlFor="smsPhoneNumber" className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
+              {dict.settingsPage.smsPhoneLabel}
+            </label>
+            <input
+              id="smsPhoneNumber"
+              type="tel"
+              name="smsPhoneNumber"
+              defaultValue={smsPhoneNumber}
+              placeholder={dict.settingsPage.smsPhonePlaceholder}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+            />
+          </div>
+        </div>
+      </Card>
+
       {state.status === "error" && (
         <div className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
           <TriangleAlert className="h-4 w-4 shrink-0" />
@@ -172,7 +212,7 @@ export function NotificationSettingsForm({
       <button
         type="submit"
         disabled={isPending}
-        className="flex items-center gap-2 rounded-lg border border-blue-600/30 bg-blue-600/10 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors duration-200 hover:bg-blue-600/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-300"
+        className="flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-700 transition-colors duration-200 hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-emerald-300"
       >
         {isPending && <Loader2 className="h-4 w-4 animate-spin" />}
         {isPending ? dict.settingsPage.saveButtonLoading : dict.settingsPage.saveButton}

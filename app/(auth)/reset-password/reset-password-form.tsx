@@ -50,7 +50,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
               type="password"
               required
               minLength={8}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
             />
           </div>
 
@@ -64,7 +64,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
               type="password"
               required
               minLength={8}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
             />
           </div>
 
@@ -78,7 +78,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
           <button
             type="submit"
             disabled={isPending || !token}
-            className="flex w-full items-center justify-center gap-2 rounded-lg border border-blue-600/30 bg-blue-600/10 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors duration-200 hover:bg-blue-600/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-300"
+            className="flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-700 transition-colors duration-200 hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-emerald-300"
           >
             {isPending ? (
               <>
@@ -96,7 +96,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
       )}
 
       <p className="text-center text-sm">
-        <Link href="/login" className="text-blue-600 hover:text-blue-600 dark:text-blue-300 dark:hover:text-blue-200">
+        <Link href="/login" className="text-emerald-600 hover:text-emerald-600 dark:text-emerald-300 dark:hover:text-emerald-200">
           {dict.auth.resetPassword.backToLoginLink}
         </Link>
       </p>

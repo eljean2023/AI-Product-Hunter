@@ -16,7 +16,7 @@ export function TrustBadges({ dict }: { dict: LanguageDictionary }) {
           key={badge.label}
           className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500 dark:text-slate-400"
         >
-          <badge.icon className="h-3.5 w-3.5 text-blue-500" />
+          <badge.icon className="h-3.5 w-3.5 text-emerald-500" />
           {badge.label}
         </span>
       ))}

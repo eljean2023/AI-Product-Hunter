@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, Bot, LayoutDashboard, Menu, Moon, Search, Settings, Sun, Users, X } from "lucide-react";
+import { BarChart3, Bot, LayoutDashboard, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, X } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { DashboardLocaleToggle } from "./dashboard-locale-toggle";
@@ -30,12 +30,14 @@ export function DashboardShell({ locale, theme, dict, userName, companyName, use
   const router = useRouter();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [commandMenuOpen, setCommandMenuOpen] = useState(false);
-  const isAdmin = userRole === "ADMIN";
+  const isAdmin = userRole === "ADMIN" || userRole === "SUPER_ADMIN";
+  const isSuperAdmin = userRole === "SUPER_ADMIN";
 
   const navItems = [
     { href: "/dashboard", label: dict.nav.overview, icon: LayoutDashboard },
     { href: "/dashboard/leads", label: dict.nav.leads, icon: Users },
     ...(isAdmin ? [{ href: "/dashboard/analytics", label: dict.nav.analytics, icon: BarChart3 }] : []),
+    ...(isSuperAdmin ? [{ href: "/dashboard/super-admin", label: dict.nav.superAdmin, icon: ShieldCheck }] : []),
     { href: "/dashboard/settings", label: dict.nav.settings, icon: Settings },
   ];
 
@@ -80,7 +82,7 @@ export function DashboardShell({ locale, theme, dict, userName, companyName, use
               className={cn(
                 "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200",
                 isActive
-                  ? "bg-blue-600/10 text-blue-700 dark:text-blue-300"
+                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                   : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200",
               )}
             >
@@ -109,9 +111,9 @@ export function DashboardShell({ locale, theme, dict, userName, companyName, use
       <CommandMenu items={commandMenuItems} open={commandMenuOpen} onOpenChange={setCommandMenuOpen} />
 
       {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white p-6 lg:flex lg:flex-col dark:border-slate-800 dark:bg-slate-900/40">
+      <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white p-6 lg:flex lg:flex-col dark:border-emerald-500/10 dark:bg-slate-950/80 dark:shadow-2xl dark:backdrop-blur-2xl">
         <Link href="/" className="flex items-center gap-2">
-          <Bot className="h-6 w-6 text-blue-500" />
+          <Bot className="h-6 w-6 text-emerald-500" />
           <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.nav.appName}</span>
         </Link>
 
@@ -131,10 +133,10 @@ export function DashboardShell({ locale, theme, dict, userName, companyName, use
       {mobileNavOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setMobileNavOpen(false)} />
-          <aside className="animate-fade-in-up absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
+          <aside className="animate-fade-in-up absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white p-6 dark:border-emerald-500/10 dark:bg-slate-950/80 dark:shadow-2xl dark:backdrop-blur-2xl">
             <div className="flex items-center justify-between">
               <Link href="/" className="flex items-center gap-2" onClick={() => setMobileNavOpen(false)}>
-                <Bot className="h-6 w-6 text-blue-500" />
+                <Bot className="h-6 w-6 text-emerald-500" />
                 <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.nav.appName}</span>
               </Link>
               <button

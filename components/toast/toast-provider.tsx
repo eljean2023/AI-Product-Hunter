@@ -26,7 +26,7 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 const VARIANT_STYLES: Record<ToastVariant, string> = {
   success: "border-emerald-500/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
   error: "border-red-500/30 bg-red-500/10 text-red-800 dark:text-red-300",
-  info: "border-blue-600/30 bg-blue-600/10 text-blue-800 dark:text-blue-300",
+  info: "border-sky-500/30 bg-sky-500/10 text-sky-800 dark:text-sky-300",
 };
 
 const VARIANT_ICONS: Record<ToastVariant, typeof CheckCircle2> = {

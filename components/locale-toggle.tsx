@@ -27,7 +27,7 @@ export function LocaleToggle({
         className={cn(
           "px-4 py-2 text-sm font-medium transition-colors duration-200",
           locale === "en"
-            ? "bg-blue-600/20 text-blue-700 dark:text-blue-300"
+            ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
             : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200",
         )}
       >
@@ -41,11 +41,25 @@ export function LocaleToggle({
         className={cn(
           "px-4 py-2 text-sm font-medium transition-colors duration-200",
           locale === "es"
-            ? "bg-blue-600/20 text-blue-700 dark:text-blue-300"
+            ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
             : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200",
         )}
       >
         🇲🇽 ES
+      </button>
+      <button
+        type="button"
+        onClick={() => onChange("fr")}
+        aria-pressed={locale === "fr"}
+        aria-label="Passer au français"
+        className={cn(
+          "px-4 py-2 text-sm font-medium transition-colors duration-200",
+          locale === "fr"
+            ? "bg-emerald-500/20 text-emerald-700 dark:text-emerald-300"
+            : "text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200",
+        )}
+      >
+        🇨🇦 FR
       </button>
     </div>
   );

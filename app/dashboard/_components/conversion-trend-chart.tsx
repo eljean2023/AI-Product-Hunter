@@ -5,7 +5,7 @@ import { Card } from "../../../components/ui/card";
 import { EmptyChartState } from "./empty-chart-state";
 import type { ConversionTrendPoint } from "../../../lib/leads/queries";
 
-const CHART_PRIMARY = "#2563eb";
+const CHART_PRIMARY = "#10b981";
 
 export function ConversionTrendChart({
   data,

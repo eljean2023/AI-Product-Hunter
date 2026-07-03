@@ -118,7 +118,7 @@ export function CommandMenu({
                 className={cn(
                   "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors duration-100",
                   index === activeIndex
-                    ? "bg-blue-600/10 text-blue-700 dark:text-blue-300"
+                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
                     : "text-slate-700 dark:text-slate-300",
                 )}
               >

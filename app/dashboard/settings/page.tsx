@@ -5,6 +5,7 @@ import { prisma } from "../../../lib/prisma";
 import { NotificationChannel } from "../../../generated/prisma/client";
 import { NotificationSettingsForm } from "./_components/notification-settings-form";
 import { ApiKeysSettings, type ApiKeyRow } from "./_components/api-keys-settings";
+import { TeamMembersSettings, type TeamMemberRow } from "./_components/team-members-settings";
 
 export default async function SettingsPage() {
   const session = await requireAdmin();
@@ -12,11 +13,19 @@ export default async function SettingsPage() {
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
 
-  const [admin, configs, apiKeys] = await Promise.all([
+  const [admin, configs, apiKeys, teamMembers] = await Promise.all([
     prisma.user.findFirst({ where: { companyId, role: "ADMIN" }, orderBy: { createdAt: "asc" } }),
     prisma.notificationChannelConfig.findMany({ where: { companyId } }),
     prisma.apiKey.findMany({ where: { companyId }, orderBy: { createdAt: "desc" } }),
+    prisma.teamMember.findMany({ where: { companyId }, orderBy: { invitedAt: "desc" } }),
   ]);
+
+  const teamMemberRows: TeamMemberRow[] = teamMembers.map((member) => ({
+    id: member.id,
+    email: member.email,
+    role: member.role,
+    status: member.status,
+  }));
 
   const dateFormatter = new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", {
     dateStyle: "medium",
@@ -35,6 +44,7 @@ export default async function SettingsPage() {
   const slackConfig = configs.find((config) => config.channel === NotificationChannel.SLACK);
   const webhookConfig = configs.find((config) => config.channel === NotificationChannel.WEBHOOK);
   const whatsappConfig = configs.find((config) => config.channel === NotificationChannel.WHATSAPP);
+  const smsConfig = configs.find((config) => config.channel === NotificationChannel.SMS);
 
   return (
     <div className="space-y-6">
@@ -53,7 +63,11 @@ export default async function SettingsPage() {
         whatsappEnabled={whatsappConfig?.isEnabled ?? false}
         whatsappApiToken={(whatsappConfig?.config as { apiToken?: string } | null)?.apiToken ?? ""}
         whatsappPhoneNumber={(whatsappConfig?.config as { phoneNumber?: string } | null)?.phoneNumber ?? ""}
+        smsEnabled={smsConfig?.isEnabled ?? false}
+        smsPhoneNumber={(smsConfig?.config as { phoneNumber?: string } | null)?.phoneNumber ?? ""}
       />
+
+      <TeamMembersSettings dict={dict} members={teamMemberRows} />
 
       <ApiKeysSettings dict={dict} keys={apiKeyRows} />
     </div>

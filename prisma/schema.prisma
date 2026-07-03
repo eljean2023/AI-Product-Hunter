@@ -19,6 +19,7 @@ enum LeadStatus {
 enum UserRole {
   USER
   ADMIN
+  SUPER_ADMIN
 }
 
 enum TeamMemberStatus {
@@ -36,6 +37,8 @@ enum ActivityType {
   NOTIFICATION_SENT
   USER_REGISTERED
   USER_LOGIN
+  TEAM_MEMBER_INVITED
+  TEAM_MEMBER_REMOVED
 }
 
 enum NotificationChannel {
@@ -44,6 +47,7 @@ enum NotificationChannel {
   TEAMS
   WEBHOOK
   WHATSAPP
+  SMS
 }
 
 enum NotificationStatus {

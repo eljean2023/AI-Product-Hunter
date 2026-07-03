@@ -6,7 +6,7 @@ import { EmptyChartState } from "./empty-chart-state";
 import type { LeadVolumeForecastPoint } from "../../../lib/leads/analytics-queries";
 
 const CHART_ACCENT = "#10b981";
-const CHART_PRIMARY = "#2563eb";
+const CHART_PRIMARY = "#0ea5e9";
 
 export function LeadVolumeForecastChart({
   data,

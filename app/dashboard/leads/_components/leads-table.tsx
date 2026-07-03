@@ -57,9 +57,9 @@ export function LeadsTable({
   function sortIcon(field: LeadSortField): ReactNode {
     if (sortField !== field) return <ArrowUpDown className="h-3.5 w-3.5 text-slate-400 dark:text-slate-600" />;
     return sortDirection === "asc" ? (
-      <ArrowUp className="h-3.5 w-3.5 text-blue-500" />
+      <ArrowUp className="h-3.5 w-3.5 text-emerald-500" />
     ) : (
-      <ArrowDown className="h-3.5 w-3.5 text-blue-500" />
+      <ArrowDown className="h-3.5 w-3.5 text-emerald-500" />
     );
   }
 
@@ -83,7 +83,7 @@ export function LeadsTable({
               <td className="px-4 py-3">
                 <Link
                   href={`/dashboard/leads/${lead.id}`}
-                  className="font-medium text-slate-900 hover:text-blue-600 dark:text-slate-100 dark:hover:text-blue-300"
+                  className="font-medium text-slate-900 hover:text-emerald-500 dark:text-slate-100 dark:hover:text-emerald-300"
                 >
                   {lead.name}
                 </Link>

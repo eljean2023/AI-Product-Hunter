@@ -22,7 +22,7 @@ export function MarketingHeader({
     <header className="sticky top-0 z-10 border-b border-slate-200/80 bg-slate-50/80 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/80">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
         <div className="flex items-center gap-2">
-          <Bot className="h-6 w-6 text-blue-500" />
+          <Bot className="h-6 w-6 text-emerald-500" />
           <span className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.nav.appName}</span>
         </div>
 
@@ -31,19 +31,19 @@ export function MarketingHeader({
           <LocaleToggle locale={locale} onChange={onLocaleChange} className="hidden sm:flex" />
           <Link
             href="/login"
-            className="hidden text-sm font-medium text-slate-600 transition-colors hover:text-blue-600 dark:text-slate-300 dark:hover:text-blue-300 sm:inline-block"
+            className="hidden text-sm font-medium text-slate-600 transition-colors hover:text-emerald-500 dark:text-slate-300 dark:hover:text-emerald-300 sm:inline-block"
           >
             {dict.marketing.header.login}
           </Link>
           <a
-            href="#demo"
+            href="#lead-intake"
             className="hidden rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition-colors duration-200 hover:border-slate-400 hover:bg-slate-100 md:inline-block dark:border-slate-700 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-900"
           >
             {dict.marketing.header.bookDemo}
           </a>
           <Link
             href="/register"
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-blue-600/20 transition-colors duration-200 hover:bg-blue-700"
+            className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-emerald-500/20 transition-colors duration-200 hover:bg-emerald-600"
           >
             {dict.marketing.header.getStarted}
           </Link>

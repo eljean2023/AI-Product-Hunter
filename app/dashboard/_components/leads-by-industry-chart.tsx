@@ -4,7 +4,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import { Card } from "../../../components/ui/card";
 import { EmptyChartState } from "./empty-chart-state";
 
-const CHART_PRIMARY = "#2563eb";
+const CHART_PRIMARY = "#10b981";
 
 export interface LeadsByIndustryDatum {
   industry: string;

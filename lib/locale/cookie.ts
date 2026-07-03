@@ -8,7 +8,10 @@ export const LOCALE_COOKIE_NAME = "locale";
 // there's nothing to read it from during the server render. A cookie is the
 // minimal bridge: the client toggle writes it via a Server Action, then
 // revalidates the route so the next server render picks it up.
+const VALID_LOCALES: Locale[] = ["en", "es", "fr"];
+
 export async function getLocale(): Promise<Locale> {
   const store = await cookies();
-  return store.get(LOCALE_COOKIE_NAME)?.value === "es" ? "es" : "en";
+  const value = store.get(LOCALE_COOKIE_NAME)?.value;
+  return VALID_LOCALES.includes(value as Locale) ? (value as Locale) : "en";
 }

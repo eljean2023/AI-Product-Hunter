@@ -1,3 +1,4 @@
+import twilio from "twilio";
 import { prisma } from "../prisma";
 import { ActivityType, NotificationChannel, NotificationStatus, type Prisma } from "../../generated/prisma/client";
 import { broadcastUniversalPush } from "./universalPush";
@@ -123,6 +124,40 @@ export async function sendWhatsAppNotification(apiToken: string, toPhoneNumber: 
   }
 }
 
+let twilioClient: ReturnType<typeof twilio> | null = null;
+
+function getTwilioClient(): ReturnType<typeof twilio> | null {
+  const accountSid = process.env.TWILIO_ACCOUNT_SID;
+  const authToken = process.env.TWILIO_AUTH_TOKEN;
+  if (!accountSid || !authToken) return null;
+  if (!twilioClient) twilioClient = twilio(accountSid, authToken);
+  return twilioClient;
+}
+
+// Uses the official `twilio` REST client. Twilio auth (account SID / auth token / from
+// number) is a platform-operator-level credential, not per-tenant like WhatsApp's API
+// token — so unlike sendWhatsAppNotification there's no tenant-supplied token argument
+// here. Falls back to a console log when Twilio isn't configured, matching the
+// simulated-send pattern used elsewhere in this file for local dev / demos.
+export async function sendSmsNotification(toPhoneNumber: string, text: string): Promise<DeliveryResult> {
+  const client = getTwilioClient();
+  const fromNumber = process.env.TWILIO_FROM_NUMBER;
+
+  if (!client || !fromNumber) {
+    console.log(
+      `[notifications] (simulated SMS — set TWILIO_ACCOUNT_SID/TWILIO_AUTH_TOKEN/TWILIO_FROM_NUMBER to send for real) to=${toPhoneNumber} text="${text}"`,
+    );
+    return { ok: true };
+  }
+
+  try {
+    await client.messages.create({ to: toPhoneNumber, from: fromNumber, body: text });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Unknown SMS delivery error." };
+  }
+}
+
 export interface HotLeadInput {
   id: string;
   name: string;
@@ -179,6 +214,14 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
       deliveries.push(
         deliverAndRecord(lead.companyId, lead.id, NotificationChannel.WHATSAPP, { phoneNumber, text: summary }, () =>
           sendWhatsAppNotification(apiToken, phoneNumber, summary),
+        ),
+      );
+    } else if (config.channel === NotificationChannel.SMS) {
+      const { phoneNumber } = (config.config as { phoneNumber?: string } | null) ?? {};
+      if (!phoneNumber) continue;
+      deliveries.push(
+        deliverAndRecord(lead.companyId, lead.id, NotificationChannel.SMS, { phoneNumber, text: summary }, () =>
+          sendSmsNotification(phoneNumber, summary),
         ),
       );
     }
@@ -296,6 +339,19 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<Delive
     <p>Hi ${name},</p>
     <p>Your AI Sales Assistant workspace is ready to go.</p>
     <p>Log in any time to start tracking leads and appointments.</p>
+  `;
+  return sendEmailNotification(to, subject, html);
+}
+
+// Fires when an admin invites a teammate to their workspace (Settings > Team Members).
+// Same fire-and-log pattern as sendWelcomeEmail — a delivery failure is surfaced by the
+// caller's return value but never blocks the invite record itself from being created.
+export async function sendTeamInviteEmail(to: string, companyName: string, inviterName: string): Promise<DeliveryResult> {
+  const subject = `${inviterName} invited you to join ${companyName} on AI Sales Assistant`;
+  const html = `
+    <p>Hi,</p>
+    <p>${inviterName} invited you to join <strong>${companyName}</strong>'s workspace on AI Sales Assistant.</p>
+    <p>An administrator will finish setting up your account access.</p>
   `;
   return sendEmailNotification(to, subject, html);
 }

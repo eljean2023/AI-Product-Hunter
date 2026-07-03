@@ -5,6 +5,7 @@ import { getDictionary, type Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { MarketingHeader } from "./marketing-header";
 import { HeroSection } from "./hero-section";
+import { VideoDemoSection } from "./video-demo-section";
 import { HowItWorksSection } from "./how-it-works-section";
 import { RoiSection } from "./roi-section";
 import { FeaturesSection } from "./features-section";
@@ -23,6 +24,7 @@ export function MarketingPageClient({ theme }: { theme: Theme }) {
     <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <MarketingHeader locale={locale} onLocaleChange={setLocale} dict={dict} theme={theme} />
       <HeroSection dict={dict} />
+      <VideoDemoSection dict={dict} />
       <HowItWorksSection dict={dict} />
       <RoiSection dict={dict} />
       <FeaturesSection dict={dict} />

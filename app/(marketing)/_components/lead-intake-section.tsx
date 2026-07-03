@@ -165,7 +165,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
   }
 
   return (
-    <section id="demo" className="mx-auto max-w-6xl px-6 py-20">
+    <section id="lead-intake" className="mx-auto max-w-6xl px-6 py-20">
       <div className="mx-auto mb-10 max-w-2xl text-center">
         <h2 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.form.title}</h2>
         <p className="mt-3 text-slate-600 dark:text-slate-400">{dict.form.subtitle}</p>
@@ -173,7 +173,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
           type="button"
           onClick={handleTryDemo}
           disabled={submissionState === "loading"}
-          className="mt-5 inline-flex items-center gap-2 rounded-lg border border-blue-600/30 bg-blue-600/10 px-5 py-2.5 text-sm font-medium text-blue-700 transition-colors duration-200 hover:bg-blue-600/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-300"
+          className="mt-5 inline-flex items-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-5 py-2.5 text-sm font-medium text-emerald-700 transition-colors duration-200 hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-emerald-300"
         >
           {submissionState === "loading" && isDemo ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -186,7 +186,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
 
       <div className="lg:grid lg:grid-cols-2 lg:gap-8">
         {/* Left column: intake form */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/40">
+        <section className="rounded-2xl border border-slate-200 bg-white p-6 backdrop-blur-md dark:border-emerald-500/10 dark:bg-slate-950/80 dark:shadow-2xl dark:backdrop-blur-2xl">
           <form onSubmit={handleSubmit} className="space-y-5">
             {/* Honeypot — hidden from sighted and screen-reader users; bots that
                 auto-fill every input tend to fill this one too. */}
@@ -214,7 +214,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
                 value={formData.name}
                 onChange={(e) => updateField("name", e.target.value)}
                 placeholder={dict.form.namePlaceholder}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
               />
             </div>
 
@@ -229,7 +229,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
                 value={formData.email}
                 onChange={(e) => updateField("email", e.target.value)}
                 placeholder={dict.form.emailPlaceholder}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
               />
             </div>
 
@@ -244,7 +244,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
                 value={formData.phone}
                 onChange={(e) => updateField("phone", e.target.value)}
                 placeholder={dict.form.phonePlaceholder}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
               />
             </div>
 
@@ -257,7 +257,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
                 required
                 value={formData.nicho}
                 onChange={(e) => updateField("nicho", e.target.value)}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
               >
                 {NICHE_OPTIONS.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -277,7 +277,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
                 value={formData.companyName}
                 onChange={(e) => updateField("companyName", e.target.value)}
                 placeholder={dict.form.companyNamePlaceholder}
-                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
               />
             </div>
 
@@ -292,14 +292,14 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
                 value={formData.message}
                 onChange={(e) => updateField("message", e.target.value)}
                 placeholder={dict.form.messagePlaceholder}
-                className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+                className="w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
               />
             </div>
 
             <button
               type="submit"
               disabled={submissionState === "loading"}
-              className="flex w-full items-center justify-center gap-2 rounded-lg border border-blue-600/30 bg-blue-600/10 px-4 py-2.5 text-sm font-medium text-blue-700 transition-colors duration-200 hover:bg-blue-600/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-blue-300"
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-sm font-medium text-emerald-700 transition-colors duration-200 hover:bg-emerald-500/20 disabled:cursor-not-allowed disabled:opacity-50 dark:text-emerald-300"
             >
               {submissionState === "loading" && !isDemo ? (
                 <>
@@ -317,9 +317,9 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
         </section>
 
         {/* Right column: sticky telemetry dashboard */}
-        <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/40 lg:sticky lg:top-24 lg:mt-0 lg:self-start">
+        <section className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 backdrop-blur-md dark:border-emerald-500/10 dark:bg-slate-950/80 dark:shadow-2xl dark:backdrop-blur-2xl lg:sticky lg:top-24 lg:mt-0 lg:self-start">
           <div className="mb-4 flex items-center gap-2">
-            <Bot className="h-5 w-5 text-blue-500" />
+            <Bot className="h-5 w-5 text-emerald-500" />
             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">{dict.dashboard.telemetryTitle}</h2>
           </div>
 
@@ -333,7 +333,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
           {submissionState === "loading" && (
             <div className="space-y-4">
               <div className="flex items-center justify-center gap-3 py-6">
-                <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+                <Loader2 className="h-8 w-8 animate-spin text-emerald-500" />
               </div>
               <ul className="space-y-2">
                 {telemetryLog.map((line, index) => (
@@ -341,7 +341,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
                     key={`${index}-${line}`}
                     className="animate-fade-in-up flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-700 dark:border-slate-800 dark:bg-slate-950/50 dark:text-slate-300"
                   >
-                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
                     {line}
                   </li>
                 ))}
@@ -394,7 +394,7 @@ function AiResultPanel({
           <p className="text-xs uppercase tracking-wide text-slate-500">{dict.dashboard.leadScoreLabel}</p>
           <p className="text-3xl font-semibold text-slate-900 dark:text-slate-50">{result.leadScore}</p>
           <div className="mt-1 flex flex-wrap items-center gap-1.5">
-            <span className="inline-block rounded-full border border-blue-600/30 bg-blue-600/10 px-2.5 py-0.5 text-xs font-medium text-blue-700 dark:text-blue-300">
+            <span className="inline-block rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
               {statusLabel[result.status]}
             </span>
             {result.leadScore >= HOT_LEAD_SCORE_THRESHOLD && <HotLeadBadge label={dict.common.hotLeadLabel} />}
@@ -420,7 +420,7 @@ function AiResultPanel({
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
           <div
-            className="h-full rounded-full bg-blue-600 transition-[width] duration-700 ease-out"
+            className="h-full rounded-full bg-emerald-500 transition-[width] duration-700 ease-out"
             style={{ width: `${confidencePct}%` }}
           />
         </div>
@@ -435,7 +435,7 @@ function AiResultPanel({
 
       {result.scheduledDate && (
         <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
-          <Calendar className="h-5 w-5 shrink-0 text-blue-500" />
+          <Calendar className="h-5 w-5 shrink-0 text-emerald-500" />
           <div>
             <p className="text-xs uppercase tracking-wide text-slate-500">{dict.dashboard.nextAvailableSlot}</p>
             <p className="text-sm font-medium text-slate-900 dark:text-slate-100">
@@ -461,7 +461,7 @@ function LeadScoreGauge({ score }: { score: number }) {
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.min(100, Math.max(0, score));
   const dashOffset = circumference - (clamped / 100) * circumference;
-  const ringColorClass = score >= APPOINTMENT_THRESHOLD ? "text-emerald-500" : score >= QUALIFIED_THRESHOLD ? "text-blue-500" : "text-slate-400";
+  const ringColorClass = score >= APPOINTMENT_THRESHOLD ? "text-emerald-500" : score >= QUALIFIED_THRESHOLD ? "text-sky-500" : "text-slate-400";
 
   return (
     <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">

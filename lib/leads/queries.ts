@@ -173,6 +173,32 @@ export async function getRecentActivity(companyId: string, take = 10): Promise<R
   }));
 }
 
+export interface GlobalRecentActivityItem extends RecentActivityItem {
+  companyName: string | null;
+}
+
+export async function getGlobalRecentActivity(take = 20): Promise<GlobalRecentActivityItem[]> {
+  const activity = await prisma.activityLog.findMany({
+    orderBy: { createdAt: "desc" },
+    take,
+    include: {
+      lead: { select: { name: true } },
+      user: { select: { name: true } },
+      company: { select: { name: true } },
+    },
+  });
+
+  return activity.map((entry) => ({
+    id: entry.id,
+    type: entry.type,
+    message: entry.message,
+    createdAt: entry.createdAt,
+    leadName: entry.lead?.name ?? null,
+    userName: entry.user?.name ?? null,
+    companyName: entry.company?.name ?? null,
+  }));
+}
+
 export type LeadSortField = "createdAt" | "leadScore" | "name";
 export type SortDirection = "asc" | "desc";
 
