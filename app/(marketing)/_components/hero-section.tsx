@@ -1,9 +1,15 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, PlayCircle, Rocket } from "lucide-react";
 import type { LanguageDictionary } from "../../../utils/languages";
 import { TrustBadges } from "./trust-badges";
+import { DemoVideoModal } from "./demo-video-modal";
 
 export function HeroSection({ dict }: { dict: LanguageDictionary }) {
+  const [demoModalOpen, setDemoModalOpen] = useState(false);
+
   return (
     <section className="mx-auto max-w-4xl px-6 py-24 text-center">
       <h1 className="text-4xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 sm:text-5xl">
@@ -30,15 +36,18 @@ export function HeroSection({ dict }: { dict: LanguageDictionary }) {
 
       <p className="mt-4 text-xs text-slate-500 dark:text-slate-500">{dict.marketing.hero.trustMicrocopy}</p>
 
-      <a
-        href="#demo"
+      <button
+        type="button"
+        onClick={() => setDemoModalOpen(true)}
         className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-emerald-500 dark:text-slate-400 dark:hover:text-emerald-300"
       >
         <PlayCircle className="h-4 w-4" />
         {dict.marketing.hero.secondaryCtaWatchDemo}
-      </a>
+      </button>
 
       <TrustBadges dict={dict} />
+
+      <DemoVideoModal dict={dict} open={demoModalOpen} onClose={() => setDemoModalOpen(false)} />
     </section>
   );
 }

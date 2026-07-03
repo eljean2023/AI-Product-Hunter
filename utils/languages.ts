@@ -123,6 +123,10 @@ export interface LanguageDictionary {
       trustMicrocopy: string;
       demoComingSoon: string;
     };
+    demoModal: {
+      title: string;
+      closeLabel: string;
+    };
     howItWorks: {
       title: string;
       subtitle: string;
@@ -486,6 +490,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
         secondaryCtaWatchDemo: "Watch Demo",
         trustMicrocopy: "No credit card required · Cancel anytime",
         demoComingSoon: "Demo video coming soon",
+      },
+      demoModal: {
+        title: "Watch the AI Sales Assistant in Action",
+        closeLabel: "Close video",
       },
       howItWorks: {
         title: "How It Works",
@@ -938,6 +946,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
         trustMicrocopy: "No se requiere tarjeta de crédito · Cancela cuando quieras",
         demoComingSoon: "Video de demostración próximamente",
       },
+      demoModal: {
+        title: "Mira al Asistente de Ventas IA en Acción",
+        closeLabel: "Cerrar video",
+      },
       howItWorks: {
         title: "Cómo Funciona",
         subtitle: "Desde el envío del formulario hasta notificar a un representante en segundos.",
@@ -1386,6 +1398,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
         secondaryCtaWatchDemo: "Regarder la Démo",
         trustMicrocopy: "Aucune carte de crédit requise · Annulez à tout moment",
         demoComingSoon: "Vidéo de démonstration à venir",
+      },
+      demoModal: {
+        title: "Découvrez l'Assistant de Vente IA en Action",
+        closeLabel: "Fermer la vidéo",
       },
       howItWorks: {
         title: "Comment Ça Fonctionne",
