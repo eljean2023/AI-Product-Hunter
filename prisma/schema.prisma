@@ -137,6 +137,11 @@ model Lead {
   status        LeadStatus @default(PENDIENTE)
   scheduledDate DateTime?
 
+  // True for the 5 sample leads seeded at registration so a new workspace's dashboard
+  // isn't empty on day one. Purged automatically the moment the company's first live lead
+  // comes in through an authenticated intake request (see app/api/v1/sales/assistant).
+  isDemo Boolean @default(false)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -148,6 +153,7 @@ model Lead {
   @@index([status])
   @@index([nicho])
   @@index([companyId])
+  @@index([companyId, isDemo])
 }
 
 model LeadScore {

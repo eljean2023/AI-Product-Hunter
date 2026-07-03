@@ -80,6 +80,29 @@ export interface LanguageDictionary {
     saveButtonLoading: string;
     savedMessage: string;
   };
+  apiKeysSettings: {
+    title: string;
+    subtitle: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    generateButton: string;
+    generateButtonLoading: string;
+    newKeyRevealTitle: string;
+    newKeyRevealDescription: string;
+    copyButton: string;
+    copiedMessage: string;
+    tableName: string;
+    tableKey: string;
+    tableCreated: string;
+    tableLastUsed: string;
+    tableStatus: string;
+    tableActions: string;
+    revokeButton: string;
+    statusActive: string;
+    statusRevoked: string;
+    neverUsed: string;
+    emptyState: string;
+  };
   marketing: {
     header: {
       getStarted: string;
@@ -372,6 +395,30 @@ export const languages: Record<Locale, LanguageDictionary> = {
       saveButton: "Save Settings",
       saveButtonLoading: "Saving...",
       savedMessage: "Settings saved.",
+    },
+    apiKeysSettings: {
+      title: "Live Lead Ingestion API Keys",
+      subtitle:
+        "Generate a key to submit real leads to this workspace via the intake API. The first real lead submitted with a key automatically clears the 5 sample leads seeded for onboarding.",
+      nameLabel: "Key name",
+      namePlaceholder: "e.g. Production Website",
+      generateButton: "Generate New Key",
+      generateButtonLoading: "Generating...",
+      newKeyRevealTitle: "Copy your new API key now",
+      newKeyRevealDescription: "This key is shown only once. Store it securely — you won't be able to view it again.",
+      copyButton: "Copy",
+      copiedMessage: "Copied!",
+      tableName: "Name",
+      tableKey: "Key",
+      tableCreated: "Created",
+      tableLastUsed: "Last Used",
+      tableStatus: "Status",
+      tableActions: "Actions",
+      revokeButton: "Revoke",
+      statusActive: "Active",
+      statusRevoked: "Revoked",
+      neverUsed: "Never",
+      emptyState: "No API keys yet.",
     },
     marketing: {
       header: {
@@ -752,6 +799,30 @@ export const languages: Record<Locale, LanguageDictionary> = {
       saveButton: "Guardar Configuración",
       saveButtonLoading: "Guardando...",
       savedMessage: "Configuración guardada.",
+    },
+    apiKeysSettings: {
+      title: "Claves API de Ingesta de Clientes en Vivo",
+      subtitle:
+        "Genera una clave para enviar clientes potenciales reales a este espacio de trabajo mediante la API. El primer cliente real enviado con una clave elimina automáticamente los 5 clientes de muestra creados para la incorporación.",
+      nameLabel: "Nombre de la clave",
+      namePlaceholder: "ej. Sitio Web de Producción",
+      generateButton: "Generar Nueva Clave",
+      generateButtonLoading: "Generando...",
+      newKeyRevealTitle: "Copia tu nueva clave API ahora",
+      newKeyRevealDescription: "Esta clave se muestra solo una vez. Guárdala de forma segura — no podrás verla de nuevo.",
+      copyButton: "Copiar",
+      copiedMessage: "¡Copiado!",
+      tableName: "Nombre",
+      tableKey: "Clave",
+      tableCreated: "Creada",
+      tableLastUsed: "Último Uso",
+      tableStatus: "Estado",
+      tableActions: "Acciones",
+      revokeButton: "Revocar",
+      statusActive: "Activa",
+      statusRevoked: "Revocada",
+      neverUsed: "Nunca",
+      emptyState: "Aún no hay claves API.",
     },
     marketing: {
       header: {

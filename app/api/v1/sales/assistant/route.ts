@@ -3,6 +3,7 @@ import { prisma } from "../../../../../lib/prisma";
 import { ActivityType, Prisma } from "../../../../../generated/prisma/client";
 import { leadIntakeSchema } from "../../../../../lib/leads/lead.schemas";
 import {
+  buildIntentAnalysis,
   calculateLeadScore,
   deriveAiAnalysis,
   deriveLeadStatus,
@@ -12,6 +13,7 @@ import { getOrCreateDemoCompany } from "../../../../../lib/leads/demo-company";
 import { HOT_LEAD_SCORE_THRESHOLD } from "../../../../../lib/leads/queries";
 import { notifyHotLead, notifyDemoBooked } from "../../../../../lib/notifications/send";
 import { checkRateLimit, getClientIp } from "../../../../../lib/leads/rate-limit";
+import { resolveCompanyIdFromApiKey } from "../../../../../lib/auth/api-key";
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
@@ -58,22 +60,44 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  // A caller authenticated with a per-tenant API key is submitting a real lead for that
+  // company; without one, this is the public marketing-site widget, which has no
+  // authenticated tenant to attach to and falls back to the shared demo company.
+  const apiKey = request.headers.get("x-api-key");
+  let companyId: string;
+  let isLiveTenantSubmission = false;
+  if (apiKey) {
+    const resolvedCompanyId = await resolveCompanyIdFromApiKey(apiKey);
+    if (!resolvedCompanyId) {
+      return NextResponse.json({ error: "Invalid or revoked API key." }, { status: 401 });
+    }
+    companyId = resolvedCompanyId;
+    isLiveTenantSubmission = true;
+  } else {
+    const demoCompany = await getOrCreateDemoCompany();
+    companyId = demoCompany.id;
+  }
+
   const { score, matchedKeywords } = calculateLeadScore(data.nicho, data.message);
   const status = deriveLeadStatus(score);
   const { clientIntent, recommendedAction, confidenceScore } = deriveAiAnalysis(status, matchedKeywords);
   const scheduledDate = status === "CITA_AGENDADA" ? getNextAvailableHour() : null;
-
-  const intentAnalysis = `Niche "${data.nicho}" base weight applied. Detected ${matchedKeywords.length} buying-intent signal(s)${
-    matchedKeywords.length > 0 ? ` (${matchedKeywords.join(", ")})` : ""
-  }. Composite score: ${score}/100.`;
+  const intentAnalysis = buildIntentAnalysis(data.nicho, score, matchedKeywords);
 
   try {
-    const demoCompany = await getOrCreateDemoCompany();
-
     const lead = await prisma.$transaction(async (tx) => {
+      // First real lead for this tenant: wipe the onboarding sample data before it can
+      // mix with (and inflate the stats of) actual pipeline data.
+      if (isLiveTenantSubmission) {
+        const demoLeadCount = await tx.lead.count({ where: { companyId, isDemo: true } });
+        if (demoLeadCount > 0) {
+          await tx.lead.deleteMany({ where: { companyId, isDemo: true } });
+        }
+      }
+
       const createdLead = await tx.lead.create({
         data: {
-          companyId: demoCompany.id,
+          companyId,
           name: data.name,
           email: data.email,
           phone: data.phone,
@@ -101,7 +125,7 @@ export async function POST(request: NextRequest) {
 
       await tx.activityLog.create({
         data: {
-          companyId: demoCompany.id,
+          companyId,
           leadId: createdLead.id,
           type: ActivityType.LEAD_CREATED,
           message: `Lead "${createdLead.name}" submitted the public intake form.`,
@@ -111,7 +135,7 @@ export async function POST(request: NextRequest) {
       if (createdLead.status === "CITA_AGENDADA") {
         await tx.activityLog.create({
           data: {
-            companyId: demoCompany.id,
+            companyId,
             leadId: createdLead.id,
             type: ActivityType.APPOINTMENT_SCHEDULED,
             message: `Demo appointment auto-scheduled for "${createdLead.name}".`,

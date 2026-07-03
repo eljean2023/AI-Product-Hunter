@@ -3,8 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
+import { generateApiKey } from "../../../lib/auth/api-key";
 import { NotificationChannel } from "../../../generated/prisma/client";
 import type { NotificationSettingsState } from "./notification-settings-state";
+import type { ApiKeySettingsState } from "./api-key-settings-state";
 
 function isValidUrl(value: string): boolean {
   try {
@@ -74,4 +76,38 @@ export async function updateNotificationSettingsAction(
 
   revalidatePath("/dashboard/settings");
   return { status: "success" };
+}
+
+export async function createApiKeyAction(
+  _prevState: ApiKeySettingsState,
+  formData: FormData,
+): Promise<ApiKeySettingsState> {
+  const session = await requireAdmin();
+  const name = String(formData.get("name") ?? "").trim();
+  if (!name) {
+    return { status: "error", errorMessage: "Enter a name for this key." };
+  }
+
+  const { rawKey, keyHash, keyPrefix } = generateApiKey();
+  await prisma.apiKey.create({
+    data: { companyId: session.user.companyId, name, keyHash, keyPrefix },
+  });
+
+  revalidatePath("/dashboard/settings");
+  return { status: "success", newKey: { rawKey, name } };
+}
+
+export async function revokeApiKeyAction(formData: FormData): Promise<void> {
+  const session = await requireAdmin();
+  const keyId = String(formData.get("keyId") ?? "");
+  if (!keyId) return;
+
+  // Scoped to the admin's own company so a guessed/leaked key id from another tenant
+  // can't be revoked cross-tenant.
+  await prisma.apiKey.updateMany({
+    where: { id: keyId, companyId: session.user.companyId, revokedAt: null },
+    data: { revokedAt: new Date() },
+  });
+
+  revalidatePath("/dashboard/settings");
 }

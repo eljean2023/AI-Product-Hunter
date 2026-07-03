@@ -4,6 +4,7 @@ import { getDictionary } from "../../../utils/languages";
 import { prisma } from "../../../lib/prisma";
 import { NotificationChannel } from "../../../generated/prisma/client";
 import { NotificationSettingsForm } from "./_components/notification-settings-form";
+import { ApiKeysSettings, type ApiKeyRow } from "./_components/api-keys-settings";
 
 export default async function SettingsPage() {
   const session = await requireAdmin();
@@ -11,10 +12,25 @@ export default async function SettingsPage() {
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
 
-  const [admin, configs] = await Promise.all([
+  const [admin, configs, apiKeys] = await Promise.all([
     prisma.user.findFirst({ where: { companyId, role: "ADMIN" }, orderBy: { createdAt: "asc" } }),
     prisma.notificationChannelConfig.findMany({ where: { companyId } }),
+    prisma.apiKey.findMany({ where: { companyId }, orderBy: { createdAt: "desc" } }),
   ]);
+
+  const dateFormatter = new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+
+  const apiKeyRows: ApiKeyRow[] = apiKeys.map((key) => ({
+    id: key.id,
+    name: key.name,
+    keyPrefix: key.keyPrefix,
+    createdAtLabel: dateFormatter.format(key.createdAt),
+    lastUsedLabel: key.lastUsedAt ? dateFormatter.format(key.lastUsedAt) : dict.apiKeysSettings.neverUsed,
+    isRevoked: key.revokedAt !== null,
+  }));
 
   const slackConfig = configs.find((config) => config.channel === NotificationChannel.SLACK);
   const webhookConfig = configs.find((config) => config.channel === NotificationChannel.WEBHOOK);
@@ -38,6 +54,8 @@ export default async function SettingsPage() {
         whatsappApiToken={(whatsappConfig?.config as { apiToken?: string } | null)?.apiToken ?? ""}
         whatsappPhoneNumber={(whatsappConfig?.config as { phoneNumber?: string } | null)?.phoneNumber ?? ""}
       />
+
+      <ApiKeysSettings dict={dict} keys={apiKeyRows} />
     </div>
   );
 }

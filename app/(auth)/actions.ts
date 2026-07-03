@@ -13,7 +13,78 @@ import {
   resetPasswordSchema,
 } from "../../lib/validation/auth.schemas";
 import { ActivityType } from "../../generated/prisma/client";
+import {
+  buildIntentAnalysis,
+  calculateLeadScore,
+  deriveAiAnalysis,
+  deriveLeadStatus,
+  getNextAvailableHour,
+} from "../../lib/leads/scoring";
 import type { AuthActionState } from "./auth-state";
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+// Five sample leads seeded for every new workspace so the dashboard shows an active
+// pipeline from day one instead of an empty state. Each is flagged isDemo: true and gets
+// purged automatically the moment the company's first live lead arrives (see
+// app/api/v1/sales/assistant/route.ts). Scores/status are derived from the same scoring
+// pipeline real leads go through, so the seeded data matches what a real lead would look
+// like for its niche and message.
+const DEMO_LEAD_SEEDS: Array<{
+  name: string;
+  email: string;
+  phone: string;
+  nicho: string;
+  companyName: string;
+  message: string;
+  daysAgo: number;
+}> = [
+  {
+    name: "Morgan Ellis",
+    email: "morgan.ellis@example.com",
+    phone: "+15550101001",
+    nicho: "Clinica",
+    companyName: "Example Wellness Clinic",
+    message: "Looking for a way to manage patient inquiries from our website.",
+    daysAgo: 9,
+  },
+  {
+    name: "Taylor Brooks",
+    email: "taylor.brooks@example.com",
+    phone: "+15550101002",
+    nicho: "BienesRaices",
+    companyName: "Example Realty Group",
+    message: "We're interested in a demo for our listing inquiries.",
+    daysAgo: 6,
+  },
+  {
+    name: "Jordan Lee",
+    email: "jordan.lee@example.com",
+    phone: "+15550101003",
+    nicho: "Seguros",
+    companyName: "Example Insurance Co.",
+    message: "Just browsing options for lead automation right now.",
+    daysAgo: 12,
+  },
+  {
+    name: "Casey Ramirez",
+    email: "casey.ramirez@example.com",
+    phone: "+15550101004",
+    nicho: "Abogados",
+    companyName: "Example Law Partners",
+    message: "This is urgent — we're ready to buy and need this set up today.",
+    daysAgo: 2,
+  },
+  {
+    name: "Riley Chen",
+    email: "riley.chen@example.com",
+    phone: "+15550101005",
+    nicho: "Autos",
+    companyName: "Example Auto Group",
+    message: "Can you send a quote for the dealership plan?",
+    daysAgo: 4,
+  },
+];
 
 export async function registerAction(
   _prevState: AuthActionState,
@@ -54,6 +125,51 @@ export async function registerAction(
           message: `${user.name} created the ${company.name} workspace.`,
         },
       });
+
+      const now = Date.now();
+      for (const seed of DEMO_LEAD_SEEDS) {
+        const { score, matchedKeywords } = calculateLeadScore(seed.nicho, seed.message);
+        const status = deriveLeadStatus(score);
+        const { clientIntent, recommendedAction, confidenceScore } = deriveAiAnalysis(status, matchedKeywords);
+        const intentAnalysis = buildIntentAnalysis(seed.nicho, score, matchedKeywords);
+        const createdAt = new Date(now - seed.daysAgo * DAY_MS);
+        const scheduledDate = status === "CITA_AGENDADA" ? getNextAvailableHour(createdAt) : null;
+
+        const demoLead = await tx.lead.create({
+          data: {
+            companyId: company.id,
+            isDemo: true,
+            name: seed.name,
+            email: seed.email,
+            phone: seed.phone,
+            nicho: seed.nicho,
+            companyName: seed.companyName,
+            message: seed.message,
+            leadScore: score,
+            intentAnalysis,
+            clientIntent,
+            recommendedAction,
+            confidenceScore,
+            status,
+            scheduledDate,
+            createdAt,
+          },
+        });
+
+        await tx.leadScore.create({
+          data: { leadId: demoLead.id, score, status, reason: intentAnalysis, createdAt },
+        });
+
+        await tx.activityLog.create({
+          data: {
+            companyId: company.id,
+            leadId: demoLead.id,
+            type: ActivityType.LEAD_CREATED,
+            message: `Lead "${demoLead.name}" submitted the public intake form.`,
+            createdAt,
+          },
+        });
+      }
     });
   } catch (err) {
     console.error("[auth] Failed to register user:", err);

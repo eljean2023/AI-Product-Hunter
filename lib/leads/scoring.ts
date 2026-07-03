@@ -56,6 +56,12 @@ export function deriveLeadStatus(score: number): LeadStatus {
   return LeadStatus.PENDIENTE;
 }
 
+export function buildIntentAnalysis(nicho: string, score: number, matchedKeywords: string[]): string {
+  return `Niche "${nicho}" base weight applied. Detected ${matchedKeywords.length} buying-intent signal(s)${
+    matchedKeywords.length > 0 ? ` (${matchedKeywords.join(", ")})` : ""
+  }. Composite score: ${score}/100.`;
+}
+
 export interface AiAnalysis {
   clientIntent: ClientIntentCode;
   recommendedAction: RecommendedActionCode;
