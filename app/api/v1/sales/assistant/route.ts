@@ -163,17 +163,38 @@ export async function POST(request: NextRequest) {
 // The client only ever sees the generic message above — surfacing DB internals to a
 // public, unauthenticated endpoint would leak infrastructure details. This function is
 // where the *real* diagnosis belongs, structured so it's actually greppable in production
-// log aggregation instead of buried inside a stringified Error object.
+// log aggregation instead of buried inside a stringified Error object. Each branch below
+// maps to a distinct, actionable root cause rather than one generic "DB broke" log line.
 function logLeadPersistenceFailure(err: unknown): void {
+  if (!process.env.DATABASE_URL) {
+    console.error(
+      "[sales-assistant] DATABASE_URL is not set in this environment — the database adapter " +
+        "has nothing to connect to and falls back to a default local address. Set DATABASE_URL " +
+        "in your hosting provider's environment variables (see README.md) and redeploy.",
+    );
+    return;
+  }
+
   if (err instanceof Prisma.PrismaClientInitializationError) {
-    console.error("[sales-assistant] Database connection failed (check DATABASE_URL / DB availability):", {
-      message: err.message,
-      errorCode: err.errorCode,
-    });
+    console.error(
+      "[sales-assistant] Database unreachable — DATABASE_URL is set but the database could not " +
+        "be reached (check host/port/credentials, and that the database server is running/allows " +
+        "connections from this environment):",
+      { message: err.message, errorCode: err.errorCode },
+    );
     return;
   }
 
   if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    if (err.code === "P2021") {
+      console.error(
+        "[sales-assistant] Database is reachable but a required table is missing — migrations " +
+          "were never applied to this database. Run `prisma migrate deploy` against DATABASE_URL.",
+        { code: err.code, message: err.message, meta: err.meta },
+      );
+      return;
+    }
+
     console.error("[sales-assistant] Prisma request error while persisting lead:", {
       code: err.code,
       message: err.message,

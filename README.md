@@ -1,5 +1,67 @@
 # AI Sales Assistant
 
+## Environment variables
+
+| Variable | Required? | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | **Required** | Postgres connection string. Without it, every database-backed request fails — see "Production deployment" below. |
+| `AUTH_SECRET` | **Required** | Auth.js (next-auth v5) session encryption secret. Generate a real value for production with `npx auth secret` (or any 32+ byte random string) — never reuse the local dev value. |
+| `RESEND_API_KEY` | Recommended | [Resend](https://resend.com) API key for real email delivery (password resets, hot-lead alerts, demo-booking alerts). Without it, emails are logged to the console instead — fine for local dev, not for production. |
+| `FROM_EMAIL` | Recommended | Verified sender address on your Resend account/domain. Falls back to `ADMIN_EMAIL` in code, which only works for low-volume/dev use. |
+| `ADMIN_EMAIL` | Recommended | Receives hot-lead and demo-booking alerts from the public marketing-site intake form. |
+
+Check `/api/health` on any running deployment for a live, categorized report of which of
+these are missing and what's actually broken as a result (see "Diagnosing issues" below).
+
+## Production deployment (Vercel or similar)
+
+1. Provision a real Postgres database (Neon, Supabase, Vercel Postgres, RDS, etc.) — the
+   local `prisma dev` / PGlite setup described below is **local-dev only** and unreachable
+   from a deployed environment.
+2. In your hosting provider's project settings, set `DATABASE_URL` (and `AUTH_SECRET`,
+   plus the recommended email vars above) for the **Production** environment scope
+   specifically — on Vercel, each environment variable has its own Preview/Production
+   checkboxes, and a variable added without the Production box checked will not be visible
+   to production requests, producing exactly the "can't reach database" symptoms this repo
+   guards against.
+3. Deploy. The `build` script (`npm run build`) now runs `prisma migrate deploy`
+   automatically before `next build` — it applies any committed, pending migrations to
+   `DATABASE_URL` and fails the build loudly if that fails, rather than shipping a version
+   of the app that would run against a stale or unreachable schema. It intentionally never
+   runs `prisma migrate dev` (interactive, can reset/drop data — unsafe outside local dev).
+   - If `DATABASE_URL` isn't set yet at build time, the migration step logs a warning and
+     skips itself non-fatally, so the rest of the app can still deploy; database-backed
+     features will report the problem clearly via `/api/health` and server logs until it's
+     configured and the project is redeployed (environment variable changes require a new
+     deployment to take effect).
+   - If your database's build-time network access is restricted (e.g. an IP allowlist that
+     excludes your host's build machines), set `SKIP_MIGRATE_ON_BUILD=true` and run
+     `DATABASE_URL="<production connection string>" npx prisma migrate deploy` manually
+     from a machine that can reach it instead.
+4. Redeploy any time you change environment variables — Vercel snapshots them per
+   deployment, so edits in the dashboard don't take effect until the next build.
+
+## Diagnosing issues
+
+- **`GET /api/health`** — reports, without leaking secrets, whether `DATABASE_URL` is set,
+  whether the database is reachable, whether required tables exist, and whether email is
+  configured. Returns HTTP 503 if any critical check (`DATABASE_URL` / connectivity /
+  schema) fails, 200 otherwise. Safe to point an uptime monitor at.
+- **Startup logs** — on boot, the app logs a clear `[startup]` warning/error listing any
+  missing required or recommended environment variables (see `instrumentation.ts`).
+- **Per-request logs** — the public lead-intake endpoint (`POST /api/v1/sales/assistant`)
+  logs a specific, actionable `[sales-assistant]` line for every persistence failure,
+  distinguishing:
+  - `DATABASE_URL` not set at all
+  - database unreachable (`P1001` — wrong host/credentials, or DB not running)
+  - required tables missing (`P2021` — migrations never applied)
+  - any other Prisma error (logged with its code/message/meta)
+
+  The client only ever sees a generic "Failed to synchronize lead with the database."
+  message — surfacing DB internals to a public, unauthenticated endpoint would leak
+  infrastructure details — so always check these logs (or `/api/health`) for the real
+  cause rather than trusting the generic message alone.
+
 ## Local database setup
 
 `DATABASE_URL` in `.env` points at the local Prisma Postgres dev server, which is a
@@ -14,12 +76,8 @@ npm run dev
 
 If `npx prisma dev` isn't running, every request that touches the database fails with
 `P1001: Can't reach database server` — which the public lead-intake endpoint reports as
-"Failed to synchronize lead with the database." Check the server logs for the underlying
-Prisma error code (P1001 = DB unreachable, P2021 = table doesn't exist because migrations
-were never applied) rather than trusting that generic message alone.
-
-In production, run `npx prisma migrate deploy` against the real `DATABASE_URL` as part of
-your deploy step — the schema is never applied automatically.
+"Failed to synchronize lead with the database." See "Diagnosing issues" above for how to
+find the underlying cause instead of trusting that generic message alone.
 
 **Local-dev-only quirk:** `npx prisma dev`'s embedded database (PGlite, an in-process,
 single-connection Postgres-compatible engine — see `AppData/Local/prisma-dev-nodejs`) does
@@ -45,12 +103,9 @@ automatically attached to this company.
 
 ## Notifications
 
-Set `RESEND_API_KEY` (plus `FROM_EMAIL`, a verified Resend sender) to send real emails:
-password resets, hot-lead alerts, and demo-booking alerts. Without `RESEND_API_KEY`,
-emails are logged to the server console instead so local development doesn't require an
-API key. `ADMIN_EMAIL` receives hot-lead and demo-booking alerts from the public
-marketing-site intake form. Slack and generic webhook delivery are configured
-per-company from `/dashboard/settings` (admin only).
+See "Environment variables" above for `RESEND_API_KEY` / `FROM_EMAIL` / `ADMIN_EMAIL`.
+Slack and generic webhook delivery are configured per-company from `/dashboard/settings`
+(admin only).
 
 ## Spam protection
 

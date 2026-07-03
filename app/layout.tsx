@@ -12,8 +12,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const theme = await getTheme();
 
   return (
-    <html lang="en" className={theme === "dark" ? "dark" : undefined}>
-      <body className="bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <html lang="en" className={theme === "dark" ? "dark" : undefined} suppressHydrationWarning>
+      <body
+        className="bg-white text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100"
+        suppressHydrationWarning
+      >
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>
