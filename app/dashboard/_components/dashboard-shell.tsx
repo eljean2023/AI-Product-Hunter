@@ -13,6 +13,7 @@ import { setThemeAction } from "../../../lib/theme/actions";
 import { signOutAction } from "../../../lib/auth/actions";
 import { cn } from "../../../lib/cn";
 import { CommandMenu, type CommandMenuItem } from "../../../components/command-menu";
+import { PushRegistration } from "../../../components/push/push-registration";
 
 interface DashboardShellProps {
   locale: Locale;
@@ -101,6 +102,7 @@ export function DashboardShell({ locale, theme, dict, userName, companyName, chi
 
   return (
     <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+      <PushRegistration />
       <CommandMenu items={commandMenuItems} open={commandMenuOpen} onOpenChange={setCommandMenuOpen} />
 
       {/* Desktop sidebar */}

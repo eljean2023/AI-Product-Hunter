@@ -1,5 +1,6 @@
 import { prisma } from "../prisma";
 import { ActivityType, NotificationChannel, NotificationStatus, type Prisma } from "../../generated/prisma/client";
+import { broadcastUniversalPush } from "./universalPush";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
 
@@ -185,12 +186,31 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
 
   await Promise.all(deliveries);
 
+  // Universal cross-platform mobile push (iOS + Android via Web Push/VAPID) — fans out
+  // independently of the per-tenant channel toggles above, straight to every ACTIVE
+  // UniversalPushSubscription registered for this company.
+  await broadcastUniversalPush(lead.companyId, {
+    title: `Hot Lead: ${lead.name}`,
+    body: summary,
+    url: `/dashboard/leads/${lead.id}`,
+    leadId: lead.id,
+  });
+
   await prisma.activityLog.create({
     data: {
       companyId: lead.companyId,
       leadId: lead.id,
       type: ActivityType.NOTIFICATION_SENT,
       message: `Hot lead alert sent for "${lead.name}" (score ${lead.leadScore}).`,
+    },
+  });
+
+  await prisma.activityLog.create({
+    data: {
+      companyId: lead.companyId,
+      leadId: lead.id,
+      type: ActivityType.NOTIFICATION_SENT,
+      message: `Universal mobile push network triggered. High-priority alert dispatched to iOS and Android devices for "${lead.name}".`,
     },
   });
 

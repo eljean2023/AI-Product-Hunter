@@ -129,6 +129,9 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
       if (json.lead.leadScore >= HOT_LEAD_SCORE_THRESHOLD) {
         await new Promise((resolve) => setTimeout(resolve, TELEMETRY_STEP_DELAY_MS));
         setTelemetryLog((prev) => [...prev, dict.status.logWhatsAppSent]);
+
+        await new Promise((resolve) => setTimeout(resolve, TELEMETRY_STEP_DELAY_MS));
+        setTelemetryLog((prev) => [...prev, dict.status.logPushSent]);
       }
 
       setResult({

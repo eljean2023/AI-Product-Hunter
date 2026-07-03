@@ -183,6 +183,7 @@ export interface LanguageDictionary {
     logSyncError: string;
     logValidationError: string;
     logWhatsAppSent: string;
+    logPushSent: string;
   };
   dashboard: {
     title: string;
@@ -536,6 +537,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       logSyncError: "Database synchronization failed",
       logValidationError: "Please check the submitted fields",
       logWhatsAppSent: "NotificationAgent: High-priority WhatsApp alert pushed to sales team manager... Done.",
+      logPushSent:
+        "NotificationAgent: Universal mobile push network triggered. High-priority alert dispatched to iOS and Android devices... Done.",
     },
     dashboard: {
       title: "Operations Dashboard",
@@ -898,6 +901,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       logSyncError: "Error al sincronizar con la base de datos",
       logValidationError: "Por favor revisa los campos enviados",
       logWhatsAppSent: "NotificationAgent: Alerta de WhatsApp de alta prioridad enviada al gerente de ventas... Listo.",
+      logPushSent:
+        "NotificationAgent: Red de notificaciones push universal activada. Alerta de alta prioridad enviada a dispositivos iOS y Android... Listo.",
     },
     dashboard: {
       title: "Panel de Operaciones",

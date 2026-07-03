@@ -52,6 +52,16 @@ enum NotificationStatus {
   FAILED
 }
 
+enum PushPlatformType {
+  IOS
+  ANDROID
+}
+
+enum PushSubscriptionStatus {
+  ACTIVE
+  DISABLED
+}
+
 model Company {
   id        String   @id @default(cuid())
   name      String
@@ -68,6 +78,7 @@ model Company {
   notifications       Notification[]
   notificationConfigs NotificationChannelConfig[]
   apiKeys             ApiKey[]
+  pushSubscriptions   UniversalPushSubscription[]
 }
 
 model User {
@@ -83,8 +94,9 @@ model User {
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
-  activityLogs ActivityLog[]
-  leadNotes    LeadNote[]
+  activityLogs      ActivityLog[]
+  leadNotes         LeadNote[]
+  pushSubscriptions UniversalPushSubscription[]
 
   @@index([companyId])
 }
@@ -209,6 +221,29 @@ model NotificationChannelConfig {
   updatedAt DateTime            @updatedAt
 
   @@unique([companyId, channel])
+}
+
+// Universal cross-platform mobile push (iOS/APNs + Android/FCM) via the standard Web
+// Push protocol (VAPID) — one subscription row per browser/device registration, not
+// per-platform-SDK credential. Additive to the existing per-tenant notification channels
+// (Email/Slack/Webhook/WhatsApp above); a lead can fan out to both.
+model UniversalPushSubscription {
+  id           String                  @id @default(cuid())
+  userId       String?
+  user         User?                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId    String?
+  company      Company?                @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  endpoint     String                  @unique
+  authKey      String
+  p256dhKey    String
+  platformType PushPlatformType
+  status       PushSubscriptionStatus @default(ACTIVE)
+  createdAt    DateTime                @default(now())
+  updatedAt    DateTime                @updatedAt
+
+  @@index([userId])
+  @@index([companyId])
+  @@index([status])
 }
 
 // Settings > API keys (Phase 2 UI). Schema-only in Phase 1.
