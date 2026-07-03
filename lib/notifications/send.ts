@@ -203,6 +203,19 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string): Prom
   return sendEmailNotification(to, subject, html);
 }
 
+// Fires once, right after registration succeeds. Not account-security-critical like the
+// reset email, so a delivery failure is logged by the caller but never blocks or rolls
+// back the registration itself.
+export async function sendWelcomeEmail(to: string, name: string): Promise<DeliveryResult> {
+  const subject = "Welcome to AI Sales Assistant";
+  const html = `
+    <p>Hi ${name},</p>
+    <p>Your AI Sales Assistant workspace is ready to go.</p>
+    <p>Log in any time to start tracking leads and appointments.</p>
+  `;
+  return sendEmailNotification(to, subject, html);
+}
+
 async function deliverAndRecord(
   companyId: string,
   leadId: string,

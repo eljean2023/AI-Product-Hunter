@@ -5,7 +5,7 @@ import { AuthError } from "next-auth";
 import { prisma } from "../../lib/prisma";
 import { signIn } from "../../lib/auth/auth";
 import { hashPassword, generateResetToken, hashResetToken } from "../../lib/auth/password";
-import { sendPasswordResetEmail } from "../../lib/notifications/send";
+import { sendPasswordResetEmail, sendWelcomeEmail } from "../../lib/notifications/send";
 import {
   registerSchema,
   loginSchema,
@@ -71,6 +71,11 @@ export async function registerAction(
   } catch (err) {
     console.error("[auth] Failed to register user:", err);
     return { status: "error", errorCode: "GENERIC_ERROR" };
+  }
+
+  const welcomeResult = await sendWelcomeEmail(email, name);
+  if (!welcomeResult.ok) {
+    console.error("[auth] Failed to send welcome email:", welcomeResult.error);
   }
 
   try {
