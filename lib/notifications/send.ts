@@ -82,6 +82,46 @@ export async function sendWebhookNotification(url: string, payload: Record<strin
   }
 }
 
+const WHATSAPP_API_VERSION = "v21.0";
+
+// Uses Meta's WhatsApp Cloud API directly. The sending number's phone_number_id is a
+// platform-level setting (WHATSAPP_PHONE_NUMBER_ID), while the per-tenant API token and
+// recipient (sales manager) number come from the company's NotificationChannelConfig.
+// Falls back to a console log when no phone_number_id is configured, matching the
+// simulated-send pattern used by sendEmailNotification for local dev / demos.
+export async function sendWhatsAppNotification(apiToken: string, toPhoneNumber: string, text: string): Promise<DeliveryResult> {
+  const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
+  if (!phoneNumberId) {
+    console.log(
+      `[notifications] (simulated WhatsApp — set WHATSAPP_PHONE_NUMBER_ID to send for real) to=${toPhoneNumber} text="${text}"`,
+    );
+    return { ok: true };
+  }
+
+  try {
+    const response = await fetch(`https://graph.facebook.com/${WHATSAPP_API_VERSION}/${phoneNumberId}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        messaging_product: "whatsapp",
+        to: toPhoneNumber,
+        type: "text",
+        text: { body: text },
+      }),
+    });
+    if (!response.ok) {
+      const body = await response.text();
+      return { ok: false, error: `WhatsApp API responded ${response.status}: ${body}` };
+    }
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : "Unknown WhatsApp delivery error." };
+  }
+}
+
 export interface HotLeadInput {
   id: string;
   name: string;
@@ -115,19 +155,31 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
     ));
   }
 
-  for (const config of channelConfigs) {
-    const url = (config.config as { url?: string } | null)?.url;
-    if (!url) continue;
+  let whatsappRecipient: string | null = null;
 
+  for (const config of channelConfigs) {
     if (config.channel === NotificationChannel.SLACK) {
+      const url = (config.config as { url?: string } | null)?.url;
+      if (!url) continue;
       deliveries.push(deliverAndRecord(lead.companyId, lead.id, NotificationChannel.SLACK, { url, text: summary }, () =>
         sendSlackNotification(url, summary),
       ));
     } else if (config.channel === NotificationChannel.WEBHOOK) {
+      const url = (config.config as { url?: string } | null)?.url;
+      if (!url) continue;
       const payload = { event: "lead.hot", lead };
       deliveries.push(deliverAndRecord(lead.companyId, lead.id, NotificationChannel.WEBHOOK, { url, payload }, () =>
         sendWebhookNotification(url, payload),
       ));
+    } else if (config.channel === NotificationChannel.WHATSAPP) {
+      const { apiToken, phoneNumber } = (config.config as { apiToken?: string; phoneNumber?: string } | null) ?? {};
+      if (!apiToken || !phoneNumber) continue;
+      whatsappRecipient = phoneNumber;
+      deliveries.push(
+        deliverAndRecord(lead.companyId, lead.id, NotificationChannel.WHATSAPP, { phoneNumber, text: summary }, () =>
+          sendWhatsAppNotification(apiToken, phoneNumber, summary),
+        ),
+      );
     }
   }
 
@@ -141,6 +193,18 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
       message: `Hot lead alert sent for "${lead.name}" (score ${lead.leadScore}).`,
     },
   });
+
+  if (whatsappRecipient) {
+    await prisma.activityLog.create({
+      data: {
+        companyId: lead.companyId,
+        leadId: lead.id,
+        type: ActivityType.NOTIFICATION_SENT,
+        message: `WhatsApp hot lead alert pushed to sales team manager for "${lead.name}".`,
+        metadata: { phoneNumber: whatsappRecipient } as Prisma.InputJsonValue,
+      },
+    });
+  }
 }
 
 export interface DemoBookingInput {

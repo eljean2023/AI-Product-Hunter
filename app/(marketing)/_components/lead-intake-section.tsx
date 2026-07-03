@@ -126,6 +126,11 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
         json.lead.status === "CITA_AGENDADA" ? dict.status.logAppointmentConfirmed : dict.status.logSyncSuccess,
       ]);
 
+      if (json.lead.leadScore >= HOT_LEAD_SCORE_THRESHOLD) {
+        await new Promise((resolve) => setTimeout(resolve, TELEMETRY_STEP_DELAY_MS));
+        setTelemetryLog((prev) => [...prev, dict.status.logWhatsAppSent]);
+      }
+
       setResult({
         leadScore: json.lead.leadScore,
         status: json.lead.status,

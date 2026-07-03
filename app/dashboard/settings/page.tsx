@@ -18,6 +18,7 @@ export default async function SettingsPage() {
 
   const slackConfig = configs.find((config) => config.channel === NotificationChannel.SLACK);
   const webhookConfig = configs.find((config) => config.channel === NotificationChannel.WEBHOOK);
+  const whatsappConfig = configs.find((config) => config.channel === NotificationChannel.WHATSAPP);
 
   return (
     <div className="space-y-6">
@@ -33,6 +34,9 @@ export default async function SettingsPage() {
         slackUrl={(slackConfig?.config as { url?: string } | null)?.url ?? ""}
         webhookEnabled={webhookConfig?.isEnabled ?? false}
         webhookUrl={(webhookConfig?.config as { url?: string } | null)?.url ?? ""}
+        whatsappEnabled={whatsappConfig?.isEnabled ?? false}
+        whatsappApiToken={(whatsappConfig?.config as { apiToken?: string } | null)?.apiToken ?? ""}
+        whatsappPhoneNumber={(whatsappConfig?.config as { phoneNumber?: string } | null)?.phoneNumber ?? ""}
       />
     </div>
   );

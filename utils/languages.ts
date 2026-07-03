@@ -67,6 +67,12 @@ export interface LanguageDictionary {
     slackChannelDescription: string;
     webhookChannelTitle: string;
     webhookChannelDescription: string;
+    whatsappChannelTitle: string;
+    whatsappChannelDescription: string;
+    whatsappTokenLabel: string;
+    whatsappTokenPlaceholder: string;
+    whatsappPhoneLabel: string;
+    whatsappPhonePlaceholder: string;
     enabledLabel: string;
     webhookUrlLabel: string;
     webhookUrlPlaceholder: string;
@@ -176,6 +182,7 @@ export interface LanguageDictionary {
     logSyncSuccess: string;
     logSyncError: string;
     logValidationError: string;
+    logWhatsAppSent: string;
   };
   dashboard: {
     title: string;
@@ -336,6 +343,12 @@ export const languages: Record<Locale, LanguageDictionary> = {
       slackChannelDescription: "Post hot lead alerts to a Slack channel via an incoming webhook.",
       webhookChannelTitle: "Webhook",
       webhookChannelDescription: "Send a JSON payload to your own endpoint when a lead goes hot.",
+      whatsappChannelTitle: "WhatsApp Integration Setup",
+      whatsappChannelDescription: "Push a WhatsApp alert straight to your sales team manager when a lead goes hot.",
+      whatsappTokenLabel: "WhatsApp Business API Token",
+      whatsappTokenPlaceholder: "EAAG...",
+      whatsappPhoneLabel: "Target Manager Phone Number",
+      whatsappPhonePlaceholder: "+15552349821",
       enabledLabel: "Enabled",
       webhookUrlLabel: "Webhook URL",
       webhookUrlPlaceholder: "https://hooks.example.com/...",
@@ -522,6 +535,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       logSyncSuccess: "Record synchronized with database",
       logSyncError: "Database synchronization failed",
       logValidationError: "Please check the submitted fields",
+      logWhatsAppSent: "NotificationAgent: High-priority WhatsApp alert pushed to sales team manager... Done.",
     },
     dashboard: {
       title: "Operations Dashboard",
@@ -690,6 +704,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
       slackChannelDescription: "Publica alertas en un canal de Slack mediante un webhook entrante.",
       webhookChannelTitle: "Webhook",
       webhookChannelDescription: "Envía un payload JSON a tu propio endpoint cuando un cliente potencial se caliente.",
+      whatsappChannelTitle: "Configuración de Integración con WhatsApp",
+      whatsappChannelDescription:
+        "Envía una alerta de WhatsApp directamente al gerente de tu equipo de ventas cuando un cliente potencial se caliente.",
+      whatsappTokenLabel: "Token de API de WhatsApp Business",
+      whatsappTokenPlaceholder: "EAAG...",
+      whatsappPhoneLabel: "Número de Teléfono del Gerente Destinatario",
+      whatsappPhonePlaceholder: "+15552349821",
       enabledLabel: "Habilitado",
       webhookUrlLabel: "URL del Webhook",
       webhookUrlPlaceholder: "https://hooks.ejemplo.com/...",
@@ -876,6 +897,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       logSyncSuccess: "Registro sincronizado con la base de datos",
       logSyncError: "Error al sincronizar con la base de datos",
       logValidationError: "Por favor revisa los campos enviados",
+      logWhatsAppSent: "NotificationAgent: Alerta de WhatsApp de alta prioridad enviada al gerente de ventas... Listo.",
     },
     dashboard: {
       title: "Panel de Operaciones",

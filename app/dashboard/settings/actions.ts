@@ -15,6 +15,11 @@ function isValidUrl(value: string): boolean {
   }
 }
 
+// Loose E.164 check: optional leading "+", 8-15 digits, no leading zero.
+function isValidPhoneNumber(value: string): boolean {
+  return /^\+?[1-9]\d{7,14}$/.test(value);
+}
+
 export async function updateNotificationSettingsAction(
   _prevState: NotificationSettingsState,
   formData: FormData,
@@ -25,12 +30,21 @@ export async function updateNotificationSettingsAction(
   const slackUrl = String(formData.get("slackUrl") ?? "").trim();
   const webhookEnabled = formData.get("webhookEnabled") === "on";
   const webhookUrl = String(formData.get("webhookUrl") ?? "").trim();
+  const whatsappEnabled = formData.get("whatsappEnabled") === "on";
+  const whatsappApiToken = String(formData.get("whatsappApiToken") ?? "").trim();
+  const whatsappPhoneNumber = String(formData.get("whatsappPhoneNumber") ?? "").trim();
 
   if (slackEnabled && !isValidUrl(slackUrl)) {
     return { status: "error", errorMessage: "Enter a valid Slack webhook URL." };
   }
   if (webhookEnabled && !isValidUrl(webhookUrl)) {
     return { status: "error", errorMessage: "Enter a valid webhook URL." };
+  }
+  if (whatsappEnabled && !whatsappApiToken) {
+    return { status: "error", errorMessage: "Enter a WhatsApp Business API token." };
+  }
+  if (whatsappEnabled && !isValidPhoneNumber(whatsappPhoneNumber)) {
+    return { status: "error", errorMessage: "Enter a valid manager phone number (e.g. +15552349821)." };
   }
 
   const companyId = session.user.companyId;
@@ -45,6 +59,16 @@ export async function updateNotificationSettingsAction(
       where: { companyId_channel: { companyId, channel: NotificationChannel.WEBHOOK } },
       update: { isEnabled: webhookEnabled, config: { url: webhookUrl } },
       create: { companyId, channel: NotificationChannel.WEBHOOK, isEnabled: webhookEnabled, config: { url: webhookUrl } },
+    }),
+    prisma.notificationChannelConfig.upsert({
+      where: { companyId_channel: { companyId, channel: NotificationChannel.WHATSAPP } },
+      update: { isEnabled: whatsappEnabled, config: { apiToken: whatsappApiToken, phoneNumber: whatsappPhoneNumber } },
+      create: {
+        companyId,
+        channel: NotificationChannel.WHATSAPP,
+        isEnabled: whatsappEnabled,
+        config: { apiToken: whatsappApiToken, phoneNumber: whatsappPhoneNumber },
+      },
     }),
   ]);
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { CheckCircle2, Hash, Loader2, Mail, TriangleAlert, Webhook } from "lucide-react";
+import { CheckCircle2, Hash, Loader2, Mail, MessageCircle, TriangleAlert, Webhook } from "lucide-react";
 import { Card } from "../../../../components/ui/card";
 import { updateNotificationSettingsAction } from "../actions";
 import { INITIAL_NOTIFICATION_SETTINGS_STATE } from "../notification-settings-state";
@@ -14,6 +14,9 @@ export function NotificationSettingsForm({
   slackUrl,
   webhookEnabled,
   webhookUrl,
+  whatsappEnabled,
+  whatsappApiToken,
+  whatsappPhoneNumber,
 }: {
   dict: LanguageDictionary;
   adminEmail: string;
@@ -21,6 +24,9 @@ export function NotificationSettingsForm({
   slackUrl: string;
   webhookEnabled: boolean;
   webhookUrl: string;
+  whatsappEnabled: boolean;
+  whatsappApiToken: string;
+  whatsappPhoneNumber: string;
 }) {
   const [state, formAction, isPending] = useActionState(
     updateNotificationSettingsAction,
@@ -97,6 +103,56 @@ export function NotificationSettingsForm({
             placeholder={dict.settingsPage.webhookUrlPlaceholder}
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-blue-600/50 focus:ring-1 focus:ring-blue-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
           />
+        </div>
+      </Card>
+
+      <Card className="flex items-start gap-4 border-emerald-500/30 ring-1 ring-emerald-500/10 dark:border-emerald-500/20">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10">
+          <MessageCircle className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
+        </div>
+        <div className="flex-1 space-y-3">
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{dict.settingsPage.whatsappChannelTitle}</h2>
+              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.settingsPage.whatsappChannelDescription}</p>
+            </div>
+            <label className="flex shrink-0 items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
+              <input
+                type="checkbox"
+                name="whatsappEnabled"
+                defaultChecked={whatsappEnabled}
+                className="h-4 w-4 rounded border-slate-300 bg-white accent-emerald-600 dark:border-slate-700 dark:bg-slate-950"
+              />
+              {dict.settingsPage.enabledLabel}
+            </label>
+          </div>
+          <div>
+            <label htmlFor="whatsappApiToken" className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
+              {dict.settingsPage.whatsappTokenLabel}
+            </label>
+            <input
+              id="whatsappApiToken"
+              type="password"
+              name="whatsappApiToken"
+              autoComplete="off"
+              defaultValue={whatsappApiToken}
+              placeholder={dict.settingsPage.whatsappTokenPlaceholder}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-600/50 focus:ring-1 focus:ring-emerald-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+            />
+          </div>
+          <div>
+            <label htmlFor="whatsappPhoneNumber" className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
+              {dict.settingsPage.whatsappPhoneLabel}
+            </label>
+            <input
+              id="whatsappPhoneNumber"
+              type="tel"
+              name="whatsappPhoneNumber"
+              defaultValue={whatsappPhoneNumber}
+              placeholder={dict.settingsPage.whatsappPhonePlaceholder}
+              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-600/50 focus:ring-1 focus:ring-emerald-600/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
+            />
+          </div>
         </div>
       </Card>
 
