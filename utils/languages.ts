@@ -126,6 +126,37 @@ export interface LanguageDictionary {
     demoModal: {
       title: string;
       closeLabel: string;
+      muteLabel: string;
+      unmuteLabel: string;
+      scenes: {
+        intake: {
+          title: string;
+          nameLabel: string;
+          emailLabel: string;
+          submitLabel: string;
+        };
+        enrichment: {
+          title: string;
+          companyLabel: string;
+          revenueLabel: string;
+        };
+        scoring: {
+          title: string;
+          hotLabel: string;
+        };
+        broadcast: {
+          title: string;
+          pushLabel: string;
+          smsLabel: string;
+          whatsappLabel: string;
+          sentLabel: string;
+        };
+        closing: {
+          title: string;
+          subtitle: string;
+          ctaLabel: string;
+        };
+      };
     };
     howItWorks: {
       title: string;
@@ -494,6 +525,37 @@ export const languages: Record<Locale, LanguageDictionary> = {
       demoModal: {
         title: "Watch the AI Sales Assistant in Action",
         closeLabel: "Close video",
+        muteLabel: "Mute narration",
+        unmuteLabel: "Unmute narration",
+        scenes: {
+          intake: {
+            title: "1. Bilingual Web Intake",
+            nameLabel: "Full Name",
+            emailLabel: "Email Address",
+            submitLabel: "Submit Lead",
+          },
+          enrichment: {
+            title: "2. Automatic Data Enrichment",
+            companyLabel: "Company Profile",
+            revenueLabel: "Est. Annual Revenue",
+          },
+          scoring: {
+            title: "3. AI Lead Scoring",
+            hotLabel: "Hot Lead",
+          },
+          broadcast: {
+            title: "4. Real-Time Team Broadcast",
+            pushLabel: "Push",
+            smsLabel: "SMS",
+            whatsappLabel: "WhatsApp",
+            sentLabel: "Delivered",
+          },
+          closing: {
+            title: "Incredibly Easy to Adopt",
+            subtitle: "One comfortable monthly subscription. No setup headaches.",
+            ctaLabel: "Starting at $99/month",
+          },
+        },
       },
       howItWorks: {
         title: "How It Works",
@@ -949,6 +1011,37 @@ export const languages: Record<Locale, LanguageDictionary> = {
       demoModal: {
         title: "Mira al Asistente de Ventas IA en Acción",
         closeLabel: "Cerrar video",
+        muteLabel: "Silenciar narración",
+        unmuteLabel: "Activar narración",
+        scenes: {
+          intake: {
+            title: "1. Formulario Web Bilingüe",
+            nameLabel: "Nombre Completo",
+            emailLabel: "Correo Electrónico",
+            submitLabel: "Enviar Lead",
+          },
+          enrichment: {
+            title: "2. Enriquecimiento Automático de Datos",
+            companyLabel: "Perfil de la Empresa",
+            revenueLabel: "Ingresos Anuales Est.",
+          },
+          scoring: {
+            title: "3. Puntuación de Leads con IA",
+            hotLabel: "Lead Caliente",
+          },
+          broadcast: {
+            title: "4. Alerta al Equipo en Tiempo Real",
+            pushLabel: "Push",
+            smsLabel: "SMS",
+            whatsappLabel: "WhatsApp",
+            sentLabel: "Entregado",
+          },
+          closing: {
+            title: "Increíblemente Fácil de Adoptar",
+            subtitle: "Una suscripción mensual cómoda. Sin complicaciones de instalación.",
+            ctaLabel: "Desde $99/mes",
+          },
+        },
       },
       howItWorks: {
         title: "Cómo Funciona",
@@ -1402,6 +1495,37 @@ export const languages: Record<Locale, LanguageDictionary> = {
       demoModal: {
         title: "Découvrez l'Assistant de Vente IA en Action",
         closeLabel: "Fermer la vidéo",
+        muteLabel: "Couper la narration",
+        unmuteLabel: "Activer la narration",
+        scenes: {
+          intake: {
+            title: "1. Formulaire Web Bilingue",
+            nameLabel: "Nom Complet",
+            emailLabel: "Adresse Courriel",
+            submitLabel: "Envoyer le Prospect",
+          },
+          enrichment: {
+            title: "2. Enrichissement Automatique des Données",
+            companyLabel: "Profil de l'Entreprise",
+            revenueLabel: "Revenu Annuel Est.",
+          },
+          scoring: {
+            title: "3. Notation des Prospects par IA",
+            hotLabel: "Prospect Chaud",
+          },
+          broadcast: {
+            title: "4. Alerte à l'Équipe en Temps Réel",
+            pushLabel: "Push",
+            smsLabel: "SMS",
+            whatsappLabel: "WhatsApp",
+            sentLabel: "Livré",
+          },
+          closing: {
+            title: "Incroyablement Facile à Adopter",
+            subtitle: "Un abonnement mensuel confortable. Aucun casse-tête d'installation.",
+            ctaLabel: "À partir de 99 $/mois",
+          },
+        },
       },
       howItWorks: {
         title: "Comment Ça Fonctionne",

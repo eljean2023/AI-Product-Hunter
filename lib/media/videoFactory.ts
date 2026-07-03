@@ -12,7 +12,12 @@ import type { Locale } from "../../utils/languages";
 
 export type VideoFactoryVoice = "nova" | "shimmer";
 
-export type MatrixBlockId = "form-submission" | "ai-enrichment" | "lead-score" | "cross-platform-push";
+export type MatrixBlockId =
+  | "form-submission"
+  | "ai-enrichment"
+  | "lead-score"
+  | "cross-platform-push"
+  | "pricing-close";
 
 export interface VideoFactoryScriptBlock {
   id: MatrixBlockId;
@@ -30,7 +35,7 @@ export interface VideoFactoryRenderJob {
 
 export const STARTING_MONTHLY_PRICE_USD = 99;
 
-const AMBIENT_LOFI_TRACK = "/media/audio/ambient-lofi-loop.mp3";
+export const AMBIENT_LOFI_TRACK = "/media/audio/ambient-lofi-loop.mp3";
 
 const DEFAULT_VOICE: VideoFactoryVoice = "nova";
 
@@ -39,6 +44,13 @@ export const DEMO_VIDEO_ASSET_MAP: Record<Locale, string> = {
   en: process.env.NEXT_PUBLIC_DEMO_VIDEO_URL_EN ?? "/media/demo/demo-en.mp4",
   es: process.env.NEXT_PUBLIC_DEMO_VIDEO_URL_ES ?? "/media/demo/demo-es.mp4",
   fr: process.env.NEXT_PUBLIC_DEMO_VIDEO_URL_FR ?? "/media/demo/demo-fr.mp4",
+};
+
+/** Premium female-voice narration tracks, one per supported language track. */
+export const NARRATION_AUDIO_ASSET_MAP: Record<Locale, string> = {
+  en: process.env.NEXT_PUBLIC_DEMO_NARRATION_URL_EN ?? "/media/audio/narration-en.mp3",
+  es: process.env.NEXT_PUBLIC_DEMO_NARRATION_URL_ES ?? "/media/audio/narration-es.mp3",
+  fr: process.env.NEXT_PUBLIC_DEMO_NARRATION_URL_FR ?? "/media/audio/narration-fr.mp3",
 };
 
 /** Narration scripts walking through the 4 product matrix blocks, per locale. */
@@ -61,8 +73,13 @@ const NARRATION_SCRIPTS: Record<Locale, VideoFactoryScriptBlock[]> = {
     },
     {
       id: "cross-platform-push",
-      narration: `Your team gets an instant cross-platform push, plus WhatsApp and SMS — all for a comfortable subscription starting at just $${STARTING_MONTHLY_PRICE_USD}/month.`,
+      narration: "Your team gets an instant push notification, plus WhatsApp and SMS — all at once, so nobody misses a hot lead.",
       durationSeconds: 8,
+    },
+    {
+      id: "pricing-close",
+      narration: `That's the entire pipeline, running for you around the clock — incredibly easy to adopt, for a comfortable subscription starting at just $${STARTING_MONTHLY_PRICE_USD}/month.`,
+      durationSeconds: 7,
     },
   ],
   es: [
@@ -83,8 +100,13 @@ const NARRATION_SCRIPTS: Record<Locale, VideoFactoryScriptBlock[]> = {
     },
     {
       id: "cross-platform-push",
-      narration: `Tu equipo recibe una alerta push, WhatsApp y SMS al instante — todo por una suscripción cómoda desde solo $${STARTING_MONTHLY_PRICE_USD}/mes.`,
+      narration: "Tu equipo recibe una notificación push, WhatsApp y SMS al instante — todo a la vez, para que nadie pierda un lead caliente.",
       durationSeconds: 8,
+    },
+    {
+      id: "pricing-close",
+      narration: `Así de simple funciona todo el proceso, las 24 horas del día — increíblemente fácil de adoptar, con una suscripción cómoda desde solo $${STARTING_MONTHLY_PRICE_USD}/mes.`,
+      durationSeconds: 7,
     },
   ],
   fr: [
@@ -105,14 +127,27 @@ const NARRATION_SCRIPTS: Record<Locale, VideoFactoryScriptBlock[]> = {
     },
     {
       id: "cross-platform-push",
-      narration: `Votre équipe reçoit instantanément une alerte push, WhatsApp et SMS — le tout pour un abonnement confortable à partir de seulement $${STARTING_MONTHLY_PRICE_USD}/mois.`,
+      narration: "Votre équipe reçoit instantanément une notification push, WhatsApp et SMS — tout en même temps, pour ne jamais manquer un prospect chaud.",
       durationSeconds: 8,
+    },
+    {
+      id: "pricing-close",
+      narration: `C'est tout le pipeline, actif pour vous 24 heures sur 24 — incroyablement facile à adopter, pour un abonnement confortable à partir de seulement $${STARTING_MONTHLY_PRICE_USD}/mois.`,
+      durationSeconds: 7,
     },
   ],
 };
 
 export function getDemoVideoUrl(locale: Locale): string {
   return DEMO_VIDEO_ASSET_MAP[locale];
+}
+
+export function getNarrationAudioUrl(locale: Locale): string {
+  return NARRATION_AUDIO_ASSET_MAP[locale];
+}
+
+export function getAmbientTrackUrl(): string {
+  return AMBIENT_LOFI_TRACK;
 }
 
 export function buildNarrationScript(locale: Locale): VideoFactoryScriptBlock[] {
