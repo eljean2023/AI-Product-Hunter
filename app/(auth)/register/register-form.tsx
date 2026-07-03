@@ -3,7 +3,8 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Loader2, TriangleAlert, UserPlus } from "lucide-react";
-import { registerAction, INITIAL_AUTH_ACTION_STATE, type AuthErrorCode } from "../actions";
+import { registerAction } from "../actions";
+import { INITIAL_AUTH_ACTION_STATE, type AuthErrorCode } from "../auth-state";
 import { getDictionary, type Locale } from "../../../utils/languages";
 import { LocaleToggle } from "../../../components/locale-toggle";
 

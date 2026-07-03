@@ -2,7 +2,8 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import { Loader2, MessageSquarePlus, TriangleAlert } from "lucide-react";
-import { addLeadNoteAction, INITIAL_ADD_NOTE_STATE } from "../actions";
+import { addLeadNoteAction } from "../actions";
+import { INITIAL_ADD_NOTE_STATE } from "../lead-note-state";
 import type { LanguageDictionary, Locale } from "../../../../../utils/languages";
 
 interface NoteItem {

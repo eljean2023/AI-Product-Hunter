@@ -3,6 +3,9 @@ import { Check, Star } from "lucide-react";
 import type { LanguageDictionary } from "../../../utils/languages";
 import { cn } from "../../../lib/cn";
 
+const PAYPAL_CHECKOUT_URL = "https://paypal.me/eliacejeaan";
+const PAYPAL_CHECKOUT_PLANS = new Set(["Starter", "Professional"]);
+
 export function PricingSection({ dict }: { dict: LanguageDictionary }) {
   return (
     <section className="border-y border-slate-200 bg-white/60 py-20 dark:border-slate-900 dark:bg-slate-900/20">
@@ -45,17 +48,33 @@ export function PricingSection({ dict }: { dict: LanguageDictionary }) {
                 ))}
               </ul>
 
-              <Link
-                href="/register"
-                className={cn(
-                  "mt-8 flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition-colors duration-200",
-                  plan.featured
-                    ? "bg-blue-600 text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700"
-                    : "border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-900",
-                )}
-              >
-                {plan.cta}
-              </Link>
+              {PAYPAL_CHECKOUT_PLANS.has(plan.name) ? (
+                <a
+                  href={PAYPAL_CHECKOUT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(
+                    "mt-8 flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition-colors duration-200",
+                    plan.featured
+                      ? "bg-blue-600 text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700"
+                      : "border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-900",
+                  )}
+                >
+                  {plan.cta}
+                </a>
+              ) : (
+                <Link
+                  href="/register"
+                  className={cn(
+                    "mt-8 flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition-colors duration-200",
+                    plan.featured
+                      ? "bg-blue-600 text-white shadow-sm shadow-blue-600/20 hover:bg-blue-700"
+                      : "border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-900",
+                  )}
+                >
+                  {plan.cta}
+                </Link>
+              )}
             </div>
           ))}
         </div>

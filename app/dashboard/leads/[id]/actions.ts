@@ -5,13 +5,7 @@ import { requireSession } from "../../../../lib/auth/session";
 import { prisma } from "../../../../lib/prisma";
 import { addLeadNoteSchema } from "../../../../lib/leads/lead.schemas";
 import { ActivityType } from "../../../../generated/prisma/client";
-
-export interface AddLeadNoteState {
-  status: "idle" | "error" | "success";
-  errorMessage?: string;
-}
-
-export const INITIAL_ADD_NOTE_STATE: AddLeadNoteState = { status: "idle" };
+import type { AddLeadNoteState } from "./lead-note-state";
 
 export async function addLeadNoteAction(
   leadId: string,

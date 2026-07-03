@@ -3,7 +3,8 @@
 import { useActionState, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Mail, TriangleAlert } from "lucide-react";
-import { requestPasswordResetAction, INITIAL_AUTH_ACTION_STATE } from "../actions";
+import { requestPasswordResetAction } from "../actions";
+import { INITIAL_AUTH_ACTION_STATE } from "../auth-state";
 import { getDictionary, type Locale } from "../../../utils/languages";
 import { LocaleToggle } from "../../../components/locale-toggle";
 

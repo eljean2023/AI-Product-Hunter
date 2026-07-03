@@ -13,20 +13,7 @@ import {
   resetPasswordSchema,
 } from "../../lib/validation/auth.schemas";
 import { ActivityType } from "../../generated/prisma/client";
-
-export type AuthErrorCode =
-  | "VALIDATION_ERROR"
-  | "EMAIL_TAKEN"
-  | "INVALID_CREDENTIALS"
-  | "INVALID_TOKEN"
-  | "GENERIC_ERROR";
-
-export interface AuthActionState {
-  status: "idle" | "error" | "success";
-  errorCode?: AuthErrorCode;
-}
-
-export const INITIAL_AUTH_ACTION_STATE: AuthActionState = { status: "idle" };
+import type { AuthActionState } from "./auth-state";
 
 export async function registerAction(
   _prevState: AuthActionState,

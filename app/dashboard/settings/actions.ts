@@ -4,13 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { NotificationChannel } from "../../../generated/prisma/client";
-
-export interface NotificationSettingsState {
-  status: "idle" | "error" | "success";
-  errorMessage?: string;
-}
-
-export const INITIAL_NOTIFICATION_SETTINGS_STATE: NotificationSettingsState = { status: "idle" };
+import type { NotificationSettingsState } from "./notification-settings-state";
 
 function isValidUrl(value: string): boolean {
   try {

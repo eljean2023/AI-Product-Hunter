@@ -3,10 +3,8 @@
 import { useActionState } from "react";
 import { CheckCircle2, Hash, Loader2, Mail, TriangleAlert, Webhook } from "lucide-react";
 import { Card } from "../../../../components/ui/card";
-import {
-  INITIAL_NOTIFICATION_SETTINGS_STATE,
-  updateNotificationSettingsAction,
-} from "../actions";
+import { updateNotificationSettingsAction } from "../actions";
+import { INITIAL_NOTIFICATION_SETTINGS_STATE } from "../notification-settings-state";
 import type { LanguageDictionary } from "../../../../utils/languages";
 
 export function NotificationSettingsForm({
