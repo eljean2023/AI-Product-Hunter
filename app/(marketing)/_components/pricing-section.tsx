@@ -4,8 +4,8 @@ import type { LanguageDictionary } from "../../../utils/languages";
 import { cn } from "../../../lib/cn";
 
 const PAYPAL_CHECKOUT_URLS: Record<string, string> = {
-  Starter: "https://paypal.me/eliacejeaan/99",
-  Professional: "https://paypal.me/eliacejeaan/299",
+  Starter: "https://paypal.me/eliacejeaan/99USD",
+  Professional: "https://paypal.me/eliacejeaan/299USD",
 };
 
 export function PricingSection({ dict }: { dict: LanguageDictionary }) {
