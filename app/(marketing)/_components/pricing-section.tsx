@@ -3,8 +3,10 @@ import { Check, Star } from "lucide-react";
 import type { LanguageDictionary } from "../../../utils/languages";
 import { cn } from "../../../lib/cn";
 
-const PAYPAL_CHECKOUT_URL = "https://paypal.me/eliacejeaan";
-const PAYPAL_CHECKOUT_PLANS = new Set(["Starter", "Professional"]);
+const PAYPAL_CHECKOUT_URLS: Record<string, string> = {
+  Starter: "https://paypal.me/eliacejeaan/99",
+  Professional: "https://paypal.me/eliacejeaan/299",
+};
 
 export function PricingSection({ dict }: { dict: LanguageDictionary }) {
   return (
@@ -48,9 +50,9 @@ export function PricingSection({ dict }: { dict: LanguageDictionary }) {
                 ))}
               </ul>
 
-              {PAYPAL_CHECKOUT_PLANS.has(plan.name) ? (
+              {PAYPAL_CHECKOUT_URLS[plan.name] ? (
                 <a
-                  href={PAYPAL_CHECKOUT_URL}
+                  href={PAYPAL_CHECKOUT_URLS[plan.name]}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
