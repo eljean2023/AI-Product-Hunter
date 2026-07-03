@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "../../../lib/prisma";
 import { Prisma } from "../../../generated/prisma/client";
-import { isDatabaseUrlConfigured, isEmailConfigured } from "../../../lib/env-check";
+import { isDatabaseUrlConfigured, isEmailConfigured, isAuthSecretConfigured } from "../../../lib/env-check";
 
 type CheckStatus = "ok" | "warn" | "fail";
 
@@ -48,6 +48,14 @@ export async function GET() {
     checks.schemaReady = { status: "fail", message: "Skipped — database is not reachable." };
   }
 
+  checks.authSecretConfigured = isAuthSecretConfigured()
+    ? { status: "ok", message: "AUTH_SECRET is set." }
+    : {
+        status: "fail",
+        message:
+          "AUTH_SECRET is not set. Login and registration will fail at request time. Add it in your hosting provider's environment variables (Production scope) and redeploy.",
+      };
+
   checks.emailConfigured = isEmailConfigured()
     ? { status: "ok", message: "RESEND_API_KEY and FROM_EMAIL are set — notifications are sent for real." }
     : {
@@ -56,7 +64,7 @@ export async function GET() {
           "RESEND_API_KEY and/or FROM_EMAIL are not set — notifications are only logged to the console, not sent. Optional for local dev, recommended for production.",
       };
 
-  const critical = [checks.databaseUrlConfigured, checks.databaseReachable, checks.schemaReady];
+  const critical = [checks.databaseUrlConfigured, checks.databaseReachable, checks.schemaReady, checks.authSecretConfigured];
   const overallStatus: CheckStatus = critical.some((c) => c.status === "fail")
     ? "fail"
     : Object.values(checks).some((c) => c.status === "warn")

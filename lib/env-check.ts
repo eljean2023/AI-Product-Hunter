@@ -28,3 +28,7 @@ export function isDatabaseUrlConfigured(): boolean {
 export function isEmailConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY && process.env.FROM_EMAIL);
 }
+
+export function isAuthSecretConfigured(): boolean {
+  return Boolean(process.env.AUTH_SECRET);
+}
