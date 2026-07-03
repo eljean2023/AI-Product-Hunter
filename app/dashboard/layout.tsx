@@ -24,6 +24,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       dict={dict}
       userName={session.user.name}
       companyName={company?.name ?? ""}
+      userRole={session.user.role}
     >
       {children}
     </DashboardShell>

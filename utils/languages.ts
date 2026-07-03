@@ -317,6 +317,22 @@ export interface LanguageDictionary {
     emptyStateTitle: string;
     emptyStateDescription: string;
   };
+  analyticsPage: {
+    title: string;
+    subtitle: string;
+    statActivePushDevices: string;
+    statIosDevices: string;
+    statAndroidDevices: string;
+    statAvgResponseTime: string;
+    leadVolumeForecastTitle: string;
+    leadVolumeNewLeadsLabel: string;
+    leadVolumeCumulativeLabel: string;
+    industryDominanceMatrixTitle: string;
+    industryDominancePipelineValueLabel: string;
+    agentResponseSpeedTitle: string;
+    agentResponseSpeedAverageLabel: string;
+    emptyStateTitle: string;
+  };
 }
 
 export const languages: Record<Locale, LanguageDictionary> = {
@@ -681,6 +697,22 @@ export const languages: Record<Locale, LanguageDictionary> = {
       emptyStateTitle: "No leads yet",
       emptyStateDescription: "Once leads start coming in for your company, they'll show up here.",
     },
+    analyticsPage: {
+      title: "Analytics",
+      subtitle: "Pipeline forecasting, industry performance, and agent response speed.",
+      statActivePushDevices: "Active Push Devices",
+      statIosDevices: "iOS Devices",
+      statAndroidDevices: "Android Devices",
+      statAvgResponseTime: "Avg. Response Time (sec)",
+      leadVolumeForecastTitle: "Lead Volume Forecast",
+      leadVolumeNewLeadsLabel: "New Leads",
+      leadVolumeCumulativeLabel: "Cumulative Leads",
+      industryDominanceMatrixTitle: "Industry Dominance Matrix",
+      industryDominancePipelineValueLabel: "Pipeline Value",
+      agentResponseSpeedTitle: "Agent Response Speed Metrics",
+      agentResponseSpeedAverageLabel: "Average",
+      emptyStateTitle: "No data yet",
+    },
   },
   es: {
     nav: {
@@ -1044,6 +1076,22 @@ export const languages: Record<Locale, LanguageDictionary> = {
       noActivity: "Aún no hay actividad",
       emptyStateTitle: "Aún no hay clientes potenciales",
       emptyStateDescription: "Cuando empiecen a llegar clientes potenciales para tu empresa, aparecerán aquí.",
+    },
+    analyticsPage: {
+      title: "Analítica",
+      subtitle: "Pronóstico de cartera, desempeño por industria y velocidad de respuesta del agente.",
+      statActivePushDevices: "Dispositivos Push Activos",
+      statIosDevices: "Dispositivos iOS",
+      statAndroidDevices: "Dispositivos Android",
+      statAvgResponseTime: "Tiempo de Respuesta Promedio (seg)",
+      leadVolumeForecastTitle: "Pronóstico de Volumen de Clientes Potenciales",
+      leadVolumeNewLeadsLabel: "Nuevos Clientes Potenciales",
+      leadVolumeCumulativeLabel: "Clientes Potenciales Acumulados",
+      industryDominanceMatrixTitle: "Matriz de Dominancia por Industria",
+      industryDominancePipelineValueLabel: "Valor de Cartera",
+      agentResponseSpeedTitle: "Métricas de Velocidad de Respuesta del Agente",
+      agentResponseSpeedAverageLabel: "Promedio",
+      emptyStateTitle: "Aún no hay datos",
     },
   },
 };

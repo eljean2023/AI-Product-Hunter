@@ -21,24 +21,27 @@ interface DashboardShellProps {
   dict: LanguageDictionary;
   userName: string;
   companyName: string;
+  userRole: string;
   children: ReactNode;
 }
 
-export function DashboardShell({ locale, theme, dict, userName, companyName, children }: DashboardShellProps) {
+export function DashboardShell({ locale, theme, dict, userName, companyName, userRole, children }: DashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [commandMenuOpen, setCommandMenuOpen] = useState(false);
+  const isAdmin = userRole === "ADMIN";
 
   const navItems = [
     { href: "/dashboard", label: dict.nav.overview, icon: LayoutDashboard },
     { href: "/dashboard/leads", label: dict.nav.leads, icon: Users },
+    ...(isAdmin ? [{ href: "/dashboard/analytics", label: dict.nav.analytics, icon: BarChart3 }] : []),
     { href: "/dashboard/settings", label: dict.nav.settings, icon: Settings },
   ];
 
-  // Analytics ships in Phase 2 — shown so the sidebar reflects the full product,
-  // but not yet linked anywhere.
-  const comingSoonItems = [{ label: dict.nav.analytics, icon: BarChart3 }];
+  // Analytics is ADMIN-only (Phase 2) — non-admin accounts see it as a disabled
+  // placeholder instead of a real link, matching the requireAdmin gate on the page itself.
+  const comingSoonItems = isAdmin ? [] : [{ label: dict.nav.analytics, icon: BarChart3 }];
 
   const commandMenuItems: CommandMenuItem[] = [
     ...navItems.map((item) => ({
