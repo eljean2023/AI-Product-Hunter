@@ -448,6 +448,34 @@ export interface LanguageDictionary {
     emptyState: string;
     errorInvalidEmail: string;
   };
+  demoTour: {
+    startButton: string;
+    stepWord: string;
+    ofWord: string;
+    nextButton: string;
+    previousButton: string;
+    skipButton: string;
+    finishButton: string;
+    playLabel: string;
+    pauseLabel: string;
+    muteLabel: string;
+    unmuteLabel: string;
+    welcomeTitle: string;
+    welcomeBody: string;
+    welcomeMatrix: string[];
+    finalTitle: string;
+    finalBody: string;
+    steps: {
+      leadInboundCapture: { title: string; body: string };
+      aiLeadScoring: { title: string; body: string };
+      buyingIntentAnalysis: { title: string; body: string };
+      recommendedActionsLog: { title: string; body: string };
+      teamManagement: { title: string; body: string };
+      omnichannelNotifications: { title: string; body: string };
+      auditLogs: { title: string; body: string };
+      apiIntegrations: { title: string; body: string };
+    };
+  };
 }
 
 export const languages: Record<Locale, LanguageDictionary> = {
@@ -943,6 +971,68 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statusRemoved: "Removed",
       emptyState: "No team members yet.",
       errorInvalidEmail: "Enter a valid email address.",
+    },
+    demoTour: {
+      startButton: "Start Interactive Demo",
+      stepWord: "Step",
+      ofWord: "of",
+      nextButton: "Next",
+      previousButton: "Previous",
+      skipButton: "Skip Tour",
+      finishButton: "Finish",
+      playLabel: "Play narration",
+      pauseLabel: "Pause narration",
+      muteLabel: "Mute narration",
+      unmuteLabel: "Unmute narration",
+      welcomeTitle: "Welcome to AI Sales Assistant",
+      welcomeBody: "Never lose a lead again.",
+      welcomeMatrix: [
+        "Unified Company & User Infrastructure",
+        "Tiered Granular Authorization — USER and ADMIN Privilege Boundaries",
+        "Real-Time Lead Lifecycle Inbound Management",
+        "Advanced AI Lead Scoring & Semantic Buying Intent Analysis",
+        "Step-by-Step AI Recommended Actions Log",
+        "Complete Forensic Activity Audit Logs & Internal Team Notes",
+        "Omnichannel Automated Routing Alerts — Email, Push, Slack, Webhook, WhatsApp & SMS",
+        "Isolated Workspace Member Settings (CRUD)",
+        "Secure Tenant API Key Generation for External Syncs",
+      ],
+      finalTitle: "You're All Set",
+      finalBody: "Your sales team is now ready to close more deals with AI.",
+      steps: {
+        leadInboundCapture: {
+          title: "Lead Inbound Capture",
+          body: "Every inbound form submission flows into a real-time, zero-second intake pipeline, capturing leads the instant they raise their hand.",
+        },
+        aiLeadScoring: {
+          title: "AI Lead Scoring (Threshold 80)",
+          body: "Our semantic qualification engine analyzes every lead against an 80-point hot-lead threshold, surfacing your best opportunities the moment they qualify.",
+        },
+        buyingIntentAnalysis: {
+          title: "Buying Intent Analysis",
+          body: "Deep evaluation of every message's context and language reveals true buying intent, so your team knows exactly who's ready to talk.",
+        },
+        recommendedActionsLog: {
+          title: "AI Recommended Actions",
+          body: "Every lead comes with a step-by-step AI recommended action, guiding your reps on exactly what to do to close the deal.",
+        },
+        teamManagement: {
+          title: "Multi-Tenant Team Settings",
+          body: "Manage your team inside a fully isolated company workspace — invite, update, and remove members with complete tenant separation.",
+        },
+        omnichannelNotifications: {
+          title: "Omnichannel Emergency Broadcast",
+          body: "The moment a lead goes hot, alerts broadcast instantly across email, push, Slack, webhook, WhatsApp, and Twilio SMS — all from one omnichannel hub.",
+        },
+        auditLogs: {
+          title: "Corporate Activity History Logs",
+          body: "Every action — plus your team's internal notes — is recorded in a full forensic audit trail, giving you complete visibility into your team's activity history.",
+        },
+        apiIntegrations: {
+          title: "Secure ApiKey Gateways",
+          body: "Generate secure API key gateways to sync leads and data with your favorite external CRM platforms and tools.",
+        },
+      },
     },
   },
   es: {
@@ -1440,6 +1530,68 @@ export const languages: Record<Locale, LanguageDictionary> = {
       emptyState: "Aún no hay miembros del equipo.",
       errorInvalidEmail: "Introduce una dirección de correo electrónico válida.",
     },
+    demoTour: {
+      startButton: "Iniciar Demo Interactiva",
+      stepWord: "Paso",
+      ofWord: "de",
+      nextButton: "Siguiente",
+      previousButton: "Anterior",
+      skipButton: "Omitir Tour",
+      finishButton: "Finalizar",
+      playLabel: "Reproducir narración",
+      pauseLabel: "Pausar narración",
+      muteLabel: "Silenciar narración",
+      unmuteLabel: "Activar narración",
+      welcomeTitle: "Bienvenido a AI Sales Assistant",
+      welcomeBody: "Nunca vuelvas a perder un cliente potencial.",
+      welcomeMatrix: [
+        "Infraestructura Unificada de Empresas y Usuarios",
+        "Autorización Granular por Niveles — Límites de Privilegios USER y ADMIN",
+        "Gestión del Ciclo de Vida de Clientes Potenciales en Tiempo Real",
+        "Puntuación de Clientes Potenciales con IA y Análisis Semántico de Intención de Compra",
+        "Registro de Acciones Recomendadas por IA Paso a Paso",
+        "Registros de Auditoría Forense Completos y Notas Internas del Equipo",
+        "Alertas de Enrutamiento Automatizado Omnicanal — Correo, Push, Slack, Webhook, WhatsApp y SMS",
+        "Configuración Aislada de Miembros del Espacio de Trabajo (CRUD)",
+        "Generación Segura de Claves API del Inquilino para Sincronizaciones Externas",
+      ],
+      finalTitle: "Todo Listo",
+      finalBody: "Tu equipo de ventas ya está listo para cerrar más negocios con IA.",
+      steps: {
+        leadInboundCapture: {
+          title: "Captura de Clientes Potenciales Entrantes",
+          body: "Cada formulario enviado fluye hacia una canalización de captura en tiempo real y de cero segundos, registrando al cliente potencial en el instante en que levanta la mano.",
+        },
+        aiLeadScoring: {
+          title: "Puntuación de Clientes Potenciales con IA (Umbral 80)",
+          body: "Nuestro motor de calificación semántica analiza cada cliente potencial frente a un umbral de 80 puntos para destacar tus mejores oportunidades en el momento en que califican.",
+        },
+        buyingIntentAnalysis: {
+          title: "Análisis de Intención de Compra",
+          body: "La evaluación profunda del contexto y el lenguaje de cada mensaje revela la verdadera intención de compra, para que tu equipo sepa exactamente quién está listo para hablar.",
+        },
+        recommendedActionsLog: {
+          title: "Acciones Recomendadas por IA",
+          body: "Cada cliente potencial incluye una acción recomendada por IA paso a paso, guiando a tus representantes sobre exactamente qué hacer para cerrar el trato.",
+        },
+        teamManagement: {
+          title: "Configuración de Equipo Multiempresa",
+          body: "Administra tu equipo dentro de un espacio de trabajo totalmente aislado — invita, actualiza y elimina miembros con completa separación entre empresas.",
+        },
+        omnichannelNotifications: {
+          title: "Difusión de Emergencia Omnicanal",
+          body: "En el momento en que un cliente potencial se vuelve caliente, las alertas se transmiten al instante por correo, push, Slack, webhook, WhatsApp y SMS de Twilio — todo desde un solo centro omnicanal.",
+        },
+        auditLogs: {
+          title: "Registros del Historial de Actividad Corporativa",
+          body: "Cada acción — junto con las notas internas de tu equipo — queda registrada en un historial de auditoría forense completo, dándote visibilidad total del historial de actividad de tu equipo.",
+        },
+        apiIntegrations: {
+          title: "Puertas de Enlace Seguras de ApiKey",
+          body: "Genera puertas de enlace de claves API seguras para sincronizar clientes potenciales y datos con tus plataformas CRM externas favoritas.",
+        },
+      },
+    },
   },
   fr: {
     nav: {
@@ -1933,6 +2085,68 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statusRemoved: "Retiré",
       emptyState: "Aucun membre d'équipe pour le moment.",
       errorInvalidEmail: "Entrez une adresse courriel valide.",
+    },
+    demoTour: {
+      startButton: "Démarrer la Démo Interactive",
+      stepWord: "Étape",
+      ofWord: "sur",
+      nextButton: "Suivant",
+      previousButton: "Précédent",
+      skipButton: "Passer la Visite",
+      finishButton: "Terminer",
+      playLabel: "Lire la narration",
+      pauseLabel: "Mettre en pause la narration",
+      muteLabel: "Couper la narration",
+      unmuteLabel: "Activer la narration",
+      welcomeTitle: "Bienvenue sur AI Sales Assistant",
+      welcomeBody: "Ne perdez plus jamais un prospect.",
+      welcomeMatrix: [
+        "Infrastructure Unifiée des Entreprises et des Utilisateurs",
+        "Autorisation Granulaire à Niveaux — Limites de Privilèges USER et ADMIN",
+        "Gestion du Cycle de Vie des Prospects Entrants en Temps Réel",
+        "Notation des Prospects par IA et Analyse Sémantique de l'Intention d'Achat",
+        "Journal des Actions Recommandées par IA, Étape par Étape",
+        "Journaux d'Audit Forensique Complets et Notes Internes de l'Équipe",
+        "Alertes de Routage Automatisé Omnicanal — Courriel, Push, Slack, Webhook, WhatsApp et SMS",
+        "Paramètres Isolés des Membres de l'Espace de Travail (CRUD)",
+        "Génération Sécurisée de Clés API Locataire pour Synchronisations Externes",
+      ],
+      finalTitle: "Vous Êtes Prêt",
+      finalBody: "Votre équipe commerciale est maintenant prête à conclure plus de ventes grâce à l'IA.",
+      steps: {
+        leadInboundCapture: {
+          title: "Capture des Prospects Entrants",
+          body: "Chaque formulaire soumis alimente un pipeline de capture en temps réel et à zéro seconde, enregistrant le prospect dès qu'il se manifeste.",
+        },
+        aiLeadScoring: {
+          title: "Notation des Prospects par IA (Seuil 80)",
+          body: "Notre moteur de qualification sémantique analyse chaque prospect par rapport à un seuil de 80 points pour faire ressortir vos meilleures opportunités dès qu'elles se qualifient.",
+        },
+        buyingIntentAnalysis: {
+          title: "Analyse de l'Intention d'Achat",
+          body: "L'évaluation approfondie du contexte et du langage de chaque message révèle la véritable intention d'achat, afin que votre équipe sache exactement qui est prêt à échanger.",
+        },
+        recommendedActionsLog: {
+          title: "Actions Recommandées par IA",
+          body: "Chaque prospect est accompagné d'une action recommandée par IA, étape par étape, guidant vos représentants sur exactement ce qu'il faut faire pour conclure la vente.",
+        },
+        teamManagement: {
+          title: "Paramètres d'Équipe Multi-Locataire",
+          body: "Gérez votre équipe dans un espace de travail entièrement isolé — invitez, modifiez et retirez des membres avec une séparation complète entre entreprises.",
+        },
+        omnichannelNotifications: {
+          title: "Diffusion d'Urgence Omnicanale",
+          body: "Dès qu'un prospect devient chaud, les alertes se diffusent instantanément par courriel, push, Slack, webhook, WhatsApp et SMS Twilio — le tout depuis un seul centre omnicanal.",
+        },
+        auditLogs: {
+          title: "Journaux de l'Historique d'Activité de l'Entreprise",
+          body: "Chaque action — ainsi que les notes internes de votre équipe — est enregistrée dans un historique d'audit forensique complet, vous offrant une visibilité totale sur l'historique d'activité de votre équipe.",
+        },
+        apiIntegrations: {
+          title: "Passerelles ApiKey Sécurisées",
+          body: "Générez des passerelles de clés API sécurisées pour synchroniser vos prospects et données avec vos plateformes CRM externes préférées.",
+        },
+      },
     },
   },
 };

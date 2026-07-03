@@ -54,6 +54,19 @@
   animation: pta-flash-red 0.6s ease-in-out infinite;
 }
 
+@keyframes demo-spotlight-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55), 0 0 24px 4px rgba(16, 185, 129, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25), 0 0 36px 10px rgba(16, 185, 129, 0.55);
+  }
+}
+
+.animate-demo-spotlight-glow {
+  animation: demo-spotlight-glow 2s ease-in-out infinite;
+}
+
 /* Consistent, on-brand keyboard focus ring for every interactive element —
    relying on browser-default outlines gives inconsistent (and sometimes
    invisible) results across Chrome/Safari/Firefox. */

@@ -137,7 +137,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             <Badge variant={risk.variant}>{dict.dashboard[risk.key]}</Badge>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <div data-tour-id="tour-buying-intent" className="mt-3 flex flex-wrap items-center gap-1.5">
             <Badge variant="info">{intentLabel}</Badge>
           </div>
 
@@ -156,7 +156,10 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             </div>
           </div>
 
-          <div className="mt-4 border-t border-slate-200 pt-3 dark:border-slate-800">
+          <div
+            data-tour-id="tour-recommended-actions"
+            className="mt-4 border-t border-slate-200 pt-3 dark:border-slate-800"
+          >
             <p className="text-xs uppercase tracking-wide text-slate-500">{dict.leadDetail.recommendedActionLabel}</p>
             <p className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{actionLabel}</p>
           </div>

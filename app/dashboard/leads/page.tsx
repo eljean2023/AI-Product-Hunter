@@ -56,7 +56,9 @@ export default async function LeadsPage({
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.leads.subtitle}</p>
       </div>
 
-      <LeadsFilters dict={dict} industries={industries} />
+      <div data-tour-id="tour-lead-inbound-capture">
+        <LeadsFilters dict={dict} industries={industries} />
+      </div>
 
       <LeadsTable
         leads={leads}

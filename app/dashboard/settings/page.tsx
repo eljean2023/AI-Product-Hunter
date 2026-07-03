@@ -53,23 +53,29 @@ export default async function SettingsPage() {
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.settingsPage.subtitle}</p>
       </div>
 
-      <NotificationSettingsForm
-        dict={dict}
-        adminEmail={admin?.email ?? session.user.email}
-        slackEnabled={slackConfig?.isEnabled ?? false}
-        slackUrl={(slackConfig?.config as { url?: string } | null)?.url ?? ""}
-        webhookEnabled={webhookConfig?.isEnabled ?? false}
-        webhookUrl={(webhookConfig?.config as { url?: string } | null)?.url ?? ""}
-        whatsappEnabled={whatsappConfig?.isEnabled ?? false}
-        whatsappApiToken={(whatsappConfig?.config as { apiToken?: string } | null)?.apiToken ?? ""}
-        whatsappPhoneNumber={(whatsappConfig?.config as { phoneNumber?: string } | null)?.phoneNumber ?? ""}
-        smsEnabled={smsConfig?.isEnabled ?? false}
-        smsPhoneNumber={(smsConfig?.config as { phoneNumber?: string } | null)?.phoneNumber ?? ""}
-      />
+      <div data-tour-id="tour-omnichannel-notifications">
+        <NotificationSettingsForm
+          dict={dict}
+          adminEmail={admin?.email ?? session.user.email}
+          slackEnabled={slackConfig?.isEnabled ?? false}
+          slackUrl={(slackConfig?.config as { url?: string } | null)?.url ?? ""}
+          webhookEnabled={webhookConfig?.isEnabled ?? false}
+          webhookUrl={(webhookConfig?.config as { url?: string } | null)?.url ?? ""}
+          whatsappEnabled={whatsappConfig?.isEnabled ?? false}
+          whatsappApiToken={(whatsappConfig?.config as { apiToken?: string } | null)?.apiToken ?? ""}
+          whatsappPhoneNumber={(whatsappConfig?.config as { phoneNumber?: string } | null)?.phoneNumber ?? ""}
+          smsEnabled={smsConfig?.isEnabled ?? false}
+          smsPhoneNumber={(smsConfig?.config as { phoneNumber?: string } | null)?.phoneNumber ?? ""}
+        />
+      </div>
 
-      <TeamMembersSettings dict={dict} members={teamMemberRows} />
+      <div data-tour-id="tour-team-management">
+        <TeamMembersSettings dict={dict} members={teamMemberRows} />
+      </div>
 
-      <ApiKeysSettings dict={dict} keys={apiKeyRows} />
+      <div data-tour-id="tour-api-integrations">
+        <ApiKeysSettings dict={dict} keys={apiKeyRows} />
+      </div>
     </div>
   );
 }

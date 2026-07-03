@@ -14,6 +14,7 @@ import { signOutAction } from "../../../lib/auth/actions";
 import { cn } from "../../../lib/cn";
 import { CommandMenu, type CommandMenuItem } from "../../../components/command-menu";
 import { PushRegistration } from "../../../components/push/push-registration";
+import { StartDemoTourButton } from "../../../components/demo-tour/start-demo-tour-button";
 
 interface DashboardShellProps {
   locale: Locale;
@@ -22,10 +23,20 @@ interface DashboardShellProps {
   userName: string;
   companyName: string;
   userRole: string;
+  firstLeadId: string | null;
   children: ReactNode;
 }
 
-export function DashboardShell({ locale, theme, dict, userName, companyName, userRole, children }: DashboardShellProps) {
+export function DashboardShell({
+  locale,
+  theme,
+  dict,
+  userName,
+  companyName,
+  userRole,
+  firstLeadId,
+  children,
+}: DashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -197,6 +208,7 @@ export function DashboardShell({ locale, theme, dict, userName, companyName, use
             >
               <Search className="h-4 w-4" />
             </button>
+            <StartDemoTourButton locale={locale} dict={dict} isAdmin={isAdmin} firstLeadId={firstLeadId} />
             <ThemeToggle theme={theme} />
             <DashboardLocaleToggle locale={locale} />
           </div>

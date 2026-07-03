@@ -12,10 +12,17 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const theme = await getTheme();
   const dict = getDictionary(locale);
 
-  const company = await prisma.company.findUnique({
-    where: { id: session.user.companyId },
-    select: { name: true },
-  });
+  const [company, firstLead] = await Promise.all([
+    prisma.company.findUnique({
+      where: { id: session.user.companyId },
+      select: { name: true },
+    }),
+    prisma.lead.findFirst({
+      where: { companyId: session.user.companyId },
+      orderBy: { createdAt: "desc" },
+      select: { id: true },
+    }),
+  ]);
 
   return (
     <DashboardShell
@@ -25,6 +32,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       userName={session.user.name}
       companyName={company?.name ?? ""}
       userRole={session.user.role}
+      firstLeadId={firstLead?.id ?? null}
     >
       {children}
     </DashboardShell>

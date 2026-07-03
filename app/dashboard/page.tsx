@@ -48,7 +48,9 @@ export default async function DashboardOverviewPage() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={dict.dashboardHome.totalLeads} value={stats.totalLeads} icon={Users} />
         <StatCard label={dict.dashboardHome.hotLeads} value={stats.hotLeads} icon={Flame} accent />
-        <StatCard label={dict.dashboardHome.averageLeadScore} value={stats.averageLeadScore} icon={Gauge} />
+        <div data-tour-id="tour-ai-lead-scoring">
+          <StatCard label={dict.dashboardHome.averageLeadScore} value={stats.averageLeadScore} icon={Gauge} />
+        </div>
         <StatCard label={dict.dashboardHome.newLeadsToday} value={stats.newLeadsToday} icon={Sparkles} />
       </div>
 
@@ -76,12 +78,14 @@ export default async function DashboardOverviewPage() {
         emptyLabel={dict.dashboardHome.emptyStateTitle}
       />
 
-      <RecentActivityTable
-        items={recentActivity}
-        title={dict.dashboardHome.recentActivityTitle}
-        emptyLabel={dict.dashboardHome.noActivity}
-        locale={locale}
-      />
+      <div data-tour-id="tour-audit-logs">
+        <RecentActivityTable
+          items={recentActivity}
+          title={dict.dashboardHome.recentActivityTitle}
+          emptyLabel={dict.dashboardHome.noActivity}
+          locale={locale}
+        />
+      </div>
     </div>
   );
 }
