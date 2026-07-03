@@ -33,6 +33,27 @@
   animation: fade-in-up 0.35s ease-out both;
 }
 
+@keyframes pta-vibrate {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  20% { transform: translateX(-1.5px) rotate(-1deg); }
+  40% { transform: translateX(1.5px) rotate(1deg); }
+  60% { transform: translateX(-1.5px) rotate(-1deg); }
+  80% { transform: translateX(1.5px) rotate(1deg); }
+}
+
+.animate-pta-vibrate {
+  animation: pta-vibrate 0.22s ease-in-out infinite;
+}
+
+@keyframes pta-flash-red {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.animate-pta-flash-red {
+  animation: pta-flash-red 0.6s ease-in-out infinite;
+}
+
 /* Consistent, on-brand keyboard focus ring for every interactive element —
    relying on browser-default outlines gives inconsistent (and sometimes
    invisible) results across Chrome/Safari/Firefox. */

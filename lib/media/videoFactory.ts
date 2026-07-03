@@ -53,87 +53,105 @@ export const NARRATION_AUDIO_ASSET_MAP: Record<Locale, string> = {
   fr: process.env.NEXT_PUBLIC_DEMO_NARRATION_URL_FR ?? "/media/audio/narration-fr.mp3",
 };
 
-/** Narration scripts walking through the 4 product matrix blocks, per locale. */
+/**
+ * Narration scripts walking through the 5 product matrix blocks, per locale.
+ * These are the exact technical, educational scripts read aloud (and typed out
+ * on-screen) during the inline product tour — each one maps directly to a
+ * workflow trigger in the real backend (intake webhook, enrichment worker,
+ * scoring engine threshold, omnichannel dispatcher, multi-tenant isolation).
+ */
 const NARRATION_SCRIPTS: Record<Locale, VideoFactoryScriptBlock[]> = {
   en: [
     {
       id: "form-submission",
-      narration: "It all starts the moment a lead submits your intake form.",
-      durationSeconds: 6,
+      narration:
+        "Businesses lose up to 80% of their inbound leads if they take more than 5 minutes to reply. Our agile, real-time AI Sales Assistant solves this problem by capturing and initializing the qualification pipeline at second zero—the exact moment the prospect submits the form.",
+      durationSeconds: 13,
     },
     {
       id: "ai-enrichment",
-      narration: "Our AI instantly enriches that lead with intent and firmographic signal.",
-      durationSeconds: 7,
+      narration:
+        "The client doesn't need to configure anything. In milliseconds, our multi-tenant backend autonomously queries public business logs, instantly enriching the profile with estimated company revenue, employee count, and geographic location variables.",
+      durationSeconds: 12,
     },
     {
       id: "lead-score",
-      narration: "The moment the AI Lead Score crosses 80, the lead is flagged hot.",
-      durationSeconds: 6,
+      narration:
+        "Our multi-agent AI engine acts as a master qualified screener, evaluating buying intent from 0 to 100. If a lead scores below 80, it is stored silently for email nurturing. But if the Lead Score hits 80 or higher, it triggers our instant omni-channel high-priority emergency broadcast workflow.",
+      durationSeconds: 14,
     },
     {
       id: "cross-platform-push",
-      narration: "Your team gets an instant push notification, plus WhatsApp and SMS — all at once, so nobody misses a hot lead.",
-      durationSeconds: 8,
+      narration:
+        "In under 3 seconds, our centralized Twilio SMS gateway and Meta Cloud API send automated text alerts to your sales team, while executing server-side web-push triggers that vibrate and light up your team's iPhone or Android devices natively for zero latency.",
+      durationSeconds: 13,
     },
     {
       id: "pricing-close",
-      narration: `That's the entire pipeline, running for you around the clock — incredibly easy to adopt, for a comfortable subscription starting at just $${STARTING_MONTHLY_PRICE_USD}/month.`,
-      durationSeconds: 7,
+      narration: `An enterprise-grade, cyber-secure multi-tenant infrastructure where data is 100% isolated by company records. Maximize your North American pipeline conversion and scale your team with total comfort for a subscription starting at just $${STARTING_MONTHLY_PRICE_USD}/month.`,
+      durationSeconds: 12,
     },
   ],
   es: [
     {
       id: "form-submission",
-      narration: "Todo comienza en el momento en que un cliente potencial envía tu formulario.",
-      durationSeconds: 6,
+      narration:
+        "Las empresas pierden hasta el 80% de sus clientes potenciales entrantes si tardan más de 5 minutos en responder. Nuestro ágil Asistente de Ventas IA en tiempo real resuelve este problema capturando e iniciando el pipeline de calificación en el segundo cero, el instante exacto en que el prospecto envía el formulario.",
+      durationSeconds: 13,
     },
     {
       id: "ai-enrichment",
-      narration: "Nuestra IA enriquece al instante ese lead con señales de intención y datos firmográficos.",
-      durationSeconds: 7,
+      narration:
+        "El cliente no necesita configurar nada. En milisegundos, nuestro backend multi-inquilino consulta de forma autónoma registros públicos de empresas, enriqueciendo al instante el perfil con variables de ingresos estimados, número de empleados y ubicación geográfica.",
+      durationSeconds: 12,
     },
     {
       id: "lead-score",
-      narration: "En el momento en que el puntaje IA supera 80, el lead se marca como caliente.",
-      durationSeconds: 6,
+      narration:
+        "Nuestro motor de IA multiagente actúa como un evaluador maestro de calificación, midiendo la intención de compra de 0 a 100. Si un lead obtiene menos de 80 puntos, se almacena silenciosamente para nutrición por correo. Pero si el Puntaje del Lead alcanza 80 o más, activa nuestro flujo de difusión de emergencia omnicanal de alta prioridad instantánea.",
+      durationSeconds: 14,
     },
     {
       id: "cross-platform-push",
-      narration: "Tu equipo recibe una notificación push, WhatsApp y SMS al instante — todo a la vez, para que nadie pierda un lead caliente.",
-      durationSeconds: 8,
+      narration:
+        "En menos de 3 segundos, nuestra pasarela centralizada de SMS de Twilio y la API de Meta Cloud envían alertas de texto automatizadas a tu equipo de ventas, mientras ejecutamos disparadores push del lado del servidor que hacen vibrar y encienden de forma nativa los dispositivos iPhone o Android de tu equipo, con latencia cero.",
+      durationSeconds: 13,
     },
     {
       id: "pricing-close",
-      narration: `Así de simple funciona todo el proceso, las 24 horas del día — increíblemente fácil de adoptar, con una suscripción cómoda desde solo $${STARTING_MONTHLY_PRICE_USD}/mes.`,
-      durationSeconds: 7,
+      narration: `Una infraestructura multi-inquilino de nivel empresarial y ciberseguridad avanzada, donde los datos están 100% aislados por registro de empresa. Maximiza la conversión de tu pipeline en Norteamérica y escala a tu equipo con total comodidad por una suscripción desde solo $${STARTING_MONTHLY_PRICE_USD}/mes.`,
+      durationSeconds: 12,
     },
   ],
   fr: [
     {
       id: "form-submission",
-      narration: "Tout commence dès qu'un prospect soumet votre formulaire.",
-      durationSeconds: 6,
+      narration:
+        "Les entreprises perdent jusqu'à 80 % de leurs prospects entrants si elles mettent plus de 5 minutes à répondre. Notre Assistant de Vente IA agile, en temps réel, résout ce problème en capturant et en initialisant le pipeline de qualification à la seconde zéro, soit l'instant exact où le prospect soumet le formulaire.",
+      durationSeconds: 13,
     },
     {
       id: "ai-enrichment",
-      narration: "Notre IA enrichit instantanément ce prospect avec des signaux d'intention et firmographiques.",
-      durationSeconds: 7,
+      narration:
+        "Le client n'a besoin de rien configurer. En quelques millisecondes, notre backend multi-locataire interroge de façon autonome des registres d'entreprises publics, enrichissant instantanément le profil avec des variables de revenu estimé, d'effectif et de localisation géographique.",
+      durationSeconds: 12,
     },
     {
       id: "lead-score",
-      narration: "Dès que le score IA dépasse 80, le prospect est marqué comme chaud.",
-      durationSeconds: 6,
+      narration:
+        "Notre moteur d'IA multi-agents agit comme un évaluateur maître de qualification, mesurant l'intention d'achat de 0 à 100. Si un prospect obtient un score inférieur à 80, il est stocké silencieusement pour un lead nurturing par courriel. Mais si le Score du Prospect atteint 80 ou plus, il déclenche notre flux de diffusion d'urgence omnicanal instantané à haute priorité.",
+      durationSeconds: 14,
     },
     {
       id: "cross-platform-push",
-      narration: "Votre équipe reçoit instantanément une notification push, WhatsApp et SMS — tout en même temps, pour ne jamais manquer un prospect chaud.",
-      durationSeconds: 8,
+      narration:
+        "En moins de 3 secondes, notre passerelle centralisée SMS Twilio et l'API Meta Cloud envoient des alertes texte automatisées à votre équipe de vente, tandis que des déclencheurs push côté serveur font vibrer et s'allumer nativement les appareils iPhone ou Android de votre équipe, avec une latence nulle.",
+      durationSeconds: 13,
     },
     {
       id: "pricing-close",
-      narration: `C'est tout le pipeline, actif pour vous 24 heures sur 24 — incroyablement facile à adopter, pour un abonnement confortable à partir de seulement $${STARTING_MONTHLY_PRICE_USD}/mois.`,
-      durationSeconds: 7,
+      narration: `Une infrastructure multi-locataire de niveau entreprise et cyber-sécurisée, où les données sont isolées à 100 % par fiche d'entreprise. Maximisez la conversion de votre pipeline en Amérique du Nord et faites évoluer votre équipe en toute tranquillité pour un abonnement à partir de seulement ${STARTING_MONTHLY_PRICE_USD} $/mois.`,
+      durationSeconds: 12,
     },
   ],
 };

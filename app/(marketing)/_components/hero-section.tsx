@@ -5,13 +5,21 @@ import Link from "next/link";
 import { ArrowRight, PlayCircle, Rocket } from "lucide-react";
 import type { LanguageDictionary } from "../../../utils/languages";
 import { TrustBadges } from "./trust-badges";
-import { DemoVideoModal } from "./demo-video-modal";
+import { ProductTourAnimation } from "./product-tour-animation";
 
 export function HeroSection({ dict }: { dict: LanguageDictionary }) {
-  const [demoModalOpen, setDemoModalOpen] = useState(false);
+  const [showDemo, setShowDemo] = useState(false);
+
+  if (showDemo) {
+    return (
+      <section className="mx-auto max-w-5xl px-6 py-16">
+        <ProductTourAnimation active={showDemo} onClose={() => setShowDemo(false)} />
+      </section>
+    );
+  }
 
   return (
-    <section className="mx-auto max-w-4xl px-6 py-24 text-center">
+    <section className="animate-fade-in-up mx-auto max-w-4xl px-6 py-24 text-center">
       <h1 className="text-4xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 sm:text-5xl">
         {dict.marketing.hero.headline}
       </h1>
@@ -38,7 +46,7 @@ export function HeroSection({ dict }: { dict: LanguageDictionary }) {
 
       <button
         type="button"
-        onClick={() => setDemoModalOpen(true)}
+        onClick={() => setShowDemo(true)}
         className="mt-6 inline-flex items-center gap-2 text-sm font-medium text-slate-600 transition-colors hover:text-emerald-500 dark:text-slate-400 dark:hover:text-emerald-300"
       >
         <PlayCircle className="h-4 w-4" />
@@ -46,8 +54,6 @@ export function HeroSection({ dict }: { dict: LanguageDictionary }) {
       </button>
 
       <TrustBadges dict={dict} />
-
-      <DemoVideoModal dict={dict} open={demoModalOpen} onClose={() => setDemoModalOpen(false)} />
     </section>
   );
 }

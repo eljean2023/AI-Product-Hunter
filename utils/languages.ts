@@ -125,35 +125,45 @@ export interface LanguageDictionary {
     };
     demoModal: {
       title: string;
-      closeLabel: string;
+      closeDemoLabel: string;
       muteLabel: string;
       unmuteLabel: string;
       scenes: {
         intake: {
           title: string;
-          nameLabel: string;
-          emailLabel: string;
-          submitLabel: string;
+          timerLabel: string;
+          manualLabel: string;
+          aiLabel: string;
+          leadsLostLabel: string;
+          capturedLabel: string;
         };
         enrichment: {
           title: string;
           companyLabel: string;
           revenueLabel: string;
+          employeesLabel: string;
+          locationLabel: string;
         };
         scoring: {
           title: string;
+          thresholdLabel: string;
+          nurtureLabel: string;
           hotLabel: string;
         };
         broadcast: {
           title: string;
-          pushLabel: string;
+          phoneLabel: string;
+          bannerLabel: string;
           smsLabel: string;
           whatsappLabel: string;
+          slackLabel: string;
           sentLabel: string;
         };
         closing: {
           title: string;
-          subtitle: string;
+          adminLabel: string;
+          telemetryLabel: string;
+          isolationLabel: string;
           ctaLabel: string;
         };
       };
@@ -524,35 +534,45 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       demoModal: {
         title: "Watch the AI Sales Assistant in Action",
-        closeLabel: "Close video",
+        closeDemoLabel: "Close Demo",
         muteLabel: "Mute narration",
         unmuteLabel: "Unmute narration",
         scenes: {
           intake: {
-            title: "1. Bilingual Web Intake",
-            nameLabel: "Full Name",
-            emailLabel: "Email Address",
-            submitLabel: "Submit Lead",
+            title: "1. The Inbound Revenue Leak",
+            timerLabel: "Response Timer",
+            manualLabel: "Manual Response",
+            aiLabel: "AI Sales Assistant",
+            leadsLostLabel: "80% of Leads Lost",
+            capturedLabel: "Captured at Second Zero",
           },
           enrichment: {
-            title: "2. Automatic Data Enrichment",
+            title: "2. Zero-Config Data Enrichment",
             companyLabel: "Company Profile",
             revenueLabel: "Est. Annual Revenue",
+            employeesLabel: "Employee Count",
+            locationLabel: "Geographic Location",
           },
           scoring: {
-            title: "3. AI Lead Scoring",
-            hotLabel: "Hot Lead",
+            title: "3. The Critical Threshold Trigger",
+            thresholdLabel: "Threshold ≥ 80",
+            nurtureLabel: "Stored for Email Nurturing",
+            hotLabel: "Emergency Broadcast Triggered",
           },
           broadcast: {
-            title: "4. Real-Time Team Broadcast",
-            pushLabel: "Push",
-            smsLabel: "SMS",
-            whatsappLabel: "WhatsApp",
+            title: "4. Omnichannel Emergency Dispatch",
+            phoneLabel: "Sales Rep Device",
+            bannerLabel: "Hot Lead Alert",
+            smsLabel: "Twilio SMS",
+            whatsappLabel: "Meta Cloud API",
+            slackLabel: "Slack Ping",
             sentLabel: "Delivered",
           },
           closing: {
-            title: "Incredibly Easy to Adopt",
-            subtitle: "One comfortable monthly subscription. No setup headaches.",
+            title: "5. Isolated Scaling & Comfortable Pricing",
+            adminLabel: "Admin CRUD Panel",
+            telemetryLabel: "Super Admin Telemetry",
+            isolationLabel: "100% Company Data Isolation",
             ctaLabel: "Starting at $99/month",
           },
         },
@@ -1010,35 +1030,45 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       demoModal: {
         title: "Mira al Asistente de Ventas IA en Acción",
-        closeLabel: "Cerrar video",
+        closeDemoLabel: "Cerrar Demo",
         muteLabel: "Silenciar narración",
         unmuteLabel: "Activar narración",
         scenes: {
           intake: {
-            title: "1. Formulario Web Bilingüe",
-            nameLabel: "Nombre Completo",
-            emailLabel: "Correo Electrónico",
-            submitLabel: "Enviar Lead",
+            title: "1. La Fuga de Ingresos Entrantes",
+            timerLabel: "Cronómetro de Respuesta",
+            manualLabel: "Respuesta Manual",
+            aiLabel: "Asistente de Ventas IA",
+            leadsLostLabel: "80% de Leads Perdidos",
+            capturedLabel: "Capturado en el Segundo Cero",
           },
           enrichment: {
-            title: "2. Enriquecimiento Automático de Datos",
+            title: "2. Enriquecimiento de Datos Sin Configuración",
             companyLabel: "Perfil de la Empresa",
             revenueLabel: "Ingresos Anuales Est.",
+            employeesLabel: "Número de Empleados",
+            locationLabel: "Ubicación Geográfica",
           },
           scoring: {
-            title: "3. Puntuación de Leads con IA",
-            hotLabel: "Lead Caliente",
+            title: "3. El Disparador de Umbral Crítico",
+            thresholdLabel: "Umbral ≥ 80",
+            nurtureLabel: "Almacenado para Nutrición por Correo",
+            hotLabel: "Difusión de Emergencia Activada",
           },
           broadcast: {
-            title: "4. Alerta al Equipo en Tiempo Real",
-            pushLabel: "Push",
-            smsLabel: "SMS",
-            whatsappLabel: "WhatsApp",
+            title: "4. Despacho de Emergencia Omnicanal",
+            phoneLabel: "Dispositivo del Vendedor",
+            bannerLabel: "Alerta de Lead Caliente",
+            smsLabel: "SMS de Twilio",
+            whatsappLabel: "API de Meta Cloud",
+            slackLabel: "Aviso en Slack",
             sentLabel: "Entregado",
           },
           closing: {
-            title: "Increíblemente Fácil de Adoptar",
-            subtitle: "Una suscripción mensual cómoda. Sin complicaciones de instalación.",
+            title: "5. Escalamiento Aislado y Precio Cómodo",
+            adminLabel: "Panel CRUD de Admin",
+            telemetryLabel: "Telemetría del Super Admin",
+            isolationLabel: "Aislamiento de Datos 100% por Empresa",
             ctaLabel: "Desde $99/mes",
           },
         },
@@ -1494,35 +1524,45 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       demoModal: {
         title: "Découvrez l'Assistant de Vente IA en Action",
-        closeLabel: "Fermer la vidéo",
+        closeDemoLabel: "Fermer la Démo",
         muteLabel: "Couper la narration",
         unmuteLabel: "Activer la narration",
         scenes: {
           intake: {
-            title: "1. Formulaire Web Bilingue",
-            nameLabel: "Nom Complet",
-            emailLabel: "Adresse Courriel",
-            submitLabel: "Envoyer le Prospect",
+            title: "1. La Fuite de Revenus Entrants",
+            timerLabel: "Chronomètre de Réponse",
+            manualLabel: "Réponse Manuelle",
+            aiLabel: "Assistant de Vente IA",
+            leadsLostLabel: "80 % des Prospects Perdus",
+            capturedLabel: "Capturé à la Seconde Zéro",
           },
           enrichment: {
-            title: "2. Enrichissement Automatique des Données",
+            title: "2. Enrichissement des Données Sans Configuration",
             companyLabel: "Profil de l'Entreprise",
             revenueLabel: "Revenu Annuel Est.",
+            employeesLabel: "Nombre d'Employés",
+            locationLabel: "Emplacement Géographique",
           },
           scoring: {
-            title: "3. Notation des Prospects par IA",
-            hotLabel: "Prospect Chaud",
+            title: "3. Le Déclencheur de Seuil Critique",
+            thresholdLabel: "Seuil ≥ 80",
+            nurtureLabel: "Stocké pour le Lead Nurturing",
+            hotLabel: "Diffusion d'Urgence Déclenchée",
           },
           broadcast: {
-            title: "4. Alerte à l'Équipe en Temps Réel",
-            pushLabel: "Push",
-            smsLabel: "SMS",
-            whatsappLabel: "WhatsApp",
+            title: "4. Diffusion d'Urgence Omnicanal",
+            phoneLabel: "Appareil du Représentant",
+            bannerLabel: "Alerte Prospect Chaud",
+            smsLabel: "SMS Twilio",
+            whatsappLabel: "API Meta Cloud",
+            slackLabel: "Notification Slack",
             sentLabel: "Livré",
           },
           closing: {
-            title: "Incroyablement Facile à Adopter",
-            subtitle: "Un abonnement mensuel confortable. Aucun casse-tête d'installation.",
+            title: "5. Mise à l'Échelle Isolée et Prix Confortable",
+            adminLabel: "Panneau CRUD Admin",
+            telemetryLabel: "Télémétrie Super Admin",
+            isolationLabel: "Isolation des Données à 100 % par Entreprise",
             ctaLabel: "À partir de 99 $/mois",
           },
         },
