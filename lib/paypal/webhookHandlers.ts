@@ -72,8 +72,8 @@ async function handleSubscriptionActivated(tx: Prisma.TransactionClient, resourc
     return;
   }
 
-  // Step 4: DEMO users become ADMIN on their first paid subscription. SUPER_ADMIN is never touched.
-  if (resolved.role === UserRole.DEMO) {
+  // DEMO and USER become ADMIN on their first paid subscription. ADMIN/SUPER_ADMIN untouched.
+  if (resolved.role === UserRole.DEMO || resolved.role === UserRole.USER) {
     await tx.user.update({ where: { id: resolved.userId }, data: { role: UserRole.ADMIN } });
   }
 
@@ -229,11 +229,14 @@ async function handleSubscriptionExpired(tx: Prisma.TransactionClient, resource:
     console.error(`[paypal-webhook] BILLING.SUBSCRIPTION.EXPIRED for unknown subscription ${resource.id}.`);
     return;
   }
-  await tx.company.update({ where: { id: company.id }, data: { subscriptionStatus: SubscriptionStatus.EXPIRED } });
+  await tx.company.update({
+    where: { id: company.id },
+    data: { subscriptionStatus: SubscriptionStatus.EXPIRED, subscriptionPlanCode: SubscriptionPlanCode.FREE },
+  });
   await logActivity(tx, {
     companyId: company.id,
     type: ActivityType.SUBSCRIPTION_CANCELED,
-    message: `Subscription ${resource.id} expired.`,
+    message: `Subscription ${resource.id} expired; company downgraded to FREE.`,
     metadata: { subscriptionId: resource.id },
   });
 }

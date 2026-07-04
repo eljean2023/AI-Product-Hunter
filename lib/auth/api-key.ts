@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "crypto";
 import { prisma } from "../prisma";
+import { getCompanyFeatureFlags } from "../subscriptions/features";
 
 const API_KEY_PREFIX = "sk_live_";
 const API_KEY_RANDOM_BYTES = 24;
@@ -25,6 +26,9 @@ export function hashApiKey(rawKey: string): string {
 export async function resolveCompanyIdFromApiKey(rawKey: string): Promise<string | null> {
   const apiKey = await prisma.apiKey.findUnique({ where: { keyHash: hashApiKey(rawKey) } });
   if (!apiKey || apiKey.revokedAt) return null;
+
+  const flags = await getCompanyFeatureFlags(apiKey.companyId);
+  if (!flags.apiEnabled) return null;
 
   await prisma.apiKey.update({ where: { id: apiKey.id }, data: { lastUsedAt: new Date() } });
   return apiKey.companyId;

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { generateApiKey } from "../../../lib/auth/api-key";
+import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
 import { NotificationChannel } from "../../../generated/prisma/client";
 import type { NotificationSettingsState } from "./notification-settings-state";
 import type { ApiKeySettingsState } from "./api-key-settings-state";
@@ -55,6 +56,13 @@ export async function updateNotificationSettingsAction(
   }
 
   const companyId = session.user.companyId;
+  const flags = await getCompanyFeatureFlags(companyId);
+  if (whatsappEnabled && !flags.whatsappEnabled) {
+    return { status: "error", errorMessage: "WhatsApp notifications are not included in your current plan. Upgrade to enable this channel." };
+  }
+  if (smsEnabled && !flags.smsEnabled) {
+    return { status: "error", errorMessage: "SMS notifications are not included in your current plan. Upgrade to enable this channel." };
+  }
 
   await prisma.$transaction([
     prisma.notificationChannelConfig.upsert({
@@ -96,6 +104,11 @@ export async function createApiKeyAction(
   const name = String(formData.get("name") ?? "").trim();
   if (!name) {
     return { status: "error", errorMessage: "Enter a name for this key." };
+  }
+
+  const flags = await getCompanyFeatureFlags(session.user.companyId);
+  if (!flags.apiEnabled) {
+    return { status: "error", errorMessage: "API access is not included in your current plan. Upgrade to enable API keys." };
   }
 
   const { rawKey, keyHash, keyPrefix } = generateApiKey();

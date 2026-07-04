@@ -4,6 +4,9 @@ import { requireSession } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { getSubscription } from "../../../lib/paypal/subscriptions";
 import { dispatchPayPalWebhookEvent } from "../../../lib/paypal/webhookHandlers";
+import { getBillingHistoryForCompany } from "../../../lib/subscriptions/queries";
+import { getSubscriptionBadge } from "../../../lib/subscriptions/badge";
+import { Badge } from "../../../components/ui/badge";
 
 // PayPal's return_url lands here with ?subscription_id=... before the webhook necessarily
 // arrives. Pulling the subscription directly and re-running the same activation logic the
@@ -32,21 +35,28 @@ const DOWNGRADE_TARGETS: Record<string, string | null> = { FREE: null, STARTER: 
 export default async function BillingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; subscription_id?: string }>;
+  searchParams: Promise<{ error?: string; subscription_id?: string; payment?: string }>;
 }) {
-  const { error, subscription_id } = await searchParams;
+  const { error, subscription_id, payment } = await searchParams;
   const session = await requireSession();
 
   if (subscription_id) {
     await refreshFromReturnedSubscription(subscription_id);
-    redirect("/dashboard/billing");
+    redirect("/dashboard/billing?payment=success");
   }
 
-  const company = await prisma.company.findUnique({ where: { id: session.user.companyId } });
+  const [company, billingHistory] = await Promise.all([
+    prisma.company.findUnique({ where: { id: session.user.companyId } }),
+    getBillingHistoryForCompany(session.user.companyId),
+  ]);
 
   const planCode = company?.subscriptionPlanCode ?? "FREE";
   const upgradeTarget = UPGRADE_TARGETS[planCode];
   const downgradeTarget = DOWNGRADE_TARGETS[planCode];
+  const badge = getSubscriptionBadge({
+    subscriptionStatus: company?.subscriptionStatus ?? "TRIAL",
+    subscriptionPlanCode: planCode,
+  });
 
   return (
     <div className="max-w-xl space-y-6">
@@ -61,12 +71,20 @@ export default async function BillingPage({
         </div>
       )}
 
+      {payment === "success" && (
+        <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
+          Your subscription is active. Thanks for subscribing!
+        </div>
+      )}
+
       <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-emerald-500/10 dark:bg-slate-950/80">
         <p className="text-sm text-slate-500">Current plan</p>
-        <p className="mt-1 text-xl font-semibold text-slate-900 dark:text-slate-50">{PLAN_LABELS[planCode] ?? planCode}</p>
-        <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">Status: {company?.subscriptionStatus ?? "TRIAL"}</p>
+        <div className="mt-1 flex items-center gap-2">
+          <p className="text-xl font-semibold text-slate-900 dark:text-slate-50">{PLAN_LABELS[planCode] ?? planCode}</p>
+          <Badge variant={badge.variant}>{badge.label}</Badge>
+        </div>
         {company?.currentPeriodEnd && (
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
             Next billing date: {company.currentPeriodEnd.toLocaleDateString()}
           </p>
         )}
@@ -89,6 +107,29 @@ export default async function BillingPage({
             </Link>
           )}
         </div>
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-emerald-500/10 dark:bg-slate-950/80">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Billing history</h2>
+        {company?.paypalSubscriptionId && (
+          <p className="mt-1 text-xs text-slate-500">Subscription ID: {company.paypalSubscriptionId}</p>
+        )}
+
+        {billingHistory.length === 0 ? (
+          <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">No payments yet.</p>
+        ) : (
+          <ul className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
+            {billingHistory.map((entry) => (
+              <li key={entry.id} className="flex items-center justify-between gap-3 py-3 text-sm">
+                <span className="text-slate-600 dark:text-slate-400">{entry.createdAt.toLocaleDateString()}</span>
+                <span className="font-medium text-slate-900 dark:text-slate-50">
+                  {entry.currency} {entry.amount.toFixed(2)}
+                </span>
+                <Badge variant={entry.status === "COMPLETED" ? "success" : "warning"}>{entry.status}</Badge>
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </div>
   );

@@ -46,6 +46,25 @@ export async function getChurnRate(): Promise<number> {
   return denominator === 0 ? 0 : canceledRecently / denominator;
 }
 
+export interface BillingHistoryEntry {
+  id: string;
+  paypalSaleId: string;
+  amount: number;
+  currency: string;
+  status: string;
+  createdAt: Date;
+}
+
+export async function getBillingHistoryForCompany(companyId: string, limit = 20): Promise<BillingHistoryEntry[]> {
+  const rows = await prisma.subscriptionPayment.findMany({
+    where: { companyId },
+    orderBy: { createdAt: "desc" },
+    take: limit,
+    select: { id: true, paypalSaleId: true, amount: true, currency: true, status: true, createdAt: true },
+  });
+  return rows.map((row) => ({ ...row, amount: Number(row.amount) }));
+}
+
 export async function getRevenueThisMonth(): Promise<number> {
   const now = new Date();
   const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);

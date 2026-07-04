@@ -2,6 +2,7 @@ import twilio from "twilio";
 import { prisma } from "../prisma";
 import { ActivityType, NotificationChannel, NotificationStatus, type Prisma } from "../../generated/prisma/client";
 import { broadcastUniversalPush } from "./universalPush";
+import { getCompanyFeatureFlags } from "../subscriptions/features";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
 
@@ -174,9 +175,10 @@ export interface HotLeadInput {
 export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
   if (!lead.companyId) return;
 
-  const [admin, channelConfigs] = await Promise.all([
+  const [admin, channelConfigs, flags] = await Promise.all([
     prisma.user.findFirst({ where: { companyId: lead.companyId, role: "ADMIN" }, orderBy: { createdAt: "asc" } }),
     prisma.notificationChannelConfig.findMany({ where: { companyId: lead.companyId, isEnabled: true } }),
+    getCompanyFeatureFlags(lead.companyId),
   ]);
 
   const subject = `Hot Lead: ${lead.name} scored ${lead.leadScore}`;
@@ -208,6 +210,7 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
         sendWebhookNotification(url, payload),
       ));
     } else if (config.channel === NotificationChannel.WHATSAPP) {
+      if (!flags.whatsappEnabled) continue;
       const { apiToken, phoneNumber } = (config.config as { apiToken?: string; phoneNumber?: string } | null) ?? {};
       if (!apiToken || !phoneNumber) continue;
       whatsappRecipient = phoneNumber;
@@ -217,6 +220,7 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
         ),
       );
     } else if (config.channel === NotificationChannel.SMS) {
+      if (!flags.smsEnabled) continue;
       const { phoneNumber } = (config.config as { phoneNumber?: string } | null) ?? {};
       if (!phoneNumber) continue;
       deliveries.push(

@@ -4,10 +4,12 @@ import { getLocale } from "../../lib/locale/cookie";
 import { getTheme } from "../../lib/theme/cookie";
 import { getDictionary } from "../../utils/languages";
 import { prisma } from "../../lib/prisma";
+import { ensureGracePeriodExpired } from "../../lib/subscriptions/lifecycle";
 import { DashboardShell } from "./_components/dashboard-shell";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
   const session = await requireSession();
+  await ensureGracePeriodExpired(session.user.companyId);
   const locale = await getLocale();
   const theme = await getTheme();
   const dict = getDictionary(locale);
