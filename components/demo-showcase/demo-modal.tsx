@@ -68,14 +68,14 @@ export function DemoModal({ open, onClose, dict, locale, onLocaleChange }: DemoM
   return (
     <DemoPortal>
       <div
-        className="fixed inset-0 z-[100] flex items-center justify-center bg-white/70 backdrop-blur-md sm:p-6"
+        className="animate-modal-overlay-in fixed inset-0 z-[100] flex items-center justify-center bg-white/70 backdrop-blur-md sm:p-6"
         onClick={handleBackdropClick}
         role="dialog"
         aria-modal="true"
       >
         <div
           ref={containerRef}
-          className="relative flex h-full w-full flex-col overflow-hidden bg-slate-950 shadow-2xl sm:aspect-video sm:h-auto sm:max-h-[90vh] sm:w-full sm:max-w-5xl sm:rounded-2xl sm:border sm:border-emerald-500/20"
+          className="animate-demo-slide-in relative flex h-full w-full flex-col overflow-hidden bg-slate-950 shadow-2xl sm:aspect-video sm:h-auto sm:max-h-[90vh] sm:w-full sm:max-w-5xl sm:rounded-2xl sm:border sm:border-emerald-500/20"
         >
           <button
             type="button"
@@ -93,6 +93,7 @@ export function DemoModal({ open, onClose, dict, locale, onLocaleChange }: DemoM
             onLocaleChange={onLocaleChange}
             fullscreen={fullscreen}
             onToggleFullscreen={toggleFullscreen}
+            onClose={onClose}
           />
         </div>
       </div>

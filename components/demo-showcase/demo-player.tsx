@@ -8,8 +8,9 @@ import { DemoNarration, type DemoNarrationHandle } from "./demo-narration";
 import { DemoSubtitle } from "./demo-subtitle";
 import { DemoControls, SPEED_STEPS } from "./demo-controls";
 import { DemoLanguageSelector } from "./demo-language-selector";
+import { DemoStepIndicator } from "./demo-step-indicator";
 import { estimateNarrationDurationMs } from "./use-speech-narration";
-import { useAmbientMusic } from "./use-ambient-music";
+import { useBackgroundMusic } from "./use-background-music";
 import { SceneProblem } from "./scenes/scene-problem";
 import { SceneSolution } from "./scenes/scene-solution";
 import { SceneHowItWorks } from "./scenes/scene-how-it-works";
@@ -21,6 +22,16 @@ const SCENE_COUNT = 6;
 const FEATURES_SCENE_INDEX = 3;
 const FEATURES_STEP_MS = 2200;
 const FEATURES_ITEM_COUNT = 11;
+const NARRATION_MUTE_STORAGE_KEY = "demoNarrationMuted";
+
+function readStoredNarrationMuted(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    return window.sessionStorage.getItem(NARRATION_MUTE_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
 
 interface DemoPlayerProps {
   dict: LanguageDictionary;
@@ -28,15 +39,16 @@ interface DemoPlayerProps {
   onLocaleChange: (locale: Locale) => void;
   fullscreen: boolean;
   onToggleFullscreen: () => void;
+  onClose: () => void;
 }
 
-export function DemoPlayer({ dict, locale, onLocaleChange, fullscreen, onToggleFullscreen }: DemoPlayerProps) {
+export function DemoPlayer({ dict, locale, onLocaleChange, fullscreen, onToggleFullscreen, onClose }: DemoPlayerProps) {
   const t = dict.watchDemo;
   const scenes = t.scenes;
 
   const [sceneIndex, setSceneIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [muted, setMuted] = useState(false);
+  const [muted, setMuted] = useState(readStoredNarrationMuted);
   const [rate, setRate] = useState(1);
   const [progress, setProgress] = useState(0);
 
@@ -57,7 +69,7 @@ export function DemoPlayer({ dict, locale, onLocaleChange, fullscreen, onToggleF
 
   const currentNarration = narrationTextByScene[sceneIndex];
 
-  useAmbientMusic({ playing, muted });
+  const music = useBackgroundMusic({ playing });
 
   const goToScene = useCallback((index: number) => {
     const next = Math.max(0, Math.min(SCENE_COUNT - 1, index));
@@ -105,7 +117,22 @@ export function DemoPlayer({ dict, locale, onLocaleChange, fullscreen, onToggleF
   }
 
   function handleToggleMute() {
-    setMuted((previous) => !previous);
+    setMuted((previous) => {
+      const next = !previous;
+      try {
+        window.sessionStorage.setItem(NARRATION_MUTE_STORAGE_KEY, String(next));
+      } catch {
+        // Session storage unavailable — mute state just won't persist.
+      }
+      return next;
+    });
+  }
+
+  function handleReturnHome() {
+    onClose();
+    window.setTimeout(() => {
+      document.getElementById("hero")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
   }
 
   function handleCycleRate() {
@@ -114,6 +141,21 @@ export function DemoPlayer({ dict, locale, onLocaleChange, fullscreen, onToggleF
       return SPEED_STEPS[(index + 1) % SPEED_STEPS.length];
     });
   }
+
+  const handleTogglePlayRef = useRef(handleTogglePlay);
+  handleTogglePlayRef.current = handleTogglePlay;
+
+  useEffect(() => {
+    function handleKeydown(event: KeyboardEvent) {
+      if (event.code !== "Space" && event.key !== " ") return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      event.preventDefault();
+      handleTogglePlayRef.current();
+    }
+    window.addEventListener("keydown", handleKeydown);
+    return () => window.removeEventListener("keydown", handleKeydown);
+  }, []);
 
   function handleLocaleChange(next: Locale) {
     // Switching narration language restarts the whole demo from Scene 1 so the
@@ -126,6 +168,7 @@ export function DemoPlayer({ dict, locale, onLocaleChange, fullscreen, onToggleF
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
       <DemoLanguageSelector locale={locale} onChange={handleLocaleChange} label={t.languageLabel} />
+      <DemoStepIndicator stepWord={t.stepWord} ofWord={t.ofWord} currentIndex={sceneIndex} segmentCount={SCENE_COUNT} />
 
       <div className="relative flex-1 overflow-y-auto">
         <AnimatePresence mode="wait">
@@ -177,7 +220,7 @@ export function DemoPlayer({ dict, locale, onLocaleChange, fullscreen, onToggleF
         </AnimatePresence>
       </div>
 
-      <DemoSubtitle text={currentNarration} sceneKey={`${sceneIndex}-${locale}`} />
+      {sceneIndex < SCENE_COUNT - 1 && <DemoSubtitle text={currentNarration} sceneKey={`${sceneIndex}-${locale}`} />}
 
       <DemoNarration
         ref={narrationRef}
@@ -205,6 +248,11 @@ export function DemoPlayer({ dict, locale, onLocaleChange, fullscreen, onToggleF
         currentIndex={sceneIndex}
         currentProgress={progress}
         onJump={goToScene}
+        musicMuted={music.musicMuted}
+        onToggleMusicMute={music.toggleMusicMute}
+        musicVolume={music.volume}
+        onMusicVolumeChange={music.setVolume}
+        onReturnHome={handleReturnHome}
       />
     </div>
   );

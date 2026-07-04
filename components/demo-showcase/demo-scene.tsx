@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { Rocket, Sparkles, TrendingUp } from "lucide-react";
 import type { ReactNode } from "react";
 
 interface DemoSceneProps {
@@ -17,10 +18,10 @@ export function DemoScene({ sceneKey, eyebrow, title, subtitle, children }: Demo
   return (
     <motion.div
       key={sceneKey}
-      initial={{ opacity: 0, y: reduceMotion ? 0 : 24 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, y: reduceMotion ? 0 : -24 }}
-      transition={{ duration: 0.45, ease: "easeOut" }}
+      initial={{ opacity: 0, y: reduceMotion ? 0 : 24, scale: reduceMotion ? 1 : 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      exit={{ opacity: 0, y: reduceMotion ? 0 : -24, scale: reduceMotion ? 1 : 1.02 }}
+      transition={{ duration: 0.5, ease: "easeOut" }}
       className="relative flex h-full w-full flex-col items-center overflow-x-hidden overflow-y-auto px-6 pb-40 pt-10 text-center sm:px-10 sm:pb-44 sm:pt-12"
     >
       {!reduceMotion && (
@@ -37,6 +38,30 @@ export function DemoScene({ sceneKey, eyebrow, title, subtitle, children }: Demo
             animate={{ y: [0, -20, 0], x: [0, -15, 0] }}
             transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
           />
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute right-8 top-10 hidden text-emerald-400/25 sm:block"
+            animate={{ y: [0, -14, 0], rotate: [0, 6, 0] }}
+            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          >
+            <Sparkles className="h-8 w-8" />
+          </motion.div>
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute left-10 top-24 hidden text-teal-400/20 sm:block"
+            animate={{ y: [0, 16, 0], rotate: [0, -8, 0] }}
+            transition={{ duration: 9, repeat: Infinity, ease: "easeInOut", delay: 1 }}
+          >
+            <TrendingUp className="h-7 w-7" />
+          </motion.div>
+          <motion.div
+            aria-hidden
+            className="pointer-events-none absolute bottom-16 right-16 hidden text-emerald-300/20 sm:block"
+            animate={{ y: [0, -10, 0], x: [0, 8, 0] }}
+            transition={{ duration: 11, repeat: Infinity, ease: "easeInOut", delay: 2 }}
+          >
+            <Rocket className="h-7 w-7" />
+          </motion.div>
         </>
       )}
 

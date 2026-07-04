@@ -33,6 +33,19 @@
   animation: fade-in-up 0.35s ease-out both;
 }
 
+@keyframes modal-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-modal-overlay-in {
+  animation: modal-overlay-in 0.25s ease-out both;
+}
+
 @keyframes pta-vibrate {
   0%, 100% { transform: translateX(0) rotate(0deg); }
   20% { transform: translateX(-1.5px) rotate(-1deg); }

@@ -72,14 +72,14 @@ export function ContactSalesModal({ open, onClose, dict, locale }: ContactSalesM
   return (
     <DemoPortal>
       <div
-        className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/80 p-4 backdrop-blur-md"
+        className="animate-modal-overlay-in fixed inset-0 z-[200] flex items-center justify-center bg-white/70 p-4 backdrop-blur-md"
         onClick={handleBackdropClick}
         role="dialog"
         aria-modal="true"
       >
         <div
           lang={locale}
-          className="relative w-full max-w-md rounded-2xl border border-emerald-500/20 bg-slate-900 p-6 shadow-2xl"
+          className="animate-demo-slide-in relative w-full max-w-md rounded-2xl border border-emerald-500/20 bg-slate-900 p-6 shadow-2xl"
         >
           <button
             type="button"

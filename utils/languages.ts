@@ -532,7 +532,13 @@ export interface LanguageDictionary {
     speedLabel: string;
     sceneWord: string;
     ofWord: string;
+    stepWord: string;
     languageLabel: string;
+    estimatedTimeLabel: string;
+    returnHomeLabel: string;
+    musicMuteLabel: string;
+    musicUnmuteLabel: string;
+    musicVolumeLabel: string;
     scenes: {
       problem: {
         title: string;
@@ -600,6 +606,8 @@ export interface LanguageDictionary {
         startTrial: string;
         bookDemo: string;
         contactSales: string;
+        perfectForTitle: string;
+        perfectForItems: string[];
       };
     };
   };
@@ -1289,7 +1297,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
       speedLabel: "Speed",
       sceneWord: "Scene",
       ofWord: "of",
+      stepWord: "Step",
       languageLabel: "Language",
+      estimatedTimeLabel: "2 min demo",
+      returnHomeLabel: "Return to Homepage",
+      musicMuteLabel: "Mute Music",
+      musicUnmuteLabel: "Unmute Music",
+      musicVolumeLabel: "Music volume",
       scenes: {
         problem: {
           title: "Every business loses potential customers.",
@@ -1411,6 +1425,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
           startTrial: "Start Free Trial",
           bookDemo: "Book a Demo",
           contactSales: "Contact Sales",
+          perfectForTitle: "Perfect for:",
+          perfectForItems: ["Agencies", "Real Estate", "Consultants", "Small Businesses", "Service Companies"],
         },
       },
     },
@@ -2100,7 +2116,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
       speedLabel: "Velocidad",
       sceneWord: "Escena",
       ofWord: "de",
+      stepWord: "Paso",
       languageLabel: "Idioma",
+      estimatedTimeLabel: "Demo de 2 min",
+      returnHomeLabel: "Volver al Inicio",
+      musicMuteLabel: "Silenciar Música",
+      musicUnmuteLabel: "Activar Música",
+      musicVolumeLabel: "Volumen de la música",
       scenes: {
         problem: {
           title: "Cada empresa pierde clientes potenciales.",
@@ -2222,6 +2244,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
           startTrial: "Iniciar Prueba Gratuita",
           bookDemo: "Agendar una Demo",
           contactSales: "Contactar Ventas",
+          perfectForTitle: "Ideal para:",
+          perfectForItems: ["Agencias", "Bienes Raíces", "Consultores", "Pequeñas Empresas", "Empresas de Servicios"],
         },
       },
     },
@@ -2909,7 +2933,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
       speedLabel: "Vitesse",
       sceneWord: "Scène",
       ofWord: "sur",
+      stepWord: "Étape",
       languageLabel: "Langue",
+      estimatedTimeLabel: "Démo de 2 min",
+      returnHomeLabel: "Retour à l'Accueil",
+      musicMuteLabel: "Couper la Musique",
+      musicUnmuteLabel: "Activer la Musique",
+      musicVolumeLabel: "Volume de la musique",
       scenes: {
         problem: {
           title: "Chaque entreprise perd des clients potentiels.",
@@ -3031,6 +3061,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
           startTrial: "Démarrer l'Essai Gratuit",
           bookDemo: "Réserver une Démo",
           contactSales: "Contacter les Ventes",
+          perfectForTitle: "Idéal pour :",
+          perfectForItems: ["Agences", "Immobilier", "Consultants", "Petites Entreprises", "Entreprises de Services"],
         },
       },
     },
