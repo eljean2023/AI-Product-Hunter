@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Check, Star } from "lucide-react";
-import type { LanguageDictionary } from "../../../utils/languages";
+import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import { cn } from "../../../lib/cn";
+import { formatPlanPrice } from "../../../lib/pricing/formatPlanPrice";
 
 // Maps the pricing copy's display name to the SubscriptionPlanCode used by checkout/registration.
 const CHECKOUT_PLAN_CODES: Record<string, string> = {
@@ -9,7 +10,22 @@ const CHECKOUT_PLAN_CODES: Record<string, string> = {
   Professional: "PROFESSIONAL",
 };
 
-export function PricingSection({ dict, isLoggedIn }: { dict: LanguageDictionary; isLoggedIn: boolean }) {
+interface LivePlanPrice {
+  amount: number;
+  currency: string;
+}
+
+export function PricingSection({
+  dict,
+  isLoggedIn,
+  locale,
+  livePrices,
+}: {
+  dict: LanguageDictionary;
+  isLoggedIn: boolean;
+  locale: Locale;
+  livePrices: Record<string, LivePlanPrice>;
+}) {
   return (
     <section className="border-y border-slate-200 bg-white/60 py-20 dark:border-slate-900 dark:bg-slate-900/20">
       <div className="mx-auto max-w-6xl px-6">
@@ -19,7 +35,12 @@ export function PricingSection({ dict, isLoggedIn }: { dict: LanguageDictionary;
         </div>
 
         <div className="mt-12 grid gap-6 lg:grid-cols-3">
-          {dict.marketing.pricing.plans.map((plan) => (
+          {dict.marketing.pricing.plans.map((plan) => {
+            const planCode = CHECKOUT_PLAN_CODES[plan.name];
+            const livePrice = planCode ? livePrices[planCode] : undefined;
+            const price = livePrice ? formatPlanPrice(livePrice.amount, livePrice.currency, locale) : plan.price;
+
+            return (
             <div
               key={plan.name}
               className={cn(
@@ -37,7 +58,7 @@ export function PricingSection({ dict, isLoggedIn }: { dict: LanguageDictionary;
               )}
               <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{plan.name}</h3>
               <div className="mt-3 flex items-baseline gap-1.5">
-                <span className="text-3xl font-semibold text-slate-900 dark:text-slate-50">{plan.price}</span>
+                <span className="text-3xl font-semibold text-slate-900 dark:text-slate-50">{price}</span>
                 {plan.priceSuffix && <span className="text-sm text-slate-500">{plan.priceSuffix}</span>}
               </div>
               <p className="mt-3 text-sm text-slate-600 dark:text-slate-400">{plan.description}</p>
@@ -52,7 +73,6 @@ export function PricingSection({ dict, isLoggedIn }: { dict: LanguageDictionary;
               </ul>
 
               {(() => {
-                const planCode = CHECKOUT_PLAN_CODES[plan.name];
                 const href = planCode
                   ? isLoggedIn
                     ? `/dashboard/billing/checkout?plan=${planCode}`
@@ -73,7 +93,8 @@ export function PricingSection({ dict, isLoggedIn }: { dict: LanguageDictionary;
                 );
               })()}
             </div>
-          ))}
+            );
+          })}
         </div>
       </div>
     </section>
