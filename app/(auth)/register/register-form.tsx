@@ -8,6 +8,7 @@ import { registerAction } from "../actions";
 import { INITIAL_AUTH_ACTION_STATE, type AuthErrorCode } from "../auth-state";
 import { getDictionary, type Locale } from "../../../utils/languages";
 import { LocaleToggle } from "../../../components/locale-toggle";
+import { PlanPicker, type PlanPickerPlan } from "../../../components/billing/plan-picker";
 
 function errorMessage(errorCode: AuthErrorCode | undefined, dict: ReturnType<typeof getDictionary>): string | null {
   if (!errorCode) return null;
@@ -16,13 +17,14 @@ function errorMessage(errorCode: AuthErrorCode | undefined, dict: ReturnType<typ
   return dict.auth.register.genericError;
 }
 
-export function RegisterForm() {
+export function RegisterForm({ plans }: { plans: PlanPickerPlan[] }) {
   const [locale, setLocale] = useState<Locale>("en");
   const dict = getDictionary(locale);
   const [state, formAction, isPending] = useActionState(registerAction, INITIAL_AUTH_ACTION_STATE);
   const message = errorMessage(state.errorCode, dict);
   const searchParams = useSearchParams();
   const plan = searchParams.get("plan");
+  const selectedPlan = plans.find((p) => p.code === plan);
 
   return (
     <div className="space-y-6">
@@ -102,6 +104,8 @@ export function RegisterForm() {
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
           />
         </div>
+
+        {selectedPlan && <PlanPicker plans={[selectedPlan]} locale={locale} renderAction={() => null} />}
 
         {message && (
           <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">

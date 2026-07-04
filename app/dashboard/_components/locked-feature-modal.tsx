@@ -33,7 +33,7 @@ export function LockedFeatureModal({ open, onClose }: LockedFeatureModalProps) {
         </div>
 
         <p className="mt-4 text-sm font-semibold text-slate-900 dark:text-slate-50">
-          Upgrade to Starter to unlock this feature.
+          Upgrade your plan to unlock this feature.
         </p>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
           This action isn&apos;t available on the trial plan. Upgrade to unlock real leads, notifications, team access, and API keys.
@@ -44,13 +44,13 @@ export function LockedFeatureModal({ open, onClose }: LockedFeatureModalProps) {
             href="/dashboard/billing"
             className="flex-1 rounded-lg bg-emerald-500 px-3 py-2 text-center text-sm font-medium text-white hover:bg-emerald-600"
           >
-            Upgrade to Starter
+            View Plans
           </Link>
           <Link
             href="/dashboard?tour=1"
             className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-center text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
           >
-            Watch Product Demo
+            Take Product Tour
           </Link>
         </div>
       </div>

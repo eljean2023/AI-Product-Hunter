@@ -15,6 +15,7 @@ import { cn } from "../../../lib/cn";
 import { CommandMenu, type CommandMenuItem } from "../../../components/command-menu";
 import { PushRegistration } from "../../../components/push/push-registration";
 import { StartDemoTourButton } from "../../../components/demo-tour/start-demo-tour-button";
+import { WatchProductDemoButton } from "./watch-product-demo-button";
 import { TrialUpgradeBanner } from "./trial-upgrade-banner";
 
 interface DashboardShellProps {
@@ -222,6 +223,7 @@ export function DashboardShell({
             >
               <Search className="h-4 w-4" />
             </button>
+            <WatchProductDemoButton locale={locale} />
             <StartDemoTourButton
               locale={locale}
               dict={dict}
@@ -229,6 +231,7 @@ export function DashboardShell({
               isSuperAdmin={isSuperAdmin}
               firstLeadId={firstLeadId}
               autoOpen={autoOpenTour}
+              label="Product Tour"
             />
             <ThemeToggle theme={theme} />
             <DashboardLocaleToggle locale={locale} />

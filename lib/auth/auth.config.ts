@@ -4,6 +4,11 @@ import type { NextAuthConfig } from "next-auth";
 // Node-only code (bcrypt, Prisma). The Credentials provider itself is only
 // registered in auth.ts, which runs in the Node runtime.
 export const authConfig: NextAuthConfig = {
+  // Required behind a reverse proxy (this app has no NEXTAUTH_URL/AUTH_URL set — see
+  // getAppUrl() in lib/paypal/client.ts for the same host-inference problem hit before).
+  // Without this, Auth.js can resolve the wrong origin when building redirect URLs like the
+  // one signOut() uses, which is what causes sign-out to land on a broken/404 URL in prod.
+  trustHost: true,
   pages: {
     signIn: "/login",
   },

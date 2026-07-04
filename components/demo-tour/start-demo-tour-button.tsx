@@ -13,6 +13,7 @@ interface StartDemoTourButtonProps {
   firstLeadId: string | null;
   basePath?: string;
   autoOpen?: boolean;
+  label?: string;
 }
 
 export function StartDemoTourButton({
@@ -23,6 +24,7 @@ export function StartDemoTourButton({
   firstLeadId,
   basePath = "/dashboard",
   autoOpen = false,
+  label,
 }: StartDemoTourButtonProps) {
   const [open, setOpen] = useState(false);
 
@@ -38,7 +40,7 @@ export function StartDemoTourButton({
         className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 px-3 py-1.5 text-xs font-semibold text-slate-950 shadow-[0_0_16px_rgba(16,185,129,0.45)] transition-all duration-200 hover:scale-[1.03] hover:shadow-[0_0_22px_rgba(16,185,129,0.65)]"
       >
         <Sparkles className="h-3.5 w-3.5" />
-        <span className="hidden sm:inline">{dict.demoTour.startButton}</span>
+        <span className="hidden sm:inline">{label ?? dict.demoTour.startButton}</span>
       </button>
 
       <GuidedDemoMode

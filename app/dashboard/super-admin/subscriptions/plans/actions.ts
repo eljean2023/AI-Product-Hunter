@@ -39,6 +39,7 @@ export async function updatePlanAction(_prevState: PlanActionState, formData: Fo
   const name = String(formData.get("name") ?? "").trim();
   const monthlyPrice = parseNumber(formData.get("monthlyPrice"));
   const yearlyPrice = parseNumber(formData.get("yearlyPrice"));
+  const setupFee = parseNumber(formData.get("setupFee")) ?? 0;
   const currency = String(formData.get("currency") ?? "USD").trim() || "USD";
   const maxUsersRaw = parseNumber(formData.get("maxUsers"));
   const smsEnabled = formData.get("smsEnabled") === "on";
@@ -49,11 +50,15 @@ export async function updatePlanAction(_prevState: PlanActionState, formData: Fo
   if (!name || monthlyPrice === null || monthlyPrice < 0) {
     return { status: "error", errorMessage: "Enter a valid name and monthly price." };
   }
+  if (setupFee < 0) {
+    return { status: "error", errorMessage: "Setup fee can't be negative." };
+  }
 
   const data = {
     name,
     monthlyPrice,
     yearlyPrice,
+    setupFee,
     currency,
     maxUsers: maxUsersRaw !== null ? Math.trunc(maxUsersRaw) : null,
     smsEnabled,

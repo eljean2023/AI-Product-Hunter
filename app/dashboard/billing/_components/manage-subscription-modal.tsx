@@ -1,16 +1,14 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import {
   cancelMySubscriptionAction,
-  changeMyPlanAction,
   reactivateMySubscriptionAction,
   INITIAL_MANAGE_SUBSCRIPTION_STATE,
-  type ManageSubscriptionActionState,
 } from "../manage-actions";
-import { useToast } from "../../../../components/toast/toast-provider";
+import { useSimulationToast } from "./use-simulation-toast";
 
 const PLAN_LABELS: Record<string, string> = { FREE: "Free", STARTER: "Starter", PROFESSIONAL: "Professional" };
 
@@ -19,24 +17,6 @@ interface ManageSubscriptionModalTriggerProps {
   subscriptionPlanCode: string;
   paypalSubscriptionId: string;
   currentPeriodEnd: string | null;
-}
-
-function useSimulationToast(state: ManageSubscriptionActionState, successMessage: string) {
-  const { toast } = useToast();
-  useEffect(() => {
-    if (state.status === "success") {
-      toast({
-        title: state.simulated ? "Simulated in sandbox" : "Done",
-        description: state.simulated
-          ? "PayPal wasn't reachable, so this was applied locally only — no real PayPal changes were made."
-          : successMessage,
-        variant: state.simulated ? "info" : "success",
-      });
-    } else if (state.status === "error") {
-      toast({ title: "Something went wrong", description: state.errorMessage, variant: "error" });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state]);
 }
 
 export function ManageSubscriptionModalTrigger({
@@ -55,18 +35,12 @@ export function ManageSubscriptionModalTrigger({
     reactivateMySubscriptionAction,
     INITIAL_MANAGE_SUBSCRIPTION_STATE,
   );
-  const [changePlanState, changePlanAction, changePlanPending] = useActionState(
-    changeMyPlanAction,
-    INITIAL_MANAGE_SUBSCRIPTION_STATE,
-  );
 
   useSimulationToast(cancelState, "Subscription canceled.");
   useSimulationToast(reactivateState, "Subscription reactivated.");
-  useSimulationToast(changePlanState, "Plan changed.");
 
   const canReactivate = subscriptionStatus === "CANCELED" || subscriptionStatus === "PAST_DUE";
   const canCancel = subscriptionStatus === "ACTIVE";
-  const canUpgradeToProfessional = subscriptionPlanCode !== "PROFESSIONAL";
 
   return (
     <>
@@ -115,18 +89,6 @@ export function ManageSubscriptionModalTrigger({
               </dl>
 
               <div className="mt-5 flex flex-col gap-2">
-                {canUpgradeToProfessional && (
-                  <form action={changePlanAction}>
-                    <input type="hidden" name="newPlanCode" value="PROFESSIONAL" />
-                    <button
-                      type="submit"
-                      disabled={changePlanPending}
-                      className="w-full rounded-lg bg-emerald-500 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
-                    >
-                      {changePlanPending ? "Upgrading…" : "Upgrade to Professional"}
-                    </button>
-                  </form>
-                )}
                 {canReactivate && (
                   <form action={reactivateAction}>
                     <button

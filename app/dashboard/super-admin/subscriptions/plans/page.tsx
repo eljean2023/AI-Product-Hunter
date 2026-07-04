@@ -14,6 +14,7 @@ export default async function SubscriptionPlansPage() {
             name: plan.name,
             monthlyPrice: Number(plan.monthlyPrice),
             yearlyPrice: plan.yearlyPrice !== null ? Number(plan.yearlyPrice) : null,
+            setupFee: Number(plan.setupFee),
             currency: plan.currency,
             maxUsers: plan.maxUsers,
             smsEnabled: plan.smsEnabled,

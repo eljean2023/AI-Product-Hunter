@@ -2,12 +2,15 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireSession } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
+import { SubscriptionPlanCode } from "../../../generated/prisma/client";
 import { getSubscription } from "../../../lib/paypal/subscriptions";
 import { dispatchPayPalWebhookEvent } from "../../../lib/paypal/webhookHandlers";
 import { getBillingHistoryForCompany } from "../../../lib/subscriptions/queries";
 import { getSubscriptionBadge } from "../../../lib/subscriptions/badge";
 import { Badge } from "../../../components/ui/badge";
+import { PlanPicker, type PlanPickerPlan } from "../../../components/billing/plan-picker";
 import { ManageSubscriptionModalTrigger } from "./_components/manage-subscription-modal";
+import { UpgradePlanPicker } from "./_components/upgrade-plan-picker";
 
 // PayPal's return_url lands here with ?subscription_id=... before the webhook necessarily
 // arrives. Pulling the subscription directly and re-running the same activation logic the
@@ -28,10 +31,6 @@ async function refreshFromReturnedSubscription(subscriptionId: string): Promise<
 }
 
 const PLAN_LABELS: Record<string, string> = { FREE: "Free", STARTER: "Starter", PROFESSIONAL: "Professional" };
-const UPGRADE_TARGETS: Record<string, string | null> = { FREE: "STARTER", STARTER: "PROFESSIONAL", PROFESSIONAL: null };
-// Downgrading to FREE isn't offered here (it has no PayPal plan to check out into) —
-// that path goes through cancellation, handled by Super Admin > Subscriptions > Customers.
-const DOWNGRADE_TARGETS: Record<string, string | null> = { FREE: null, STARTER: null, PROFESSIONAL: "STARTER" };
 
 export default async function BillingPage({
   searchParams,
@@ -46,14 +45,27 @@ export default async function BillingPage({
     redirect("/dashboard/billing?payment=success");
   }
 
-  const [company, billingHistory] = await Promise.all([
+  const [company, billingHistory, paidPlans] = await Promise.all([
     prisma.company.findUnique({ where: { id: session.user.companyId } }),
     getBillingHistoryForCompany(session.user.companyId),
+    prisma.subscriptionPlan.findMany({
+      where: { code: { in: [SubscriptionPlanCode.STARTER, SubscriptionPlanCode.PROFESSIONAL] } },
+      orderBy: { monthlyPrice: "asc" },
+    }),
   ]);
 
   const planCode = company?.subscriptionPlanCode ?? "FREE";
-  const upgradeTarget = UPGRADE_TARGETS[planCode];
-  const downgradeTarget = DOWNGRADE_TARGETS[planCode];
+  const plans: PlanPickerPlan[] = paidPlans.map((plan) => ({
+    code: plan.code,
+    name: plan.name,
+    monthlyPrice: Number(plan.monthlyPrice),
+    setupFee: Number(plan.setupFee),
+    currency: plan.currency,
+    maxUsers: plan.maxUsers,
+    smsEnabled: plan.smsEnabled,
+    whatsappEnabled: plan.whatsappEnabled,
+    apiEnabled: plan.apiEnabled,
+  }));
   const badge = getSubscriptionBadge({
     subscriptionStatus: company?.subscriptionStatus ?? "TRIAL",
     subscriptionPlanCode: planCode,
@@ -94,33 +106,46 @@ export default async function BillingPage({
           </p>
         )}
 
-        <div className="mt-6 flex flex-wrap gap-3">
-          {upgradeTarget && (
-            <Link
-              href={`/dashboard/billing/checkout?plan=${upgradeTarget}`}
-              className="rounded-lg bg-emerald-500 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-600"
-            >
-              Upgrade to {PLAN_LABELS[upgradeTarget]}
-            </Link>
-          )}
-          {downgradeTarget && (
-            <Link
-              href={`/dashboard/billing/checkout?plan=${downgradeTarget}`}
-              className="rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
-            >
-              Downgrade to {PLAN_LABELS[downgradeTarget]}
-            </Link>
-          )}
-          {company?.paypalSubscriptionId && (
+        {company?.paypalSubscriptionId && (
+          <div className="mt-6">
             <ManageSubscriptionModalTrigger
               subscriptionStatus={company.subscriptionStatus}
               subscriptionPlanCode={planCode}
               paypalSubscriptionId={company.paypalSubscriptionId}
               currentPeriodEnd={company.currentPeriodEnd?.toISOString() ?? null}
             />
-          )}
-        </div>
+          </div>
+        )}
       </div>
+
+      {plans.length > 0 && (
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-emerald-500/10 dark:bg-slate-950/80">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Plans</h2>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            {planCode === "FREE"
+              ? "Choose a plan to unlock real leads, notifications, team access, and API keys."
+              : "Switch between Starter and Professional at any time."}
+          </p>
+          <div className="mt-4">
+            {planCode === "FREE" ? (
+              <PlanPicker
+                plans={plans}
+                locale="en"
+                renderAction={(plan) => (
+                  <Link
+                    href={`/dashboard/billing/checkout?plan=${plan.code}`}
+                    className="block w-full rounded-lg bg-emerald-500 px-3 py-2 text-center text-sm font-medium text-white hover:bg-emerald-600"
+                  >
+                    Choose {plan.name}
+                  </Link>
+                )}
+              />
+            ) : (
+              <UpgradePlanPicker plans={plans} currentPlanCode={planCode} />
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-emerald-500/10 dark:bg-slate-950/80">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Billing history</h2>

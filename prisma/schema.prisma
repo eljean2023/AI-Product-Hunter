@@ -312,6 +312,7 @@ model SubscriptionPlan {
   name         String
   monthlyPrice Decimal
   yearlyPrice  Decimal?
+  setupFee     Decimal              @default(0)
   paypalPlanId String?
   currency     String               @default("USD")
   isActive     Boolean              @default(true)

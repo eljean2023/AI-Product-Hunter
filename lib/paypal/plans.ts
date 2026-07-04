@@ -43,6 +43,15 @@ export async function syncPlanToPayPal(plan: SubscriptionPlan): Promise<{ paypal
         payment_preferences: {
           auto_bill_outstanding: true,
           payment_failure_threshold: 2,
+          // A one-time fee PayPal charges only at subscription activation, never on renewals —
+          // exactly the "setup fee + first month" semantics this field represents. Omitted
+          // entirely (rather than sent as 0) to avoid any edge-case rejection of a zero fee.
+          ...(Number(plan.setupFee) > 0
+            ? {
+                setup_fee: { value: formatAmount(plan.setupFee), currency_code: plan.currency },
+                setup_fee_failure_action: "CONTINUE",
+              }
+            : {}),
         },
       }),
     });
@@ -67,6 +76,19 @@ export async function syncPlanToPayPal(plan: SubscriptionPlan): Promise<{ paypal
           },
         ],
       }),
+    });
+
+    // update-pricing-schemes above only covers billing_cycles — payment_preferences.setup_fee
+    // needs its own PATCH. Run unconditionally (idempotent) so edits to setupFee take effect.
+    await paypalFetch(`/v1/billing/plans/${paypalPlanId}`, {
+      method: "PATCH",
+      body: JSON.stringify([
+        {
+          op: "replace",
+          path: "/payment_preferences/setup_fee",
+          value: { value: formatAmount(plan.setupFee), currency_code: plan.currency },
+        },
+      ]),
     });
 
     await paypalFetch(`/v1/billing/plans/${paypalPlanId}/${plan.isActive ? "activate" : "deactivate"}`, {
