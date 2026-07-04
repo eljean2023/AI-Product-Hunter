@@ -515,6 +515,82 @@ export interface LanguageDictionary {
       startTrial: string;
     };
   };
+  watchDemo: {
+    closeLabel: string;
+    playLabel: string;
+    pauseLabel: string;
+    replayLabel: string;
+    muteLabel: string;
+    unmuteLabel: string;
+    skipIntroLabel: string;
+    fullscreenEnterLabel: string;
+    fullscreenExitLabel: string;
+    speedLabel: string;
+    sceneWord: string;
+    ofWord: string;
+    scenes: {
+      problem: {
+        title: string;
+        subtitle: string;
+        narration: string;
+        sources: { website: string; facebook: string; email: string; whatsapp: string; referrals: string };
+        missedLabel: string;
+      };
+      solution: {
+        title: string;
+        subtitle: string;
+        narration: string;
+        features: {
+          leadCapture: string;
+          aiAnalysis: string;
+          leadScoring: string;
+          notifications: string;
+          teamCollaboration: string;
+          activityTracking: string;
+        };
+      };
+      howItWorks: {
+        title: string;
+        narration: string;
+        steps: {
+          leadCreated: string;
+          aiAnalysis: string;
+          leadScore: string;
+          recommendedAction: string;
+          teamNotification: string;
+          appointmentScheduled: string;
+          customerWon: string;
+        };
+      };
+      features: {
+        title: string;
+        subtitle: string;
+        narration: string;
+        items: {
+          dashboard: { title: string; blurb: string };
+          companies: { title: string; blurb: string };
+          teamMembers: { title: string; blurb: string };
+          leads: { title: string; blurb: string };
+          leadScoring: { title: string; blurb: string };
+          intentAnalysis: { title: string; blurb: string };
+          recommendedActions: { title: string; blurb: string };
+          notifications: { title: string; blurb: string };
+          activityLogs: { title: string; blurb: string };
+          apiIntegrations: { title: string; blurb: string };
+          settings: { title: string; blurb: string };
+        };
+      };
+      benefits: { title: string; narration: string; items: string[] };
+      cta: {
+        title: string;
+        subtitle: string;
+        narration: string;
+        startTrial: string;
+        bookDemo: string;
+        contactSales: string;
+      };
+    };
+  };
   demoSandbox: {
     banner: string;
     bannerCta: string;
@@ -1142,6 +1218,140 @@ export const languages: Record<Locale, LanguageDictionary> = {
         requestDemo: "Request Demo",
         contactSales: "Contact Sales",
         startTrial: "Start Free Trial",
+      },
+    },
+    watchDemo: {
+      closeLabel: "Close",
+      playLabel: "Play",
+      pauseLabel: "Pause",
+      replayLabel: "Replay",
+      muteLabel: "Mute",
+      unmuteLabel: "Unmute",
+      skipIntroLabel: "Skip Intro",
+      fullscreenEnterLabel: "Fullscreen",
+      fullscreenExitLabel: "Exit Fullscreen",
+      speedLabel: "Speed",
+      sceneWord: "Scene",
+      ofWord: "of",
+      scenes: {
+        problem: {
+          title: "Every business loses potential customers.",
+          subtitle: "Missed leads = Lost revenue.",
+          narration: "Most businesses lose leads because they respond too late or forget to follow up.",
+          sources: {
+            website: "Website",
+            facebook: "Facebook",
+            email: "Email",
+            whatsapp: "WhatsApp",
+            referrals: "Referrals",
+          },
+          missedLabel: "Missed",
+        },
+        solution: {
+          title: "Meet AI Sales Assistant",
+          subtitle: "An intelligent CRM that helps businesses capture, prioritize, and convert more leads.",
+          narration:
+            "AI Sales Assistant keeps every opportunity organized and helps your team focus on the leads that matter most.",
+          features: {
+            leadCapture: "Lead Capture",
+            aiAnalysis: "AI Analysis",
+            leadScoring: "Lead Scoring",
+            notifications: "Notifications",
+            teamCollaboration: "Team Collaboration",
+            activityTracking: "Activity Tracking",
+          },
+        },
+        howItWorks: {
+          title: "How It Works",
+          narration: "The system guides your sales process from the first contact to the final sale.",
+          steps: {
+            leadCreated: "Lead Created",
+            aiAnalysis: "AI Analysis",
+            leadScore: "Lead Score",
+            recommendedAction: "Recommended Action",
+            teamNotification: "Team Notification",
+            appointmentScheduled: "Appointment Scheduled",
+            customerWon: "Customer Won",
+          },
+        },
+        features: {
+          title: "Everything your sales team needs",
+          subtitle: "One platform, from first contact to closed deal.",
+          narration:
+            "From your dashboard to leads, scoring, and notifications — every tool you need to manage the full sales journey lives in one place, saving your team time and helping you close more revenue.",
+          items: {
+            dashboard: {
+              title: "Dashboard",
+              blurb:
+                "See every lead, score, and next action in one real-time view — so nothing gets missed and nothing gets lost.",
+            },
+            companies: {
+              title: "Companies",
+              blurb: "Manage every tenant workspace from one place — spot growth and support needs at a glance.",
+            },
+            teamMembers: {
+              title: "Team Members",
+              blurb:
+                "Invite, manage, and remove teammates in an isolated workspace — less admin, fewer access mistakes.",
+            },
+            leads: {
+              title: "Leads",
+              blurb: "Every inbound lead is captured the instant it arrives — no manual entry, no cold leads.",
+            },
+            leadScoring: {
+              title: "Lead Scoring",
+              blurb: "AI ranks leads by an 80-point hot-lead threshold, so reps always call the best opportunity first.",
+            },
+            intentAnalysis: {
+              title: "Intent Analysis",
+              blurb: "AI reads the intent behind every message, so your team knows exactly who's ready to buy.",
+            },
+            recommendedActions: {
+              title: "Recommended Actions",
+              blurb: "Each lead comes with a next-best action — reps follow a proven playbook instead of guessing.",
+            },
+            notifications: {
+              title: "Notifications",
+              blurb:
+                "Hot leads trigger instant alerts across email, Slack, WhatsApp, SMS, and more — respond in minutes, not hours.",
+            },
+            activityLogs: {
+              title: "Activity Logs",
+              blurb:
+                "Every action is logged automatically, giving you full visibility to coach reps and resolve disputes fast.",
+            },
+            apiIntegrations: {
+              title: "API Integrations",
+              blurb: "Secure API keys sync leads with the tools you already use — no duplicate data entry.",
+            },
+            settings: {
+              title: "Settings",
+              blurb: "Fine-tune notification channels and workspace preferences in a few clicks — configured your way.",
+            },
+          },
+        },
+        benefits: {
+          title: "Why businesses use AI Sales Assistant",
+          narration:
+            "Businesses choose AI Sales Assistant to never lose a lead, respond faster, and close more deals.",
+          items: [
+            "Never lose a lead",
+            "Faster follow-ups",
+            "Better team collaboration",
+            "Prioritize high-value opportunities",
+            "Centralize customer information",
+            "Increase conversions",
+            "Track every activity",
+          ],
+        },
+        cta: {
+          title: "Ready to close more deals?",
+          subtitle: "Turn more leads into customers with intelligent lead management.",
+          narration: "Ready to close more deals? Start your free trial, book a demo, or talk to our sales team today.",
+          startTrial: "Start Free Trial",
+          bookDemo: "Book a Demo",
+          contactSales: "Contact Sales",
+        },
       },
     },
     demoSandbox: {
@@ -1773,6 +1983,140 @@ export const languages: Record<Locale, LanguageDictionary> = {
         startTrial: "Iniciar Prueba Gratuita",
       },
     },
+    watchDemo: {
+      closeLabel: "Cerrar",
+      playLabel: "Reproducir",
+      pauseLabel: "Pausar",
+      replayLabel: "Repetir",
+      muteLabel: "Silenciar",
+      unmuteLabel: "Activar sonido",
+      skipIntroLabel: "Omitir Introducción",
+      fullscreenEnterLabel: "Pantalla Completa",
+      fullscreenExitLabel: "Salir de Pantalla Completa",
+      speedLabel: "Velocidad",
+      sceneWord: "Escena",
+      ofWord: "de",
+      scenes: {
+        problem: {
+          title: "Cada empresa pierde clientes potenciales.",
+          subtitle: "Clientes perdidos = Ingresos perdidos.",
+          narration: "La mayoría de las empresas pierden clientes potenciales porque responden demasiado tarde o se olvidan de dar seguimiento.",
+          sources: {
+            website: "Sitio Web",
+            facebook: "Facebook",
+            email: "Correo Electrónico",
+            whatsapp: "WhatsApp",
+            referrals: "Referencias",
+          },
+          missedLabel: "Perdido",
+        },
+        solution: {
+          title: "Conoce AI Sales Assistant",
+          subtitle: "Un CRM inteligente que ayuda a las empresas a captar, priorizar y convertir más clientes potenciales.",
+          narration:
+            "AI Sales Assistant mantiene cada oportunidad organizada y ayuda a tu equipo a enfocarse en los clientes potenciales que más importan.",
+          features: {
+            leadCapture: "Captura de Clientes",
+            aiAnalysis: "Análisis con IA",
+            leadScoring: "Puntuación de Clientes",
+            notifications: "Notificaciones",
+            teamCollaboration: "Colaboración en Equipo",
+            activityTracking: "Seguimiento de Actividad",
+          },
+        },
+        howItWorks: {
+          title: "Cómo Funciona",
+          narration: "El sistema guía tu proceso de ventas desde el primer contacto hasta el cierre final.",
+          steps: {
+            leadCreated: "Cliente Potencial Creado",
+            aiAnalysis: "Análisis con IA",
+            leadScore: "Puntuación del Cliente",
+            recommendedAction: "Acción Recomendada",
+            teamNotification: "Notificación al Equipo",
+            appointmentScheduled: "Cita Agendada",
+            customerWon: "Cliente Ganado",
+          },
+        },
+        features: {
+          title: "Todo lo que tu equipo de ventas necesita",
+          subtitle: "Una sola plataforma, desde el primer contacto hasta el cierre del negocio.",
+          narration:
+            "Desde tu panel de control hasta los clientes potenciales, la puntuación y las notificaciones — cada herramienta que necesitas para gestionar todo el proceso de ventas vive en un solo lugar, ahorrando tiempo a tu equipo y ayudándote a generar más ingresos.",
+          items: {
+            dashboard: {
+              title: "Panel de Control",
+              blurb:
+                "Ve cada cliente potencial, su puntuación y la próxima acción en una sola vista en tiempo real — para que nada se pierda.",
+            },
+            companies: {
+              title: "Empresas",
+              blurb: "Supervisa cada espacio de trabajo desde un solo lugar — detecta oportunidades de crecimiento y soporte de un vistazo.",
+            },
+            teamMembers: {
+              title: "Miembros del Equipo",
+              blurb:
+                "Invita, gestiona y elimina miembros del equipo en un espacio aislado — menos administración, menos errores de acceso.",
+            },
+            leads: {
+              title: "Clientes Potenciales",
+              blurb: "Cada cliente potencial se captura al instante en que llega — sin entrada manual, sin clientes fríos.",
+            },
+            leadScoring: {
+              title: "Puntuación de Clientes",
+              blurb: "La IA clasifica a los clientes potenciales con un umbral de 80 puntos, para que los representantes llamen primero a la mejor oportunidad.",
+            },
+            intentAnalysis: {
+              title: "Análisis de Intención",
+              blurb: "La IA interpreta la intención detrás de cada mensaje, para que tu equipo sepa quién está listo para comprar.",
+            },
+            recommendedActions: {
+              title: "Acciones Recomendadas",
+              blurb: "Cada cliente potencial trae la próxima mejor acción — los representantes siguen un guion probado en lugar de adivinar.",
+            },
+            notifications: {
+              title: "Notificaciones",
+              blurb:
+                "Los clientes potenciales calientes activan alertas instantáneas por correo, Slack, WhatsApp, SMS y más — responde en minutos, no en horas.",
+            },
+            activityLogs: {
+              title: "Registros de Actividad",
+              blurb:
+                "Cada acción queda registrada automáticamente, dándote visibilidad total para capacitar al equipo y resolver disputas rápido.",
+            },
+            apiIntegrations: {
+              title: "Integraciones API",
+              blurb: "Claves API seguras sincronizan tus clientes potenciales con las herramientas que ya usas — sin doble captura de datos.",
+            },
+            settings: {
+              title: "Configuración",
+              blurb: "Ajusta los canales de notificación y las preferencias del espacio de trabajo en unos clics — configurado a tu manera.",
+            },
+          },
+        },
+        benefits: {
+          title: "Por qué las empresas usan AI Sales Assistant",
+          narration:
+            "Las empresas eligen AI Sales Assistant para no perder nunca un cliente potencial, responder más rápido y cerrar más negocios.",
+          items: [
+            "Nunca pierdas un cliente potencial",
+            "Seguimientos más rápidos",
+            "Mejor colaboración en equipo",
+            "Prioriza las oportunidades de alto valor",
+            "Centraliza la información de tus clientes",
+            "Aumenta las conversiones",
+            "Registra cada actividad",
+          ],
+        },
+        cta: {
+          title: "¿Listo para cerrar más negocios?",
+          subtitle: "Convierte más clientes potenciales en clientes con una gestión inteligente de clientes potenciales.",
+          narration: "¿Listo para cerrar más negocios? Inicia tu prueba gratuita, agenda una demo o habla hoy con nuestro equipo de ventas.",
+          startTrial: "Iniciar Prueba Gratuita",
+          bookDemo: "Agendar una Demo",
+          contactSales: "Contactar Ventas",
+        },
+      },
+    },
     demoSandbox: {
       banner: "Estás viendo una demo interactiva en vivo — no se requiere registro.",
       bannerCta: "Regístrate Gratis",
@@ -2398,6 +2742,140 @@ export const languages: Record<Locale, LanguageDictionary> = {
         requestDemo: "Demander une Démo",
         contactSales: "Contacter les Ventes",
         startTrial: "Démarrer l'Essai Gratuit",
+      },
+    },
+    watchDemo: {
+      closeLabel: "Fermer",
+      playLabel: "Lire",
+      pauseLabel: "Pause",
+      replayLabel: "Revoir",
+      muteLabel: "Couper le son",
+      unmuteLabel: "Activer le son",
+      skipIntroLabel: "Passer l'Introduction",
+      fullscreenEnterLabel: "Plein Écran",
+      fullscreenExitLabel: "Quitter le Plein Écran",
+      speedLabel: "Vitesse",
+      sceneWord: "Scène",
+      ofWord: "sur",
+      scenes: {
+        problem: {
+          title: "Chaque entreprise perd des clients potentiels.",
+          subtitle: "Prospects manqués = Revenus perdus.",
+          narration: "La plupart des entreprises perdent des prospects parce qu'elles répondent trop tard ou oublient de faire un suivi.",
+          sources: {
+            website: "Site Web",
+            facebook: "Facebook",
+            email: "Courriel",
+            whatsapp: "WhatsApp",
+            referrals: "Recommandations",
+          },
+          missedLabel: "Manqué",
+        },
+        solution: {
+          title: "Découvrez AI Sales Assistant",
+          subtitle: "Un CRM intelligent qui aide les entreprises à capturer, prioriser et convertir plus de prospects.",
+          narration:
+            "AI Sales Assistant garde chaque opportunité organisée et aide votre équipe à se concentrer sur les prospects qui comptent le plus.",
+          features: {
+            leadCapture: "Capture de Prospects",
+            aiAnalysis: "Analyse par IA",
+            leadScoring: "Notation des Prospects",
+            notifications: "Notifications",
+            teamCollaboration: "Collaboration d'Équipe",
+            activityTracking: "Suivi d'Activité",
+          },
+        },
+        howItWorks: {
+          title: "Comment Ça Marche",
+          narration: "Le système guide votre processus de vente du premier contact jusqu'à la vente finale.",
+          steps: {
+            leadCreated: "Prospect Créé",
+            aiAnalysis: "Analyse par IA",
+            leadScore: "Note du Prospect",
+            recommendedAction: "Action Recommandée",
+            teamNotification: "Notification de l'Équipe",
+            appointmentScheduled: "Rendez-vous Planifié",
+            customerWon: "Client Gagné",
+          },
+        },
+        features: {
+          title: "Tout ce dont votre équipe commerciale a besoin",
+          subtitle: "Une seule plateforme, du premier contact jusqu'à la vente conclue.",
+          narration:
+            "De votre tableau de bord aux prospects, en passant par la notation et les notifications — chaque outil nécessaire pour gérer tout le parcours de vente se trouve au même endroit, faisant gagner du temps à votre équipe et vous aidant à générer plus de revenus.",
+          items: {
+            dashboard: {
+              title: "Tableau de Bord",
+              blurb:
+                "Visualisez chaque prospect, sa note et la prochaine action en une seule vue en temps réel — pour que rien ne vous échappe.",
+            },
+            companies: {
+              title: "Entreprises",
+              blurb: "Supervisez chaque espace de travail depuis un seul endroit — repérez les opportunités de croissance et les besoins de support en un coup d'œil.",
+            },
+            teamMembers: {
+              title: "Membres de l'Équipe",
+              blurb:
+                "Invitez, gérez et retirez des membres dans un espace isolé — moins d'administration, moins d'erreurs d'accès.",
+            },
+            leads: {
+              title: "Prospects",
+              blurb: "Chaque prospect est capturé dès son arrivée — sans saisie manuelle, sans prospect froid.",
+            },
+            leadScoring: {
+              title: "Notation des Prospects",
+              blurb: "L'IA classe les prospects selon un seuil de 80 points, pour que vos commerciaux appellent d'abord la meilleure opportunité.",
+            },
+            intentAnalysis: {
+              title: "Analyse d'Intention",
+              blurb: "L'IA analyse l'intention derrière chaque message, pour que votre équipe sache qui est prêt à acheter.",
+            },
+            recommendedActions: {
+              title: "Actions Recommandées",
+              blurb: "Chaque prospect est accompagné de sa prochaine meilleure action — vos commerciaux suivent un plan éprouvé plutôt que d'improviser.",
+            },
+            notifications: {
+              title: "Notifications",
+              blurb:
+                "Un prospect chaud déclenche des alertes instantanées par courriel, Slack, WhatsApp, SMS et plus — répondez en minutes, pas en heures.",
+            },
+            activityLogs: {
+              title: "Journaux d'Activité",
+              blurb:
+                "Chaque action est enregistrée automatiquement, vous donnant une visibilité totale pour coacher l'équipe et résoudre les litiges rapidement.",
+            },
+            apiIntegrations: {
+              title: "Intégrations API",
+              blurb: "Des clés API sécurisées synchronisent vos prospects avec les outils que vous utilisez déjà — sans double saisie.",
+            },
+            settings: {
+              title: "Paramètres",
+              blurb: "Ajustez les canaux de notification et les préférences de l'espace de travail en quelques clics — configuré à votre façon.",
+            },
+          },
+        },
+        benefits: {
+          title: "Pourquoi les entreprises utilisent AI Sales Assistant",
+          narration:
+            "Les entreprises choisissent AI Sales Assistant pour ne jamais perdre un prospect, répondre plus vite et conclure plus de ventes.",
+          items: [
+            "Ne perdez plus jamais un prospect",
+            "Suivis plus rapides",
+            "Meilleure collaboration d'équipe",
+            "Priorisez les opportunités à forte valeur",
+            "Centralisez les informations clients",
+            "Augmentez les conversions",
+            "Suivez chaque activité",
+          ],
+        },
+        cta: {
+          title: "Prêt à conclure plus de ventes ?",
+          subtitle: "Convertissez plus de prospects en clients grâce à une gestion intelligente des prospects.",
+          narration: "Prêt à conclure plus de ventes ? Démarrez votre essai gratuit, réservez une démo ou parlez dès aujourd'hui à notre équipe commerciale.",
+          startTrial: "Démarrer l'Essai Gratuit",
+          bookDemo: "Réserver une Démo",
+          contactSales: "Contacter les Ventes",
+        },
       },
     },
     demoSandbox: {

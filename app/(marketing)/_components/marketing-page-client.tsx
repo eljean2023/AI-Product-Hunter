@@ -22,7 +22,7 @@ export function MarketingPageClient({ theme }: { theme: Theme }) {
   return (
     <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <MarketingHeader locale={locale} onLocaleChange={setLocale} dict={dict} theme={theme} />
-      <HeroSection dict={dict} />
+      <HeroSection dict={dict} locale={locale} />
       <HowItWorksSection dict={dict} />
       <RoiSection dict={dict} />
       <FeaturesSection dict={dict} />
