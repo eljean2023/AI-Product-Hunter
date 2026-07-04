@@ -5,6 +5,15 @@ import { requireSuperAdmin } from "../../../../../lib/auth/session";
 import { prisma } from "../../../../../lib/prisma";
 import { ActivityType, SubscriptionPlanCode } from "../../../../../generated/prisma/client";
 import { syncPlanToPayPal } from "../../../../../lib/paypal/plans";
+import { PayPalApiError } from "../../../../../lib/paypal/client";
+
+function logPayPalError(prefix: string, err: unknown): void {
+  if (err instanceof PayPalApiError) {
+    console.error(`${prefix}: PayPal ${err.status} —`, JSON.stringify(err.body));
+  } else {
+    console.error(prefix, err);
+  }
+}
 
 export interface PlanActionState {
   status: "idle" | "success" | "error";
@@ -67,7 +76,7 @@ export async function updatePlanAction(_prevState: PlanActionState, formData: Fo
       });
     }
   } catch (err) {
-    console.error("[subscriptions-plans] Failed to save plan:", err);
+    logPayPalError("[subscriptions-plans] Failed to save plan", err);
     return { status: "error", errorMessage: "Saved locally but PayPal sync failed — check server logs and try Sync again." };
   }
 
@@ -92,7 +101,7 @@ export async function syncPlanAction(formData: FormData): Promise<void> {
       data: { type: ActivityType.PAYPAL_SYNC_COMPLETED, message: `Manually synced plan "${plan.name}" (${plan.code}) with PayPal.` },
     });
   } catch (err) {
-    console.error("[subscriptions-plans] Manual PayPal sync failed:", err);
+    logPayPalError("[subscriptions-plans] Manual PayPal sync failed", err);
   }
 
   revalidatePath("/dashboard/super-admin/subscriptions/plans");
