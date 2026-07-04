@@ -3,16 +3,17 @@
 import { useState } from "react";
 import { Sparkles } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../utils/languages";
-import { DemoTour } from "./demo-tour";
+import { GuidedDemoMode } from "./guided-demo-mode";
 
 interface StartDemoTourButtonProps {
   locale: Locale;
   dict: LanguageDictionary;
   isAdmin: boolean;
+  isSuperAdmin: boolean;
   firstLeadId: string | null;
 }
 
-export function StartDemoTourButton({ locale, dict, isAdmin, firstLeadId }: StartDemoTourButtonProps) {
+export function StartDemoTourButton({ locale, dict, isAdmin, isSuperAdmin, firstLeadId }: StartDemoTourButtonProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -26,12 +27,13 @@ export function StartDemoTourButton({ locale, dict, isAdmin, firstLeadId }: Star
         <span className="hidden sm:inline">{dict.demoTour.startButton}</span>
       </button>
 
-      <DemoTour
+      <GuidedDemoMode
         open={open}
         onClose={() => setOpen(false)}
         locale={locale}
         dict={dict}
         isAdmin={isAdmin}
+        isSuperAdmin={isSuperAdmin}
         firstLeadId={firstLeadId}
       />
     </>

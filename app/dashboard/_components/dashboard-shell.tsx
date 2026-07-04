@@ -208,7 +208,13 @@ export function DashboardShell({
             >
               <Search className="h-4 w-4" />
             </button>
-            <StartDemoTourButton locale={locale} dict={dict} isAdmin={isAdmin} firstLeadId={firstLeadId} />
+            <StartDemoTourButton
+              locale={locale}
+              dict={dict}
+              isAdmin={isAdmin}
+              isSuperAdmin={isSuperAdmin}
+              firstLeadId={firstLeadId}
+            />
             <ThemeToggle theme={theme} />
             <DashboardLocaleToggle locale={locale} />
           </div>

@@ -87,16 +87,18 @@ export default async function SuperAdminPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <SuperAdminCompanyTable
-          dict={dict}
-          companies={companies.map((company) => ({
-            id: company.id,
-            name: company.name,
-            userCount: company._count.users,
-            leadCount: company._count.leads,
-            createdAtLabel: dateFormatter.format(company.createdAt),
-          }))}
-        />
+        <div data-tour-id="tour-companies">
+          <SuperAdminCompanyTable
+            dict={dict}
+            companies={companies.map((company) => ({
+              id: company.id,
+              name: company.name,
+              userCount: company._count.users,
+              leadCount: company._count.leads,
+              createdAtLabel: dateFormatter.format(company.createdAt),
+            }))}
+          />
+        </div>
         <SuperAdminActivityFeed dict={dict} activity={recentActivity} locale={locale} />
       </div>
     </div>

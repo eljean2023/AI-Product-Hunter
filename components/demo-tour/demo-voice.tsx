@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Pause, Play, Volume2, VolumeX } from "lucide-react";
+import { Pause, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { cn } from "../../lib/cn";
 import type { Locale } from "../../utils/languages";
 
@@ -12,6 +12,7 @@ interface DemoVoiceProps {
   pauseLabel: string;
   muteLabel: string;
   unmuteLabel: string;
+  restartLabel: string;
 }
 
 const LOCALE_TAGS: Record<Locale, string> = { en: "en-US", es: "es-MX", fr: "fr-CA" };
@@ -20,15 +21,23 @@ const FEMALE_VOICE_HINTS = /female|zira|samantha|victoria|karen|susan|moira|tess
 function pickFemaleVoice(voices: SpeechSynthesisVoice[], langTag: string): SpeechSynthesisVoice | undefined {
   const langPrefix = langTag.split("-")[0];
   const langMatches = voices.filter((voice) => voice.lang.toLowerCase().startsWith(langPrefix));
+  // Prefer voices the browser reports as `localService` (native OS/on-device voices) over
+  // remote network-backed ones — native voices speak with no network latency or dependency.
+  const nativeLangMatches = langMatches.filter((voice) => voice.localService);
+  const langPool = nativeLangMatches.length > 0 ? nativeLangMatches : langMatches;
+  const nativeVoices = voices.filter((voice) => voice.localService);
+
   return (
-    langMatches.find((voice) => FEMALE_VOICE_HINTS.test(voice.name)) ??
-    langMatches[0] ??
+    langPool.find((voice) => FEMALE_VOICE_HINTS.test(voice.name)) ??
+    langPool[0] ??
+    nativeVoices.find((voice) => FEMALE_VOICE_HINTS.test(voice.name)) ??
+    nativeVoices[0] ??
     voices.find((voice) => FEMALE_VOICE_HINTS.test(voice.name)) ??
     voices[0]
   );
 }
 
-export function DemoVoice({ text, locale, playLabel, pauseLabel, muteLabel, unmuteLabel }: DemoVoiceProps) {
+export function DemoVoice({ text, locale, playLabel, pauseLabel, muteLabel, unmuteLabel, restartLabel }: DemoVoiceProps) {
   const [supported, setSupported] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [isPaused, setIsPaused] = useState(false);
@@ -92,6 +101,11 @@ export function DemoVoice({ text, locale, playLabel, pauseLabel, muteLabel, unmu
     }
   }
 
+  function restart() {
+    if (!supported || isMutedRef.current) return;
+    speak(text);
+  }
+
   function toggleMute() {
     if (!supported) return;
     setIsMuted((previous) => {
@@ -124,6 +138,19 @@ export function DemoVoice({ text, locale, playLabel, pauseLabel, muteLabel, unmu
         )}
       >
         {isSpeaking && !isPaused ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
+      </button>
+      <button
+        type="button"
+        onClick={restart}
+        aria-label={restartLabel}
+        title={restartLabel}
+        disabled={isMuted}
+        className={cn(
+          "flex h-8 w-8 items-center justify-center rounded-full border border-emerald-500/30 text-emerald-300 transition-colors duration-200 hover:bg-emerald-500/10",
+          isMuted && "cursor-not-allowed opacity-40",
+        )}
+      >
+        <RotateCcw className="h-3.5 w-3.5" />
       </button>
       <button
         type="button"

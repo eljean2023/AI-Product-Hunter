@@ -8,6 +8,7 @@ import type { LanguageDictionary, Locale } from "../../utils/languages";
 import { DemoProgress } from "./demo-progress";
 import { DemoVoice } from "./demo-voice";
 import { DemoSubtitle } from "./demo-subtitle";
+import { DemoPortal } from "./demo-portal";
 
 interface DemoTourStepConfig {
   title: string;
@@ -16,7 +17,12 @@ interface DemoTourStepConfig {
   targetId: string | null;
 }
 
-function buildSteps(dict: LanguageDictionary, isAdmin: boolean, firstLeadId: string | null): DemoTourStepConfig[] {
+function buildSteps(
+  dict: LanguageDictionary,
+  isAdmin: boolean,
+  isSuperAdmin: boolean,
+  firstLeadId: string | null,
+): DemoTourStepConfig[] {
   const t = dict.demoTour;
   const leadRoute = firstLeadId ? `/dashboard/leads/${firstLeadId}` : null;
 
@@ -70,6 +76,16 @@ function buildSteps(dict: LanguageDictionary, isAdmin: boolean, firstLeadId: str
       route: isAdmin ? "/dashboard/settings" : null,
       targetId: isAdmin ? "tour-api-integrations" : null,
     },
+    ...(isSuperAdmin
+      ? [
+          {
+            title: t.steps.companies.title,
+            body: t.steps.companies.body,
+            route: "/dashboard/super-admin",
+            targetId: "tour-companies",
+          },
+        ]
+      : []),
   ];
 }
 
@@ -107,13 +123,24 @@ function getCardPosition(spotlight: SpotlightRect): { top: number; left: number 
 interface DemoTourProps {
   open: boolean;
   onClose: () => void;
+  onComplete?: () => void;
   locale: Locale;
   dict: LanguageDictionary;
   isAdmin: boolean;
+  isSuperAdmin?: boolean;
   firstLeadId: string | null;
 }
 
-export function DemoTour({ open, onClose, locale, dict, isAdmin, firstLeadId }: DemoTourProps) {
+export function DemoTour({
+  open,
+  onClose,
+  onComplete,
+  locale,
+  dict,
+  isAdmin,
+  isSuperAdmin = false,
+  firstLeadId,
+}: DemoTourProps) {
   const router = useRouter();
   const pathname = usePathname();
   const [stepIndex, setStepIndex] = useState(0);
@@ -121,7 +148,7 @@ export function DemoTour({ open, onClose, locale, dict, isAdmin, firstLeadId }: 
   const [spotlight, setSpotlight] = useState<SpotlightRect | null>(null);
   const searchAttemptRef = useRef(0);
 
-  const steps = buildSteps(dict, isAdmin, firstLeadId);
+  const steps = buildSteps(dict, isAdmin, isSuperAdmin, firstLeadId);
   const totalSteps = steps.length;
   const currentStep = isFinal ? null : steps[stepIndex];
 
@@ -205,7 +232,7 @@ export function DemoTour({ open, onClose, locale, dict, isAdmin, firstLeadId }: 
 
   const goNext = useCallback(() => {
     if (isFinal) {
-      onClose();
+      (onComplete ?? onClose)();
       return;
     }
     if (stepIndex >= totalSteps - 1) {
@@ -214,7 +241,7 @@ export function DemoTour({ open, onClose, locale, dict, isAdmin, firstLeadId }: 
       return;
     }
     setStepIndex((prev) => prev + 1);
-  }, [isFinal, onClose, stepIndex, totalSteps]);
+  }, [isFinal, onComplete, onClose, stepIndex, totalSteps]);
 
   const goPrevious = useCallback(() => {
     if (isFinal) {
@@ -236,7 +263,7 @@ export function DemoTour({ open, onClose, locale, dict, isAdmin, firstLeadId }: 
   const cardMaxWidth = isWelcome ? 460 : CARD_WIDTH;
 
   return (
-    <>
+    <DemoPortal>
       <div className="fixed inset-0 z-[80]">
         {spotlight ? (
           <>
@@ -329,6 +356,7 @@ export function DemoTour({ open, onClose, locale, dict, isAdmin, firstLeadId }: 
               pauseLabel={t.pauseLabel}
               muteLabel={t.muteLabel}
               unmuteLabel={t.unmuteLabel}
+              restartLabel={t.restartLabel}
             />
           </div>
 
@@ -368,6 +396,6 @@ export function DemoTour({ open, onClose, locale, dict, isAdmin, firstLeadId }: 
       </div>
 
       <DemoSubtitle text={narrationText} stepKey={isFinal ? totalSteps + 1 : stepIndex} />
-    </>
+    </DemoPortal>
   );
 }
