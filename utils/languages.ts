@@ -462,6 +462,8 @@ export interface LanguageDictionary {
     muteLabel: string;
     unmuteLabel: string;
     restartLabel: string;
+    musicMuteLabel: string;
+    musicUnmuteLabel: string;
     welcomeTitle: string;
     welcomeBody: string;
     welcomeMatrix: string[];
@@ -514,6 +516,7 @@ export interface LanguageDictionary {
       requestDemo: string;
       contactSales: string;
       startTrial: string;
+      backToHome: string;
     };
   };
   watchDemo: {
@@ -1157,6 +1160,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       muteLabel: "Mute narration",
       unmuteLabel: "Unmute narration",
       restartLabel: "Restart narration",
+      musicMuteLabel: "Mute background music",
+      musicUnmuteLabel: "Unmute background music",
       welcomeTitle: "Welcome to AI Sales Assistant",
       welcomeBody: "Never lose a lead again.",
       welcomeMatrix: [
@@ -1268,6 +1273,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         requestDemo: "Request Demo",
         contactSales: "Contact Sales",
         startTrial: "Start Free Trial",
+        backToHome: "Back to Home",
       },
     },
     watchDemo: {
@@ -1965,6 +1971,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       muteLabel: "Silenciar narración",
       unmuteLabel: "Activar narración",
       restartLabel: "Reiniciar narración",
+      musicMuteLabel: "Silenciar música de fondo",
+      musicUnmuteLabel: "Activar música de fondo",
       welcomeTitle: "Bienvenido a AI Sales Assistant",
       welcomeBody: "Nunca vuelvas a perder un cliente potencial.",
       welcomeMatrix: [
@@ -2076,6 +2084,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         requestDemo: "Solicitar Demo",
         contactSales: "Contactar Ventas",
         startTrial: "Iniciar Prueba Gratuita",
+        backToHome: "Volver al Inicio",
       },
     },
     watchDemo: {
@@ -2771,6 +2780,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       muteLabel: "Couper la narration",
       unmuteLabel: "Activer la narration",
       restartLabel: "Redémarrer la narration",
+      musicMuteLabel: "Couper la musique de fond",
+      musicUnmuteLabel: "Activer la musique de fond",
       welcomeTitle: "Bienvenue sur AI Sales Assistant",
       welcomeBody: "Ne perdez plus jamais un prospect.",
       welcomeMatrix: [
@@ -2882,6 +2893,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         requestDemo: "Demander une Démo",
         contactSales: "Contacter les Ventes",
         startTrial: "Démarrer l'Essai Gratuit",
+        backToHome: "Retour à l'Accueil",
       },
     },
     watchDemo: {

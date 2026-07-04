@@ -60,7 +60,7 @@ export function SandboxDashboardShell({ locale, theme, dict, children }: Sandbox
   }
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen flex-col bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <div className="flex items-center justify-center gap-3 bg-emerald-600 px-4 py-2 text-center text-xs font-medium text-white sm:text-sm">
         <Sparkles className="h-4 w-4 shrink-0" />
         <span>{dict.demoSandbox.banner}</span>

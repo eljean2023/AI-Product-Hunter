@@ -58,8 +58,8 @@ export function DemoSlide({
 
   return (
     <DemoPortal>
-      <div className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-6">
-        <div key={phaseKey} className="animate-demo-slide-in my-auto w-full max-w-2xl text-center">
+      <div className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 p-6 pb-56 sm:pb-64">
+        <div key={phaseKey} className="animate-demo-slide-in my-auto w-full max-w-3xl text-center">
           <div className="mb-8 flex items-center justify-between">
             <DemoFlowProgress current={overallCurrent} total={overallTotal} />
             <button
