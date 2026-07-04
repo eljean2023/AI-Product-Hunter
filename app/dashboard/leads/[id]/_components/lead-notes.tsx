@@ -5,6 +5,7 @@ import { Loader2, MessageSquarePlus, TriangleAlert } from "lucide-react";
 import { addLeadNoteAction } from "../actions";
 import { INITIAL_ADD_NOTE_STATE } from "../lead-note-state";
 import type { LanguageDictionary, Locale } from "../../../../../utils/languages";
+import { useToast } from "../../../../../components/toast/toast-provider";
 
 interface NoteItem {
   id: string;
@@ -18,15 +19,18 @@ export function LeadNotes({
   notes,
   dict,
   locale,
+  sandboxMode = false,
 }: {
   leadId: string;
   notes: NoteItem[];
   dict: LanguageDictionary;
   locale: Locale;
+  sandboxMode?: boolean;
 }) {
   const boundAction = addLeadNoteAction.bind(null, leadId);
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_ADD_NOTE_STATE);
   const formRef = useRef<HTMLFormElement>(null);
+  const { toast } = useToast();
 
   useEffect(() => {
     if (state.status === "success") formRef.current?.reset();
@@ -39,7 +43,16 @@ export function LeadNotes({
 
   return (
     <div className="space-y-4">
-      <form ref={formRef} action={formAction} className="space-y-2">
+      <form
+        ref={formRef}
+        action={formAction}
+        className="space-y-2"
+        onSubmit={(event) => {
+          if (!sandboxMode) return;
+          event.preventDefault();
+          toast({ title: dict.demoSandbox.mutationToastTitle, description: dict.demoSandbox.mutationToastDescription });
+        }}
+      >
         <textarea
           name="body"
           required

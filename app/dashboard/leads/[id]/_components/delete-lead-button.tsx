@@ -3,12 +3,28 @@
 import { Trash2 } from "lucide-react";
 import { deleteLeadAction } from "../actions";
 import type { LanguageDictionary } from "../../../../../utils/languages";
+import { useToast } from "../../../../../components/toast/toast-provider";
 
-export function DeleteLeadButton({ leadId, dict }: { leadId: string; dict: LanguageDictionary }) {
+export function DeleteLeadButton({
+  leadId,
+  dict,
+  sandboxMode = false,
+}: {
+  leadId: string;
+  dict: LanguageDictionary;
+  sandboxMode?: boolean;
+}) {
+  const { toast } = useToast();
+
   return (
     <form
       action={deleteLeadAction}
       onSubmit={(event) => {
+        if (sandboxMode) {
+          event.preventDefault();
+          toast({ title: dict.demoSandbox.mutationToastTitle, description: dict.demoSandbox.mutationToastDescription });
+          return;
+        }
         if (!window.confirm(dict.leadDetail.deleteLeadConfirm)) event.preventDefault();
       }}
     >

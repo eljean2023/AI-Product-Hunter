@@ -5,18 +5,22 @@ import { Loader2 } from "lucide-react";
 import { updateLeadStatusAction } from "../actions";
 import { INITIAL_LEAD_STATUS_STATE } from "../lead-status-state";
 import type { LanguageDictionary } from "../../../../../utils/languages";
+import { useToast } from "../../../../../components/toast/toast-provider";
 
 export function LeadStatusControl({
   leadId,
   currentStatus,
   dict,
+  sandboxMode = false,
 }: {
   leadId: string;
   currentStatus: string;
   dict: LanguageDictionary;
+  sandboxMode?: boolean;
 }) {
   const boundAction = updateLeadStatusAction.bind(null, leadId);
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_LEAD_STATUS_STATE);
+  const { toast } = useToast();
 
   const statusOptions: { value: string; label: string }[] = [
     { value: "PENDIENTE", label: dict.status.pending },
@@ -25,7 +29,15 @@ export function LeadStatusControl({
   ];
 
   return (
-    <form action={formAction} className="flex items-center gap-2">
+    <form
+      action={formAction}
+      className="flex items-center gap-2"
+      onSubmit={(event) => {
+        if (!sandboxMode) return;
+        event.preventDefault();
+        toast({ title: dict.demoSandbox.mutationToastTitle, description: dict.demoSandbox.mutationToastDescription });
+      }}
+    >
       <select
         name="status"
         defaultValue={currentStatus}

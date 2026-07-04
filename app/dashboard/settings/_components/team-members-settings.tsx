@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, type FormEvent } from "react";
 import { Loader2, TriangleAlert, UsersRound } from "lucide-react";
 import { Card } from "../../../../components/ui/card";
 import { inviteTeamMemberAction, removeTeamMemberAction } from "../team-actions";
 import { INITIAL_TEAM_MEMBER_SETTINGS_STATE } from "../team-member-settings-state";
 import type { LanguageDictionary } from "../../../../utils/languages";
+import { useToast } from "../../../../components/toast/toast-provider";
 
 export interface TeamMemberRow {
   id: string;
@@ -20,8 +21,24 @@ const STATUS_LABEL_KEY = {
   REMOVED: "statusRemoved",
 } as const;
 
-export function TeamMembersSettings({ dict, members }: { dict: LanguageDictionary; members: TeamMemberRow[] }) {
+export function TeamMembersSettings({
+  dict,
+  members,
+  sandboxMode = false,
+}: {
+  dict: LanguageDictionary;
+  members: TeamMemberRow[];
+  sandboxMode?: boolean;
+}) {
   const [state, formAction, isPending] = useActionState(inviteTeamMemberAction, INITIAL_TEAM_MEMBER_SETTINGS_STATE);
+  const { toast } = useToast();
+
+  function guardSandbox(event: FormEvent<HTMLFormElement>): boolean {
+    if (!sandboxMode) return false;
+    event.preventDefault();
+    toast({ title: dict.demoSandbox.mutationToastTitle, description: dict.demoSandbox.mutationToastDescription });
+    return true;
+  }
 
   return (
     <Card className="space-y-4">
@@ -42,7 +59,7 @@ export function TeamMembersSettings({ dict, members }: { dict: LanguageDictionar
         </div>
       )}
 
-      <form action={formAction} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <form action={formAction} className="flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={guardSandbox}>
         <div className="flex-1">
           <label htmlFor="teamMemberEmail" className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
             {dict.teamSettings.inviteEmailLabel}
@@ -113,7 +130,7 @@ export function TeamMembersSettings({ dict, members }: { dict: LanguageDictionar
                   </td>
                   <td className="py-2 pr-0">
                     {member.status !== "REMOVED" && (
-                      <form action={removeTeamMemberAction}>
+                      <form action={removeTeamMemberAction} onSubmit={guardSandbox}>
                         <input type="hidden" name="memberId" value={member.id} />
                         <button
                           type="submit"

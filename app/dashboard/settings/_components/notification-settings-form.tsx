@@ -6,6 +6,7 @@ import { Card } from "../../../../components/ui/card";
 import { updateNotificationSettingsAction } from "../actions";
 import { INITIAL_NOTIFICATION_SETTINGS_STATE } from "../notification-settings-state";
 import type { LanguageDictionary } from "../../../../utils/languages";
+import { useToast } from "../../../../components/toast/toast-provider";
 
 export function NotificationSettingsForm({
   dict,
@@ -19,6 +20,7 @@ export function NotificationSettingsForm({
   whatsappPhoneNumber,
   smsEnabled,
   smsPhoneNumber,
+  sandboxMode = false,
 }: {
   dict: LanguageDictionary;
   adminEmail: string;
@@ -31,14 +33,24 @@ export function NotificationSettingsForm({
   whatsappPhoneNumber: string;
   smsEnabled: boolean;
   smsPhoneNumber: string;
+  sandboxMode?: boolean;
 }) {
   const [state, formAction, isPending] = useActionState(
     updateNotificationSettingsAction,
     INITIAL_NOTIFICATION_SETTINGS_STATE,
   );
+  const { toast } = useToast();
 
   return (
-    <form action={formAction} className="space-y-4">
+    <form
+      action={formAction}
+      className="space-y-4"
+      onSubmit={(event) => {
+        if (!sandboxMode) return;
+        event.preventDefault();
+        toast({ title: dict.demoSandbox.mutationToastTitle, description: dict.demoSandbox.mutationToastDescription });
+      }}
+    >
       <Card className="flex items-start gap-4">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40">
           <Mail className="h-5 w-5 text-slate-500 dark:text-slate-400" />

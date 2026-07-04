@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../utils/languages";
 import { GuidedDemoMode } from "./guided-demo-mode";
@@ -11,10 +11,24 @@ interface StartDemoTourButtonProps {
   isAdmin: boolean;
   isSuperAdmin: boolean;
   firstLeadId: string | null;
+  basePath?: string;
+  autoOpen?: boolean;
 }
 
-export function StartDemoTourButton({ locale, dict, isAdmin, isSuperAdmin, firstLeadId }: StartDemoTourButtonProps) {
+export function StartDemoTourButton({
+  locale,
+  dict,
+  isAdmin,
+  isSuperAdmin,
+  firstLeadId,
+  basePath = "/dashboard",
+  autoOpen = false,
+}: StartDemoTourButtonProps) {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (autoOpen) setOpen(true);
+  }, [autoOpen]);
 
   return (
     <>
@@ -35,6 +49,7 @@ export function StartDemoTourButton({ locale, dict, isAdmin, isSuperAdmin, first
         isAdmin={isAdmin}
         isSuperAdmin={isSuperAdmin}
         firstLeadId={firstLeadId}
+        basePath={basePath}
       />
     </>
   );

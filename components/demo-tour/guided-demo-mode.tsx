@@ -20,6 +20,7 @@ interface GuidedDemoModeProps {
   isAdmin: boolean;
   isSuperAdmin: boolean;
   firstLeadId: string | null;
+  basePath?: string;
 }
 
 export function GuidedDemoMode({
@@ -30,6 +31,7 @@ export function GuidedDemoMode({
   isAdmin,
   isSuperAdmin,
   firstLeadId,
+  basePath = "/dashboard",
 }: GuidedDemoModeProps) {
   const [phase, setPhase] = useState<Phase>("problem");
   const t = dict.demoTour;
@@ -122,6 +124,7 @@ export function GuidedDemoMode({
           isAdmin={isAdmin}
           isSuperAdmin={isSuperAdmin}
           firstLeadId={firstLeadId}
+          basePath={basePath}
         />
       );
     case "benefits":

@@ -22,22 +22,23 @@ function buildSteps(
   isAdmin: boolean,
   isSuperAdmin: boolean,
   firstLeadId: string | null,
+  basePath: string,
 ): DemoTourStepConfig[] {
   const t = dict.demoTour;
-  const leadRoute = firstLeadId ? `/dashboard/leads/${firstLeadId}` : null;
+  const leadRoute = firstLeadId ? `${basePath}/leads/${firstLeadId}` : null;
 
   return [
     { title: t.welcomeTitle, body: t.welcomeBody, route: null, targetId: null },
     {
       title: t.steps.leadInboundCapture.title,
       body: t.steps.leadInboundCapture.body,
-      route: "/dashboard/leads",
+      route: `${basePath}/leads`,
       targetId: "tour-lead-inbound-capture",
     },
     {
       title: t.steps.aiLeadScoring.title,
       body: t.steps.aiLeadScoring.body,
-      route: "/dashboard",
+      route: basePath,
       targetId: "tour-ai-lead-scoring",
     },
     {
@@ -55,25 +56,25 @@ function buildSteps(
     {
       title: t.steps.teamManagement.title,
       body: t.steps.teamManagement.body,
-      route: isAdmin ? "/dashboard/settings" : null,
+      route: isAdmin ? `${basePath}/settings` : null,
       targetId: isAdmin ? "tour-team-management" : null,
     },
     {
       title: t.steps.omnichannelNotifications.title,
       body: t.steps.omnichannelNotifications.body,
-      route: isAdmin ? "/dashboard/settings" : null,
+      route: isAdmin ? `${basePath}/settings` : null,
       targetId: isAdmin ? "tour-omnichannel-notifications" : null,
     },
     {
       title: t.steps.auditLogs.title,
       body: t.steps.auditLogs.body,
-      route: "/dashboard",
+      route: basePath,
       targetId: "tour-audit-logs",
     },
     {
       title: t.steps.apiIntegrations.title,
       body: t.steps.apiIntegrations.body,
-      route: isAdmin ? "/dashboard/settings" : null,
+      route: isAdmin ? `${basePath}/settings` : null,
       targetId: isAdmin ? "tour-api-integrations" : null,
     },
     ...(isSuperAdmin
@@ -81,7 +82,7 @@ function buildSteps(
           {
             title: t.steps.companies.title,
             body: t.steps.companies.body,
-            route: "/dashboard/super-admin",
+            route: `${basePath}/super-admin`,
             targetId: "tour-companies",
           },
         ]
@@ -129,6 +130,7 @@ interface DemoTourProps {
   isAdmin: boolean;
   isSuperAdmin?: boolean;
   firstLeadId: string | null;
+  basePath?: string;
 }
 
 export function DemoTour({
@@ -140,6 +142,7 @@ export function DemoTour({
   isAdmin,
   isSuperAdmin = false,
   firstLeadId,
+  basePath = "/dashboard",
 }: DemoTourProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -148,7 +151,7 @@ export function DemoTour({
   const [spotlight, setSpotlight] = useState<SpotlightRect | null>(null);
   const searchAttemptRef = useRef(0);
 
-  const steps = buildSteps(dict, isAdmin, isSuperAdmin, firstLeadId);
+  const steps = buildSteps(dict, isAdmin, isSuperAdmin, firstLeadId, basePath);
   const totalSteps = steps.length;
   const currentStep = isFinal ? null : steps[stepIndex];
 

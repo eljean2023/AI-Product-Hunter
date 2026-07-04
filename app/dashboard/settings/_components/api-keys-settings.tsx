@@ -1,11 +1,12 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 import { Copy, KeyRound, TriangleAlert } from "lucide-react";
 import { Card } from "../../../../components/ui/card";
 import { createApiKeyAction, revokeApiKeyAction } from "../actions";
 import { INITIAL_API_KEY_SETTINGS_STATE } from "../api-key-settings-state";
 import type { LanguageDictionary } from "../../../../utils/languages";
+import { useToast } from "../../../../components/toast/toast-provider";
 
 export interface ApiKeyRow {
   id: string;
@@ -16,9 +17,25 @@ export interface ApiKeyRow {
   isRevoked: boolean;
 }
 
-export function ApiKeysSettings({ dict, keys }: { dict: LanguageDictionary; keys: ApiKeyRow[] }) {
+export function ApiKeysSettings({
+  dict,
+  keys,
+  sandboxMode = false,
+}: {
+  dict: LanguageDictionary;
+  keys: ApiKeyRow[];
+  sandboxMode?: boolean;
+}) {
   const [state, formAction, isPending] = useActionState(createApiKeyAction, INITIAL_API_KEY_SETTINGS_STATE);
   const [copied, setCopied] = useState(false);
+  const { toast } = useToast();
+
+  function guardSandbox(event: FormEvent<HTMLFormElement>): boolean {
+    if (!sandboxMode) return false;
+    event.preventDefault();
+    toast({ title: dict.demoSandbox.mutationToastTitle, description: dict.demoSandbox.mutationToastDescription });
+    return true;
+  }
 
   async function handleCopy(value: string) {
     await navigator.clipboard.writeText(value);
@@ -65,7 +82,7 @@ export function ApiKeysSettings({ dict, keys }: { dict: LanguageDictionary; keys
         </div>
       )}
 
-      <form action={formAction} className="flex flex-col gap-3 sm:flex-row sm:items-end">
+      <form action={formAction} className="flex flex-col gap-3 sm:flex-row sm:items-end" onSubmit={guardSandbox}>
         <div className="flex-1">
           <label htmlFor="apiKeyName" className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
             {dict.apiKeysSettings.nameLabel}
@@ -122,7 +139,7 @@ export function ApiKeysSettings({ dict, keys }: { dict: LanguageDictionary; keys
                   </td>
                   <td className="py-2 pr-0">
                     {!key.isRevoked && (
-                      <form action={revokeApiKeyAction}>
+                      <form action={revokeApiKeyAction} onSubmit={guardSandbox}>
                         <input type="hidden" name="keyId" value={key.id} />
                         <button
                           type="submit"

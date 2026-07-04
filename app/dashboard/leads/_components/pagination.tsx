@@ -8,11 +8,13 @@ export function Pagination({
   totalPages,
   dict,
   searchParams,
+  basePath = "/dashboard/leads",
 }: {
   page: number;
   totalPages: number;
   dict: LanguageDictionary;
   searchParams: Record<string, string | undefined>;
+  basePath?: string;
 }) {
   const hasPrevious = page > 1;
   const hasNext = page < totalPages;
@@ -24,7 +26,7 @@ export function Pagination({
       </p>
       <div className="flex items-center gap-2">
         <Link
-          href={buildLeadsHref(searchParams, { page: String(Math.max(1, page - 1)) })}
+          href={buildLeadsHref(searchParams, { page: String(Math.max(1, page - 1)) }, basePath)}
           aria-disabled={!hasPrevious}
           className={`flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 ${
             hasPrevious
@@ -36,7 +38,7 @@ export function Pagination({
           {dict.leads.pagination.previous}
         </Link>
         <Link
-          href={buildLeadsHref(searchParams, { page: String(page + 1) })}
+          href={buildLeadsHref(searchParams, { page: String(page + 1) }, basePath)}
           aria-disabled={!hasNext}
           className={`flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 ${
             hasNext

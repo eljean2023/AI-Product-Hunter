@@ -1,6 +1,7 @@
 export function buildLeadsHref(
   current: Record<string, string | undefined>,
   overrides: Record<string, string | undefined>,
+  basePath = "/dashboard/leads",
 ): string {
   const params = new URLSearchParams();
   const merged = { ...current, ...overrides };
@@ -10,5 +11,5 @@ export function buildLeadsHref(
   }
 
   const query = params.toString();
-  return query ? `/dashboard/leads?${query}` : "/dashboard/leads";
+  return query ? `${basePath}?${query}` : basePath;
 }

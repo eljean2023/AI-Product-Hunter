@@ -515,6 +515,13 @@ export interface LanguageDictionary {
       startTrial: string;
     };
   };
+  demoSandbox: {
+    banner: string;
+    bannerCta: string;
+    exitDemo: string;
+    mutationToastTitle: string;
+    mutationToastDescription: string;
+  };
 }
 
 export const languages: Record<Locale, LanguageDictionary> = {
@@ -1136,6 +1143,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
         contactSales: "Contact Sales",
         startTrial: "Start Free Trial",
       },
+    },
+    demoSandbox: {
+      banner: "You're viewing a live interactive demo — no signup required.",
+      bannerCta: "Sign Up Free",
+      exitDemo: "Exit Demo",
+      mutationToastTitle: "This is a live demo",
+      mutationToastDescription: "Sign up free to save changes like this.",
     },
   },
   es: {
@@ -1759,6 +1773,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
         startTrial: "Iniciar Prueba Gratuita",
       },
     },
+    demoSandbox: {
+      banner: "Estás viendo una demo interactiva en vivo — no se requiere registro.",
+      bannerCta: "Regístrate Gratis",
+      exitDemo: "Salir de la Demo",
+      mutationToastTitle: "Esta es una demo en vivo",
+      mutationToastDescription: "Regístrate gratis para guardar cambios como este.",
+    },
   },
   fr: {
     nav: {
@@ -2378,6 +2399,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
         contactSales: "Contacter les Ventes",
         startTrial: "Démarrer l'Essai Gratuit",
       },
+    },
+    demoSandbox: {
+      banner: "Vous consultez une démo interactive en direct — aucune inscription requise.",
+      bannerCta: "Inscription Gratuite",
+      exitDemo: "Quitter la Démo",
+      mutationToastTitle: "Ceci est une démo en direct",
+      mutationToastDescription: "Inscrivez-vous gratuitement pour enregistrer ce type de modification.",
     },
   },
 };

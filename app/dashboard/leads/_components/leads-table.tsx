@@ -26,6 +26,7 @@ export function LeadsTable({
   sortField,
   sortDirection,
   searchParams,
+  basePath = "/dashboard",
 }: {
   leads: Lead[];
   dict: LanguageDictionary;
@@ -33,6 +34,7 @@ export function LeadsTable({
   sortField: LeadSortField;
   sortDirection: SortDirection;
   searchParams: Record<string, string | undefined>;
+  basePath?: string;
 }) {
   const statusLabel: Record<string, string> = {
     PENDIENTE: dict.status.pending,
@@ -51,7 +53,7 @@ export function LeadsTable({
 
   function sortHref(field: LeadSortField): string {
     const nextDirection: SortDirection = sortField === field && sortDirection === "desc" ? "asc" : "desc";
-    return buildLeadsHref(searchParams, { sort: field, direction: nextDirection, page: undefined });
+    return buildLeadsHref(searchParams, { sort: field, direction: nextDirection, page: undefined }, `${basePath}/leads`);
   }
 
   function sortIcon(field: LeadSortField): ReactNode {
@@ -82,7 +84,7 @@ export function LeadsTable({
             <tr key={lead.id} className="transition-colors hover:bg-slate-50 dark:hover:bg-slate-900/60">
               <td className="px-4 py-3">
                 <Link
-                  href={`/dashboard/leads/${lead.id}`}
+                  href={`${basePath}/leads/${lead.id}`}
                   className="font-medium text-slate-900 hover:text-emerald-500 dark:text-slate-100 dark:hover:text-emerald-300"
                 >
                   {lead.name}
