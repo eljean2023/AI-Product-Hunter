@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
-import type { LanguageDictionary, Locale } from "../../utils/languages";
+import { getDictionary, type LanguageDictionary, type Locale } from "../../utils/languages";
 import { GuidedDemoMode } from "./guided-demo-mode";
 
 interface StartDemoTourButtonProps {
@@ -27,6 +27,11 @@ export function StartDemoTourButton({
   label,
 }: StartDemoTourButtonProps) {
   const [open, setOpen] = useState(false);
+  // Local locale override, mirroring WatchProductDemoButton's pattern — lets the
+  // in-demo language selector switch narration language without touching the
+  // dashboard's persisted (cookie-based) locale.
+  const [demoLocale, setDemoLocale] = useState<Locale>(locale);
+  const demoDict = getDictionary(demoLocale);
 
   useEffect(() => {
     if (autoOpen) setOpen(true);
@@ -46,8 +51,9 @@ export function StartDemoTourButton({
       <GuidedDemoMode
         open={open}
         onClose={() => setOpen(false)}
-        locale={locale}
-        dict={dict}
+        locale={demoLocale}
+        onLocaleChange={setDemoLocale}
+        dict={demoDict}
         isAdmin={isAdmin}
         isSuperAdmin={isSuperAdmin}
         firstLeadId={firstLeadId}

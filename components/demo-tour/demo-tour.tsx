@@ -1,14 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-import { Check, ChevronLeft, ChevronRight, SkipForward, X } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../../lib/cn";
 import type { LanguageDictionary, Locale } from "../../utils/languages";
 import { DemoProgress } from "./demo-progress";
-import { DemoVoice } from "./demo-voice";
-import { DemoSubtitle } from "./demo-subtitle";
-import { DemoPortal } from "./demo-portal";
 
 interface DemoTourStepConfig {
   title: string;
@@ -100,7 +97,7 @@ interface SpotlightRect {
 const TARGET_SEARCH_TIMEOUT_MS = 2500;
 const TARGET_SEARCH_INTERVAL_MS = 120;
 const CARD_WIDTH = 360;
-const CARD_ESTIMATED_HEIGHT = 260;
+const CARD_ESTIMATED_HEIGHT = 200;
 
 function measureTarget(targetId: string): SpotlightRect | null {
   const el = document.querySelector<HTMLElement>(`[data-tour-id="${targetId}"]`);
@@ -121,28 +118,45 @@ function getCardPosition(spotlight: SpotlightRect): { top: number; left: number 
   return { top, left };
 }
 
+export interface DemoTourStepMeta {
+  title: string;
+  body: string;
+  current: number;
+  total: number;
+  // False for the welcome/final moments — those carry no live spotlight target, so the
+  // parent renders them inside the exact same boxed DemoScene shell as every other phase
+  // (identical size/typography). True only for the steps that must break out full-viewport
+  // to point at a real, live dashboard element.
+  hasTarget: boolean;
+  isFinal: boolean;
+  isFirstStep: boolean;
+  welcomeMatrix: string[];
+  goNext: () => void;
+  goPrevious: () => void;
+}
+
 interface DemoTourProps {
   open: boolean;
-  onClose: () => void;
-  onComplete?: () => void;
+  onComplete: () => void;
   locale: Locale;
   dict: LanguageDictionary;
   isAdmin: boolean;
   isSuperAdmin?: boolean;
   firstLeadId: string | null;
   basePath?: string;
+  onStepChange: (info: DemoTourStepMeta) => void;
 }
 
 export function DemoTour({
   open,
-  onClose,
   onComplete,
-  locale,
+  locale: _locale,
   dict,
   isAdmin,
   isSuperAdmin = false,
   firstLeadId,
   basePath = "/dashboard",
+  onStepChange,
 }: DemoTourProps) {
   const router = useRouter();
   const pathname = usePathname();
@@ -219,23 +233,17 @@ export function DemoTour({
     };
   }, [open, currentStep, spotlight]);
 
-  useEffect(() => {
-    if (!open) return;
-    function handleKeydown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
-    }
-    window.addEventListener("keydown", handleKeydown);
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", handleKeydown);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [open, onClose]);
+  const t = dict.demoTour;
+  const stepNumber = Math.min(stepIndex + 1, totalSteps);
+  const isWelcome = stepIndex === 0 && !isFinal;
+  const hasTarget = !isFinal && Boolean(currentStep?.targetId);
+  const titleText = isFinal ? t.finalTitle : (currentStep?.title ?? "");
+  const bodyText = isFinal ? t.finalBody : (currentStep?.body ?? "");
+  const isLastRealStep = stepIndex === totalSteps - 1;
 
   const goNext = useCallback(() => {
     if (isFinal) {
-      (onComplete ?? onClose)();
+      onComplete();
       return;
     }
     if (stepIndex >= totalSteps - 1) {
@@ -244,7 +252,7 @@ export function DemoTour({
       return;
     }
     setStepIndex((prev) => prev + 1);
-  }, [isFinal, onComplete, onClose, stepIndex, totalSteps]);
+  }, [isFinal, onComplete, stepIndex, totalSteps]);
 
   const goPrevious = useCallback(() => {
     if (isFinal) {
@@ -254,19 +262,34 @@ export function DemoTour({
     setStepIndex((prev) => Math.max(0, prev - 1));
   }, [isFinal]);
 
-  if (!open) return null;
+  // useLayoutEffect (not useEffect) so the parent's boxed/full-viewport decision is made
+  // before paint — otherwise the welcome screen would flash blank for a frame while it
+  // waited for this component's first report to arrive.
+  useLayoutEffect(() => {
+    onStepChange({
+      title: titleText,
+      body: bodyText,
+      current: stepNumber,
+      total: totalSteps,
+      hasTarget,
+      isFinal,
+      isFirstStep: stepIndex === 0,
+      welcomeMatrix: isWelcome ? t.welcomeMatrix : [],
+      goNext,
+      goPrevious,
+    });
+    // onStepChange is a stable setState identity from the parent.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [titleText, bodyText, stepNumber, totalSteps, hasTarget, isFinal, stepIndex, isWelcome, goNext, goPrevious]);
 
-  const t = dict.demoTour;
-  const stepNumber = Math.min(stepIndex + 1, totalSteps);
-  const titleText = isFinal ? t.finalTitle : (currentStep?.title ?? "");
-  const narrationText = isFinal ? t.finalBody : (currentStep?.body ?? "");
-  const isLastRealStep = stepIndex === totalSteps - 1;
-  const isWelcome = stepIndex === 0 && !isFinal;
+  // Welcome and final have no live target — the parent shows those inside the shared
+  // boxed DemoScene shell instead, so this component has nothing to render for them.
+  if (!open || !hasTarget) return null;
+
   const cardPosition = spotlight && typeof window !== "undefined" ? getCardPosition(spotlight) : null;
-  const cardMaxWidth = isWelcome ? 460 : CARD_WIDTH;
 
   return (
-    <DemoPortal>
+    <>
       <div className="fixed inset-0 z-[80]">
         {spotlight ? (
           <>
@@ -317,61 +340,22 @@ export function DemoTour({
           cardPosition ? "" : "left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2",
         )}
         style={{
-          maxWidth: cardMaxWidth,
+          maxWidth: CARD_WIDTH,
           ...(cardPosition ? { top: cardPosition.top, left: cardPosition.left } : {}),
         }}
       >
         <div className="animate-fade-in-up rounded-2xl border border-emerald-500/20 bg-slate-900/95 p-5 shadow-2xl shadow-emerald-500/10 backdrop-blur-xl">
-          <div className="mb-3 flex items-start justify-between gap-3">
-            <h3 className="text-base font-semibold text-white">{titleText}</h3>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label={t.skipButton}
-              className="shrink-0 rounded-full p-1 text-slate-400 transition-colors duration-200 hover:bg-slate-800 hover:text-white"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-
-          {isWelcome && (
-            <ul className="mb-4 max-h-64 space-y-1.5 overflow-y-auto pr-1 text-xs text-slate-300">
-              {t.welcomeMatrix.map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {!isFinal && (
-            <div className="mb-4">
-              <DemoProgress current={stepNumber} total={totalSteps} stepWord={t.stepWord} ofWord={t.ofWord} />
-            </div>
-          )}
+          <h3 className="mb-3 text-base font-semibold text-white">{titleText}</h3>
 
           <div className="mb-4">
-            <DemoVoice
-              text={narrationText}
-              locale={locale}
-              playLabel={t.playLabel}
-              pauseLabel={t.pauseLabel}
-              muteLabel={t.muteLabel}
-              unmuteLabel={t.unmuteLabel}
-              restartLabel={t.restartLabel}
-            />
+            <DemoProgress current={stepNumber} total={totalSteps} stepWord={t.stepWord} ofWord={t.ofWord} />
           </div>
 
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={goPrevious}
-              disabled={stepIndex === 0 && !isFinal}
-              className={cn(
-                "flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors duration-200 hover:bg-slate-800",
-                stepIndex === 0 && !isFinal && "cursor-not-allowed opacity-40",
-              )}
+              className="flex items-center gap-1 rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition-colors duration-200 hover:bg-slate-800"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               {t.previousButton}
@@ -379,26 +363,15 @@ export function DemoTour({
 
             <button
               type="button"
-              onClick={onClose}
-              className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-medium text-slate-400 transition-colors duration-200 hover:text-white"
-            >
-              <SkipForward className="h-3.5 w-3.5" />
-              {t.skipButton}
-            </button>
-
-            <button
-              type="button"
               onClick={goNext}
               className="flex items-center gap-1 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 px-3 py-1.5 text-xs font-semibold text-slate-950 shadow-[0_0_14px_rgba(16,185,129,0.45)] transition-all duration-200 hover:brightness-110"
             >
-              {isFinal || isLastRealStep ? t.finishButton : t.nextButton}
+              {isLastRealStep ? t.finishButton : t.nextButton}
               <ChevronRight className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
       </div>
-
-      <DemoSubtitle text={narrationText} stepKey={isFinal ? totalSteps + 1 : stepIndex} />
-    </DemoPortal>
+    </>
   );
 }

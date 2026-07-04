@@ -7,6 +7,8 @@ import { Check } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import { BookDemoModal } from "../../marketing/book-demo-modal";
 import { ContactSalesModal } from "../../marketing/contact-sales-modal";
+import { PlanPicker } from "../../billing/plan-picker";
+import { usePublicPlans } from "../../../lib/plans/use-public-plans";
 
 interface SceneCtaProps {
   t: LanguageDictionary["watchDemo"]["scenes"]["cta"];
@@ -17,9 +19,35 @@ interface SceneCtaProps {
 export function SceneCta({ t, dict, locale }: SceneCtaProps) {
   const [bookDemoOpen, setBookDemoOpen] = useState(false);
   const [contactSalesOpen, setContactSalesOpen] = useState(false);
+  const plans = usePublicPlans();
 
   return (
     <>
+      {plans.length > 0 && (
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35, ease: "easeOut" }}
+          className="mx-auto mb-8 max-w-2xl text-left"
+        >
+          <p className="mb-3 text-center text-xs font-semibold uppercase tracking-wider text-slate-400">
+            {dict.marketing.pricing.title}
+          </p>
+          <PlanPicker
+            plans={plans}
+            locale={locale}
+            renderAction={(plan) => (
+              <Link
+                href={`/register?plan=${plan.code}`}
+                className="block w-full rounded-lg bg-gradient-to-r from-emerald-500 to-teal-400 px-3 py-2 text-center text-sm font-semibold text-slate-950 transition-all duration-200 hover:brightness-110"
+              >
+                {dict.marketing.pricing.plans.find((p) => p.name === plan.name)?.cta ?? "Get Started"}
+              </Link>
+            )}
+          />
+        </motion.div>
+      )}
+
       <motion.div
         initial="hidden"
         animate="visible"
