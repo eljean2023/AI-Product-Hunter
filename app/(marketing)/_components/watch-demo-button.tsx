@@ -8,9 +8,10 @@ import { DemoModal } from "../../../components/demo-showcase/demo-modal";
 interface WatchDemoButtonProps {
   dict: LanguageDictionary;
   locale: Locale;
+  onLocaleChange: (locale: Locale) => void;
 }
 
-export function WatchDemoButton({ dict, locale }: WatchDemoButtonProps) {
+export function WatchDemoButton({ dict, locale, onLocaleChange }: WatchDemoButtonProps) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -24,7 +25,7 @@ export function WatchDemoButton({ dict, locale }: WatchDemoButtonProps) {
         {dict.marketing.hero.secondaryCtaWatchDemo}
       </button>
 
-      <DemoModal open={open} onClose={() => setOpen(false)} dict={dict} locale={locale} />
+      <DemoModal open={open} onClose={() => setOpen(false)} dict={dict} locale={locale} onLocaleChange={onLocaleChange} />
     </>
   );
 }

@@ -528,6 +528,7 @@ export interface LanguageDictionary {
     speedLabel: string;
     sceneWord: string;
     ofWord: string;
+    languageLabel: string;
     scenes: {
       problem: {
         title: string;
@@ -580,7 +581,14 @@ export interface LanguageDictionary {
           settings: { title: string; blurb: string };
         };
       };
-      benefits: { title: string; narration: string; items: string[] };
+      benefits: {
+        title: string;
+        narration: string;
+        items: string[];
+        comparisonTitle: string;
+        comparisonWithoutText: string;
+        comparisonWithText: string;
+      };
       cta: {
         title: string;
         subtitle: string;
@@ -590,6 +598,46 @@ export interface LanguageDictionary {
         contactSales: string;
       };
     };
+  };
+  bookDemo: {
+    title: string;
+    subtitle: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    companyLabel: string;
+    companyPlaceholder: string;
+    phoneLabel: string;
+    phonePlaceholder: string;
+    dateLabel: string;
+    timeLabel: string;
+    messageLabel: string;
+    messagePlaceholder: string;
+    submitButton: string;
+    submitButtonLoading: string;
+    successTitle: string;
+    successMessage: string;
+    errorMessage: string;
+    closeLabel: string;
+  };
+  contactSales: {
+    title: string;
+    subtitle: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    companyLabel: string;
+    companyPlaceholder: string;
+    messageLabel: string;
+    messagePlaceholder: string;
+    submitButton: string;
+    submitButtonLoading: string;
+    successTitle: string;
+    successMessage: string;
+    errorMessage: string;
+    closeLabel: string;
   };
   demoSandbox: {
     banner: string;
@@ -1233,6 +1281,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       speedLabel: "Speed",
       sceneWord: "Scene",
       ofWord: "of",
+      languageLabel: "Language",
       scenes: {
         problem: {
           title: "Every business loses potential customers.",
@@ -1343,6 +1392,9 @@ export const languages: Record<Locale, LanguageDictionary> = {
             "Increase conversions",
             "Track every activity",
           ],
+          comparisonTitle: "Follow-up rate, before and after",
+          comparisonWithoutText: "Without AI Sales Assistant: 100 leads → only 20 followed up",
+          comparisonWithText: "With AI Sales Assistant: 100 leads → 95 followed up",
         },
         cta: {
           title: "Ready to close more deals?",
@@ -1353,6 +1405,46 @@ export const languages: Record<Locale, LanguageDictionary> = {
           contactSales: "Contact Sales",
         },
       },
+    },
+    bookDemo: {
+      title: "Book a Demo",
+      subtitle: "Pick a time and we'll walk you through AI Sales Assistant live.",
+      nameLabel: "Full Name",
+      namePlaceholder: "Jane Cooper",
+      emailLabel: "Work Email",
+      emailPlaceholder: "jane@company.com",
+      companyLabel: "Company",
+      companyPlaceholder: "Acme Inc.",
+      phoneLabel: "Phone",
+      phonePlaceholder: "+1 (555) 234-9821",
+      dateLabel: "Preferred Date",
+      timeLabel: "Preferred Time",
+      messageLabel: "Anything we should know? (optional)",
+      messagePlaceholder: "Tell us about your team or use case...",
+      submitButton: "Request Demo",
+      submitButtonLoading: "Sending...",
+      successTitle: "Request received",
+      successMessage: "Thanks! Our team will confirm your demo time by email shortly.",
+      errorMessage: "Something went wrong. Please try again.",
+      closeLabel: "Close",
+    },
+    contactSales: {
+      title: "Contact Sales",
+      subtitle: "Tell us about your business and a sales rep will reach out.",
+      nameLabel: "Full Name",
+      namePlaceholder: "Jane Cooper",
+      emailLabel: "Work Email",
+      emailPlaceholder: "jane@company.com",
+      companyLabel: "Company",
+      companyPlaceholder: "Acme Inc.",
+      messageLabel: "Message",
+      messagePlaceholder: "What are you hoping to solve?",
+      submitButton: "Send Message",
+      submitButtonLoading: "Sending...",
+      successTitle: "Message sent",
+      successMessage: "Thanks for reaching out! Our sales team will respond within one business day.",
+      errorMessage: "Something went wrong. Please try again.",
+      closeLabel: "Close",
     },
     demoSandbox: {
       banner: "You're viewing a live interactive demo — no signup required.",
@@ -1996,6 +2088,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       speedLabel: "Velocidad",
       sceneWord: "Escena",
       ofWord: "de",
+      languageLabel: "Idioma",
       scenes: {
         problem: {
           title: "Cada empresa pierde clientes potenciales.",
@@ -2106,6 +2199,9 @@ export const languages: Record<Locale, LanguageDictionary> = {
             "Aumenta las conversiones",
             "Registra cada actividad",
           ],
+          comparisonTitle: "Tasa de seguimiento, antes y después",
+          comparisonWithoutText: "Sin AI Sales Assistant: 100 clientes potenciales → solo 20 con seguimiento",
+          comparisonWithText: "Con AI Sales Assistant: 100 clientes potenciales → 95 con seguimiento",
         },
         cta: {
           title: "¿Listo para cerrar más negocios?",
@@ -2116,6 +2212,46 @@ export const languages: Record<Locale, LanguageDictionary> = {
           contactSales: "Contactar Ventas",
         },
       },
+    },
+    bookDemo: {
+      title: "Agenda una Demo",
+      subtitle: "Elige un horario y te mostraremos AI Sales Assistant en vivo.",
+      nameLabel: "Nombre Completo",
+      namePlaceholder: "Juana Pérez",
+      emailLabel: "Correo de Trabajo",
+      emailPlaceholder: "juana@empresa.com",
+      companyLabel: "Empresa",
+      companyPlaceholder: "Acme S.A.",
+      phoneLabel: "Teléfono",
+      phonePlaceholder: "+52 55 1234 5678",
+      dateLabel: "Fecha Preferida",
+      timeLabel: "Hora Preferida",
+      messageLabel: "¿Algo que debamos saber? (opcional)",
+      messagePlaceholder: "Cuéntanos sobre tu equipo o caso de uso...",
+      submitButton: "Solicitar Demo",
+      submitButtonLoading: "Enviando...",
+      successTitle: "Solicitud recibida",
+      successMessage: "¡Gracias! Nuestro equipo confirmará el horario de tu demo por correo pronto.",
+      errorMessage: "Algo salió mal. Por favor intenta de nuevo.",
+      closeLabel: "Cerrar",
+    },
+    contactSales: {
+      title: "Contactar Ventas",
+      subtitle: "Cuéntanos sobre tu negocio y un representante de ventas te contactará.",
+      nameLabel: "Nombre Completo",
+      namePlaceholder: "Juana Pérez",
+      emailLabel: "Correo de Trabajo",
+      emailPlaceholder: "juana@empresa.com",
+      companyLabel: "Empresa",
+      companyPlaceholder: "Acme S.A.",
+      messageLabel: "Mensaje",
+      messagePlaceholder: "¿Qué te gustaría resolver?",
+      submitButton: "Enviar Mensaje",
+      submitButtonLoading: "Enviando...",
+      successTitle: "Mensaje enviado",
+      successMessage: "¡Gracias por contactarnos! Nuestro equipo de ventas responderá en un día hábil.",
+      errorMessage: "Algo salió mal. Por favor intenta de nuevo.",
+      closeLabel: "Cerrar",
     },
     demoSandbox: {
       banner: "Estás viendo una demo interactiva en vivo — no se requiere registro.",
@@ -2757,6 +2893,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       speedLabel: "Vitesse",
       sceneWord: "Scène",
       ofWord: "sur",
+      languageLabel: "Langue",
       scenes: {
         problem: {
           title: "Chaque entreprise perd des clients potentiels.",
@@ -2867,6 +3004,9 @@ export const languages: Record<Locale, LanguageDictionary> = {
             "Augmentez les conversions",
             "Suivez chaque activité",
           ],
+          comparisonTitle: "Taux de suivi, avant et après",
+          comparisonWithoutText: "Sans AI Sales Assistant : 100 prospects → seulement 20 suivis",
+          comparisonWithText: "Avec AI Sales Assistant : 100 prospects → 95 suivis",
         },
         cta: {
           title: "Prêt à conclure plus de ventes ?",
@@ -2877,6 +3017,46 @@ export const languages: Record<Locale, LanguageDictionary> = {
           contactSales: "Contacter les Ventes",
         },
       },
+    },
+    bookDemo: {
+      title: "Réserver une Démo",
+      subtitle: "Choisissez un horaire et nous vous présenterons AI Sales Assistant en direct.",
+      nameLabel: "Nom Complet",
+      namePlaceholder: "Jeanne Dupont",
+      emailLabel: "Courriel Professionnel",
+      emailPlaceholder: "jeanne@entreprise.com",
+      companyLabel: "Entreprise",
+      companyPlaceholder: "Acme Inc.",
+      phoneLabel: "Téléphone",
+      phonePlaceholder: "+1 (514) 234-9821",
+      dateLabel: "Date Préférée",
+      timeLabel: "Heure Préférée",
+      messageLabel: "Quelque chose à ajouter ? (optionnel)",
+      messagePlaceholder: "Parlez-nous de votre équipe ou de votre cas d'usage...",
+      submitButton: "Demander une Démo",
+      submitButtonLoading: "Envoi en cours...",
+      successTitle: "Demande reçue",
+      successMessage: "Merci ! Notre équipe confirmera l'horaire de votre démo par courriel sous peu.",
+      errorMessage: "Une erreur est survenue. Veuillez réessayer.",
+      closeLabel: "Fermer",
+    },
+    contactSales: {
+      title: "Contacter les Ventes",
+      subtitle: "Parlez-nous de votre entreprise et un représentant vous contactera.",
+      nameLabel: "Nom Complet",
+      namePlaceholder: "Jeanne Dupont",
+      emailLabel: "Courriel Professionnel",
+      emailPlaceholder: "jeanne@entreprise.com",
+      companyLabel: "Entreprise",
+      companyPlaceholder: "Acme Inc.",
+      messageLabel: "Message",
+      messagePlaceholder: "Que souhaitez-vous résoudre ?",
+      submitButton: "Envoyer le Message",
+      submitButtonLoading: "Envoi en cours...",
+      successTitle: "Message envoyé",
+      successMessage: "Merci de nous avoir contactés ! Notre équipe commerciale répondra sous un jour ouvrable.",
+      errorMessage: "Une erreur est survenue. Veuillez réessayer.",
+      closeLabel: "Fermer",
     },
     demoSandbox: {
       banner: "Vous consultez une démo interactive en direct — aucune inscription requise.",

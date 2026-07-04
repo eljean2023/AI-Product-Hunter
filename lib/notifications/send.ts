@@ -356,6 +356,56 @@ export async function sendTeamInviteEmail(to: string, companyName: string, invit
   return sendEmailNotification(to, subject, html);
 }
 
+export interface ContactSalesInquiryInput {
+  name: string;
+  email: string;
+  companyName?: string;
+  message: string;
+}
+
+// Public marketing-site "Contact Sales" form. No tenant/lead context exists yet at this
+// point, so — like sendWelcomeEmail/sendTeamInviteEmail — this bypasses the per-tenant
+// Notification bookkeeping and just delivers straight to the platform-operator inbox.
+export async function sendContactSalesInquiryEmail(input: ContactSalesInquiryInput): Promise<DeliveryResult> {
+  const subject = `Contact Sales inquiry: ${input.name}`;
+  const html = `
+    <p>New "Contact Sales" inquiry from the public marketing site.</p>
+    <p><strong>Name:</strong> ${input.name}</p>
+    <p><strong>Email:</strong> ${input.email}</p>
+    ${input.companyName ? `<p><strong>Company:</strong> ${input.companyName}</p>` : ""}
+    <p><strong>Message:</strong> ${input.message}</p>
+  `;
+  return sendEmailNotification(ADMIN_EMAIL, subject, html);
+}
+
+export interface BookDemoRequestInput {
+  name: string;
+  email: string;
+  companyName?: string;
+  phone: string;
+  preferredDate: string;
+  preferredTime: string;
+  message?: string;
+}
+
+// Public marketing-site "Book a Demo" form (the Watch Demo player's final scene, plus any
+// other Book a Demo entry point). Same fire-and-log-free pattern as sendContactSalesInquiryEmail
+// above — this is a scheduling *request*, not an auto-scheduled appointment like
+// notifyDemoBooked, so it has no lead/companyId to attach Notification bookkeeping to.
+export async function sendBookDemoRequestEmail(input: BookDemoRequestInput): Promise<DeliveryResult> {
+  const subject = `Demo request: ${input.name}`;
+  const html = `
+    <p>New "Book a Demo" request from the public marketing site.</p>
+    <p><strong>Name:</strong> ${input.name}</p>
+    <p><strong>Email:</strong> ${input.email}</p>
+    ${input.companyName ? `<p><strong>Company:</strong> ${input.companyName}</p>` : ""}
+    <p><strong>Phone:</strong> ${input.phone}</p>
+    <p><strong>Preferred date/time:</strong> ${input.preferredDate} at ${input.preferredTime}</p>
+    ${input.message ? `<p><strong>Message:</strong> ${input.message}</p>` : ""}
+  `;
+  return sendEmailNotification(ADMIN_EMAIL, subject, html);
+}
+
 async function deliverAndRecord(
   companyId: string,
   leadId: string,

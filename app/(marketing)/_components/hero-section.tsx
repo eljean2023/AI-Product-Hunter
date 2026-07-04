@@ -6,7 +6,15 @@ import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import { TrustBadges } from "./trust-badges";
 import { WatchDemoButton } from "./watch-demo-button";
 
-export function HeroSection({ dict, locale }: { dict: LanguageDictionary; locale: Locale }) {
+export function HeroSection({
+  dict,
+  locale,
+  onLocaleChange,
+}: {
+  dict: LanguageDictionary;
+  locale: Locale;
+  onLocaleChange: (locale: Locale) => void;
+}) {
   return (
     <section className="animate-fade-in-up mx-auto max-w-4xl px-6 py-24 text-center">
       <h1 className="text-4xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 sm:text-5xl">
@@ -33,7 +41,7 @@ export function HeroSection({ dict, locale }: { dict: LanguageDictionary; locale
 
       <p className="mt-4 text-xs text-slate-500 dark:text-slate-500">{dict.marketing.hero.trustMicrocopy}</p>
 
-      <WatchDemoButton dict={dict} locale={locale} />
+      <WatchDemoButton dict={dict} locale={locale} onLocaleChange={onLocaleChange} />
 
       <TrustBadges dict={dict} />
     </section>

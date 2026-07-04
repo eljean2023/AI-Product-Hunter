@@ -12,9 +12,10 @@ interface DemoModalProps {
   onClose: () => void;
   dict: LanguageDictionary;
   locale: Locale;
+  onLocaleChange: (locale: Locale) => void;
 }
 
-export function DemoModal({ open, onClose, dict, locale }: DemoModalProps) {
+export function DemoModal({ open, onClose, dict, locale, onLocaleChange }: DemoModalProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [fullscreen, setFullscreen] = useState(false);
 
@@ -86,7 +87,13 @@ export function DemoModal({ open, onClose, dict, locale }: DemoModalProps) {
             <X className="h-4 w-4" />
           </button>
 
-          <DemoPlayer dict={dict} locale={locale} fullscreen={fullscreen} onToggleFullscreen={toggleFullscreen} />
+          <DemoPlayer
+            dict={dict}
+            locale={locale}
+            onLocaleChange={onLocaleChange}
+            fullscreen={fullscreen}
+            onToggleFullscreen={toggleFullscreen}
+          />
         </div>
       </div>
     </DemoPortal>

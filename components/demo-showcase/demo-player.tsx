@@ -7,6 +7,7 @@ import { DemoScene } from "./demo-scene";
 import { DemoNarration, type DemoNarrationHandle } from "./demo-narration";
 import { DemoSubtitle } from "./demo-subtitle";
 import { DemoControls, SPEED_STEPS } from "./demo-controls";
+import { DemoLanguageSelector } from "./demo-language-selector";
 import { estimateNarrationDurationMs } from "./use-speech-narration";
 import { SceneProblem } from "./scenes/scene-problem";
 import { SceneSolution } from "./scenes/scene-solution";
@@ -23,11 +24,12 @@ const FEATURES_ITEM_COUNT = 11;
 interface DemoPlayerProps {
   dict: LanguageDictionary;
   locale: Locale;
+  onLocaleChange: (locale: Locale) => void;
   fullscreen: boolean;
   onToggleFullscreen: () => void;
 }
 
-export function DemoPlayer({ dict, locale, fullscreen, onToggleFullscreen }: DemoPlayerProps) {
+export function DemoPlayer({ dict, locale, onLocaleChange, fullscreen, onToggleFullscreen }: DemoPlayerProps) {
   const t = dict.watchDemo;
   const scenes = t.scenes;
 
@@ -110,8 +112,18 @@ export function DemoPlayer({ dict, locale, fullscreen, onToggleFullscreen }: Dem
     });
   }
 
+  function handleLocaleChange(next: Locale) {
+    // Narration text length differs per language; restart the current scene's progress
+    // timer so the bar doesn't jump when the new estimate kicks in.
+    sceneStartRef.current = Date.now();
+    setProgress(0);
+    onLocaleChange(next);
+  }
+
   return (
     <div className="relative flex h-full w-full flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+      <DemoLanguageSelector locale={locale} onChange={handleLocaleChange} label={t.languageLabel} />
+
       <div className="relative flex-1 overflow-y-auto">
         <AnimatePresence mode="wait">
           {sceneIndex === 0 && (
@@ -141,7 +153,7 @@ export function DemoPlayer({ dict, locale, fullscreen, onToggleFullscreen }: Dem
           )}
           {sceneIndex === 5 && (
             <DemoScene key="cta" sceneKey={5} title={scenes.cta.title} subtitle={scenes.cta.subtitle}>
-              <SceneCta t={scenes.cta} />
+              <SceneCta t={scenes.cta} dict={dict} locale={locale} />
             </DemoScene>
           )}
         </AnimatePresence>
