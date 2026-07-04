@@ -2,7 +2,8 @@
 
 import { useActionState } from "react";
 import { PlanPicker, type PlanPickerPlan } from "../../../../components/billing/plan-picker";
-import { changeMyPlanAction, INITIAL_MANAGE_SUBSCRIPTION_STATE } from "../manage-actions";
+import { changeMyPlanAction } from "../manage-actions";
+import { INITIAL_MANAGE_SUBSCRIPTION_STATE } from "../manage-actions-state";
 import { useSimulationToast } from "./use-simulation-toast";
 
 interface UpgradePlanPickerProps {

@@ -1,14 +1,18 @@
-import { Flame, Gauge, TrendingUp, Users } from "lucide-react";
+import { Flame, Gauge, Sparkles, Users } from "lucide-react";
 import type { LanguageDictionary } from "../../../utils/languages";
 import { Card } from "../../../components/ui/card";
 import { Badge } from "../../../components/ui/badge";
 import { HotLeadBadge } from "../../../components/ui/hot-lead-badge";
+import { StatCard } from "../../dashboard/_components/stat-card";
 
+// Labels/icons mirror the real Overview page's StatCard row exactly (app/dashboard/page.tsx)
+// so this "live look" doesn't show prospects a dashboard that looks different from the one
+// they actually get after signing up.
 const PREVIEW_STATS = [
-  { icon: Users, label: "Total Leads", value: "128" },
-  { icon: Flame, label: "Hot Leads", value: "34" },
-  { icon: Gauge, label: "Avg. Score", value: "76" },
-  { icon: TrendingUp, label: "New Today", value: "9" },
+  { icon: Users, label: "Total Leads", value: 128, accent: false },
+  { icon: Flame, label: "Hot Leads", value: 34, accent: true },
+  { icon: Gauge, label: "Average Lead Score", value: 76, accent: false },
+  { icon: Sparkles, label: "New Leads Today", value: 9, accent: false },
 ];
 
 const PREVIEW_LEADS = [
@@ -53,14 +57,7 @@ export function DashboardPreviewSection({ dict }: { dict: LanguageDictionary }) 
         <div className="p-6">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {PREVIEW_STATS.map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950/60"
-              >
-                <stat.icon className="h-4 w-4 text-emerald-500" />
-                <p className="mt-2 text-xl font-semibold text-slate-900 dark:text-slate-50">{stat.value}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{stat.label}</p>
-              </div>
+              <StatCard key={stat.label} label={stat.label} value={stat.value} icon={stat.icon} accent={stat.accent} />
             ))}
           </div>
 

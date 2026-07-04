@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { CheckCircle2, Info, TriangleAlert, X } from "lucide-react";
 import { cn } from "../../lib/cn";
@@ -39,6 +39,13 @@ const TOAST_DURATION_MS = 4000;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<ToastEntry[]>([]);
+  // The portal must render identically on the server and on the client's first pass (both
+  // skip it) — checking `typeof document` directly in render diverges between the two,
+  // since Next.js SSRs this "use client" component with no `document`. Gating on a
+  // mounted flag set from an effect (which only ever runs client-side, after hydration)
+  // keeps the first client render in sync with the server-rendered HTML.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
   const dismiss = useCallback((id: number) => {
     setToasts((prev) => prev.filter((entry) => entry.id !== id));
@@ -58,7 +65,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      {typeof document !== "undefined" &&
+      {mounted &&
         createPortal(
           <div className="pointer-events-none fixed bottom-4 right-4 z-[100] flex w-full max-w-sm flex-col gap-2 sm:bottom-6 sm:right-6">
             {toasts.map((entry) => {

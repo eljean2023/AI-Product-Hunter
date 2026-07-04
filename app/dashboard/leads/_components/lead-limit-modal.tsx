@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Lock, X } from "lucide-react";
@@ -11,8 +11,13 @@ import { Lock, X } from "lucide-react";
 // is about a usage limit, not a feature gate.
 export function LeadLimitModal({ limit }: { limit: number }) {
   const [open, setOpen] = useState(true);
+  // Mirrors the mounted-flag pattern in ToastProvider — `typeof document` checked directly
+  // in render diverges between the server pass (no `document`) and the client's first
+  // pass, causing a hydration mismatch. Gating on an effect-set flag keeps them in sync.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
-  if (!open || typeof document === "undefined") return null;
+  if (!open || !mounted) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">

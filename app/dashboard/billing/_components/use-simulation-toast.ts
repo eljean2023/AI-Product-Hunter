@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import type { ManageSubscriptionActionState } from "../manage-actions";
+import type { ManageSubscriptionActionState } from "../manage-actions-state";
 import { useToast } from "../../../../components/toast/toast-provider";
 
 export function useSimulationToast(state: ManageSubscriptionActionState, successMessage: string): void {

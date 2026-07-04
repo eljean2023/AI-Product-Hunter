@@ -5,14 +5,7 @@ import { requireSession } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { ActivityType, SubscriptionPlanCode, SubscriptionStatus } from "../../../generated/prisma/client";
 import { activateSubscription, cancelSubscription, reviseSubscription } from "../../../lib/paypal/subscriptions";
-
-export interface ManageSubscriptionActionState {
-  status: "idle" | "success" | "error";
-  simulated: boolean;
-  errorMessage?: string;
-}
-
-export const INITIAL_MANAGE_SUBSCRIPTION_STATE: ManageSubscriptionActionState = { status: "idle", simulated: false };
+import type { ManageSubscriptionActionState } from "./manage-actions-state";
 
 async function logActivity(companyId: string, type: ActivityType, message: string): Promise<void> {
   await prisma.activityLog.create({ data: { companyId, type, message } });

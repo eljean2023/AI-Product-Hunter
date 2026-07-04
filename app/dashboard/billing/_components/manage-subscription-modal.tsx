@@ -3,11 +3,8 @@
 import { useActionState, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import {
-  cancelMySubscriptionAction,
-  reactivateMySubscriptionAction,
-  INITIAL_MANAGE_SUBSCRIPTION_STATE,
-} from "../manage-actions";
+import { cancelMySubscriptionAction, reactivateMySubscriptionAction } from "../manage-actions";
+import { INITIAL_MANAGE_SUBSCRIPTION_STATE } from "../manage-actions-state";
 import { useSimulationToast } from "./use-simulation-toast";
 
 const PLAN_LABELS: Record<string, string> = { FREE: "Free", STARTER: "Starter", PROFESSIONAL: "Professional" };
