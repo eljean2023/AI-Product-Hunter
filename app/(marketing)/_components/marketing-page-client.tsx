@@ -5,6 +5,9 @@ import { getDictionary, type Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { MarketingHeader } from "./marketing-header";
 import { HeroSection } from "./hero-section";
+import { DashboardPreviewSection } from "./dashboard-preview-section";
+import { WhoIsThisForSection } from "./who-is-this-for-section";
+import { AnimatedMetricsSection } from "./animated-metrics-section";
 import { HowItWorksSection } from "./how-it-works-section";
 import { RoiSection } from "./roi-section";
 import { FeaturesSection } from "./features-section";
@@ -39,6 +42,9 @@ export function MarketingPageClient({ theme }: { theme: Theme }) {
         onLocaleChange={setLocale}
         onOpenBookDemo={() => setBookDemoOpen(true)}
       />
+      <DashboardPreviewSection dict={dict} />
+      <WhoIsThisForSection dict={dict} />
+      <AnimatedMetricsSection dict={dict} />
       <HowItWorksSection dict={dict} />
       <RoiSection dict={dict} />
       <FeaturesSection dict={dict} />

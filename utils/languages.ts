@@ -21,6 +21,17 @@ interface RoiBenefit {
   description: string;
 }
 
+interface WhoIsThisForItem {
+  title: string;
+  description: string;
+}
+
+interface AnimatedMetric {
+  value: number;
+  suffix: string;
+  label: string;
+}
+
 interface Testimonial {
   quote: string;
   name: string;
@@ -178,6 +189,20 @@ export interface LanguageDictionary {
       title: string;
       highlight: string;
       benefits: RoiBenefit[];
+    };
+    whoIsThisFor: {
+      title: string;
+      subtitle: string;
+      items: WhoIsThisForItem[];
+    };
+    metricsBar: {
+      title: string;
+      metrics: AnimatedMetric[];
+    };
+    dashboardPreview: {
+      title: string;
+      subtitle: string;
+      liveLabel: string;
     };
     testimonials: {
       title: string;
@@ -807,6 +832,29 @@ export const languages: Record<Locale, LanguageDictionary> = {
           { title: "Better lead prioritization", description: "Your team spends time on the leads most likely to close." },
           { title: "Less manual work", description: "Automated scoring and routing removes manual triage entirely." },
         ],
+      },
+      whoIsThisFor: {
+        title: "Who Is This For?",
+        subtitle: "Built for any team that can't afford to let a lead go cold.",
+        items: [
+          { title: "Agencies", description: "Manage every client's pipeline without a single inquiry slipping through." },
+          { title: "Real Estate", description: "Respond to buyer and renter inquiries before the competition does." },
+          { title: "Consultants", description: "Qualify prospects automatically and spend your time on high-value calls." },
+          { title: "Small Businesses", description: "Compete with bigger teams using instant, automated follow-up." },
+        ],
+      },
+      metricsBar: {
+        title: "Results teams see after switching",
+        metrics: [
+          { value: 10, suffix: "x", label: "Faster response" },
+          { value: 3, suffix: "x", label: "More qualified leads" },
+          { value: 90, suffix: "%", label: "Better follow-up" },
+        ],
+      },
+      dashboardPreview: {
+        title: "See It In Action",
+        subtitle: "A live look at your dashboard — real leads, real scores, real time.",
+        liveLabel: "Live",
       },
       testimonials: {
         title: "Trusted by Growing Teams",
@@ -1627,6 +1675,29 @@ export const languages: Record<Locale, LanguageDictionary> = {
           { title: "Menos trabajo manual", description: "La calificación y enrutamiento automatizados eliminan por completo la clasificación manual." },
         ],
       },
+      whoIsThisFor: {
+        title: "¿Para Quién Es Esto?",
+        subtitle: "Ideal para cualquier equipo que no puede darse el lujo de dejar enfriar un cliente potencial.",
+        items: [
+          { title: "Agencias", description: "Gestiona el pipeline de cada cliente sin que se te escape ni una sola consulta." },
+          { title: "Bienes Raíces", description: "Responde a compradores e inquilinos antes que la competencia." },
+          { title: "Consultores", description: "Califica prospectos automáticamente y dedica tu tiempo a las llamadas de más valor." },
+          { title: "Pequeños Negocios", description: "Compite con equipos más grandes usando seguimiento instantáneo y automatizado." },
+        ],
+      },
+      metricsBar: {
+        title: "Resultados que ven los equipos al cambiar",
+        metrics: [
+          { value: 10, suffix: "x", label: "Respuesta más rápida" },
+          { value: 3, suffix: "x", label: "Más leads calificados" },
+          { value: 90, suffix: "%", label: "Mejor seguimiento" },
+        ],
+      },
+      dashboardPreview: {
+        title: "Míralo en Acción",
+        subtitle: "Una vista en vivo de tu panel — leads reales, puntajes reales, en tiempo real.",
+        liveLabel: "En Vivo",
+      },
       testimonials: {
         title: "La Confianza de Equipos en Crecimiento",
         subtitle: "Esto dicen los líderes de ventas.",
@@ -2443,6 +2514,29 @@ export const languages: Record<Locale, LanguageDictionary> = {
           { title: "Meilleure priorisation des prospects", description: "Votre équipe consacre du temps aux prospects les plus susceptibles de conclure." },
           { title: "Moins de travail manuel", description: "L'évaluation et l'acheminement automatisés éliminent entièrement le tri manuel." },
         ],
+      },
+      whoIsThisFor: {
+        title: "Pour Qui Est-Ce Fait ?",
+        subtitle: "Conçu pour toute équipe qui ne peut pas se permettre de laisser un prospect refroidir.",
+        items: [
+          { title: "Agences", description: "Gérez le pipeline de chaque client sans qu'une seule demande ne passe à travers." },
+          { title: "Immobilier", description: "Répondez aux acheteurs et locataires avant la concurrence." },
+          { title: "Consultants", description: "Qualifiez les prospects automatiquement et concentrez-vous sur les appels à forte valeur." },
+          { title: "Petites Entreprises", description: "Rivalisez avec de plus grandes équipes grâce à un suivi instantané et automatisé." },
+        ],
+      },
+      metricsBar: {
+        title: "Résultats observés après le passage à l'IA",
+        metrics: [
+          { value: 10, suffix: "x", label: "Réponse plus rapide" },
+          { value: 3, suffix: "x", label: "Plus de leads qualifiés" },
+          { value: 90, suffix: "%", label: "Meilleur suivi" },
+        ],
+      },
+      dashboardPreview: {
+        title: "Voyez-le en Action",
+        subtitle: "Un aperçu en direct de votre tableau de bord — vrais prospects, vrais scores, temps réel.",
+        liveLabel: "En Direct",
       },
       testimonials: {
         title: "La Confiance d'Équipes en Croissance",
