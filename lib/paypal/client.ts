@@ -7,7 +7,8 @@ const SANDBOX_BASE_URL = "https://api-m.sandbox.paypal.com";
 const LIVE_BASE_URL = "https://api-m.paypal.com";
 
 export function getPayPalBaseUrl(): string {
-  return process.env.PAYPAL_ENV === "live" ? LIVE_BASE_URL : SANDBOX_BASE_URL;
+  const env = process.env.PAYPAL_ENV ?? process.env.PAYPAL_ENVIRONMENT;
+  return env === "live" ? LIVE_BASE_URL : SANDBOX_BASE_URL;
 }
 
 export class PayPalApiError extends Error {
