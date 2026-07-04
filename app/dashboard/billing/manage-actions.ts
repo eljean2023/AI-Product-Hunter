@@ -52,11 +52,21 @@ export async function cancelMySubscriptionAction(
     simulated = true;
   }
 
-  await prisma.company.update({
-    where: { id: company.id },
-    data: { subscriptionStatus: SubscriptionStatus.CANCELED, canceledAt: new Date() },
-  });
-  await logActivity(company.id, ActivityType.SUBSCRIPTION_CANCELED, `${session.user.name} canceled the subscription.`);
+  // The DB writes below run whether or not the PayPal call itself succeeded — if one of
+  // *these* throws it must still return an error state instead of an uncaught exception,
+  // since a Server Action throw has no error boundary in this modal and would surface as a
+  // full-page crash instead of the toast this form is set up to show.
+  try {
+    await prisma.company.update({
+      where: { id: company.id },
+      data: { subscriptionStatus: SubscriptionStatus.CANCELED, canceledAt: new Date() },
+    });
+    await logActivity(company.id, ActivityType.SUBSCRIPTION_CANCELED, `${session.user.name} canceled the subscription.`);
+  } catch (err) {
+    console.error("[billing] Failed to persist subscription cancellation:", err);
+    return { status: "error", simulated, errorMessage: "Failed to save the cancellation. Please try again." };
+  }
+
   revalidatePath("/dashboard/billing");
   return { status: "success", simulated };
 }
@@ -83,8 +93,14 @@ export async function reactivateMySubscriptionAction(
     simulated = true;
   }
 
-  await prisma.company.update({ where: { id: company.id }, data: { subscriptionStatus: SubscriptionStatus.ACTIVE } });
-  await logActivity(company.id, ActivityType.SUBSCRIPTION_ACTIVATED, `${session.user.name} reactivated the subscription.`);
+  try {
+    await prisma.company.update({ where: { id: company.id }, data: { subscriptionStatus: SubscriptionStatus.ACTIVE } });
+    await logActivity(company.id, ActivityType.SUBSCRIPTION_ACTIVATED, `${session.user.name} reactivated the subscription.`);
+  } catch (err) {
+    console.error("[billing] Failed to persist subscription reactivation:", err);
+    return { status: "error", simulated, errorMessage: "Failed to save the reactivation. Please try again." };
+  }
+
   revalidatePath("/dashboard/billing");
   return { status: "success", simulated };
 }
@@ -122,15 +138,21 @@ export async function changeMyPlanAction(
     simulated = true;
   }
 
-  await prisma.company.update({
-    where: { id: company.id },
-    data: { subscriptionPlanCode: newPlanCode as SubscriptionPlanCode },
-  });
-  await logActivity(
-    company.id,
-    ActivityType.SUBSCRIPTION_PROVISIONED,
-    `${session.user.name} changed the plan to ${newPlanCode}.`,
-  );
+  try {
+    await prisma.company.update({
+      where: { id: company.id },
+      data: { subscriptionPlanCode: newPlanCode as SubscriptionPlanCode },
+    });
+    await logActivity(
+      company.id,
+      ActivityType.SUBSCRIPTION_PROVISIONED,
+      `${session.user.name} changed the plan to ${newPlanCode}.`,
+    );
+  } catch (err) {
+    console.error("[billing] Failed to persist plan change:", err);
+    return { status: "error", simulated, errorMessage: "Failed to save the plan change. Please try again." };
+  }
+
   revalidatePath("/dashboard/billing");
   return { status: "success", simulated };
 }

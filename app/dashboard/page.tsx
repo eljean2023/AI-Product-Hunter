@@ -1,5 +1,6 @@
 import { Flame, Gauge, Sparkles, Users } from "lucide-react";
 import { requireSession } from "../../lib/auth/session";
+import { prisma } from "../../lib/prisma";
 import { getLocale } from "../../lib/locale/cookie";
 import { getDictionary } from "../../utils/languages";
 import { NICHE_LABEL_KEYS } from "../../lib/leads/constants";
@@ -9,9 +10,11 @@ import {
   getLeadsByDayChartData,
   getLeadsByIndustryChartData,
   getLeadsByScoreChartData,
+  getLeadUsage,
   getRecentActivity,
 } from "../../lib/leads/queries";
 import { StatCard } from "./_components/stat-card";
+import { LeadUsageMeter } from "./_components/lead-usage-meter";
 import { LeadsByDayChart } from "./_components/leads-by-day-chart";
 import { LeadsByScoreChart } from "./_components/leads-by-score-chart";
 import { LeadsByIndustryChart } from "./_components/leads-by-industry-chart";
@@ -25,14 +28,16 @@ export default async function DashboardOverviewPage() {
   const companyId = session.user.companyId;
   const isTrialLimited = session.user.role === "DEMO";
 
-  const [stats, leadsByDay, leadsByScore, leadsByIndustry, conversionTrend, recentActivity] = await Promise.all([
+  const [stats, leadsByDay, leadsByScore, leadsByIndustry, conversionTrend, recentActivity, company] = await Promise.all([
     getDashboardStats(companyId),
     getLeadsByDayChartData(companyId),
     getLeadsByScoreChartData(companyId),
     getLeadsByIndustryChartData(companyId),
     getConversionTrend(companyId),
     getRecentActivity(companyId),
+    prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true } }),
   ]);
+  const usage = await getLeadUsage(companyId, company?.subscriptionPlanCode ?? "FREE");
 
   const translatedIndustryData = leadsByIndustry.map((point) => {
     const labelKey = NICHE_LABEL_KEYS[point.industry];
@@ -41,9 +46,14 @@ export default async function DashboardOverviewPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.dashboardHome.title}</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.dashboardHome.subtitle}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.dashboardHome.title}</h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.dashboardHome.subtitle}</p>
+        </div>
+        <div className="shrink-0 pt-1">
+          <LeadUsageMeter usage={usage} />
+        </div>
       </div>
 
       {isTrialLimited && (

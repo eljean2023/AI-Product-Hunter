@@ -43,14 +43,23 @@ export function PlanPicker({ plans, locale, currentPlanCode, renderAction }: Pla
             )}
           >
             <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">{plan.name}</h3>
-            <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-50">
-              {formatPlanPrice(plan.monthlyPrice, plan.currency, locale)}
-              <span className="text-sm font-normal text-slate-500">/mo</span>
-            </p>
-            {plan.setupFee > 0 && (
-              <p className="mt-1 text-xs text-slate-500">
-                + {formatPlanPrice(plan.setupFee, plan.currency, locale)} one-time setup fee —{" "}
-                {formatPlanPrice(total, plan.currency, locale)} due today
+            {plan.setupFee > 0 ? (
+              <>
+                <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-50">
+                  {formatPlanPrice(total, plan.currency, locale)}
+                  <span className="text-sm font-normal text-slate-500"> due today</span>
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  {formatPlanPrice(plan.setupFee, plan.currency, locale)} setup fee + {formatPlanPrice(plan.monthlyPrice, plan.currency, locale)} first month
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Then {formatPlanPrice(plan.monthlyPrice, plan.currency, locale)}/month
+                </p>
+              </>
+            ) : (
+              <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-50">
+                {formatPlanPrice(plan.monthlyPrice, plan.currency, locale)}
+                <span className="text-sm font-normal text-slate-500">/mo</span>
               </p>
             )}
 

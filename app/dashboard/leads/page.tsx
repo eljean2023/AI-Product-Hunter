@@ -1,11 +1,14 @@
 import { requireSession } from "../../../lib/auth/session";
+import { prisma } from "../../../lib/prisma";
 import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
-import { getLeadIndustries, getLeadsPage, type LeadSortField, type SortDirection } from "../../../lib/leads/queries";
+import { getLeadIndustries, getLeadsPage, getLeadUsage, type LeadSortField, type SortDirection } from "../../../lib/leads/queries";
 import { LeadStatus } from "../../../generated/prisma/client";
 import { LeadsFilters } from "./_components/leads-filters";
 import { LeadsTable } from "./_components/leads-table";
 import { Pagination } from "./_components/pagination";
+import { LeadLimitModal } from "./_components/lead-limit-modal";
+import { LeadUsageMeter } from "../_components/lead-usage-meter";
 
 interface LeadsPageSearchParams {
   search?: string;
@@ -38,7 +41,7 @@ export default async function LeadsPage({
   const sortDirection: SortDirection = params.direction === "asc" ? "asc" : "desc";
   const page = params.page ? Math.max(1, Number.parseInt(params.page, 10) || 1) : 1;
 
-  const [{ leads, totalCount, totalPages }, industries] = await Promise.all([
+  const [{ leads, totalCount, totalPages }, industries, company] = await Promise.all([
     getLeadsPage(companyId, {
       search: params.search,
       status,
@@ -48,13 +51,22 @@ export default async function LeadsPage({
       page,
     }),
     getLeadIndustries(companyId),
+    prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true } }),
   ]);
+  const usage = await getLeadUsage(companyId, company?.subscriptionPlanCode ?? "FREE");
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.leads.title}</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.leads.subtitle}</p>
+      {usage.isAtLimit && usage.limit !== null && <LeadLimitModal limit={usage.limit} />}
+
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.leads.title}</h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.leads.subtitle}</p>
+        </div>
+        <div className="shrink-0 pt-1">
+          <LeadUsageMeter usage={usage} />
+        </div>
       </div>
 
       {isTrialLimited && (

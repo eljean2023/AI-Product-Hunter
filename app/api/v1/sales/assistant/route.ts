@@ -10,7 +10,7 @@ import {
   getNextAvailableHour,
 } from "../../../../../lib/leads/scoring";
 import { getOrCreateDemoCompany } from "../../../../../lib/leads/demo-company";
-import { HOT_LEAD_SCORE_THRESHOLD } from "../../../../../lib/leads/queries";
+import { HOT_LEAD_SCORE_THRESHOLD, getLeadUsage } from "../../../../../lib/leads/queries";
 import { notifyHotLead, notifyDemoBooked } from "../../../../../lib/notifications/send";
 import { checkRateLimit, getClientIp } from "../../../../../lib/leads/rate-limit";
 import { resolveCompanyIdFromApiKey } from "../../../../../lib/auth/api-key";
@@ -76,6 +76,19 @@ export async function POST(request: NextRequest) {
   } else {
     const demoCompany = await getOrCreateDemoCompany();
     companyId = demoCompany.id;
+  }
+
+  if (isLiveTenantSubmission) {
+    const company = await prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true } });
+    const usage = await getLeadUsage(companyId, company?.subscriptionPlanCode ?? "FREE");
+    if (usage.isAtLimit) {
+      return NextResponse.json(
+        {
+          error: `You have reached your Starter plan limit (${usage.limit} leads). Upgrade to Professional for unlimited leads.`,
+        },
+        { status: 403 },
+      );
+    }
   }
 
   const { score, matchedKeywords } = calculateLeadScore(data.nicho, data.message);

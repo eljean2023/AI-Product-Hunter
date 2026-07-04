@@ -10,6 +10,13 @@ export default defineConfig({
     seed: "tsx prisma/seed.ts",
   },
   datasource: {
-    url: process.env["DATABASE_URL"],
+    // Prisma CLI commands (`migrate deploy`, `migrate status`, etc.) need a session-level
+    // Postgres connection to hold the advisory lock they use to coordinate migrations.
+    // Neon's pooled endpoint (PgBouncer transaction mode) — used by DATABASE_URL for the
+    // app's runtime connections in lib/prisma.ts — doesn't reliably support that, which
+    // surfaces as "P1002 Timed out trying to acquire a postgres advisory lock". Point the
+    // CLI at Neon's unpooled connection string via DIRECT_DATABASE_URL instead; falls back
+    // to DATABASE_URL wherever a separate direct URL isn't configured (e.g. local dev).
+    url: process.env["DIRECT_DATABASE_URL"] ?? process.env["DATABASE_URL"],
   },
 });

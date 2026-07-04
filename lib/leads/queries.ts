@@ -1,6 +1,7 @@
 import { prisma } from "../prisma";
-import { LeadStatus, type Lead, type ActivityLog } from "../../generated/prisma/client";
+import { LeadStatus, type Lead, type ActivityLog, type SubscriptionPlanCode } from "../../generated/prisma/client";
 import { HOT_LEAD_SCORE_THRESHOLD } from "./scoring";
+import { getLeadLimitForPlan } from "../subscriptions/limits";
 
 export { HOT_LEAD_SCORE_THRESHOLD };
 const RECENT_DAYS_WINDOW = 14;
@@ -269,6 +270,18 @@ export async function getLeadIndustries(companyId: string): Promise<string[]> {
     distinct: ["nicho"],
   });
   return leads.map((lead) => lead.nicho).sort();
+}
+
+export interface LeadUsage {
+  count: number;
+  limit: number | null;
+  isAtLimit: boolean;
+}
+
+export async function getLeadUsage(companyId: string, planCode: SubscriptionPlanCode | string): Promise<LeadUsage> {
+  const limit = getLeadLimitForPlan(planCode);
+  const count = await prisma.lead.count({ where: { companyId } });
+  return { count, limit, isAtLimit: limit !== null && count >= limit };
 }
 
 export async function getLeadById(companyId: string, id: string) {

@@ -7,10 +7,12 @@ import { getSubscription } from "../../../lib/paypal/subscriptions";
 import { dispatchPayPalWebhookEvent } from "../../../lib/paypal/webhookHandlers";
 import { getBillingHistoryForCompany } from "../../../lib/subscriptions/queries";
 import { getSubscriptionBadge } from "../../../lib/subscriptions/badge";
+import { getLeadUsage } from "../../../lib/leads/queries";
 import { Badge } from "../../../components/ui/badge";
 import { PlanPicker, type PlanPickerPlan } from "../../../components/billing/plan-picker";
 import { ManageSubscriptionModalTrigger } from "./_components/manage-subscription-modal";
 import { UpgradePlanPicker } from "./_components/upgrade-plan-picker";
+import { LeadUsageMeter } from "../_components/lead-usage-meter";
 
 // PayPal's return_url lands here with ?subscription_id=... before the webhook necessarily
 // arrives. Pulling the subscription directly and re-running the same activation logic the
@@ -55,6 +57,7 @@ export default async function BillingPage({
   ]);
 
   const planCode = company?.subscriptionPlanCode ?? "FREE";
+  const usage = await getLeadUsage(session.user.companyId, planCode);
   const plans: PlanPickerPlan[] = paidPlans.map((plan) => ({
     code: plan.code,
     name: plan.name,
@@ -105,6 +108,10 @@ export default async function BillingPage({
             {daysRemaining !== null && ` — ${daysRemaining} day${daysRemaining === 1 ? "" : "s"} remaining`}
           </p>
         )}
+
+        <div className="mt-4">
+          <LeadUsageMeter usage={usage} />
+        </div>
 
         {company?.paypalSubscriptionId && (
           <div className="mt-6">
