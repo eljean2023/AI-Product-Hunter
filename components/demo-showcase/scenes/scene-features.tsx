@@ -69,36 +69,47 @@ export function SceneFeatures({ t, playing }: SceneFeaturesProps) {
         ))}
       </div>
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={current.key}
-          initial={{ opacity: 0, scale: 0.94, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.96, y: -10 }}
-          transition={{ duration: 0.35, ease: "easeOut" }}
-          className="w-full max-w-lg rounded-2xl border border-emerald-500/20 bg-slate-900/60 p-4 text-left sm:p-5"
-        >
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500/20 to-teal-400/20 text-emerald-300">
-              <Icon className="h-4 w-4" />
-            </div>
-            <h3 className="text-base font-semibold text-white sm:text-lg">{item.title}</h3>
-          </div>
-          <p className="mt-2 line-clamp-2 text-sm text-slate-300">{item.blurb}</p>
+      <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-emerald-500/20 bg-slate-900/60 shadow-2xl">
+        <div className="flex items-center gap-2 border-b border-emerald-500/10 bg-slate-950/60 px-4 py-2.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-red-400/70" />
+          <span className="h-2.5 w-2.5 rounded-full bg-yellow-400/70" />
+          <span className="h-2.5 w-2.5 rounded-full bg-emerald-400/70" />
+          <span className="ml-2 truncate rounded-md bg-slate-900/70 px-2.5 py-0.5 text-[11px] text-slate-400">
+            app.aisalesassistant.com/dashboard
+          </span>
+        </div>
 
-          <div className="mt-3 space-y-1.5">
-            {[0.85, 0.6].map((width, i) => (
-              <motion.div
-                key={i}
-                initial={{ width: 0, opacity: 0 }}
-                animate={{ width: `${width * 100}%`, opacity: 1 }}
-                transition={{ duration: 0.5, delay: 0.15 + i * 0.1, ease: "easeOut" }}
-                className="h-2 rounded-full bg-gradient-to-r from-emerald-500/60 to-teal-400/40"
-              />
-            ))}
-          </div>
-        </motion.div>
-      </AnimatePresence>
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={current.key}
+            initial={{ opacity: 0, scale: 0.94, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: -10 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="p-4 text-left sm:p-5"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500/20 to-teal-400/20 text-emerald-300">
+                <Icon className="h-4 w-4" />
+              </div>
+              <h3 className="text-base font-semibold text-white sm:text-lg">{item.title}</h3>
+            </div>
+            <p className="mt-2 line-clamp-2 text-sm text-slate-300">{item.blurb}</p>
+
+            <div className="mt-3 space-y-1.5">
+              {[0.85, 0.6].map((width, i) => (
+                <motion.div
+                  key={i}
+                  initial={{ width: 0, opacity: 0 }}
+                  animate={{ width: `${width * 100}%`, opacity: 1 }}
+                  transition={{ duration: 0.5, delay: 0.15 + i * 0.1, ease: "easeOut" }}
+                  className="h-2 rounded-full bg-gradient-to-r from-emerald-500/60 to-teal-400/40"
+                />
+              ))}
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </div>
   );
 }

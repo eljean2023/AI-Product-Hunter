@@ -14,15 +14,31 @@ import { PricingSection } from "./pricing-section";
 import { FaqSection } from "./faq-section";
 import { LeadIntakeSection } from "./lead-intake-section";
 import { FinalCtaSection } from "./final-cta-section";
+import { BookDemoModal } from "../../../components/marketing/book-demo-modal";
+import { ContactSalesModal } from "../../../components/marketing/contact-sales-modal";
 
 export function MarketingPageClient({ theme }: { theme: Theme }) {
   const [locale, setLocale] = useState<Locale>("en");
+  const [bookDemoOpen, setBookDemoOpen] = useState(false);
+  const [contactSalesOpen, setContactSalesOpen] = useState(false);
   const dict = getDictionary(locale);
 
   return (
     <div className="min-h-screen bg-white text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-      <MarketingHeader locale={locale} onLocaleChange={setLocale} dict={dict} theme={theme} />
-      <HeroSection dict={dict} locale={locale} onLocaleChange={setLocale} />
+      <MarketingHeader
+        locale={locale}
+        onLocaleChange={setLocale}
+        dict={dict}
+        theme={theme}
+        onOpenBookDemo={() => setBookDemoOpen(true)}
+        onOpenContactSales={() => setContactSalesOpen(true)}
+      />
+      <HeroSection
+        dict={dict}
+        locale={locale}
+        onLocaleChange={setLocale}
+        onOpenBookDemo={() => setBookDemoOpen(true)}
+      />
       <HowItWorksSection dict={dict} />
       <RoiSection dict={dict} />
       <FeaturesSection dict={dict} />
@@ -31,7 +47,15 @@ export function MarketingPageClient({ theme }: { theme: Theme }) {
       <PricingSection dict={dict} />
       <FaqSection dict={dict} />
       <LeadIntakeSection locale={locale} dict={dict} />
-      <FinalCtaSection dict={dict} />
+      <FinalCtaSection dict={dict} onOpenBookDemo={() => setBookDemoOpen(true)} />
+
+      <BookDemoModal open={bookDemoOpen} onClose={() => setBookDemoOpen(false)} dict={dict} locale={locale} />
+      <ContactSalesModal
+        open={contactSalesOpen}
+        onClose={() => setContactSalesOpen(false)}
+        dict={dict}
+        locale={locale}
+      />
     </div>
   );
 }

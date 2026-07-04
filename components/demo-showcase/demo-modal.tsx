@@ -68,7 +68,7 @@ export function DemoModal({ open, onClose, dict, locale, onLocaleChange }: DemoM
   return (
     <DemoPortal>
       <div
-        className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 backdrop-blur-md sm:p-6"
+        className="fixed inset-0 z-[100] flex items-center justify-center bg-white/70 backdrop-blur-md sm:p-6"
         onClick={handleBackdropClick}
         role="dialog"
         aria-modal="true"

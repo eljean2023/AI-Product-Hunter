@@ -112,6 +112,7 @@ export interface LanguageDictionary {
     header: {
       getStarted: string;
       bookDemo: string;
+      contactSales: string;
       login: string;
     };
     hero: {
@@ -719,6 +720,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       header: {
         getStarted: "Get Started",
         bookDemo: "Book a Demo",
+        contactSales: "Contact Sales",
         login: "Log In",
       },
       hero: {
@@ -1526,6 +1528,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       header: {
         getStarted: "Comenzar",
         bookDemo: "Agendar Demo",
+        contactSales: "Contactar Ventas",
         login: "Iniciar Sesión",
       },
       hero: {
@@ -2331,6 +2334,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       header: {
         getStarted: "Commencer",
         bookDemo: "Réserver une Démo",
+        contactSales: "Contacter les Ventes",
         login: "Se Connecter",
       },
       hero: {

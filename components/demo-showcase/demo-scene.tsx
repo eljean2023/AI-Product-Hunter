@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 
 interface DemoSceneProps {
-  sceneKey: number;
+  sceneKey: number | string;
   eyebrow?: string;
   title: string;
   subtitle?: string;

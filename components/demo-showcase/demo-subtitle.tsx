@@ -2,7 +2,7 @@
 
 interface DemoSubtitleProps {
   text: string;
-  sceneKey: number;
+  sceneKey: number | string;
 }
 
 export function DemoSubtitle({ text, sceneKey }: DemoSubtitleProps) {

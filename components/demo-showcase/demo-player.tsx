@@ -9,6 +9,7 @@ import { DemoSubtitle } from "./demo-subtitle";
 import { DemoControls, SPEED_STEPS } from "./demo-controls";
 import { DemoLanguageSelector } from "./demo-language-selector";
 import { estimateNarrationDurationMs } from "./use-speech-narration";
+import { useAmbientMusic } from "./use-ambient-music";
 import { SceneProblem } from "./scenes/scene-problem";
 import { SceneSolution } from "./scenes/scene-solution";
 import { SceneHowItWorks } from "./scenes/scene-how-it-works";
@@ -55,6 +56,8 @@ export function DemoPlayer({ dict, locale, onLocaleChange, fullscreen, onToggleF
   );
 
   const currentNarration = narrationTextByScene[sceneIndex];
+
+  useAmbientMusic({ playing, muted });
 
   const goToScene = useCallback((index: number) => {
     const next = Math.max(0, Math.min(SCENE_COUNT - 1, index));
@@ -113,11 +116,11 @@ export function DemoPlayer({ dict, locale, onLocaleChange, fullscreen, onToggleF
   }
 
   function handleLocaleChange(next: Locale) {
-    // Narration text length differs per language; restart the current scene's progress
-    // timer so the bar doesn't jump when the new estimate kicks in.
-    sceneStartRef.current = Date.now();
-    setProgress(0);
+    // Switching narration language restarts the whole demo from Scene 1 so the
+    // viewer never ends up mid-scene with mismatched narration/visual language.
     onLocaleChange(next);
+    goToScene(0);
+    setPlaying(true);
   }
 
   return (
@@ -127,39 +130,54 @@ export function DemoPlayer({ dict, locale, onLocaleChange, fullscreen, onToggleF
       <div className="relative flex-1 overflow-y-auto">
         <AnimatePresence mode="wait">
           {sceneIndex === 0 && (
-            <DemoScene key="problem" sceneKey={0} title={scenes.problem.title} subtitle={scenes.problem.subtitle}>
+            <DemoScene
+              key="problem"
+              sceneKey={`0-${locale}`}
+              title={scenes.problem.title}
+              subtitle={scenes.problem.subtitle}
+            >
               <SceneProblem t={scenes.problem} />
             </DemoScene>
           )}
           {sceneIndex === 1 && (
-            <DemoScene key="solution" sceneKey={1} title={scenes.solution.title} subtitle={scenes.solution.subtitle}>
+            <DemoScene
+              key="solution"
+              sceneKey={`1-${locale}`}
+              title={scenes.solution.title}
+              subtitle={scenes.solution.subtitle}
+            >
               <SceneSolution t={scenes.solution} />
             </DemoScene>
           )}
           {sceneIndex === 2 && (
-            <DemoScene key="how-it-works" sceneKey={2} title={scenes.howItWorks.title}>
+            <DemoScene key="how-it-works" sceneKey={`2-${locale}`} title={scenes.howItWorks.title}>
               <SceneHowItWorks t={scenes.howItWorks} />
             </DemoScene>
           )}
           {sceneIndex === 3 && (
-            <DemoScene key="features" sceneKey={3} title={scenes.features.title}>
+            <DemoScene key="features" sceneKey={`3-${locale}`} title={scenes.features.title}>
               <SceneFeatures t={scenes.features} playing={playing} />
             </DemoScene>
           )}
           {sceneIndex === 4 && (
-            <DemoScene key="benefits" sceneKey={4} title={scenes.benefits.title}>
+            <DemoScene key="benefits" sceneKey={`4-${locale}`} title={scenes.benefits.title}>
               <SceneBenefits t={scenes.benefits} />
             </DemoScene>
           )}
           {sceneIndex === 5 && (
-            <DemoScene key="cta" sceneKey={5} title={scenes.cta.title} subtitle={scenes.cta.subtitle}>
+            <DemoScene
+              key="cta"
+              sceneKey={`5-${locale}`}
+              title={scenes.cta.title}
+              subtitle={scenes.cta.subtitle}
+            >
               <SceneCta t={scenes.cta} dict={dict} locale={locale} />
             </DemoScene>
           )}
         </AnimatePresence>
       </div>
 
-      <DemoSubtitle text={currentNarration} sceneKey={sceneIndex} />
+      <DemoSubtitle text={currentNarration} sceneKey={`${sceneIndex}-${locale}`} />
 
       <DemoNarration
         ref={narrationRef}
