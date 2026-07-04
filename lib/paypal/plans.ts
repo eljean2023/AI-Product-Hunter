@@ -25,6 +25,10 @@ export async function syncPlanToPayPal(plan: SubscriptionPlan): Promise<{ paypal
         product_id: productId,
         name: plan.name,
         description: `${plan.name} plan — billed monthly`,
+        // PayPal creates plans as ACTIVE by default; setting status explicitly here means
+        // we don't need a follow-up activate call, which fails with 422 when the plan is
+        // already in the target state (e.g. activating a plan that's already active).
+        status: plan.isActive ? "ACTIVE" : "INACTIVE",
         billing_cycles: [
           {
             frequency: { interval_unit: "MONTH", interval_count: 1 },
@@ -43,6 +47,13 @@ export async function syncPlanToPayPal(plan: SubscriptionPlan): Promise<{ paypal
       }),
     });
     paypalPlanId = created.id;
+
+    // Persist right away so a failure in a later step (e.g. toggling status below) can't
+    // cause the next sync attempt to create a duplicate orphaned PayPal product/plan.
+    await prisma.subscriptionPlan.update({
+      where: { id: plan.id },
+      data: { paypalPlanId, lastSyncedAt: new Date() },
+    });
   } else {
     await paypalFetch(`/v1/billing/plans/${paypalPlanId}/update-pricing-schemes`, {
       method: "POST",
@@ -57,16 +68,16 @@ export async function syncPlanToPayPal(plan: SubscriptionPlan): Promise<{ paypal
         ],
       }),
     });
+
+    await paypalFetch(`/v1/billing/plans/${paypalPlanId}/${plan.isActive ? "activate" : "deactivate"}`, {
+      method: "POST",
+    });
+
+    await prisma.subscriptionPlan.update({
+      where: { id: plan.id },
+      data: { lastSyncedAt: new Date() },
+    });
   }
-
-  await paypalFetch(`/v1/billing/plans/${paypalPlanId}/${plan.isActive ? "activate" : "deactivate"}`, {
-    method: "POST",
-  });
-
-  await prisma.subscriptionPlan.update({
-    where: { id: plan.id },
-    data: { paypalPlanId, lastSyncedAt: new Date() },
-  });
 
   return { paypalPlanId };
 }
