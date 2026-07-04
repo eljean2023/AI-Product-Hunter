@@ -14,6 +14,8 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const theme = await getTheme();
   const dict = getDictionary(locale);
 
+  const isTrialLimited = session.user.role === "DEMO";
+
   const [company, firstLead] = await Promise.all([
     prisma.company.findUnique({
       where: { id: session.user.companyId },
@@ -35,6 +37,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
       companyName={company?.name ?? ""}
       userRole={session.user.role}
       firstLeadId={firstLead?.id ?? null}
+      isTrialLimited={isTrialLimited}
     >
       {children}
     </DashboardShell>

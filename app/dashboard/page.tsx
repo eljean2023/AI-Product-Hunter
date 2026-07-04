@@ -23,6 +23,7 @@ export default async function DashboardOverviewPage() {
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
+  const isTrialLimited = session.user.role === "DEMO";
 
   const [stats, leadsByDay, leadsByScore, leadsByIndustry, conversionTrend, recentActivity] = await Promise.all([
     getDashboardStats(companyId),
@@ -44,6 +45,12 @@ export default async function DashboardOverviewPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.dashboardHome.title}</h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.dashboardHome.subtitle}</p>
       </div>
+
+      {isTrialLimited && (
+        <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-400">
+          You&apos;re viewing sample data during your trial. Upgrade to Starter to unlock your real dashboard.
+        </p>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={dict.dashboardHome.totalLeads} value={stats.totalLeads} icon={Users} />

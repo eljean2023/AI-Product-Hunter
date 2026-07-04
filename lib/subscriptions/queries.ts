@@ -49,6 +49,7 @@ export async function getChurnRate(): Promise<number> {
 export interface BillingHistoryEntry {
   id: string;
   paypalSaleId: string;
+  paypalSubscriptionId: string | null;
   amount: number;
   currency: string;
   status: string;
@@ -60,7 +61,15 @@ export async function getBillingHistoryForCompany(companyId: string, limit = 20)
     where: { companyId },
     orderBy: { createdAt: "desc" },
     take: limit,
-    select: { id: true, paypalSaleId: true, amount: true, currency: true, status: true, createdAt: true },
+    select: {
+      id: true,
+      paypalSaleId: true,
+      paypalSubscriptionId: true,
+      amount: true,
+      currency: true,
+      status: true,
+      createdAt: true,
+    },
   });
   return rows.map((row) => ({ ...row, amount: Number(row.amount) }));
 }

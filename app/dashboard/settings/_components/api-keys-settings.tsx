@@ -7,6 +7,7 @@ import { createApiKeyAction, revokeApiKeyAction } from "../actions";
 import { INITIAL_API_KEY_SETTINGS_STATE } from "../api-key-settings-state";
 import type { LanguageDictionary } from "../../../../utils/languages";
 import { useToast } from "../../../../components/toast/toast-provider";
+import { LockedFeatureModal } from "../../_components/locked-feature-modal";
 
 export interface ApiKeyRow {
   id: string;
@@ -21,16 +22,24 @@ export function ApiKeysSettings({
   dict,
   keys,
   sandboxMode = false,
+  locked = false,
 }: {
   dict: LanguageDictionary;
   keys: ApiKeyRow[];
   sandboxMode?: boolean;
+  locked?: boolean;
 }) {
   const [state, formAction, isPending] = useActionState(createApiKeyAction, INITIAL_API_KEY_SETTINGS_STATE);
   const [copied, setCopied] = useState(false);
+  const [lockedModalOpen, setLockedModalOpen] = useState(false);
   const { toast } = useToast();
 
   function guardSandbox(event: FormEvent<HTMLFormElement>): boolean {
+    if (locked) {
+      event.preventDefault();
+      setLockedModalOpen(true);
+      return true;
+    }
     if (!sandboxMode) return false;
     event.preventDefault();
     toast({ title: dict.demoSandbox.mutationToastTitle, description: dict.demoSandbox.mutationToastDescription });
@@ -45,6 +54,7 @@ export function ApiKeysSettings({
 
   return (
     <Card className="space-y-4">
+      <LockedFeatureModal open={lockedModalOpen} onClose={() => setLockedModalOpen(false)} />
       <div className="flex items-start gap-4">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40">
           <KeyRound className="h-5 w-5 text-slate-500 dark:text-slate-400" />

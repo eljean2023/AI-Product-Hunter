@@ -7,6 +7,7 @@ import { dispatchPayPalWebhookEvent } from "../../../lib/paypal/webhookHandlers"
 import { getBillingHistoryForCompany } from "../../../lib/subscriptions/queries";
 import { getSubscriptionBadge } from "../../../lib/subscriptions/badge";
 import { Badge } from "../../../components/ui/badge";
+import { ManageSubscriptionModalTrigger } from "./_components/manage-subscription-modal";
 
 // PayPal's return_url lands here with ?subscription_id=... before the webhook necessarily
 // arrives. Pulling the subscription directly and re-running the same activation logic the
@@ -57,9 +58,12 @@ export default async function BillingPage({
     subscriptionStatus: company?.subscriptionStatus ?? "TRIAL",
     subscriptionPlanCode: planCode,
   });
+  const daysRemaining = company?.currentPeriodEnd
+    ? Math.max(0, Math.ceil((company.currentPeriodEnd.getTime() - Date.now()) / (24 * 60 * 60 * 1000)))
+    : null;
 
   return (
-    <div className="max-w-xl space-y-6">
+    <div className="max-w-3xl space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Billing</h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Manage your subscription plan.</p>
@@ -73,7 +77,7 @@ export default async function BillingPage({
 
       {payment === "success" && (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
-          Your subscription is active. Thanks for subscribing!
+          Payment successful. Your {PLAN_LABELS[planCode] ?? planCode} subscription is now active.
         </div>
       )}
 
@@ -86,10 +90,11 @@ export default async function BillingPage({
         {company?.currentPeriodEnd && (
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
             Next billing date: {company.currentPeriodEnd.toLocaleDateString()}
+            {daysRemaining !== null && ` — ${daysRemaining} day${daysRemaining === 1 ? "" : "s"} remaining`}
           </p>
         )}
 
-        <div className="mt-6 flex gap-3">
+        <div className="mt-6 flex flex-wrap gap-3">
           {upgradeTarget && (
             <Link
               href={`/dashboard/billing/checkout?plan=${upgradeTarget}`}
@@ -106,29 +111,53 @@ export default async function BillingPage({
               Downgrade to {PLAN_LABELS[downgradeTarget]}
             </Link>
           )}
+          {company?.paypalSubscriptionId && (
+            <ManageSubscriptionModalTrigger
+              subscriptionStatus={company.subscriptionStatus}
+              subscriptionPlanCode={planCode}
+              paypalSubscriptionId={company.paypalSubscriptionId}
+              currentPeriodEnd={company.currentPeriodEnd?.toISOString() ?? null}
+            />
+          )}
         </div>
       </div>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-emerald-500/10 dark:bg-slate-950/80">
         <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Billing history</h2>
-        {company?.paypalSubscriptionId && (
-          <p className="mt-1 text-xs text-slate-500">Subscription ID: {company.paypalSubscriptionId}</p>
-        )}
 
         {billingHistory.length === 0 ? (
           <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">No payments yet.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
-            {billingHistory.map((entry) => (
-              <li key={entry.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-                <span className="text-slate-600 dark:text-slate-400">{entry.createdAt.toLocaleDateString()}</span>
-                <span className="font-medium text-slate-900 dark:text-slate-50">
-                  {entry.currency} {entry.amount.toFixed(2)}
-                </span>
-                <Badge variant={entry.status === "COMPLETED" ? "success" : "warning"}>{entry.status}</Badge>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-4 overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-800 dark:text-slate-500">
+                  <th className="py-2 pr-4 font-medium">Payment Date</th>
+                  <th className="py-2 pr-4 font-medium">Amount</th>
+                  <th className="py-2 pr-4 font-medium">Status</th>
+                  <th className="py-2 pr-4 font-medium">Transaction ID</th>
+                  <th className="py-2 pr-0 font-medium">Subscription ID</th>
+                </tr>
+              </thead>
+              <tbody>
+                {billingHistory.map((entry) => (
+                  <tr key={entry.id} className="border-b border-slate-100 last:border-0 dark:border-slate-900">
+                    <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{entry.createdAt.toLocaleDateString()}</td>
+                    <td className="py-2 pr-4 font-medium text-slate-900 dark:text-slate-50">
+                      {entry.currency} {entry.amount.toFixed(2)}
+                    </td>
+                    <td className="py-2 pr-4">
+                      <Badge variant={entry.status === "COMPLETED" || entry.status === "ACTIVATED" ? "success" : "warning"}>
+                        {entry.status}
+                      </Badge>
+                    </td>
+                    <td className="py-2 pr-4 font-mono text-xs text-slate-500">{entry.paypalSaleId}</td>
+                    <td className="py-2 pr-0 font-mono text-xs text-slate-500">{entry.paypalSubscriptionId ?? "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </div>

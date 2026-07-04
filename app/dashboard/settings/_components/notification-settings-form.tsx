@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { CheckCircle2, Hash, Loader2, Mail, MessageCircle, MessageSquareText, TriangleAlert, Webhook } from "lucide-react";
 import { Card } from "../../../../components/ui/card";
 import { updateNotificationSettingsAction } from "../actions";
 import { INITIAL_NOTIFICATION_SETTINGS_STATE } from "../notification-settings-state";
 import type { LanguageDictionary } from "../../../../utils/languages";
 import { useToast } from "../../../../components/toast/toast-provider";
+import { LockedFeatureModal } from "../../_components/locked-feature-modal";
 
 export function NotificationSettingsForm({
   dict,
@@ -23,6 +24,7 @@ export function NotificationSettingsForm({
   sandboxMode = false,
   smsFeatureEnabled = true,
   whatsappFeatureEnabled = true,
+  locked = false,
 }: {
   dict: LanguageDictionary;
   adminEmail: string;
@@ -40,11 +42,13 @@ export function NotificationSettingsForm({
   // so existing callers (e.g. the demo sandbox) are unaffected.
   smsFeatureEnabled?: boolean;
   whatsappFeatureEnabled?: boolean;
+  locked?: boolean;
 }) {
   const [state, formAction, isPending] = useActionState(
     updateNotificationSettingsAction,
     INITIAL_NOTIFICATION_SETTINGS_STATE,
   );
+  const [lockedModalOpen, setLockedModalOpen] = useState(false);
   const { toast } = useToast();
 
   return (
@@ -52,11 +56,17 @@ export function NotificationSettingsForm({
       action={formAction}
       className="space-y-4"
       onSubmit={(event) => {
+        if (locked) {
+          event.preventDefault();
+          setLockedModalOpen(true);
+          return;
+        }
         if (!sandboxMode) return;
         event.preventDefault();
         toast({ title: dict.demoSandbox.mutationToastTitle, description: dict.demoSandbox.mutationToastDescription });
       }}
     >
+      <LockedFeatureModal open={lockedModalOpen} onClose={() => setLockedModalOpen(false)} />
       <Card className="flex items-start gap-4">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40">
           <Mail className="h-5 w-5 text-slate-500 dark:text-slate-400" />

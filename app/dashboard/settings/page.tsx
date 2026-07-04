@@ -1,4 +1,4 @@
-import { requireAdmin } from "../../../lib/auth/session";
+import { requireAdminOrTrialView } from "../../../lib/auth/session";
 import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
 import { prisma } from "../../../lib/prisma";
@@ -9,7 +9,7 @@ import { ApiKeysSettings, type ApiKeyRow } from "./_components/api-keys-settings
 import { TeamMembersSettings, type TeamMemberRow } from "./_components/team-members-settings";
 
 export default async function SettingsPage() {
-  const session = await requireAdmin();
+  const { session, isTrialLimited } = await requireAdminOrTrialView();
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
@@ -70,15 +70,16 @@ export default async function SettingsPage() {
           smsPhoneNumber={(smsConfig?.config as { phoneNumber?: string } | null)?.phoneNumber ?? ""}
           smsFeatureEnabled={featureFlags.smsEnabled}
           whatsappFeatureEnabled={featureFlags.whatsappEnabled}
+          locked={isTrialLimited}
         />
       </div>
 
       <div data-tour-id="tour-team-management">
-        <TeamMembersSettings dict={dict} members={teamMemberRows} />
+        <TeamMembersSettings dict={dict} members={teamMemberRows} locked={isTrialLimited} />
       </div>
 
       <div data-tour-id="tour-api-integrations">
-        <ApiKeysSettings dict={dict} keys={apiKeyRows} />
+        <ApiKeysSettings dict={dict} keys={apiKeyRows} locked={isTrialLimited} />
       </div>
     </div>
   );

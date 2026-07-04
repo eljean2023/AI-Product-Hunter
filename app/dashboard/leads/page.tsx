@@ -30,6 +30,7 @@ export default async function LeadsPage({
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
+  const isTrialLimited = session.user.role === "DEMO";
 
   const status = params.status && VALID_STATUSES.has(params.status) ? (params.status as LeadStatus) : undefined;
   const sortField: LeadSortField =
@@ -55,6 +56,12 @@ export default async function LeadsPage({
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.leads.title}</h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.leads.subtitle}</p>
       </div>
+
+      {isTrialLimited && (
+        <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-400">
+          You&apos;re viewing sample leads. Upgrade to Starter to capture real leads from your own site.
+        </p>
+      )}
 
       <div data-tour-id="tour-lead-inbound-capture">
         <LeadsFilters dict={dict} industries={industries} />

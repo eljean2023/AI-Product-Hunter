@@ -1,5 +1,5 @@
 import { Smartphone, Tablet, Timer, Zap } from "lucide-react";
-import { requireAdmin } from "../../../lib/auth/session";
+import { requireAdminOrTrialView } from "../../../lib/auth/session";
 import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
 import { NICHE_LABEL_KEYS } from "../../../lib/leads/constants";
@@ -15,7 +15,7 @@ import { IndustryDominanceMatrixChart } from "../_components/industry-dominance-
 import { AgentResponseSpeedChart } from "../_components/agent-response-speed-chart";
 
 export default async function AnalyticsPage() {
-  const session = await requireAdmin();
+  const { session, isTrialLimited } = await requireAdminOrTrialView();
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
@@ -38,6 +38,12 @@ export default async function AnalyticsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.analyticsPage.title}</h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.analyticsPage.subtitle}</p>
       </div>
+
+      {isTrialLimited && (
+        <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-400">
+          You&apos;re viewing sample data. Upgrade to Starter to see real analytics from your own leads.
+        </p>
+      )}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={dict.analyticsPage.statActivePushDevices} value={pushStats.totalActive} icon={Zap} accent />

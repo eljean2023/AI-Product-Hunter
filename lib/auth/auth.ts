@@ -35,4 +35,27 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
       },
     }),
   ],
+  callbacks: {
+    ...authConfig.callbacks,
+    // authConfig's jwt callback (edge-safe, no Prisma) only sets role/companyId at sign-in.
+    // Overridden here (Node runtime) to re-read them from the DB on every token refresh, so a
+    // role change from a PayPal webhook (DEMO -> ADMIN on subscription activation) takes
+    // effect on the user's next request instead of requiring a fresh sign-in.
+    async jwt({ token, user }) {
+      if (user) {
+        token.role = user.role;
+        token.companyId = user.companyId;
+      } else if (token.sub) {
+        const dbUser = await prisma.user.findUnique({
+          where: { id: token.sub },
+          select: { role: true, companyId: true },
+        });
+        if (dbUser) {
+          token.role = dbUser.role;
+          token.companyId = dbUser.companyId;
+        }
+      }
+      return token;
+    },
+  },
 });

@@ -102,6 +102,23 @@ async function handleSubscriptionActivated(tx: Prisma.TransactionClient, resourc
     },
   });
 
+  // Sandbox doesn't always fire PAYMENT.SALE.COMPLETED right after activation — record an
+  // initial payment here so Billing History isn't empty until that event (if any) arrives.
+  const existingPayment = await tx.subscriptionPayment.findFirst({ where: { paypalSubscriptionId: resource.id } });
+  if (!existingPayment) {
+    const plan = planCode ? await tx.subscriptionPlan.findUnique({ where: { code: planCode } }) : null;
+    await tx.subscriptionPayment.create({
+      data: {
+        companyId: company.id,
+        paypalSaleId: `activation-${resource.id}`,
+        paypalSubscriptionId: resource.id,
+        amount: plan?.monthlyPrice ?? 0,
+        currency: plan?.currency ?? "USD",
+        status: "ACTIVATED",
+      },
+    });
+  }
+
   await logActivity(tx, {
     companyId: company.id,
     type: ActivityType.SUBSCRIPTION_PROVISIONED,
@@ -208,6 +225,49 @@ async function handleSubscriptionCancelled(tx: Prisma.TransactionClient, resourc
   });
 }
 
+async function handleSubscriptionRenewed(tx: Prisma.TransactionClient, resource: SubscriptionResource): Promise<void> {
+  const company = await findCompanyBySubscriptionId(tx, resource.id);
+  if (!company) {
+    console.error(`[paypal-webhook] BILLING.SUBSCRIPTION.RENEWED for unknown subscription ${resource.id}.`);
+    return;
+  }
+
+  const currentPeriodEnd = resource.billing_info?.next_billing_time
+    ? new Date(resource.billing_info.next_billing_time)
+    : addOneMonth(new Date());
+
+  await tx.company.update({
+    where: { id: company.id },
+    data: { currentPeriodEnd, lastPaymentAt: new Date(), subscriptionStatus: SubscriptionStatus.ACTIVE },
+  });
+
+  // PAYMENT.SALE.COMPLETED usually fires alongside a real renewal and carries the actual
+  // amount (upserted by its own paypalSaleId) — only record a synthetic row here if nothing
+  // for this subscription showed up in the last day, so a renewal doesn't double-count.
+  const recentPayment = await tx.subscriptionPayment.findFirst({
+    where: { paypalSubscriptionId: resource.id, createdAt: { gte: new Date(Date.now() - 24 * 60 * 60 * 1000) } },
+  });
+  if (!recentPayment) {
+    await tx.subscriptionPayment.create({
+      data: {
+        companyId: company.id,
+        paypalSaleId: `renewal-${resource.id}-${Date.now()}`,
+        paypalSubscriptionId: resource.id,
+        amount: 0,
+        currency: "USD",
+        status: "COMPLETED",
+      },
+    });
+  }
+
+  await logActivity(tx, {
+    companyId: company.id,
+    type: ActivityType.PAYMENT_RECEIVED,
+    message: `Subscription ${resource.id} renewed.`,
+    metadata: { subscriptionId: resource.id },
+  });
+}
+
 async function handleSubscriptionSuspended(tx: Prisma.TransactionClient, resource: SubscriptionResource): Promise<void> {
   const company = await findCompanyBySubscriptionId(tx, resource.id);
   if (!company) {
@@ -251,6 +311,8 @@ export async function dispatchPayPalWebhookEvent(tx: Prisma.TransactionClient, e
       return handlePaymentSaleCompleted(tx, resource as SaleResource);
     case "PAYMENT.SALE.DENIED":
       return handlePaymentSaleDenied(tx, resource as SaleResource);
+    case "BILLING.SUBSCRIPTION.RENEWED":
+      return handleSubscriptionRenewed(tx, resource as SubscriptionResource);
     case "BILLING.SUBSCRIPTION.CANCELLED":
       return handleSubscriptionCancelled(tx, resource as SubscriptionResource);
     case "BILLING.SUBSCRIPTION.SUSPENDED":

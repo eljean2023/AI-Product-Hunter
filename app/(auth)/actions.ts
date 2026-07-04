@@ -117,7 +117,7 @@ export async function registerAction(
     await prisma.$transaction(async (tx) => {
       const company = await tx.company.create({ data: { name: companyName } });
       const user = await tx.user.create({
-        data: { name, email, passwordHash, role: "ADMIN", companyId: company.id },
+        data: { name, email, passwordHash, role: "DEMO", companyId: company.id },
       });
       await tx.activityLog.create({
         data: {
@@ -125,6 +125,7 @@ export async function registerAction(
           userId: user.id,
           type: ActivityType.USER_REGISTERED,
           message: `${user.name} created the ${company.name} workspace.`,
+          metadata: validPlan ? { requestedPlan: validPlan } : undefined,
         },
       });
 
@@ -192,7 +193,7 @@ export async function registerAction(
     throw err;
   }
 
-  redirect(validPlan ? `/dashboard/billing/checkout?plan=${validPlan}` : "/dashboard");
+  redirect("/dashboard?tour=1");
 }
 
 export async function loginAction(

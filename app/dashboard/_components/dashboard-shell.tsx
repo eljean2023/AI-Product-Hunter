@@ -3,8 +3,8 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, Bot, CreditCard, LayoutDashboard, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, X } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { BarChart3, Bot, CreditCard, LayoutDashboard, Lock, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, X } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { DashboardLocaleToggle } from "./dashboard-locale-toggle";
@@ -15,6 +15,7 @@ import { cn } from "../../../lib/cn";
 import { CommandMenu, type CommandMenuItem } from "../../../components/command-menu";
 import { PushRegistration } from "../../../components/push/push-registration";
 import { StartDemoTourButton } from "../../../components/demo-tour/start-demo-tour-button";
+import { TrialUpgradeBanner } from "./trial-upgrade-banner";
 
 interface DashboardShellProps {
   locale: Locale;
@@ -24,6 +25,7 @@ interface DashboardShellProps {
   companyName: string;
   userRole: string;
   firstLeadId: string | null;
+  isTrialLimited: boolean;
   children: ReactNode;
 }
 
@@ -35,14 +37,17 @@ export function DashboardShell({
   companyName,
   userRole,
   firstLeadId,
+  isTrialLimited,
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [commandMenuOpen, setCommandMenuOpen] = useState(false);
   const isAdmin = userRole === "ADMIN" || userRole === "SUPER_ADMIN";
   const isSuperAdmin = userRole === "SUPER_ADMIN";
+  const autoOpenTour = searchParams.get("tour") === "1";
 
   const navItems = [
     { href: "/dashboard", label: dict.nav.overview, icon: LayoutDashboard },
@@ -52,8 +57,13 @@ export function DashboardShell({
     // Hardcoded label (not dict.nav.*) — Subscription Management is net-new and must not
     // require touching utils/languages.ts (the tri-language dictionary).
     ...(isSuperAdmin ? [{ href: "/dashboard/super-admin/subscriptions", label: "Subscriptions", icon: CreditCard }] : []),
+    // Hardcoded label, same reasoning — Billing had no sidebar entry before this.
+    { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
     { href: "/dashboard/settings", label: dict.nav.settings, icon: Settings },
   ];
+  const lockedNavHrefs = new Set(
+    isTrialLimited ? ["/dashboard", "/dashboard/leads", "/dashboard/analytics", "/dashboard/settings"] : [],
+  );
 
   // Analytics is ADMIN-only (Phase 2) — non-admin accounts see it as a disabled
   // placeholder instead of a real link, matching the requireAdmin gate on the page itself.
@@ -102,6 +112,7 @@ export function DashboardShell({
             >
               <item.icon className="h-4 w-4" />
               {item.label}
+              {lockedNavHrefs.has(item.href) && <Lock className="h-3 w-3 shrink-0 opacity-60" />}
             </Link>
           );
         })}
@@ -217,13 +228,17 @@ export function DashboardShell({
               isAdmin={isAdmin}
               isSuperAdmin={isSuperAdmin}
               firstLeadId={firstLeadId}
+              autoOpen={autoOpenTour}
             />
             <ThemeToggle theme={theme} />
             <DashboardLocaleToggle locale={locale} />
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 p-4 sm:p-6">
+          <TrialUpgradeBanner isTrialLimited={isTrialLimited} />
+          {children}
+        </main>
       </div>
     </div>
   );
