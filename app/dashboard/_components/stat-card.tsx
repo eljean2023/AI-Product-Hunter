@@ -9,7 +9,7 @@ export function StatCard({
   accent = false,
 }: {
   label: string;
-  value: number;
+  value: number | string;
   icon: LucideIcon;
   accent?: boolean;
 }) {
@@ -27,7 +27,9 @@ export function StatCard({
       </div>
       <div>
         <p className="text-xs uppercase tracking-wide text-slate-500">{label}</p>
-        <p className="text-2xl font-semibold text-slate-900 dark:text-slate-50">{value.toLocaleString()}</p>
+        <p className="text-2xl font-semibold text-slate-900 dark:text-slate-50">
+          {typeof value === "number" ? value.toLocaleString() : value}
+        </p>
       </div>
     </Card>
   );

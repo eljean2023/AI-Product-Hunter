@@ -20,7 +20,7 @@ import { FinalCtaSection } from "./final-cta-section";
 import { BookDemoModal } from "../../../components/marketing/book-demo-modal";
 import { ContactSalesModal } from "../../../components/marketing/contact-sales-modal";
 
-export function MarketingPageClient({ theme }: { theme: Theme }) {
+export function MarketingPageClient({ theme, isLoggedIn }: { theme: Theme; isLoggedIn: boolean }) {
   const [locale, setLocale] = useState<Locale>("en");
   const [bookDemoOpen, setBookDemoOpen] = useState(false);
   const [contactSalesOpen, setContactSalesOpen] = useState(false);
@@ -50,7 +50,7 @@ export function MarketingPageClient({ theme }: { theme: Theme }) {
       <FeaturesSection dict={dict} />
       <IntegrationsSection dict={dict} />
       <TestimonialsSection dict={dict} />
-      <PricingSection dict={dict} />
+      <PricingSection dict={dict} isLoggedIn={isLoggedIn} />
       <FaqSection dict={dict} />
       <LeadIntakeSection locale={locale} dict={dict} />
       <FinalCtaSection dict={dict} onOpenBookDemo={() => setBookDemoOpen(true)} />

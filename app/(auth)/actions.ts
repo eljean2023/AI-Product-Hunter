@@ -103,6 +103,8 @@ export async function registerAction(
   }
 
   const { name, email, companyName, password } = parsed.data;
+  const requestedPlan = String(formData.get("plan") ?? "");
+  const validPlan = ["STARTER", "PROFESSIONAL"].includes(requestedPlan) ? requestedPlan : null;
 
   const existingUser = await prisma.user.findUnique({ where: { email } });
   if (existingUser) {
@@ -190,7 +192,7 @@ export async function registerAction(
     throw err;
   }
 
-  redirect("/dashboard");
+  redirect(validPlan ? `/dashboard/billing/checkout?plan=${validPlan}` : "/dashboard");
 }
 
 export async function loginAction(

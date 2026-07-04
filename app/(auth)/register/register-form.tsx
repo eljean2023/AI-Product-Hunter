@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Loader2, TriangleAlert, UserPlus } from "lucide-react";
 import { registerAction } from "../actions";
 import { INITIAL_AUTH_ACTION_STATE, type AuthErrorCode } from "../auth-state";
@@ -20,6 +21,8 @@ export function RegisterForm() {
   const dict = getDictionary(locale);
   const [state, formAction, isPending] = useActionState(registerAction, INITIAL_AUTH_ACTION_STATE);
   const message = errorMessage(state.errorCode, dict);
+  const searchParams = useSearchParams();
+  const plan = searchParams.get("plan");
 
   return (
     <div className="space-y-6">
@@ -32,6 +35,7 @@ export function RegisterForm() {
       </div>
 
       <form action={formAction} className="space-y-4">
+        {plan && <input type="hidden" name="plan" value={plan} />}
         <div>
           <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
             {dict.auth.register.nameLabel}

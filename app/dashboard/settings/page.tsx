@@ -3,6 +3,7 @@ import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
 import { prisma } from "../../../lib/prisma";
 import { NotificationChannel } from "../../../generated/prisma/client";
+import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
 import { NotificationSettingsForm } from "./_components/notification-settings-form";
 import { ApiKeysSettings, type ApiKeyRow } from "./_components/api-keys-settings";
 import { TeamMembersSettings, type TeamMemberRow } from "./_components/team-members-settings";
@@ -13,11 +14,12 @@ export default async function SettingsPage() {
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
 
-  const [admin, configs, apiKeys, teamMembers] = await Promise.all([
+  const [admin, configs, apiKeys, teamMembers, featureFlags] = await Promise.all([
     prisma.user.findFirst({ where: { companyId, role: "ADMIN" }, orderBy: { createdAt: "asc" } }),
     prisma.notificationChannelConfig.findMany({ where: { companyId } }),
     prisma.apiKey.findMany({ where: { companyId }, orderBy: { createdAt: "desc" } }),
     prisma.teamMember.findMany({ where: { companyId }, orderBy: { invitedAt: "desc" } }),
+    getCompanyFeatureFlags(companyId),
   ]);
 
   const teamMemberRows: TeamMemberRow[] = teamMembers.map((member) => ({
@@ -66,6 +68,8 @@ export default async function SettingsPage() {
           whatsappPhoneNumber={(whatsappConfig?.config as { phoneNumber?: string } | null)?.phoneNumber ?? ""}
           smsEnabled={smsConfig?.isEnabled ?? false}
           smsPhoneNumber={(smsConfig?.config as { phoneNumber?: string } | null)?.phoneNumber ?? ""}
+          smsFeatureEnabled={featureFlags.smsEnabled}
+          whatsappFeatureEnabled={featureFlags.whatsappEnabled}
         />
       </div>
 

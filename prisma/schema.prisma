@@ -20,6 +20,7 @@ enum UserRole {
   USER
   ADMIN
   SUPER_ADMIN
+  DEMO
 }
 
 enum TeamMemberStatus {
@@ -39,6 +40,26 @@ enum ActivityType {
   USER_LOGIN
   TEAM_MEMBER_INVITED
   TEAM_MEMBER_REMOVED
+  SUBSCRIPTION_PROVISIONED
+  SUBSCRIPTION_ACTIVATED
+  SUBSCRIPTION_CANCELED
+  PAYMENT_RECEIVED
+  PAYMENT_FAILED
+  PAYPAL_SYNC_COMPLETED
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  EXPIRED
+}
+
+enum SubscriptionPlanCode {
+  FREE
+  STARTER
+  PROFESSIONAL
 }
 
 enum NotificationChannel {
@@ -75,6 +96,17 @@ model Company {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  subscriptionPlanCode SubscriptionPlanCode @default(FREE)
+  subscriptionStatus   SubscriptionStatus   @default(TRIAL)
+
+  paypalCustomerId     String?
+  paypalSubscriptionId String?
+
+  subscriptionStartedAt DateTime?
+  currentPeriodEnd      DateTime?
+  lastPaymentAt         DateTime?
+  canceledAt            DateTime?
+
   users               User[]
   teamMembers         TeamMember[]
   leads               Lead[]
@@ -83,6 +115,7 @@ model Company {
   notificationConfigs NotificationChannelConfig[]
   apiKeys             ApiKey[]
   pushSubscriptions   UniversalPushSubscription[]
+  payments            SubscriptionPayment[]
 }
 
 model User {
@@ -269,4 +302,54 @@ model ApiKey {
   revokedAt  DateTime?
 
   @@index([companyId])
+}
+
+// Catalog of billable tiers, editable by Super Admin (Subscription Management > Plans).
+// Mirrored 1:1 into PayPal via lib/paypal/plans.ts; paypalPlanId + lastSyncedAt track that link.
+model SubscriptionPlan {
+  id           String               @id @default(cuid())
+  code         SubscriptionPlanCode @unique
+  name         String
+  monthlyPrice Decimal
+  yearlyPrice  Decimal?
+  paypalPlanId String?
+  currency     String               @default("USD")
+  isActive     Boolean              @default(true)
+
+  maxUsers        Int?
+  smsEnabled      Boolean @default(false)
+  whatsappEnabled Boolean @default(false)
+  apiEnabled      Boolean @default(false)
+
+  lastSyncedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// Idempotency ledger for /api/webhooks/paypal — the unique constraint on eventId is what
+// guarantees a replayed PayPal delivery can never double-provision or double-log a payment.
+model PayPalWebhookEvent {
+  id        String   @id @default(cuid())
+  eventId   String   @unique
+  eventType String
+  payload   Json?
+  createdAt DateTime @default(now())
+}
+
+// Durable per-payment record, written on PAYMENT.SALE.COMPLETED/DENIED. Backs the Revenue
+// Metrics page with real historical amounts instead of an estimate off the current plan price.
+model SubscriptionPayment {
+  id                   String   @id @default(cuid())
+  companyId            String
+  company              Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  paypalSaleId         String   @unique
+  paypalSubscriptionId String?
+  amount               Decimal
+  currency             String
+  status               String
+  createdAt            DateTime @default(now())
+
+  @@index([companyId])
+  @@index([createdAt])
 }

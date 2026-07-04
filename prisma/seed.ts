@@ -1,12 +1,57 @@
 import { prisma } from "../lib/prisma";
 import { hashPassword } from "../lib/auth/password";
 import { DEMO_COMPANY_NAME } from "../lib/leads/demo-company";
-import { ActivityType } from "../generated/prisma/client";
+import { ActivityType, SubscriptionPlanCode } from "../generated/prisma/client";
 
 const DEMO_ADMIN_EMAIL = "demo@aisalesassistant.com";
 const DEMO_ADMIN_PASSWORD = process.env.DEMO_PASSWORD ?? "DemoPass123!";
 
+// Starter/Professional prices match the values already live on the public pricing page
+// (previously hardcoded into paypal.me links); yearlyPrice defaults to ~2 months free.
+// All editable afterward from Super Admin > Subscriptions > Plans.
+const DEFAULT_PLANS = [
+  {
+    code: SubscriptionPlanCode.FREE,
+    name: "Free",
+    monthlyPrice: 0,
+    yearlyPrice: null,
+    maxUsers: 1,
+    smsEnabled: false,
+    whatsappEnabled: false,
+    apiEnabled: false,
+  },
+  {
+    code: SubscriptionPlanCode.STARTER,
+    name: "Starter",
+    monthlyPrice: 99,
+    yearlyPrice: 990,
+    maxUsers: 5,
+    smsEnabled: false,
+    whatsappEnabled: false,
+    apiEnabled: false,
+  },
+  {
+    code: SubscriptionPlanCode.PROFESSIONAL,
+    name: "Professional",
+    monthlyPrice: 299,
+    yearlyPrice: 2990,
+    maxUsers: null,
+    smsEnabled: true,
+    whatsappEnabled: true,
+    apiEnabled: true,
+  },
+] as const;
+
 async function main() {
+  for (const plan of DEFAULT_PLANS) {
+    await prisma.subscriptionPlan.upsert({
+      where: { code: plan.code },
+      update: {},
+      create: plan,
+    });
+  }
+  console.log(`Seeded ${DEFAULT_PLANS.length} subscription plans.`);
+
   const company =
     (await prisma.company.findFirst({ where: { name: DEMO_COMPANY_NAME } })) ??
     (await prisma.company.create({ data: { name: DEMO_COMPANY_NAME, industry: "SaaS" } }));

@@ -11,7 +11,7 @@ import { useToast } from "../../../../components/toast/toast-provider";
 export interface TeamMemberRow {
   id: string;
   email: string;
-  role: "USER" | "ADMIN" | "SUPER_ADMIN";
+  role: "USER" | "ADMIN" | "SUPER_ADMIN" | "DEMO";
   status: "INVITED" | "ACTIVE" | "REMOVED";
 }
 

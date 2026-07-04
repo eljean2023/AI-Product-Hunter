@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, Bot, LayoutDashboard, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, X } from "lucide-react";
+import { BarChart3, Bot, CreditCard, LayoutDashboard, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, X } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { DashboardLocaleToggle } from "./dashboard-locale-toggle";
@@ -49,6 +49,9 @@ export function DashboardShell({
     { href: "/dashboard/leads", label: dict.nav.leads, icon: Users },
     ...(isAdmin ? [{ href: "/dashboard/analytics", label: dict.nav.analytics, icon: BarChart3 }] : []),
     ...(isSuperAdmin ? [{ href: "/dashboard/super-admin", label: dict.nav.superAdmin, icon: ShieldCheck }] : []),
+    // Hardcoded label (not dict.nav.*) — Subscription Management is net-new and must not
+    // require touching utils/languages.ts (the tri-language dictionary).
+    ...(isSuperAdmin ? [{ href: "/dashboard/super-admin/subscriptions", label: "Subscriptions", icon: CreditCard }] : []),
     { href: "/dashboard/settings", label: dict.nav.settings, icon: Settings },
   ];
 

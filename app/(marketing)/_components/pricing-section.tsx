@@ -3,12 +3,13 @@ import { Check, Star } from "lucide-react";
 import type { LanguageDictionary } from "../../../utils/languages";
 import { cn } from "../../../lib/cn";
 
-const PAYPAL_CHECKOUT_URLS: Record<string, string> = {
-  Starter: "https://paypal.me/eliacejeaan/99USD",
-  Professional: "https://paypal.me/eliacejeaan/299USD",
+// Maps the pricing copy's display name to the SubscriptionPlanCode used by checkout/registration.
+const CHECKOUT_PLAN_CODES: Record<string, string> = {
+  Starter: "STARTER",
+  Professional: "PROFESSIONAL",
 };
 
-export function PricingSection({ dict }: { dict: LanguageDictionary }) {
+export function PricingSection({ dict, isLoggedIn }: { dict: LanguageDictionary; isLoggedIn: boolean }) {
   return (
     <section className="border-y border-slate-200 bg-white/60 py-20 dark:border-slate-900 dark:bg-slate-900/20">
       <div className="mx-auto max-w-6xl px-6">
@@ -50,33 +51,27 @@ export function PricingSection({ dict }: { dict: LanguageDictionary }) {
                 ))}
               </ul>
 
-              {PAYPAL_CHECKOUT_URLS[plan.name] ? (
-                <a
-                  href={PAYPAL_CHECKOUT_URLS[plan.name]}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={cn(
-                    "mt-8 flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition-colors duration-200",
-                    plan.featured
-                      ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/20 hover:bg-emerald-600"
-                      : "border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-900",
-                  )}
-                >
-                  {plan.cta}
-                </a>
-              ) : (
-                <Link
-                  href="/register"
-                  className={cn(
-                    "mt-8 flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition-colors duration-200",
-                    plan.featured
-                      ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/20 hover:bg-emerald-600"
-                      : "border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-900",
-                  )}
-                >
-                  {plan.cta}
-                </Link>
-              )}
+              {(() => {
+                const planCode = CHECKOUT_PLAN_CODES[plan.name];
+                const href = planCode
+                  ? isLoggedIn
+                    ? `/dashboard/billing/checkout?plan=${planCode}`
+                    : `/register?plan=${planCode}`
+                  : "/register";
+                return (
+                  <Link
+                    href={href}
+                    className={cn(
+                      "mt-8 flex items-center justify-center rounded-lg px-4 py-2.5 text-sm font-medium transition-colors duration-200",
+                      plan.featured
+                        ? "bg-emerald-500 text-white shadow-sm shadow-emerald-500/20 hover:bg-emerald-600"
+                        : "border border-slate-300 bg-white text-slate-700 hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:border-slate-600 dark:hover:bg-slate-900",
+                    )}
+                  >
+                    {plan.cta}
+                  </Link>
+                );
+              })()}
             </div>
           ))}
         </div>
