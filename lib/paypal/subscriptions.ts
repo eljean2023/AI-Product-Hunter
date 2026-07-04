@@ -59,6 +59,18 @@ export async function createSubscription(params: CreateSubscriptionParams): Prom
   return { subscriptionId: subscription.id, approveUrl };
 }
 
+interface PayPalSubscriptionDetails {
+  id: string;
+  status: string;
+  custom_id?: string;
+  subscriber?: { payer_id?: string; email_address?: string };
+  billing_info?: { next_billing_time?: string };
+}
+
+export async function getSubscription(subscriptionId: string): Promise<PayPalSubscriptionDetails> {
+  return paypalFetch<PayPalSubscriptionDetails>(`/v1/billing/subscriptions/${subscriptionId}`);
+}
+
 export async function suspendSubscription(subscriptionId: string, reason: string): Promise<void> {
   await paypalFetch(`/v1/billing/subscriptions/${subscriptionId}/suspend`, {
     method: "POST",

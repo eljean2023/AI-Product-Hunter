@@ -1,12 +1,9 @@
 import { redirect } from "next/navigation";
 import { requireSession } from "../../../../lib/auth/session";
 import { createSubscription } from "../../../../lib/paypal/subscriptions";
+import { getAppUrl } from "../../../../lib/paypal/client";
 
 const VALID_PLANS = new Set(["STARTER", "PROFESSIONAL"]);
-
-function getAppUrl(): string {
-  return process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
-}
 
 export default async function BillingCheckoutPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const { plan } = await searchParams;
@@ -26,7 +23,7 @@ export default async function BillingCheckoutPage({ searchParams }: { searchPara
       companyId: session.user.companyId,
       email: session.user.email,
       name: session.user.name,
-      returnUrl: `${appUrl}/dashboard/billing/return`,
+      returnUrl: `${appUrl}/dashboard/billing`,
       cancelUrl: `${appUrl}/dashboard/billing`,
     });
     approveUrl = result.approveUrl;

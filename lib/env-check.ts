@@ -16,7 +16,7 @@ export const RECOMMENDED_ENV_VARS = [
   { name: "PAYPAL_WEBHOOK_ID", why: "Without it, /api/webhooks/paypal fails closed and rejects every event — required to verify webhook signatures." },
   { name: "PAYPAL_ENV", why: "Selects sandbox vs live PayPal API base URL; defaults to sandbox if unset." },
   { name: "PAYPAL_PRODUCT_ID", why: "Reuses one PayPal catalog product across restarts instead of creating a new one lazily on first plan sync." },
-  { name: "NEXT_PUBLIC_APP_URL", why: "Base URL used to build PayPal checkout return/cancel URLs; falls back to http://localhost:3000." },
+  { name: "NEXT_PUBLIC_APP_URL", why: "Base URL used to build PayPal checkout return/cancel URLs (APP_URL also works); falls back to http://localhost:3000." },
 ] as const;
 
 export function getMissingRequiredEnvVars(): string[] {

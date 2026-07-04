@@ -1,6 +1,27 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { requireSession } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
+import { getSubscription } from "../../../lib/paypal/subscriptions";
+import { dispatchPayPalWebhookEvent } from "../../../lib/paypal/webhookHandlers";
+
+// PayPal's return_url lands here with ?subscription_id=... before the webhook necessarily
+// arrives. Pulling the subscription directly and re-running the same activation logic the
+// webhook uses means the plan/status shown below is fresh instead of waiting on webhook
+// delivery — the webhook event, if it does arrive shortly after, just re-applies the same
+// (idempotent) update.
+async function refreshFromReturnedSubscription(subscriptionId: string): Promise<void> {
+  try {
+    const subscription = await getSubscription(subscriptionId);
+    if (subscription.status === "ACTIVE") {
+      await prisma.$transaction(async (tx) => {
+        await dispatchPayPalWebhookEvent(tx, "BILLING.SUBSCRIPTION.ACTIVATED", subscription);
+      });
+    }
+  } catch (err) {
+    console.error(`[billing] Failed to refresh status for returned subscription ${subscriptionId}:`, err);
+  }
+}
 
 const PLAN_LABELS: Record<string, string> = { FREE: "Free", STARTER: "Starter", PROFESSIONAL: "Professional" };
 const UPGRADE_TARGETS: Record<string, string | null> = { FREE: "STARTER", STARTER: "PROFESSIONAL", PROFESSIONAL: null };
@@ -8,9 +29,19 @@ const UPGRADE_TARGETS: Record<string, string | null> = { FREE: "STARTER", STARTE
 // that path goes through cancellation, handled by Super Admin > Subscriptions > Customers.
 const DOWNGRADE_TARGETS: Record<string, string | null> = { FREE: null, STARTER: null, PROFESSIONAL: "STARTER" };
 
-export default async function BillingPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const { error } = await searchParams;
+export default async function BillingPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string; subscription_id?: string }>;
+}) {
+  const { error, subscription_id } = await searchParams;
   const session = await requireSession();
+
+  if (subscription_id) {
+    await refreshFromReturnedSubscription(subscription_id);
+    redirect("/dashboard/billing");
+  }
+
   const company = await prisma.company.findUnique({ where: { id: session.user.companyId } });
 
   const planCode = company?.subscriptionPlanCode ?? "FREE";
