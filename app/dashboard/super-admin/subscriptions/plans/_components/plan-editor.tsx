@@ -4,7 +4,9 @@ import { useActionState } from "react";
 import { CheckCircle2, Loader2, RefreshCw, TriangleAlert } from "lucide-react";
 import { Card } from "../../../../../../components/ui/card";
 import { Badge } from "../../../../../../components/ui/badge";
-import { updatePlanAction, syncPlanAction, INITIAL_PLAN_ACTION_STATE } from "../actions";
+import { updatePlanAction, syncPlanAction, type PlanActionState } from "../actions";
+
+const INITIAL_PLAN_ACTION_STATE: PlanActionState = { status: "idle" };
 
 export interface PlanEditorData {
   code: string;

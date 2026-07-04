@@ -11,8 +11,6 @@ export interface PlanActionState {
   errorMessage?: string;
 }
 
-export const INITIAL_PLAN_ACTION_STATE: PlanActionState = { status: "idle" };
-
 function parseNumber(value: FormDataEntryValue | null): number | null {
   if (value === null || value === "") return null;
   const parsed = Number(value);
