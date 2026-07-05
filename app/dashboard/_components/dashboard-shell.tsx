@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { BarChart3, Bot, CreditCard, LayoutDashboard, Lock, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, X } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
@@ -14,7 +14,6 @@ import { signOutAction } from "../../../lib/auth/actions";
 import { cn } from "../../../lib/cn";
 import { CommandMenu, type CommandMenuItem } from "../../../components/command-menu";
 import { PushRegistration } from "../../../components/push/push-registration";
-import { StartDemoTourButton } from "../../../components/demo-tour/start-demo-tour-button";
 import { WatchProductDemoButton } from "./watch-product-demo-button";
 import { TrialUpgradeBanner } from "./trial-upgrade-banner";
 
@@ -25,7 +24,6 @@ interface DashboardShellProps {
   userName: string;
   companyName: string;
   userRole: string;
-  firstLeadId: string | null;
   isTrialLimited: boolean;
   children: ReactNode;
 }
@@ -37,18 +35,15 @@ export function DashboardShell({
   userName,
   companyName,
   userRole,
-  firstLeadId,
   isTrialLimited,
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [commandMenuOpen, setCommandMenuOpen] = useState(false);
   const isAdmin = userRole === "ADMIN" || userRole === "SUPER_ADMIN";
   const isSuperAdmin = userRole === "SUPER_ADMIN";
-  const autoOpenTour = searchParams.get("tour") === "1";
 
   const navItems = [
     { href: "/dashboard", label: dict.nav.overview, icon: LayoutDashboard },
@@ -224,16 +219,6 @@ export function DashboardShell({
               <Search className="h-4 w-4" />
             </button>
             <WatchProductDemoButton locale={locale} />
-            <StartDemoTourButton
-              locale={locale}
-              dict={dict}
-              isAdmin={isAdmin}
-              isSuperAdmin={isSuperAdmin}
-              firstLeadId={firstLeadId}
-              autoOpen={autoOpenTour}
-              label="Product Tour"
-              finishHref="/dashboard/billing"
-            />
             <ThemeToggle theme={theme} />
             <DashboardLocaleToggle locale={locale} />
           </div>

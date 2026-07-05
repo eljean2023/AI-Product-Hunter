@@ -193,7 +193,7 @@ export async function registerAction(
     throw err;
   }
 
-  redirect("/dashboard?tour=1");
+  redirect("/dashboard/billing");
 }
 
 export async function loginAction(

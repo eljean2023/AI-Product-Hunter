@@ -18,12 +18,6 @@ export function TrialUpgradeBanner({ isTrialLimited }: { isTrialLimited: boolean
         >
           View Plans
         </Link>
-        <Link
-          href="/dashboard?tour=1"
-          className="rounded-lg border border-emerald-500/40 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-500/10 dark:text-emerald-300"
-        >
-          Take Product Tour
-        </Link>
       </div>
     </div>
   );

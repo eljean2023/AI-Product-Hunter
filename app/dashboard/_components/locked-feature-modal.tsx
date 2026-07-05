@@ -46,12 +46,6 @@ export function LockedFeatureModal({ open, onClose }: LockedFeatureModalProps) {
           >
             View Plans
           </Link>
-          <Link
-            href="/dashboard?tour=1"
-            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-center text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-900"
-          >
-            Take Product Tour
-          </Link>
         </div>
       </div>
     </div>,
