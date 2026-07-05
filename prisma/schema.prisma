@@ -16,6 +16,11 @@ enum LeadStatus {
   CITA_AGENDADA
 }
 
+enum LeadChannelType {
+  EMBED_FORM
+  WEBHOOK
+}
+
 enum UserRole {
   USER
   ADMIN
@@ -116,6 +121,7 @@ model Company {
   apiKeys             ApiKey[]
   pushSubscriptions   UniversalPushSubscription[]
   payments            SubscriptionPayment[]
+  leadChannels        LeadChannel[]
 }
 
 model User {
@@ -164,6 +170,10 @@ model Lead {
   nicho       String
   companyName String?
   message     String
+  // How this lead entered the system (e.g. "Manual Entry", "CSV Import", "API", "Website
+  // Form", "Webhook", "Referral") — free text so ingestion paths and reps entering leads by
+  // hand can both use it. Nullable: legacy leads created before this field existed have none.
+  source      String?
 
   leadScore         Int     @default(0)
   intentAnalysis    String?
@@ -301,6 +311,24 @@ model ApiKey {
   createdAt  DateTime  @default(now())
   revokedAt  DateTime?
 
+  @@index([companyId])
+}
+
+// Public lead-intake channels (Settings > Lead Ingestion). One row per (company, type) — a
+// "regenerate" action rotates `token` in place instead of creating a new row. Unlike ApiKey,
+// `token` is stored in plaintext: it must be redisplayed indefinitely in Settings (a persistent
+// endpoint identifier, not a one-time-reveal secret). Consumed by app/api/public/leads/[token].
+model LeadChannel {
+  id         String          @id @default(cuid())
+  companyId  String
+  company    Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  type       LeadChannelType
+  token      String          @unique
+  isEnabled  Boolean         @default(true)
+  lastUsedAt DateTime?
+  createdAt  DateTime        @default(now())
+
+  @@unique([companyId, type])
   @@index([companyId])
 }
 

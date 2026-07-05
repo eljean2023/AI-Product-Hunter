@@ -369,6 +369,7 @@ export interface LanguageDictionary {
       score: string;
       status: string;
       date: string;
+      source: string;
     };
     filters: {
       statusLabel: string;
@@ -682,6 +683,121 @@ export interface LanguageDictionary {
     exitDemo: string;
     mutationToastTitle: string;
     mutationToastDescription: string;
+  };
+  addLead: {
+    button: string;
+    modalTitle: string;
+    modalSubtitle: string;
+    firstNameLabel: string;
+    firstNamePlaceholder: string;
+    lastNameLabel: string;
+    lastNamePlaceholder: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    phoneLabel: string;
+    phonePlaceholder: string;
+    companyLabel: string;
+    companyPlaceholder: string;
+    industryLabel: string;
+    industryOtherOption: string;
+    industryOtherPlaceholder: string;
+    sourceLabel: string;
+    sourceOptions: {
+      referral: string;
+      website: string;
+      coldCall: string;
+      tradeShow: string;
+      socialMedia: string;
+      advertisement: string;
+      other: string;
+    };
+    sourceOtherPlaceholder: string;
+    notesLabel: string;
+    notesPlaceholder: string;
+    statusLabel: string;
+    cancelButton: string;
+    saveButton: string;
+    saveButtonLoading: string;
+    successToastTitle: string;
+    successToastDescription: string;
+    genericError: string;
+  };
+  csvImport: {
+    button: string;
+    modalTitle: string;
+    stepUpload: string;
+    stepMap: string;
+    stepSummary: string;
+    fileInputLabel: string;
+    chooseFileButton: string;
+    noFileError: string;
+    parseError: string;
+    mapDescription: string;
+    columnHeader: string;
+    mapToHeader: string;
+    previewHeader: string;
+    fieldOptions: {
+      firstName: string;
+      lastName: string;
+      fullName: string;
+      email: string;
+      phone: string;
+      companyName: string;
+      nicho: string;
+      source: string;
+      message: string;
+      status: string;
+      ignore: string;
+    };
+    backButton: string;
+    continueButton: string;
+    importButton: string;
+    importButtonLoading: string;
+    summaryTitle: string;
+    summaryTotal: string;
+    summarySucceeded: string;
+    summaryFailed: string;
+    summarySkipped: string;
+    summaryErrorsHeader: string;
+    doneButton: string;
+    genericError: string;
+  };
+  leadIngestionSettings: {
+    title: string;
+    subtitle: string;
+    apiSectionTitle: string;
+    apiSectionDescription: string;
+    requiredFieldsLabel: string;
+    curlLabel: string;
+    jsLabel: string;
+    noApiKeyNotice: string;
+    embedFormSectionTitle: string;
+    embedFormSectionDescription: string;
+    embedSnippetLabel: string;
+    webhookSectionTitle: string;
+    webhookSectionDescription: string;
+    webhookUrlLabel: string;
+    examplePayloadLabel: string;
+    regenerateButton: string;
+    regeneratedToast: string;
+  };
+  integrations: {
+    title: string;
+    subtitle: string;
+    comingSoonBadge: string;
+    connectButton: string;
+    facebookLeadAds: { name: string; description: string };
+    zapier: { name: string; description: string; viewWebhookLink: string };
+    hubspot: { name: string; description: string };
+    salesforce: { name: string; description: string };
+  };
+  leadsOnboarding: {
+    title: string;
+    subtitle: string;
+    addManually: { title: string; description: string; cta: string };
+    importCsv: { title: string; description: string; cta: string };
+    connectApi: { title: string; description: string; cta: string };
+    embedForm: { title: string; description: string; cta: string };
   };
 }
 
@@ -1089,6 +1205,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         score: "Score",
         status: "Status",
         date: "Date",
+        source: "Source",
       },
       filters: {
         statusLabel: "Status",
@@ -1525,6 +1642,141 @@ export const languages: Record<Locale, LanguageDictionary> = {
       mutationToastTitle: "This is a live demo",
       mutationToastDescription: "Sign up free to save changes like this.",
     },
+    addLead: {
+      button: "+ Add Lead",
+      modalTitle: "Add a Lead",
+      modalSubtitle: "Manually enter a lead's details to add them to your pipeline.",
+      firstNameLabel: "First Name",
+      firstNamePlaceholder: "Jane",
+      lastNameLabel: "Last Name",
+      lastNamePlaceholder: "Doe",
+      emailLabel: "Email",
+      emailPlaceholder: "jane@example.com",
+      phoneLabel: "Phone",
+      phonePlaceholder: "+1 555 234 9821",
+      companyLabel: "Company",
+      companyPlaceholder: "Example Realty Group",
+      industryLabel: "Industry",
+      industryOtherOption: "Other",
+      industryOtherPlaceholder: "Enter industry",
+      sourceLabel: "Source",
+      sourceOptions: {
+        referral: "Referral",
+        website: "Website",
+        coldCall: "Cold Call",
+        tradeShow: "Trade Show",
+        socialMedia: "Social Media",
+        advertisement: "Advertisement",
+        other: "Other",
+      },
+      sourceOtherPlaceholder: "Enter source",
+      notesLabel: "Notes",
+      notesPlaceholder: "Anything useful for the sales team...",
+      statusLabel: "Status",
+      cancelButton: "Cancel",
+      saveButton: "Save Lead",
+      saveButtonLoading: "Saving...",
+      successToastTitle: "Lead added",
+      successToastDescription: "The lead now appears in your pipeline.",
+      genericError: "Failed to save this lead. Please try again.",
+    },
+    csvImport: {
+      button: "Import CSV",
+      modalTitle: "Import Leads from CSV",
+      stepUpload: "Upload",
+      stepMap: "Map Columns",
+      stepSummary: "Summary",
+      fileInputLabel: "CSV file",
+      chooseFileButton: "Choose File",
+      noFileError: "Choose a CSV file to continue.",
+      parseError: "Couldn't read that file. Make sure it's a valid CSV export.",
+      mapDescription: "We matched columns we recognized. Adjust any that aren't right.",
+      columnHeader: "Column",
+      mapToHeader: "Maps to",
+      previewHeader: "Preview",
+      fieldOptions: {
+        firstName: "First Name",
+        lastName: "Last Name",
+        fullName: "Full Name",
+        email: "Email",
+        phone: "Phone",
+        companyName: "Company",
+        nicho: "Industry",
+        source: "Source",
+        message: "Notes",
+        status: "Status",
+        ignore: "Don't import",
+      },
+      backButton: "Back",
+      continueButton: "Continue",
+      importButton: "Import Leads",
+      importButtonLoading: "Importing...",
+      summaryTitle: "Import complete",
+      summaryTotal: "Rows processed",
+      summarySucceeded: "Imported",
+      summaryFailed: "Failed",
+      summarySkipped: "Skipped",
+      summaryErrorsHeader: "Issues",
+      doneButton: "Done",
+      genericError: "Import failed. Please try again.",
+    },
+    leadIngestionSettings: {
+      title: "Lead Ingestion",
+      subtitle: "Bring real leads in from your API, website, or automations.",
+      apiSectionTitle: "API Access",
+      apiSectionDescription: "POST JSON to create a lead using one of your API keys above.",
+      requiredFieldsLabel: "Required fields: name, email, phone, nicho, message. Optional: companyName.",
+      curlLabel: "cURL",
+      jsLabel: "JavaScript (fetch)",
+      noApiKeyNotice: "Generate an API key above to see a working example.",
+      embedFormSectionTitle: "Website Embed Form",
+      embedFormSectionDescription: "Paste this snippet into your website to capture leads directly into your pipeline.",
+      embedSnippetLabel: "Embed snippet",
+      webhookSectionTitle: "Webhooks",
+      webhookSectionDescription: "Send a JSON payload to this URL from Zapier, your CRM, or any automation to create a lead.",
+      webhookUrlLabel: "Webhook URL",
+      examplePayloadLabel: "Example payload",
+      regenerateButton: "Regenerate",
+      regeneratedToast: "A new URL was generated. Update anywhere the old one was used.",
+    },
+    integrations: {
+      title: "Integrations",
+      subtitle: "Connect the tools you already use to send leads automatically.",
+      comingSoonBadge: "Coming Soon",
+      connectButton: "Connect",
+      facebookLeadAds: { name: "Facebook Lead Ads", description: "Sync leads captured from your Facebook lead forms." },
+      zapier: {
+        name: "Zapier",
+        description: "Send leads from 6000+ apps using Zapier's Webhooks action.",
+        viewWebhookLink: "View webhook setup",
+      },
+      hubspot: { name: "HubSpot", description: "Two-way sync with your HubSpot CRM contacts." },
+      salesforce: { name: "Salesforce", description: "Push qualified leads straight into Salesforce." },
+    },
+    leadsOnboarding: {
+      title: "Get your first leads in",
+      subtitle: "Choose how you'd like to start capturing real leads.",
+      addManually: {
+        title: "Add manually",
+        description: "Enter a lead's details yourself in a couple of clicks.",
+        cta: "Add a Lead",
+      },
+      importCsv: {
+        title: "Import a CSV",
+        description: "Bulk-upload leads from a spreadsheet export.",
+        cta: "Import CSV",
+      },
+      connectApi: {
+        title: "Connect your API",
+        description: "POST leads from your own systems using an API key.",
+        cta: "View API Docs",
+      },
+      embedForm: {
+        title: "Embed a website form",
+        description: "Drop a snippet on your site to capture visitors as leads.",
+        cta: "Get Embed Code",
+      },
+    },
   },
   es: {
     nav: {
@@ -1931,6 +2183,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         score: "Puntaje",
         status: "Estado",
         date: "Fecha",
+        source: "Origen",
       },
       filters: {
         statusLabel: "Estado",
@@ -2367,6 +2620,144 @@ export const languages: Record<Locale, LanguageDictionary> = {
       mutationToastTitle: "Esta es una demo en vivo",
       mutationToastDescription: "Regístrate gratis para guardar cambios como este.",
     },
+    addLead: {
+      button: "+ Agregar Cliente Potencial",
+      modalTitle: "Agregar Cliente Potencial",
+      modalSubtitle: "Ingresa manualmente los datos de un cliente potencial para agregarlo a tu embudo.",
+      firstNameLabel: "Nombre",
+      firstNamePlaceholder: "Jane",
+      lastNameLabel: "Apellido",
+      lastNamePlaceholder: "Doe",
+      emailLabel: "Correo",
+      emailPlaceholder: "jane@ejemplo.com",
+      phoneLabel: "Teléfono",
+      phonePlaceholder: "+1 555 234 9821",
+      companyLabel: "Empresa",
+      companyPlaceholder: "Inmobiliaria Ejemplo",
+      industryLabel: "Industria",
+      industryOtherOption: "Otra",
+      industryOtherPlaceholder: "Ingresa la industria",
+      sourceLabel: "Origen",
+      sourceOptions: {
+        referral: "Referido",
+        website: "Sitio Web",
+        coldCall: "Llamada en Frío",
+        tradeShow: "Feria Comercial",
+        socialMedia: "Redes Sociales",
+        advertisement: "Publicidad",
+        other: "Otro",
+      },
+      sourceOtherPlaceholder: "Ingresa el origen",
+      notesLabel: "Notas",
+      notesPlaceholder: "Algo útil para el equipo de ventas...",
+      statusLabel: "Estado",
+      cancelButton: "Cancelar",
+      saveButton: "Guardar Cliente",
+      saveButtonLoading: "Guardando...",
+      successToastTitle: "Cliente agregado",
+      successToastDescription: "El cliente potencial ahora aparece en tu embudo.",
+      genericError: "No se pudo guardar este cliente potencial. Intenta de nuevo.",
+    },
+    csvImport: {
+      button: "Importar CSV",
+      modalTitle: "Importar Clientes desde CSV",
+      stepUpload: "Subir",
+      stepMap: "Mapear Columnas",
+      stepSummary: "Resumen",
+      fileInputLabel: "Archivo CSV",
+      chooseFileButton: "Elegir Archivo",
+      noFileError: "Elige un archivo CSV para continuar.",
+      parseError: "No pudimos leer ese archivo. Verifica que sea una exportación CSV válida.",
+      mapDescription: "Emparejamos las columnas que reconocimos. Ajusta las que no sean correctas.",
+      columnHeader: "Columna",
+      mapToHeader: "Se asigna a",
+      previewHeader: "Vista previa",
+      fieldOptions: {
+        firstName: "Nombre",
+        lastName: "Apellido",
+        fullName: "Nombre Completo",
+        email: "Correo",
+        phone: "Teléfono",
+        companyName: "Empresa",
+        nicho: "Industria",
+        source: "Origen",
+        message: "Notas",
+        status: "Estado",
+        ignore: "No importar",
+      },
+      backButton: "Atrás",
+      continueButton: "Continuar",
+      importButton: "Importar Clientes",
+      importButtonLoading: "Importando...",
+      summaryTitle: "Importación completa",
+      summaryTotal: "Filas procesadas",
+      summarySucceeded: "Importados",
+      summaryFailed: "Fallidos",
+      summarySkipped: "Omitidos",
+      summaryErrorsHeader: "Incidencias",
+      doneButton: "Listo",
+      genericError: "Falló la importación. Intenta de nuevo.",
+    },
+    leadIngestionSettings: {
+      title: "Ingesta de Clientes Potenciales",
+      subtitle: "Trae clientes potenciales reales desde tu API, sitio web o automatizaciones.",
+      apiSectionTitle: "Acceso a la API",
+      apiSectionDescription: "Envía un POST con JSON para crear un cliente usando una de tus llaves de API de arriba.",
+      requiredFieldsLabel: "Campos requeridos: name, email, phone, nicho, message. Opcional: companyName.",
+      curlLabel: "cURL",
+      jsLabel: "JavaScript (fetch)",
+      noApiKeyNotice: "Genera una llave de API arriba para ver un ejemplo funcional.",
+      embedFormSectionTitle: "Formulario Embebido del Sitio Web",
+      embedFormSectionDescription: "Pega este fragmento en tu sitio web para capturar clientes directamente en tu embudo.",
+      embedSnippetLabel: "Fragmento embebido",
+      webhookSectionTitle: "Webhooks",
+      webhookSectionDescription: "Envía un JSON a esta URL desde Zapier, tu CRM o cualquier automatización para crear un cliente.",
+      webhookUrlLabel: "URL del Webhook",
+      examplePayloadLabel: "Ejemplo de payload",
+      regenerateButton: "Regenerar",
+      regeneratedToast: "Se generó una nueva URL. Actualízala donde se usaba la anterior.",
+    },
+    integrations: {
+      title: "Integraciones",
+      subtitle: "Conecta las herramientas que ya usas para enviar clientes potenciales automáticamente.",
+      comingSoonBadge: "Próximamente",
+      connectButton: "Conectar",
+      facebookLeadAds: {
+        name: "Facebook Lead Ads",
+        description: "Sincroniza clientes capturados desde tus formularios de Facebook.",
+      },
+      zapier: {
+        name: "Zapier",
+        description: "Envía clientes desde más de 6000 apps usando la acción Webhooks de Zapier.",
+        viewWebhookLink: "Ver configuración de webhook",
+      },
+      hubspot: { name: "HubSpot", description: "Sincronización bidireccional con tus contactos de HubSpot CRM." },
+      salesforce: { name: "Salesforce", description: "Envía clientes calificados directamente a Salesforce." },
+    },
+    leadsOnboarding: {
+      title: "Consigue tus primeros clientes potenciales",
+      subtitle: "Elige cómo quieres empezar a capturar clientes potenciales reales.",
+      addManually: {
+        title: "Agregar manualmente",
+        description: "Ingresa los datos de un cliente potencial tú mismo en un par de clics.",
+        cta: "Agregar Cliente",
+      },
+      importCsv: {
+        title: "Importar un CSV",
+        description: "Sube clientes en lote desde una exportación de hoja de cálculo.",
+        cta: "Importar CSV",
+      },
+      connectApi: {
+        title: "Conecta tu API",
+        description: "Envía clientes desde tus propios sistemas usando una llave de API.",
+        cta: "Ver Documentación de la API",
+      },
+      embedForm: {
+        title: "Embebe un formulario en tu sitio",
+        description: "Coloca un fragmento en tu sitio para capturar visitantes como clientes potenciales.",
+        cta: "Obtener Código",
+      },
+    },
   },
   fr: {
     nav: {
@@ -2771,6 +3162,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         score: "Score",
         status: "Statut",
         date: "Date",
+        source: "Source",
       },
       filters: {
         statusLabel: "Statut",
@@ -3206,6 +3598,144 @@ export const languages: Record<Locale, LanguageDictionary> = {
       exitDemo: "Quitter la Démo",
       mutationToastTitle: "Ceci est une démo en direct",
       mutationToastDescription: "Inscrivez-vous gratuitement pour enregistrer ce type de modification.",
+    },
+    addLead: {
+      button: "+ Ajouter un Prospect",
+      modalTitle: "Ajouter un Prospect",
+      modalSubtitle: "Saisissez manuellement les informations d'un prospect pour l'ajouter à votre pipeline.",
+      firstNameLabel: "Prénom",
+      firstNamePlaceholder: "Jane",
+      lastNameLabel: "Nom",
+      lastNamePlaceholder: "Doe",
+      emailLabel: "Courriel",
+      emailPlaceholder: "jane@exemple.com",
+      phoneLabel: "Téléphone",
+      phonePlaceholder: "+1 555 234 9821",
+      companyLabel: "Entreprise",
+      companyPlaceholder: "Groupe Immobilier Exemple",
+      industryLabel: "Secteur",
+      industryOtherOption: "Autre",
+      industryOtherPlaceholder: "Saisir le secteur",
+      sourceLabel: "Source",
+      sourceOptions: {
+        referral: "Recommandation",
+        website: "Site Web",
+        coldCall: "Appel à Froid",
+        tradeShow: "Salon Professionnel",
+        socialMedia: "Réseaux Sociaux",
+        advertisement: "Publicité",
+        other: "Autre",
+      },
+      sourceOtherPlaceholder: "Saisir la source",
+      notesLabel: "Notes",
+      notesPlaceholder: "Toute information utile pour l'équipe commerciale...",
+      statusLabel: "Statut",
+      cancelButton: "Annuler",
+      saveButton: "Enregistrer le Prospect",
+      saveButtonLoading: "Enregistrement...",
+      successToastTitle: "Prospect ajouté",
+      successToastDescription: "Le prospect apparaît maintenant dans votre pipeline.",
+      genericError: "Échec de l'enregistrement de ce prospect. Veuillez réessayer.",
+    },
+    csvImport: {
+      button: "Importer un CSV",
+      modalTitle: "Importer des Prospects depuis un CSV",
+      stepUpload: "Téléverser",
+      stepMap: "Associer les Colonnes",
+      stepSummary: "Résumé",
+      fileInputLabel: "Fichier CSV",
+      chooseFileButton: "Choisir un Fichier",
+      noFileError: "Choisissez un fichier CSV pour continuer.",
+      parseError: "Impossible de lire ce fichier. Vérifiez qu'il s'agit d'un export CSV valide.",
+      mapDescription: "Nous avons associé les colonnes reconnues. Ajustez celles qui sont incorrectes.",
+      columnHeader: "Colonne",
+      mapToHeader: "Associer à",
+      previewHeader: "Aperçu",
+      fieldOptions: {
+        firstName: "Prénom",
+        lastName: "Nom",
+        fullName: "Nom Complet",
+        email: "Courriel",
+        phone: "Téléphone",
+        companyName: "Entreprise",
+        nicho: "Secteur",
+        source: "Source",
+        message: "Notes",
+        status: "Statut",
+        ignore: "Ne pas importer",
+      },
+      backButton: "Retour",
+      continueButton: "Continuer",
+      importButton: "Importer les Prospects",
+      importButtonLoading: "Importation...",
+      summaryTitle: "Importation terminée",
+      summaryTotal: "Lignes traitées",
+      summarySucceeded: "Importés",
+      summaryFailed: "Échoués",
+      summarySkipped: "Ignorés",
+      summaryErrorsHeader: "Problèmes",
+      doneButton: "Terminé",
+      genericError: "Échec de l'importation. Veuillez réessayer.",
+    },
+    leadIngestionSettings: {
+      title: "Ingestion de Prospects",
+      subtitle: "Importez de vrais prospects depuis votre API, votre site web ou vos automatisations.",
+      apiSectionTitle: "Accès API",
+      apiSectionDescription: "Envoyez un POST en JSON pour créer un prospect avec l'une de vos clés API ci-dessus.",
+      requiredFieldsLabel: "Champs requis : name, email, phone, nicho, message. Optionnel : companyName.",
+      curlLabel: "cURL",
+      jsLabel: "JavaScript (fetch)",
+      noApiKeyNotice: "Générez une clé API ci-dessus pour voir un exemple fonctionnel.",
+      embedFormSectionTitle: "Formulaire Intégré au Site Web",
+      embedFormSectionDescription: "Collez cet extrait sur votre site web pour capturer des prospects directement dans votre pipeline.",
+      embedSnippetLabel: "Extrait à intégrer",
+      webhookSectionTitle: "Webhooks",
+      webhookSectionDescription: "Envoyez un JSON à cette URL depuis Zapier, votre CRM ou toute automatisation pour créer un prospect.",
+      webhookUrlLabel: "URL du Webhook",
+      examplePayloadLabel: "Exemple de charge utile",
+      regenerateButton: "Régénérer",
+      regeneratedToast: "Une nouvelle URL a été générée. Mettez-la à jour partout où l'ancienne était utilisée.",
+    },
+    integrations: {
+      title: "Intégrations",
+      subtitle: "Connectez les outils que vous utilisez déjà pour envoyer des prospects automatiquement.",
+      comingSoonBadge: "Bientôt Disponible",
+      connectButton: "Connecter",
+      facebookLeadAds: {
+        name: "Facebook Lead Ads",
+        description: "Synchronisez les prospects capturés depuis vos formulaires Facebook.",
+      },
+      zapier: {
+        name: "Zapier",
+        description: "Envoyez des prospects depuis plus de 6000 applications via l'action Webhooks de Zapier.",
+        viewWebhookLink: "Voir la configuration du webhook",
+      },
+      hubspot: { name: "HubSpot", description: "Synchronisation bidirectionnelle avec vos contacts HubSpot CRM." },
+      salesforce: { name: "Salesforce", description: "Envoyez directement les prospects qualifiés vers Salesforce." },
+    },
+    leadsOnboarding: {
+      title: "Obtenez vos premiers prospects",
+      subtitle: "Choisissez comment vous souhaitez commencer à capturer de vrais prospects.",
+      addManually: {
+        title: "Ajouter manuellement",
+        description: "Saisissez vous-même les informations d'un prospect en quelques clics.",
+        cta: "Ajouter un Prospect",
+      },
+      importCsv: {
+        title: "Importer un CSV",
+        description: "Téléversez des prospects en masse depuis un export de tableur.",
+        cta: "Importer un CSV",
+      },
+      connectApi: {
+        title: "Connectez votre API",
+        description: "Envoyez des prospects depuis vos propres systèmes via une clé API.",
+        cta: "Voir la Documentation API",
+      },
+      embedForm: {
+        title: "Intégrez un formulaire sur votre site",
+        description: "Placez un extrait sur votre site pour capturer les visiteurs comme prospects.",
+        cta: "Obtenir le Code",
+      },
     },
   },
 };

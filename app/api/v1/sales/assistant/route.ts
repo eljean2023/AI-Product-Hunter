@@ -117,6 +117,7 @@ export async function POST(request: NextRequest) {
           nicho: data.nicho,
           companyName: data.companyName ?? null,
           message: data.message,
+          source: isLiveTenantSubmission ? "API" : "Chatbot Widget",
           leadScore: score,
           intentAnalysis,
           clientIntent,

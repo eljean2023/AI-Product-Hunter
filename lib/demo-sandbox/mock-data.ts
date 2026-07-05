@@ -182,6 +182,7 @@ export const MOCK_LEADS: Lead[] = MOCK_LEAD_SEEDS.map((seed) => {
     nicho: seed.nicho,
     companyName: seed.companyName || null,
     message: seed.message,
+    source: "Chatbot Widget",
     leadScore: seed.leadScore,
     intentAnalysis: seed.intentAnalysis,
     clientIntent: seed.clientIntent,

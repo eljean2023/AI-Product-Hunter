@@ -9,6 +9,9 @@ import { LeadsTable } from "./_components/leads-table";
 import { Pagination } from "./_components/pagination";
 import { LeadLimitModal } from "./_components/lead-limit-modal";
 import { LeadUsageMeter } from "../_components/lead-usage-meter";
+import { AddLeadModal } from "./_components/add-lead-modal";
+import { ImportCsvModal } from "./_components/import-csv-modal";
+import { LeadsOnboarding } from "./_components/leads-onboarding";
 
 interface LeadsPageSearchParams {
   search?: string;
@@ -41,7 +44,7 @@ export default async function LeadsPage({
   const sortDirection: SortDirection = params.direction === "asc" ? "asc" : "desc";
   const page = params.page ? Math.max(1, Number.parseInt(params.page, 10) || 1) : 1;
 
-  const [{ leads, totalCount, totalPages }, industries, company] = await Promise.all([
+  const [{ leads, totalCount, totalPages }, industries, company, totalLeadsForCompany] = await Promise.all([
     getLeadsPage(companyId, {
       search: params.search,
       status,
@@ -52,8 +55,10 @@ export default async function LeadsPage({
     }),
     getLeadIndustries(companyId),
     prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true } }),
+    prisma.lead.count({ where: { companyId } }),
   ]);
   const usage = await getLeadUsage(companyId, company?.subscriptionPlanCode ?? "FREE");
+  const hasNoLeadsAtAll = totalLeadsForCompany === 0;
 
   return (
     <div className="space-y-6">
@@ -64,8 +69,10 @@ export default async function LeadsPage({
           <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.leads.title}</h1>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.leads.subtitle}</p>
         </div>
-        <div className="shrink-0 pt-1">
+        <div className="flex shrink-0 items-center gap-3 pt-1">
           <LeadUsageMeter usage={usage} />
+          <ImportCsvModal dict={dict} locked={isTrialLimited} />
+          <AddLeadModal dict={dict} locked={isTrialLimited} />
         </div>
       </div>
 
@@ -75,20 +82,26 @@ export default async function LeadsPage({
         </p>
       )}
 
-      <div data-tour-id="tour-lead-inbound-capture">
-        <LeadsFilters dict={dict} industries={industries} />
-      </div>
+      {hasNoLeadsAtAll ? (
+        <LeadsOnboarding dict={dict} locked={isTrialLimited} />
+      ) : (
+        <>
+          <div data-tour-id="tour-lead-inbound-capture">
+            <LeadsFilters dict={dict} industries={industries} />
+          </div>
 
-      <LeadsTable
-        leads={leads}
-        dict={dict}
-        locale={locale}
-        sortField={sortField}
-        sortDirection={sortDirection}
-        searchParams={params}
-      />
+          <LeadsTable
+            leads={leads}
+            dict={dict}
+            locale={locale}
+            sortField={sortField}
+            sortDirection={sortDirection}
+            searchParams={params}
+          />
 
-      {totalCount > 0 && <Pagination page={page} totalPages={totalPages} dict={dict} searchParams={params} />}
+          {totalCount > 0 && <Pagination page={page} totalPages={totalPages} dict={dict} searchParams={params} />}
+        </>
+      )}
     </div>
   );
 }

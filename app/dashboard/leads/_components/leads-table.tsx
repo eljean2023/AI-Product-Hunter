@@ -77,6 +77,7 @@ export function LeadsTable({
             <SortableHeader label={dict.leads.columns.score} href={sortHref("leadScore")} icon={sortIcon("leadScore")} />
             <th className="px-4 py-3 font-medium">{dict.leads.columns.status}</th>
             <SortableHeader label={dict.leads.columns.date} href={sortHref("createdAt")} icon={sortIcon("createdAt")} />
+            <th className="px-4 py-3 font-medium">{dict.leads.columns.source}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -103,6 +104,7 @@ export function LeadsTable({
                 <Badge variant={STATUS_VARIANT[lead.status] ?? "neutral"}>{statusLabel[lead.status] ?? lead.status}</Badge>
               </td>
               <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{formatDate(lead.createdAt, locale)}</td>
+              <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{lead.source ?? "—"}</td>
             </tr>
           ))}
         </tbody>

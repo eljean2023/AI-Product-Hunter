@@ -7,6 +7,9 @@ import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
 import { NotificationSettingsForm } from "./_components/notification-settings-form";
 import { ApiKeysSettings, type ApiKeyRow } from "./_components/api-keys-settings";
 import { TeamMembersSettings, type TeamMemberRow } from "./_components/team-members-settings";
+import { LeadIngestionSettings } from "./_components/lead-ingestion-settings";
+import { IntegrationsSettings } from "./_components/integrations-settings";
+import { getOrCreateLeadChannels } from "../../../lib/leads/channels";
 
 export default async function SettingsPage() {
   const { session, isTrialLimited } = await requireAdminOrTrialView();
@@ -14,13 +17,19 @@ export default async function SettingsPage() {
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
 
-  const [admin, configs, apiKeys, teamMembers, featureFlags] = await Promise.all([
+  const [admin, configs, apiKeys, teamMembers, featureFlags, leadChannels] = await Promise.all([
     prisma.user.findFirst({ where: { companyId, role: "ADMIN" }, orderBy: { createdAt: "asc" } }),
     prisma.notificationChannelConfig.findMany({ where: { companyId } }),
     prisma.apiKey.findMany({ where: { companyId }, orderBy: { createdAt: "desc" } }),
     prisma.teamMember.findMany({ where: { companyId }, orderBy: { invitedAt: "desc" } }),
     getCompanyFeatureFlags(companyId),
+    getOrCreateLeadChannels(companyId),
   ]);
+
+  const baseUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
+  const apiEndpointUrl = `${baseUrl}/api/v1/sales/assistant`;
+  const embedFormUrl = `${baseUrl}/api/public/leads/${leadChannels.embedForm.token}`;
+  const webhookUrl = `${baseUrl}/api/public/leads/${leadChannels.webhook.token}`;
 
   const teamMemberRows: TeamMemberRow[] = teamMembers.map((member) => ({
     id: member.id,
@@ -81,6 +90,16 @@ export default async function SettingsPage() {
       <div data-tour-id="tour-api-integrations">
         <ApiKeysSettings dict={dict} keys={apiKeyRows} locked={isTrialLimited} />
       </div>
+
+      <LeadIngestionSettings
+        dict={dict}
+        apiEndpointUrl={apiEndpointUrl}
+        embedFormUrl={embedFormUrl}
+        webhookUrl={webhookUrl}
+        locked={isTrialLimited}
+      />
+
+      <IntegrationsSettings dict={dict} />
     </div>
   );
 }
