@@ -1,7 +1,7 @@
 import { prisma } from "../prisma";
 import type { SubscriptionPlan } from "../../generated/prisma/client";
 import { getStripeClient } from "./client";
-import { ensureProductForPlan } from "./products";
+import { ensureProductForPlan, ensureSetupFeeProductForPlan } from "./products";
 
 function toMinorUnits(value: SubscriptionPlan["monthlyPrice"]): number {
   return Math.round(Number(value) * 100);
@@ -58,8 +58,10 @@ async function syncRecurringPrice(plan: SubscriptionPlan, productId: string): Pr
 }
 
 // One-time price for the setup fee, charged only on the initial Checkout Session invoice
-// (never on renewals) — the Stripe analog of PayPal's payment_preferences.setup_fee.
-async function syncSetupFeePrice(plan: SubscriptionPlan, productId: string): Promise<string | null> {
+// (never on renewals) — the Stripe analog of PayPal's payment_preferences.setup_fee. Lives on
+// its own Product (see ensureSetupFeeProductForPlan) so Checkout shows "Starter Setup Fee"
+// instead of a second, indistinguishable "Starter" line.
+async function syncSetupFeePrice(plan: SubscriptionPlan): Promise<string | null> {
   const stripe = getStripeClient();
   const targetAmount = toMinorUnits(plan.setupFee);
 
@@ -74,13 +76,24 @@ async function syncSetupFeePrice(plan: SubscriptionPlan, productId: string): Pro
     return null;
   }
 
+  const setupFeeProductId = await ensureSetupFeeProductForPlan(plan);
+
   let currentPriceId = plan.stripeSetupFeePriceId;
   let needsNewPrice = !currentPriceId;
 
   if (currentPriceId) {
     try {
       const existing = await stripe.prices.retrieve(currentPriceId);
-      if (existing.unit_amount !== targetAmount || existing.currency !== plan.currency.toLowerCase()) {
+      const existingProductId = typeof existing.product === "string" ? existing.product : existing.product.id;
+      if (
+        existing.unit_amount !== targetAmount ||
+        existing.currency !== plan.currency.toLowerCase() ||
+        existingProductId !== setupFeeProductId
+      ) {
+        // Also catches plans synced before the setup fee got its own Product — the
+        // mismatch forces a fresh Price on the correct Product instead of reusing the
+        // old one that shared its Product (and thus its Checkout display name) with
+        // the subscription Price.
         needsNewPrice = true;
       }
     } catch {
@@ -91,7 +104,7 @@ async function syncSetupFeePrice(plan: SubscriptionPlan, productId: string): Pro
 
   if (needsNewPrice) {
     const created = await stripe.prices.create({
-      product: productId,
+      product: setupFeeProductId,
       currency: plan.currency,
       unit_amount: targetAmount,
     });
@@ -113,7 +126,7 @@ async function syncSetupFeePrice(plan: SubscriptionPlan, productId: string): Pro
 export async function syncPlanToStripe(plan: SubscriptionPlan): Promise<{ stripePriceId: string; stripeSetupFeePriceId: string | null }> {
   const productId = await ensureProductForPlan(plan);
   const stripePriceId = await syncRecurringPrice(plan, productId);
-  const stripeSetupFeePriceId = await syncSetupFeePrice(plan, productId);
+  const stripeSetupFeePriceId = await syncSetupFeePrice(plan);
 
   await prisma.subscriptionPlan.update({
     where: { id: plan.id },

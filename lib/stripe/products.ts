@@ -7,14 +7,15 @@ import type { SubscriptionPlan } from "../../generated/prisma/client";
 // pattern and needs no shared-product env var.
 export async function ensureProductForPlan(plan: SubscriptionPlan): Promise<string> {
   const stripe = getStripeClient();
+  const name = `${plan.name} Subscription`;
 
   if (plan.stripeProductId) {
-    await stripe.products.update(plan.stripeProductId, { name: plan.name });
+    await stripe.products.update(plan.stripeProductId, { name });
     return plan.stripeProductId;
   }
 
   const product = await stripe.products.create({
-    name: plan.name,
+    name,
     description: `${plan.name} plan — billed monthly`,
   });
 
@@ -23,6 +24,32 @@ export async function ensureProductForPlan(plan: SubscriptionPlan): Promise<stri
   await prisma.subscriptionPlan.update({
     where: { id: plan.id },
     data: { stripeProductId: product.id },
+  });
+
+  return product.id;
+}
+
+// A distinct Product from the recurring subscription one above — Checkout Session line items
+// display the underlying Price's Product name, so sharing one Product between the recurring
+// price and the setup-fee price made both lines read as "Starter" with no way to tell them
+// apart. Giving the setup fee its own Product ("Starter Setup Fee") fixes that at the source.
+export async function ensureSetupFeeProductForPlan(plan: SubscriptionPlan): Promise<string> {
+  const stripe = getStripeClient();
+  const name = `${plan.name} Setup Fee`;
+
+  if (plan.stripeSetupFeeProductId) {
+    await stripe.products.update(plan.stripeSetupFeeProductId, { name });
+    return plan.stripeSetupFeeProductId;
+  }
+
+  const product = await stripe.products.create({
+    name,
+    description: `${plan.name} plan — one-time setup fee`,
+  });
+
+  await prisma.subscriptionPlan.update({
+    where: { id: plan.id },
+    data: { stripeSetupFeeProductId: product.id },
   });
 
   return product.id;

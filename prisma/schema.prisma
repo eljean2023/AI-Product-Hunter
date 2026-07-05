@@ -281,18 +281,18 @@ model NotificationChannelConfig {
 // per-platform-SDK credential. Additive to the existing per-tenant notification channels
 // (Email/Slack/Webhook/WhatsApp above); a lead can fan out to both.
 model UniversalPushSubscription {
-  id           String                  @id @default(cuid())
+  id           String                 @id @default(cuid())
   userId       String?
-  user         User?                   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user         User?                  @relation(fields: [userId], references: [id], onDelete: Cascade)
   companyId    String?
-  company      Company?                @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  endpoint     String                  @unique
+  company      Company?               @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  endpoint     String                 @unique
   authKey      String
   p256dhKey    String
   platformType PushPlatformType
   status       PushSubscriptionStatus @default(ACTIVE)
-  createdAt    DateTime                @default(now())
-  updatedAt    DateTime                @updatedAt
+  createdAt    DateTime               @default(now())
+  updatedAt    DateTime               @updatedAt
 
   @@index([userId])
   @@index([companyId])
@@ -335,17 +335,18 @@ model LeadChannel {
 // Catalog of billable tiers, editable by Super Admin (Subscription Management > Plans).
 // Mirrored 1:1 into Stripe via lib/stripe/plans.ts; stripe*Id fields + lastSyncedAt track that link.
 model SubscriptionPlan {
-  id                    String               @id @default(cuid())
-  code                  SubscriptionPlanCode @unique
-  name                  String
-  monthlyPrice          Decimal
-  yearlyPrice           Decimal?
-  setupFee              Decimal              @default(0)
-  stripeProductId       String?
-  stripePriceId         String?
-  stripeSetupFeePriceId String?
-  currency              String               @default("USD")
-  isActive              Boolean              @default(true)
+  id                      String               @id @default(cuid())
+  code                    SubscriptionPlanCode @unique
+  name                    String
+  monthlyPrice            Decimal
+  yearlyPrice             Decimal?
+  setupFee                Decimal              @default(0)
+  stripeProductId         String?
+  stripePriceId           String?
+  stripeSetupFeeProductId String?
+  stripeSetupFeePriceId   String?
+  currency                String               @default("USD")
+  isActive                Boolean              @default(true)
 
   maxUsers        Int?
   smsEnabled      Boolean @default(false)
