@@ -232,6 +232,7 @@ export function DashboardShell({
               firstLeadId={firstLeadId}
               autoOpen={autoOpenTour}
               label="Product Tour"
+              finishHref="/dashboard/billing"
             />
             <ThemeToggle theme={theme} />
             <DashboardLocaleToggle locale={locale} />

@@ -14,6 +14,7 @@ interface StartDemoTourButtonProps {
   basePath?: string;
   autoOpen?: boolean;
   label?: string;
+  finishHref?: string;
 }
 
 export function StartDemoTourButton({
@@ -25,6 +26,7 @@ export function StartDemoTourButton({
   basePath = "/dashboard",
   autoOpen = false,
   label,
+  finishHref,
 }: StartDemoTourButtonProps) {
   const [open, setOpen] = useState(false);
   // Local locale override, mirroring WatchProductDemoButton's pattern — lets the
@@ -58,6 +60,7 @@ export function StartDemoTourButton({
         isSuperAdmin={isSuperAdmin}
         firstLeadId={firstLeadId}
         basePath={basePath}
+        finishHref={finishHref}
       />
     </>
   );

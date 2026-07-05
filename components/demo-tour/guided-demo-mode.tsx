@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
+import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight, X } from "lucide-react";
 import { cn } from "../../lib/cn";
@@ -146,6 +147,11 @@ interface GuidedDemoModeProps {
   isSuperAdmin: boolean;
   firstLeadId: string | null;
   basePath?: string;
+  // When set, finishing the tour (reaching the closing CTA phase) skips the marketing
+  // CTA scene (Register/Contact Sales/Book Demo — meant for logged-out visitors) and
+  // instead closes the tour and navigates here. Used for real, authenticated dashboard
+  // users; left unset for the public demo-sandbox where those marketing links are correct.
+  finishHref?: string;
 }
 
 export function GuidedDemoMode(props: GuidedDemoModeProps) {
@@ -164,7 +170,9 @@ function GuidedDemoModeContent({
   isSuperAdmin,
   firstLeadId,
   basePath = "/dashboard",
+  finishHref,
 }: Omit<GuidedDemoModeProps, "open">) {
+  const router = useRouter();
   const containerRef = useRef<HTMLDivElement>(null);
   const narrationRef = useRef<DemoNarrationHandle>(null);
   const sceneStartRef = useRef<number>(Date.now());
@@ -184,23 +192,43 @@ function GuidedDemoModeContent({
   const currentNarration = getPhaseNarration(phase, dict, tourMeta.body);
   const music = useBackgroundMusic({ playing });
 
-  const goToPhase = useCallback((target: Phase) => {
-    sceneStartRef.current = Date.now();
-    setProgress(0);
-    setPlaying(true);
-    setPhase(target);
-  }, []);
+  const finishTour = useCallback(() => {
+    onClose();
+    if (finishHref) router.push(finishHref);
+  }, [onClose, finishHref, router]);
 
-  const handlePhaseNarrationEnd = useCallback(() => {
-    setPhase((previous) => {
-      if (previous === "tour") return previous;
-      const index = PHASE_ORDER.indexOf(previous);
-      if (index >= PHASE_ORDER.length - 1) return previous;
+  const goToPhase = useCallback(
+    (target: Phase) => {
+      if (finishHref && target === "cta") {
+        finishTour();
+        return;
+      }
       sceneStartRef.current = Date.now();
       setProgress(0);
-      return PHASE_ORDER[index + 1];
-    });
-  }, []);
+      setPlaying(true);
+      setPhase(target);
+    },
+    [finishHref, finishTour],
+  );
+
+  const handlePhaseNarrationEnd = useCallback(() => {
+    // Reads `phase` from closure (rather than a setPhase functional updater) because
+    // finishTour() closes the tour and navigates away — a side effect that must run as a
+    // plain callback, not from inside a state updater invoked during React's render phase
+    // (doing so previously triggered a "Cannot update a component while rendering a
+    // different component" warning from the onClose() call it contains).
+    if (phase === "tour") return;
+    const index = PHASE_ORDER.indexOf(phase);
+    if (index >= PHASE_ORDER.length - 1) return;
+    const next = PHASE_ORDER[index + 1];
+    if (finishHref && next === "cta") {
+      finishTour();
+      return;
+    }
+    sceneStartRef.current = Date.now();
+    setProgress(0);
+    setPhase(next);
+  }, [phase, finishHref, finishTour]);
 
   useEffect(() => {
     if (!playing || isTourPhase) return;
@@ -300,6 +328,14 @@ function GuidedDemoModeContent({
     if (target) goToPhase(target);
   }
 
+  // Must be referentially stable across renders: DemoTour's onStepChange layout effect
+  // depends (transitively, via its memoized goNext) on this callback's identity. An inline
+  // arrow here would get a new identity every render, re-firing that effect, calling
+  // setTourMeta, re-rendering this component, creating a new inline arrow — an infinite
+  // "Maximum update depth exceeded" loop (this is what previously crashed the tour to the
+  // root error boundary once a user clicked through enough steps).
+  const handleTourComplete = useCallback(() => goToPhase("benefits"), [goToPhase]);
+
   function renderBoxedContent() {
     if (isTourPhase) {
       return (
@@ -357,7 +393,7 @@ function GuidedDemoModeContent({
         {isTourPhase && (
           <DemoTour
             open
-            onComplete={() => goToPhase("benefits")}
+            onComplete={handleTourComplete}
             locale={locale}
             dict={dict}
             isAdmin={isAdmin}
@@ -388,7 +424,7 @@ function GuidedDemoModeContent({
             )}
           >
             {isBoxed && (
-              <div className="relative flex h-full w-full flex-col overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950">
+              <div className="relative flex h-full w-full flex-col overflow-hidden">
                 <div className="relative flex-1 overflow-y-auto">
                   <AnimatePresence mode="wait">{renderBoxedContent()}</AnimatePresence>
                 </div>
