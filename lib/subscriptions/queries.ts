@@ -48,8 +48,8 @@ export async function getChurnRate(): Promise<number> {
 
 export interface BillingHistoryEntry {
   id: string;
-  paypalSaleId: string;
-  paypalSubscriptionId: string | null;
+  stripePaymentId: string;
+  stripeSubscriptionId: string | null;
   amount: number;
   currency: string;
   status: string;
@@ -63,8 +63,8 @@ export async function getBillingHistoryForCompany(companyId: string, limit = 20)
     take: limit,
     select: {
       id: true,
-      paypalSaleId: true,
-      paypalSubscriptionId: true,
+      stripePaymentId: true,
+      stripeSubscriptionId: true,
       amount: true,
       currency: true,
       status: true,

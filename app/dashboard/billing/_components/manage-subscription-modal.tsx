@@ -12,14 +12,14 @@ const PLAN_LABELS: Record<string, string> = { FREE: "Free", STARTER: "Starter", 
 interface ManageSubscriptionModalTriggerProps {
   subscriptionStatus: string;
   subscriptionPlanCode: string;
-  paypalSubscriptionId: string;
+  stripeSubscriptionId: string;
   currentPeriodEnd: string | null;
 }
 
 export function ManageSubscriptionModalTrigger({
   subscriptionStatus,
   subscriptionPlanCode,
-  paypalSubscriptionId,
+  stripeSubscriptionId,
   currentPeriodEnd,
 }: ManageSubscriptionModalTriggerProps) {
   const [open, setOpen] = useState(false);
@@ -75,7 +75,7 @@ export function ManageSubscriptionModalTrigger({
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-slate-500">Subscription ID</dt>
-                  <dd className="truncate font-mono text-xs text-slate-700 dark:text-slate-300">{paypalSubscriptionId}</dd>
+                  <dd className="truncate font-mono text-xs text-slate-700 dark:text-slate-300">{stripeSubscriptionId}</dd>
                 </div>
                 <div className="flex justify-between gap-3">
                   <dt className="text-slate-500">Next Billing Date</dt>

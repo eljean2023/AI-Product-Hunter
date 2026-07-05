@@ -22,7 +22,7 @@ export default async function SubscriptionCustomersPage() {
     status: company.subscriptionStatus,
     currentPeriodEnd: company.currentPeriodEnd ? company.currentPeriodEnd.toISOString() : null,
     lastPaymentAt: company.lastPaymentAt ? company.lastPaymentAt.toISOString() : null,
-    paypalSubscriptionId: company.paypalSubscriptionId,
+    stripeSubscriptionId: company.stripeSubscriptionId,
   }));
 
   return <CustomersTable rows={rows} />;

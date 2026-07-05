@@ -6,9 +6,9 @@ import { ActivityType, SubscriptionPlanCode } from "../generated/prisma/client";
 const DEMO_ADMIN_EMAIL = "demo@aisalesassistant.com";
 const DEMO_ADMIN_PASSWORD = process.env.DEMO_PASSWORD ?? "DemoPass123!";
 
-// Starter/Professional prices match the values already live on the public pricing page
-// (previously hardcoded into paypal.me links); yearlyPrice defaults to ~2 months free.
-// All editable afterward from Super Admin > Subscriptions > Plans.
+// Starter/Professional prices match the values already live on the public pricing page;
+// yearlyPrice defaults to ~2 months free. All editable afterward from Super Admin >
+// Subscriptions > Plans.
 const DEFAULT_PLANS = [
   {
     code: SubscriptionPlanCode.FREE,

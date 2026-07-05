@@ -12,9 +12,9 @@ interface UpgradePlanPickerProps {
 }
 
 // Switches between paid tiers (Starter <-> Professional) via changeMyPlanAction, which revises
-// the existing PayPal subscription in place instead of creating a new one — unlike the
+// the existing Stripe subscription in place instead of creating a new one — unlike the
 // checkout-redirect Link used for the FREE-plan case, where there's no existing subscription to
-// revise. Keeping these paths separate avoids ever creating a duplicate PayPal subscription.
+// revise. Keeping these paths separate avoids ever creating a duplicate Stripe subscription.
 export function UpgradePlanPicker({ plans, currentPlanCode }: UpgradePlanPickerProps) {
   const [state, formAction, pending] = useActionState(changeMyPlanAction, INITIAL_MANAGE_SUBSCRIPTION_STATE);
   useSimulationToast(state, "Plan changed.");

@@ -20,7 +20,7 @@ export interface PlanEditorData {
   whatsappEnabled: boolean;
   apiEnabled: boolean;
   isActive: boolean;
-  paypalPlanId: string | null;
+  stripePriceId: string | null;
   lastSyncedAt: string | null;
 }
 
@@ -33,7 +33,7 @@ export function PlanEditor({ plan }: { plan: PlanEditorData }) {
         <div>
           <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{plan.code}</h2>
           <p className="text-xs text-slate-500">
-            {plan.paypalPlanId ? `PayPal plan ${plan.paypalPlanId}` : "Not yet synced to PayPal"}
+            {plan.stripePriceId ? `Stripe price ${plan.stripePriceId}` : "Not yet synced to Stripe"}
           </p>
         </div>
         <Badge variant={plan.isActive ? "success" : "neutral"}>{plan.isActive ? "Active" : "Disabled"}</Badge>
@@ -162,7 +162,7 @@ export function PlanEditor({ plan }: { plan: PlanEditorData }) {
             className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:bg-slate-900"
           >
             <RefreshCw className="h-4 w-4" />
-            Sync with PayPal
+            Sync with Stripe
           </button>
         </div>
         {plan.lastSyncedAt && <p className="text-xs text-slate-500">Last synced {new Date(plan.lastSyncedAt).toLocaleString()}</p>}

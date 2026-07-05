@@ -21,7 +21,7 @@ export default async function SubscriptionPlansPage() {
             whatsappEnabled: plan.whatsappEnabled,
             apiEnabled: plan.apiEnabled,
             isActive: plan.isActive,
-            paypalPlanId: plan.paypalPlanId,
+            stripePriceId: plan.stripePriceId,
             lastSyncedAt: plan.lastSyncedAt ? plan.lastSyncedAt.toISOString() : null,
           }}
         />

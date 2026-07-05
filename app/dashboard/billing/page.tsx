@@ -3,8 +3,8 @@ import { redirect } from "next/navigation";
 import { requireSession } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { SubscriptionPlanCode } from "../../../generated/prisma/client";
-import { getSubscription } from "../../../lib/paypal/subscriptions";
-import { dispatchPayPalWebhookEvent } from "../../../lib/paypal/webhookHandlers";
+import { retrieveCheckoutSession } from "../../../lib/stripe/subscriptions";
+import { activateFromCheckoutSession } from "../../../lib/stripe/webhookHandlers";
 import { getBillingHistoryForCompany } from "../../../lib/subscriptions/queries";
 import { getSubscriptionBadge } from "../../../lib/subscriptions/badge";
 import { getLeadUsage } from "../../../lib/leads/queries";
@@ -14,21 +14,21 @@ import { ManageSubscriptionModalTrigger } from "./_components/manage-subscriptio
 import { UpgradePlanPicker } from "./_components/upgrade-plan-picker";
 import { LeadUsageMeter } from "../_components/lead-usage-meter";
 
-// PayPal's return_url lands here with ?subscription_id=... before the webhook necessarily
-// arrives. Pulling the subscription directly and re-running the same activation logic the
-// webhook uses means the plan/status shown below is fresh instead of waiting on webhook
-// delivery — the webhook event, if it does arrive shortly after, just re-applies the same
-// (idempotent) update.
-async function refreshFromReturnedSubscription(subscriptionId: string): Promise<void> {
+// Stripe Checkout's success_url lands here with ?session_id=... before the webhook
+// necessarily arrives. Pulling the session directly and re-running the same activation
+// logic the webhook uses means the plan/status shown below is fresh instead of waiting on
+// webhook delivery — the webhook event, if it does arrive shortly after, just re-applies
+// the same (idempotent) update.
+async function refreshFromReturnedSession(sessionId: string): Promise<void> {
   try {
-    const subscription = await getSubscription(subscriptionId);
-    if (subscription.status === "ACTIVE") {
+    const session = await retrieveCheckoutSession(sessionId);
+    if (session.payment_status === "paid" || session.status === "complete") {
       await prisma.$transaction(async (tx) => {
-        await dispatchPayPalWebhookEvent(tx, "BILLING.SUBSCRIPTION.ACTIVATED", subscription);
+        await activateFromCheckoutSession(tx, session);
       });
     }
   } catch (err) {
-    console.error(`[billing] Failed to refresh status for returned subscription ${subscriptionId}:`, err);
+    console.error(`[billing] Failed to refresh status for returned checkout session ${sessionId}:`, err);
   }
 }
 
@@ -37,13 +37,13 @@ const PLAN_LABELS: Record<string, string> = { FREE: "Free", STARTER: "Starter", 
 export default async function BillingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; subscription_id?: string; payment?: string }>;
+  searchParams: Promise<{ error?: string; session_id?: string; payment?: string }>;
 }) {
-  const { error, subscription_id, payment } = await searchParams;
+  const { error, session_id, payment } = await searchParams;
   const session = await requireSession();
 
-  if (subscription_id) {
-    await refreshFromReturnedSubscription(subscription_id);
+  if (session_id) {
+    await refreshFromReturnedSession(session_id);
     redirect("/dashboard/billing?payment=success");
   }
 
@@ -113,12 +113,12 @@ export default async function BillingPage({
           <LeadUsageMeter usage={usage} />
         </div>
 
-        {company?.paypalSubscriptionId && (
+        {company?.stripeSubscriptionId && (
           <div className="mt-6">
             <ManageSubscriptionModalTrigger
               subscriptionStatus={company.subscriptionStatus}
               subscriptionPlanCode={planCode}
-              paypalSubscriptionId={company.paypalSubscriptionId}
+              stripeSubscriptionId={company.stripeSubscriptionId}
               currentPeriodEnd={company.currentPeriodEnd?.toISOString() ?? null}
             />
           </div>
@@ -183,8 +183,8 @@ export default async function BillingPage({
                         {entry.status}
                       </Badge>
                     </td>
-                    <td className="py-2 pr-4 font-mono text-xs text-slate-500">{entry.paypalSaleId}</td>
-                    <td className="py-2 pr-0 font-mono text-xs text-slate-500">{entry.paypalSubscriptionId ?? "—"}</td>
+                    <td className="py-2 pr-4 font-mono text-xs text-slate-500">{entry.stripePaymentId}</td>
+                    <td className="py-2 pr-0 font-mono text-xs text-slate-500">{entry.stripeSubscriptionId ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>

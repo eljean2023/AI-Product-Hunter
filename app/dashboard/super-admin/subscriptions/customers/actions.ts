@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireSuperAdmin } from "../../../../../lib/auth/session";
 import { prisma } from "../../../../../lib/prisma";
 import { ActivityType, SubscriptionPlanCode, SubscriptionStatus } from "../../../../../generated/prisma/client";
-import { suspendSubscription, activateSubscription, cancelSubscription, reviseSubscription } from "../../../../../lib/paypal/subscriptions";
+import { suspendSubscription, reactivateSubscription, cancelSubscription, reviseSubscription } from "../../../../../lib/stripe/subscriptions";
 
 const REVALIDATE_PATH = "/dashboard/super-admin/subscriptions/customers";
 
@@ -18,11 +18,11 @@ export async function suspendCustomerAction(formData: FormData): Promise<void> {
   const company = await prisma.company.findUnique({ where: { id: companyId } });
   if (!company) return;
 
-  if (company.paypalSubscriptionId) {
+  if (company.stripeSubscriptionId) {
     try {
-      await suspendSubscription(company.paypalSubscriptionId, "Suspended by Super Admin.");
+      await suspendSubscription(company.stripeSubscriptionId);
     } catch (err) {
-      console.error("[subscriptions-customers] PayPal suspend failed:", err);
+      console.error("[subscriptions-customers] Stripe suspend failed:", err);
     }
   }
 
@@ -37,11 +37,11 @@ export async function reactivateCustomerAction(formData: FormData): Promise<void
   const company = await prisma.company.findUnique({ where: { id: companyId } });
   if (!company) return;
 
-  if (company.paypalSubscriptionId) {
+  if (company.stripeSubscriptionId) {
     try {
-      await activateSubscription(company.paypalSubscriptionId, "Reactivated by Super Admin.");
+      await reactivateSubscription(company.stripeSubscriptionId);
     } catch (err) {
-      console.error("[subscriptions-customers] PayPal reactivate failed:", err);
+      console.error("[subscriptions-customers] Stripe reactivate failed:", err);
     }
   }
 
@@ -56,11 +56,11 @@ export async function cancelCustomerAction(formData: FormData): Promise<void> {
   const company = await prisma.company.findUnique({ where: { id: companyId } });
   if (!company) return;
 
-  if (company.paypalSubscriptionId) {
+  if (company.stripeSubscriptionId) {
     try {
-      await cancelSubscription(company.paypalSubscriptionId, "Canceled by Super Admin.");
+      await cancelSubscription(company.stripeSubscriptionId);
     } catch (err) {
-      console.error("[subscriptions-customers] PayPal cancel failed:", err);
+      console.error("[subscriptions-customers] Stripe cancel failed:", err);
     }
   }
 
@@ -76,13 +76,13 @@ async function changePlan(companyId: string, newPlanCode: SubscriptionPlanCode):
   const company = await prisma.company.findUnique({ where: { id: companyId } });
   if (!company) return;
 
-  if (company.paypalSubscriptionId) {
+  if (company.stripeSubscriptionId) {
     const newPlan = await prisma.subscriptionPlan.findUnique({ where: { code: newPlanCode } });
-    if (newPlan?.paypalPlanId) {
+    if (newPlan?.stripePriceId) {
       try {
-        await reviseSubscription(company.paypalSubscriptionId, newPlan.paypalPlanId);
+        await reviseSubscription(company.stripeSubscriptionId, newPlan.stripePriceId);
       } catch (err) {
-        console.error("[subscriptions-customers] PayPal revise failed:", err);
+        console.error("[subscriptions-customers] Stripe revise failed:", err);
       }
     }
   }

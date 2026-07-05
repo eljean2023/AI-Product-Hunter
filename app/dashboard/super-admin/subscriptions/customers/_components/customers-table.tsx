@@ -17,7 +17,7 @@ export interface CustomerRow {
   status: string;
   currentPeriodEnd: string | null;
   lastPaymentAt: string | null;
-  paypalSubscriptionId: string | null;
+  stripeSubscriptionId: string | null;
 }
 
 const STATUS_VARIANT: Record<string, BadgeVariant> = {
@@ -65,7 +65,7 @@ export function CustomersTable({ rows }: { rows: CustomerRow[] }) {
                   </td>
                   <td className="py-2 pr-4 text-slate-500">{formatDate(row.currentPeriodEnd)}</td>
                   <td className="py-2 pr-4 text-slate-500">{formatDate(row.lastPaymentAt)}</td>
-                  <td className="py-2 pr-4 text-xs text-slate-400">{row.paypalSubscriptionId ?? "—"}</td>
+                  <td className="py-2 pr-4 text-xs text-slate-400">{row.stripeSubscriptionId ?? "—"}</td>
                   <td className="py-2 pr-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <form action={suspendCustomerAction}>

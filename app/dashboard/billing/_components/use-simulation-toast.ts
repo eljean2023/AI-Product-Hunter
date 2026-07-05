@@ -9,7 +9,7 @@ export function useSimulationToast(state: ManageSubscriptionActionState, success
       toast({
         title: state.simulated ? "Simulated in sandbox" : "Done",
         description: state.simulated
-          ? "PayPal wasn't reachable, so this was applied locally only — no real PayPal changes were made."
+          ? "Stripe wasn't reachable, so this was applied locally only — no real Stripe changes were made."
           : successMessage,
         variant: state.simulated ? "info" : "success",
       });

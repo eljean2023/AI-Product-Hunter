@@ -39,7 +39,7 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
     ...authConfig.callbacks,
     // authConfig's jwt callback (edge-safe, no Prisma) only sets role/companyId at sign-in.
     // Overridden here (Node runtime) to re-read them from the DB on every token refresh, so a
-    // role change from a PayPal webhook (DEMO -> ADMIN on subscription activation) takes
+    // role change from a Stripe webhook (DEMO -> ADMIN on subscription activation) takes
     // effect on the user's next request instead of requiring a fresh sign-in.
     async jwt({ token, user }) {
       if (user) {

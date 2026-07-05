@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireSession } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { ActivityType, SubscriptionPlanCode, SubscriptionStatus } from "../../../generated/prisma/client";
-import { activateSubscription, cancelSubscription, reviseSubscription } from "../../../lib/paypal/subscriptions";
+import { reactivateSubscription, cancelSubscription, reviseSubscription } from "../../../lib/stripe/subscriptions";
 import type { ManageSubscriptionActionState } from "./manage-actions-state";
 
 async function logActivity(companyId: string, type: ActivityType, message: string): Promise<void> {
@@ -31,21 +31,21 @@ export async function cancelMySubscriptionAction(
   }
 
   const company = await prisma.company.findUnique({ where: { id: session.user.companyId } });
-  if (!company?.paypalSubscriptionId) {
+  if (!company?.stripeSubscriptionId) {
     return { status: "error", simulated: false, errorMessage: "No active subscription to cancel." };
   }
 
-  // Try the real PayPal call first; if it throws (sandbox misconfigured, no PayPal plan,
+  // Try the real Stripe call first; if it throws (misconfigured keys, no Stripe price,
   // etc.) fall back to a local-only mutation so the flow still works end to end.
   let simulated = false;
   try {
-    await cancelSubscription(company.paypalSubscriptionId, "Canceled by customer.");
+    await cancelSubscription(company.stripeSubscriptionId);
   } catch (err) {
-    console.error("[billing] PayPal cancel failed, applying local-only fallback:", err);
+    console.error("[billing] Stripe cancel failed, applying local-only fallback:", err);
     simulated = true;
   }
 
-  // The DB writes below run whether or not the PayPal call itself succeeded — if one of
+  // The DB writes below run whether or not the Stripe call itself succeeded — if one of
   // *these* throws it must still return an error state instead of an uncaught exception,
   // since a Server Action throw has no error boundary in this modal and would surface as a
   // full-page crash instead of the toast this form is set up to show.
@@ -74,15 +74,15 @@ export async function reactivateMySubscriptionAction(
   }
 
   const company = await prisma.company.findUnique({ where: { id: session.user.companyId } });
-  if (!company?.paypalSubscriptionId) {
+  if (!company?.stripeSubscriptionId) {
     return { status: "error", simulated: false, errorMessage: "No subscription to reactivate." };
   }
 
   let simulated = false;
   try {
-    await activateSubscription(company.paypalSubscriptionId, "Reactivated by customer.");
+    await reactivateSubscription(company.stripeSubscriptionId);
   } catch (err) {
-    console.error("[billing] PayPal reactivate failed, applying local-only fallback:", err);
+    console.error("[billing] Stripe reactivate failed, applying local-only fallback:", err);
     simulated = true;
   }
 
@@ -113,18 +113,18 @@ export async function changeMyPlanAction(
   }
 
   const company = await prisma.company.findUnique({ where: { id: session.user.companyId } });
-  if (!company?.paypalSubscriptionId) {
+  if (!company?.stripeSubscriptionId) {
     return { status: "error", simulated: false, errorMessage: "No active subscription to change." };
   }
 
   const newPlan = await prisma.subscriptionPlan.findUnique({ where: { code: newPlanCode as SubscriptionPlanCode } });
 
   let simulated = false;
-  if (newPlan?.paypalPlanId) {
+  if (newPlan?.stripePriceId) {
     try {
-      await reviseSubscription(company.paypalSubscriptionId, newPlan.paypalPlanId);
+      await reviseSubscription(company.stripeSubscriptionId, newPlan.stripePriceId);
     } catch (err) {
-      console.error("[billing] PayPal revise failed, applying local-only fallback:", err);
+      console.error("[billing] Stripe revise failed, applying local-only fallback:", err);
       simulated = true;
     }
   } else {
