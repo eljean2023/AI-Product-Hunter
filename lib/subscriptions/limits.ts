@@ -12,3 +12,7 @@ const LEAD_LIMITS: Record<SubscriptionPlanCode, number | null> = {
 export function getLeadLimitForPlan(planCode: SubscriptionPlanCode | string): number | null {
   return LEAD_LIMITS[planCode as SubscriptionPlanCode] ?? null;
 }
+
+// Flat cap for an active trial, independent of subscriptionPlanCode (trial companies sit on
+// FREE, whose own limit above is null/unlimited — that's for post-trial free access, not trial).
+export const TRIAL_LEAD_LIMIT = 100;

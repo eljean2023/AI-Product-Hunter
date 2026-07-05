@@ -5,10 +5,13 @@ import { requireSuperAdmin } from "../../../../../lib/auth/session";
 import { prisma } from "../../../../../lib/prisma";
 import { ActivityType, SubscriptionPlanCode, SubscriptionStatus } from "../../../../../generated/prisma/client";
 import { suspendSubscription, reactivateSubscription, cancelSubscription, reviseSubscription } from "../../../../../lib/stripe/subscriptions";
+import { addDays, getDefaultTrialDays } from "../../../../../lib/subscriptions/trial";
+
+const EXTEND_TRIAL_DAYS = 7;
 
 const REVALIDATE_PATH = "/dashboard/super-admin/subscriptions/customers";
 
-async function logActivity(companyId: string, type: ActivityType, message: string): Promise<void> {
+async function logActivity(companyId: string | null, type: ActivityType, message: string): Promise<void> {
   await prisma.activityLog.create({ data: { companyId, type, message } });
 }
 
@@ -101,3 +104,80 @@ export async function upgradeCustomerAction(formData: FormData): Promise<void> {
 }
 
 export const downgradeCustomerAction = upgradeCustomerAction;
+
+// Ends a company's trial right now, for testing or manual enforcement — collapses it straight
+// to the same locked FREE/EXPIRED state ensureTrialExpired() would eventually apply on its own.
+export async function endTrialAction(formData: FormData): Promise<void> {
+  await requireSuperAdmin();
+  const companyId = String(formData.get("companyId") ?? "");
+  const company = await prisma.company.findUnique({ where: { id: companyId } });
+  if (!company) return;
+
+  await prisma.company.update({
+    where: { id: companyId },
+    data: { subscriptionStatus: SubscriptionStatus.EXPIRED, subscriptionPlanCode: SubscriptionPlanCode.FREE, trialEndsAt: new Date() },
+  });
+  await logActivity(companyId, ActivityType.TRIAL_ENDED, "Trial ended immediately by Super Admin.");
+  revalidatePath(REVALIDATE_PATH);
+}
+
+// Adds EXTEND_TRIAL_DAYS on top of whichever is later — the current trialEndsAt or now — so
+// extending an already-expired trial revives it instead of stacking days onto a past date.
+// Also flips status back to TRIAL, reviving an EXPIRED company for further testing.
+export async function extendTrialAction(formData: FormData): Promise<void> {
+  await requireSuperAdmin();
+  const companyId = String(formData.get("companyId") ?? "");
+  const company = await prisma.company.findUnique({ where: { id: companyId } });
+  if (!company) return;
+
+  const now = new Date();
+  const base = company.trialEndsAt && company.trialEndsAt.getTime() > now.getTime() ? company.trialEndsAt : now;
+  const trialEndsAt = addDays(base, EXTEND_TRIAL_DAYS);
+
+  await prisma.company.update({
+    where: { id: companyId },
+    data: { subscriptionStatus: SubscriptionStatus.TRIAL, trialEndsAt },
+  });
+  await logActivity(companyId, ActivityType.TRIAL_EXTENDED, `Trial extended by ${EXTEND_TRIAL_DAYS} days by Super Admin.`);
+  revalidatePath(REVALIDATE_PATH);
+}
+
+// Restarts a fresh trial from today using the current global default length — for testing
+// without waiting out a real trial period.
+export async function resetTrialAction(formData: FormData): Promise<void> {
+  await requireSuperAdmin();
+  const companyId = String(formData.get("companyId") ?? "");
+  const company = await prisma.company.findUnique({ where: { id: companyId } });
+  if (!company) return;
+
+  const trialEndsAt = addDays(new Date(), await getDefaultTrialDays());
+
+  await prisma.company.update({
+    where: { id: companyId },
+    data: {
+      subscriptionStatus: SubscriptionStatus.TRIAL,
+      subscriptionPlanCode: SubscriptionPlanCode.FREE,
+      trialEndsAt,
+      canceledAt: null,
+    },
+  });
+  await logActivity(companyId, ActivityType.TRIAL_RESET, "Trial reset by Super Admin.");
+  revalidatePath(REVALIDATE_PATH);
+}
+
+// Global default trial length for new signups (lib/subscriptions/trial.ts getDefaultTrialDays).
+// Only affects companies that sign up after this change — existing trials keep their own
+// trialEndsAt (use Extend/Reset above to change those).
+export async function updateDefaultTrialDaysAction(formData: FormData): Promise<void> {
+  await requireSuperAdmin();
+  const days = Number.parseInt(String(formData.get("defaultTrialDays") ?? ""), 10);
+  if (!Number.isFinite(days) || days < 1 || days > 365) return;
+
+  await prisma.platformSettings.upsert({
+    where: { id: "singleton" },
+    create: { id: "singleton", defaultTrialDays: days },
+    update: { defaultTrialDays: days },
+  });
+  await logActivity(null, ActivityType.TRIAL_LENGTH_CHANGED, `Default trial length changed to ${days} days by Super Admin.`);
+  revalidatePath(REVALIDATE_PATH);
+}

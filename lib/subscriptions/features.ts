@@ -23,18 +23,19 @@ const FREE_TIER_FLAGS: FeatureFlags = {
   maxUsers: 1,
 };
 
-// A TRIAL company is exploring the product with sample/demo data only — dashboard viewing
-// stays on, but every feature that would let it act on real leads or data (lead intake,
-// notifications, team invites, API keys) is off until it upgrades to a paid plan.
-const TRIAL_LIMITED_FLAGS: FeatureFlags = {
-  leadManagement: false,
+// An active TRIAL company gets full feature access, no credit card required — every feature a
+// paid plan would unlock, gated only by the 100-lead cap enforced separately in lib/leads/queries.ts.
+// Once trialEndsAt passes (checked below, not just the DB status), it falls through to
+// FREE_TIER_FLAGS instead.
+const TRIAL_ACTIVE_FLAGS: FeatureFlags = {
+  leadManagement: true,
   dashboard: true,
-  notifications: false,
-  teamMembers: false,
-  smsEnabled: false,
-  whatsappEnabled: false,
-  apiEnabled: false,
-  maxUsers: 1,
+  notifications: true,
+  teamMembers: true,
+  smsEnabled: true,
+  whatsappEnabled: true,
+  apiEnabled: true,
+  maxUsers: null,
 };
 
 // Premium features are derived entirely from the company's plan + subscription status —
@@ -45,7 +46,10 @@ export async function getCompanyFeatureFlags(companyId: string): Promise<Feature
   const company = await prisma.company.findUnique({ where: { id: companyId } });
   if (!company) return FREE_TIER_FLAGS;
 
-  if (company.subscriptionStatus === SubscriptionStatus.TRIAL) return TRIAL_LIMITED_FLAGS;
+  if (company.subscriptionStatus === SubscriptionStatus.TRIAL) {
+    const trialActive = !company.trialEndsAt || company.trialEndsAt.getTime() > Date.now();
+    return trialActive ? TRIAL_ACTIVE_FLAGS : FREE_TIER_FLAGS;
+  }
 
   const inGracePeriod =
     (company.subscriptionStatus === SubscriptionStatus.CANCELED || company.subscriptionStatus === SubscriptionStatus.PAST_DUE) &&

@@ -25,6 +25,7 @@ interface DashboardShellProps {
   companyName: string;
   userRole: string;
   isTrialLimited: boolean;
+  trialDaysRemaining: number | null;
   children: ReactNode;
 }
 
@@ -36,6 +37,7 @@ export function DashboardShell({
   companyName,
   userRole,
   isTrialLimited,
+  trialDaysRemaining,
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
@@ -225,7 +227,7 @@ export function DashboardShell({
         </header>
 
         <main className="flex-1 p-4 sm:p-6">
-          <TrialUpgradeBanner isTrialLimited={isTrialLimited} />
+          <TrialUpgradeBanner isLocked={isTrialLimited} trialDaysRemaining={trialDaysRemaining} />
           {children}
         </main>
       </div>

@@ -8,6 +8,7 @@ import { activateFromCheckoutSession } from "../../../lib/stripe/webhookHandlers
 import { getBillingHistoryForCompany } from "../../../lib/subscriptions/queries";
 import { getSubscriptionBadge } from "../../../lib/subscriptions/badge";
 import { getLeadUsage } from "../../../lib/leads/queries";
+import { getTrialDaysRemaining, isTrialActive } from "../../../lib/subscriptions/trial";
 import { Badge } from "../../../components/ui/badge";
 import { PlanPicker, type PlanPickerPlan } from "../../../components/billing/plan-picker";
 import { ManageSubscriptionModalTrigger } from "./_components/manage-subscription-modal";
@@ -57,7 +58,14 @@ export default async function BillingPage({
   ]);
 
   const planCode = company?.subscriptionPlanCode ?? "FREE";
-  const usage = await getLeadUsage(session.user.companyId, planCode);
+  const trialActive = company ? isTrialActive(company) : false;
+  const usage = await getLeadUsage(session.user.companyId, planCode, trialActive);
+  const trialDaysRemaining = company ? getTrialDaysRemaining(company) : null;
+  // Distinguishes "trial ran out, never subscribed" from a paid company that later canceled and
+  // whose grace period expired — both collapse to EXPIRED, but only the former ever had no
+  // stripeSubscriptionId and should see trial-specific messaging here.
+  const trialExpired =
+    !trialActive && !!company?.trialEndsAt && !company?.stripeSubscriptionId && company?.subscriptionStatus !== "ACTIVE";
   const plans: PlanPickerPlan[] = paidPlans.map((plan) => ({
     code: plan.code,
     name: plan.name,
@@ -106,6 +114,19 @@ export default async function BillingPage({
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
             Next billing date: {company.currentPeriodEnd.toLocaleDateString()}
             {daysRemaining !== null && ` — ${daysRemaining} day${daysRemaining === 1 ? "" : "s"} remaining`}
+          </p>
+        )}
+
+        {trialDaysRemaining !== null && (
+          <p className="mt-2 text-sm text-emerald-700 dark:text-emerald-400">
+            {trialDaysRemaining} day{trialDaysRemaining === 1 ? "" : "s"} left in your free trial — no credit card
+            required. Full access to all features, up to 100 leads.
+          </p>
+        )}
+
+        {trialExpired && (
+          <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">
+            Your free trial has ended. Subscribe below to keep using premium features.
           </p>
         )}
 

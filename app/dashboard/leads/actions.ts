@@ -5,6 +5,7 @@ import { requireSession } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { LeadStatus } from "../../../generated/prisma/client";
 import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
+import { isTrialActive } from "../../../lib/subscriptions/trial";
 import { getLeadUsage, HOT_LEAD_SCORE_THRESHOLD } from "../../../lib/leads/queries";
 import { createLeadRecord } from "../../../lib/leads/create-lead";
 import { manualLeadSchema, csvLeadRowSchema } from "../../../lib/leads/lead.schemas";
@@ -15,7 +16,7 @@ import type { CsvImportState, CsvImportSummary } from "./csv-import-state";
 async function assertLeadIngestionAllowed(companyId: string): Promise<string | null> {
   const flags = await getCompanyFeatureFlags(companyId);
   if (!flags.leadManagement) {
-    return "Adding real leads isn't included on the trial plan. Upgrade to capture real leads.";
+    return "Your trial has ended. Upgrade to capture real leads.";
   }
   return null;
 }
@@ -47,8 +48,11 @@ export async function createLeadAction(_prevState: AddLeadState, formData: FormD
 
   const data = parsed.data;
 
-  const company = await prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true } });
-  const usage = await getLeadUsage(companyId, company?.subscriptionPlanCode ?? "FREE");
+  const company = await prisma.company.findUnique({
+    where: { id: companyId },
+    select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true },
+  });
+  const usage = await getLeadUsage(companyId, company?.subscriptionPlanCode ?? "FREE", company ? isTrialActive(company) : false);
   if (usage.isAtLimit) {
     return {
       status: "error",
@@ -148,8 +152,11 @@ export async function importLeadsCsvAction(_prevState: CsvImportState, formData:
     return { status: "error", errorMessage: "Import files are limited to 1000 rows at a time." };
   }
 
-  const company = await prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true } });
-  const usage = await getLeadUsage(companyId, company?.subscriptionPlanCode ?? "FREE");
+  const company = await prisma.company.findUnique({
+    where: { id: companyId },
+    select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true },
+  });
+  const usage = await getLeadUsage(companyId, company?.subscriptionPlanCode ?? "FREE", company ? isTrialActive(company) : false);
   const remainingSlots = usage.limit === null ? Infinity : Math.max(0, usage.limit - usage.count);
 
   const summary: CsvImportSummary = { total: rawRows.length, succeeded: 0, failed: 0, skipped: 0, errors: [] };

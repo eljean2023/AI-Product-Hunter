@@ -20,6 +20,7 @@ import {
   deriveLeadStatus,
   getNextAvailableHour,
 } from "../../lib/leads/scoring";
+import { addDays, getDefaultTrialDays } from "../../lib/subscriptions/trial";
 import type { AuthActionState } from "./auth-state";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -112,10 +113,11 @@ export async function registerAction(
   }
 
   const passwordHash = await hashPassword(password);
+  const trialEndsAt = addDays(new Date(), await getDefaultTrialDays());
 
   try {
     await prisma.$transaction(async (tx) => {
-      const company = await tx.company.create({ data: { name: companyName } });
+      const company = await tx.company.create({ data: { name: companyName, trialEndsAt } });
       const user = await tx.user.create({
         data: { name, email, passwordHash, role: "DEMO", companyId: company.id },
       });

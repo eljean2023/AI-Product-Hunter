@@ -7,6 +7,9 @@ import {
   reactivateCustomerAction,
   cancelCustomerAction,
   upgradeCustomerAction,
+  endTrialAction,
+  extendTrialAction,
+  resetTrialAction,
 } from "../actions";
 
 export interface CustomerRow {
@@ -18,6 +21,7 @@ export interface CustomerRow {
   currentPeriodEnd: string | null;
   lastPaymentAt: string | null;
   stripeSubscriptionId: string | null;
+  trialEndsAt: string | null;
 }
 
 const STATUS_VARIANT: Record<string, BadgeVariant> = {
@@ -48,6 +52,7 @@ export function CustomersTable({ rows }: { rows: CustomerRow[] }) {
                 <th className="py-2 pr-4 font-medium">Email</th>
                 <th className="py-2 pr-4 font-medium">Plan</th>
                 <th className="py-2 pr-4 font-medium">Status</th>
+                <th className="py-2 pr-4 font-medium">Trial Ends</th>
                 <th className="py-2 pr-4 font-medium">Next Billing</th>
                 <th className="py-2 pr-4 font-medium">Last Payment</th>
                 <th className="py-2 pr-4 font-medium">Subscription ID</th>
@@ -63,6 +68,7 @@ export function CustomersTable({ rows }: { rows: CustomerRow[] }) {
                   <td className="py-2 pr-4">
                     <Badge variant={STATUS_VARIANT[row.status] ?? "neutral"}>{row.status}</Badge>
                   </td>
+                  <td className="py-2 pr-4 text-slate-500">{formatDate(row.trialEndsAt)}</td>
                   <td className="py-2 pr-4 text-slate-500">{formatDate(row.currentPeriodEnd)}</td>
                   <td className="py-2 pr-4 text-slate-500">{formatDate(row.lastPaymentAt)}</td>
                   <td className="py-2 pr-4 text-xs text-slate-400">{row.stripeSubscriptionId ?? "—"}</td>
@@ -84,6 +90,24 @@ export function CustomersTable({ rows }: { rows: CustomerRow[] }) {
                         <input type="hidden" name="companyId" value={row.id} />
                         <button type="submit" className="text-xs font-medium text-red-600 hover:text-red-700 dark:text-red-400">
                           Cancel
+                        </button>
+                      </form>
+                      <form action={extendTrialAction}>
+                        <input type="hidden" name="companyId" value={row.id} />
+                        <button type="submit" className="text-xs font-medium text-sky-600 hover:text-sky-700 dark:text-sky-400">
+                          Extend +7d
+                        </button>
+                      </form>
+                      <form action={endTrialAction}>
+                        <input type="hidden" name="companyId" value={row.id} />
+                        <button type="submit" className="text-xs font-medium text-amber-600 hover:text-amber-700 dark:text-amber-400">
+                          End Trial
+                        </button>
+                      </form>
+                      <form action={resetTrialAction}>
+                        <input type="hidden" name="companyId" value={row.id} />
+                        <button type="submit" className="text-xs font-medium text-slate-600 hover:text-slate-700 dark:text-slate-400">
+                          Reset Trial
                         </button>
                       </form>
                       <form action={upgradeCustomerAction} className="flex items-center gap-1">

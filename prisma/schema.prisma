@@ -51,6 +51,10 @@ enum ActivityType {
   PAYMENT_RECEIVED
   PAYMENT_FAILED
   STRIPE_SYNC_COMPLETED
+  TRIAL_EXTENDED
+  TRIAL_ENDED
+  TRIAL_RESET
+  TRIAL_LENGTH_CHANGED
 }
 
 enum SubscriptionStatus {
@@ -111,6 +115,7 @@ model Company {
   currentPeriodEnd      DateTime?
   lastPaymentAt         DateTime?
   canceledAt            DateTime?
+  trialEndsAt           DateTime?
 
   users               User[]
   teamMembers         TeamMember[]
@@ -385,4 +390,12 @@ model SubscriptionPayment {
 
   @@index([companyId])
   @@index([createdAt])
+}
+
+// Single-row global config, editable by Super Admin (Subscription Management > Customers).
+// Always accessed via upsert({ where: { id: "singleton" } }) so it self-creates on first read.
+model PlatformSettings {
+  id               String   @id @default("singleton")
+  defaultTrialDays Int      @default(14)
+  updatedAt        DateTime @updatedAt
 }

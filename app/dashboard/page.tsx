@@ -13,6 +13,8 @@ import {
   getLeadUsage,
   getRecentActivity,
 } from "../../lib/leads/queries";
+import { getCompanyFeatureFlags } from "../../lib/subscriptions/features";
+import { isTrialActive } from "../../lib/subscriptions/trial";
 import { StatCard } from "./_components/stat-card";
 import { LeadUsageMeter } from "./_components/lead-usage-meter";
 import { LeadsByDayChart } from "./_components/leads-by-day-chart";
@@ -26,18 +28,23 @@ export default async function DashboardOverviewPage() {
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
-  const isTrialLimited = session.user.role === "DEMO";
 
-  const [stats, leadsByDay, leadsByScore, leadsByIndustry, conversionTrend, recentActivity, company] = await Promise.all([
+  const [stats, leadsByDay, leadsByScore, leadsByIndustry, conversionTrend, recentActivity, company, flags] = await Promise.all([
     getDashboardStats(companyId),
     getLeadsByDayChartData(companyId),
     getLeadsByScoreChartData(companyId),
     getLeadsByIndustryChartData(companyId),
     getConversionTrend(companyId),
     getRecentActivity(companyId),
-    prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true } }),
+    prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true } }),
+    getCompanyFeatureFlags(companyId),
   ]);
-  const usage = await getLeadUsage(companyId, company?.subscriptionPlanCode ?? "FREE");
+  const isTrialLimited = !flags.leadManagement;
+  const usage = await getLeadUsage(
+    companyId,
+    company?.subscriptionPlanCode ?? "FREE",
+    company ? isTrialActive(company) : false,
+  );
 
   const translatedIndustryData = leadsByIndustry.map((point) => {
     const labelKey = NICHE_LABEL_KEYS[point.industry];
@@ -58,7 +65,7 @@ export default async function DashboardOverviewPage() {
 
       {isTrialLimited && (
         <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-400">
-          You&apos;re viewing sample data during your trial. Upgrade to Starter to unlock your real dashboard.
+          Your trial has ended. Upgrade to Starter to keep using your real dashboard.
         </p>
       )}
 

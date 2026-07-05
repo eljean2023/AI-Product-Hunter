@@ -3,6 +3,8 @@ import { prisma } from "../../../lib/prisma";
 import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
 import { getLeadIndustries, getLeadsPage, getLeadUsage, type LeadSortField, type SortDirection } from "../../../lib/leads/queries";
+import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
+import { isTrialActive } from "../../../lib/subscriptions/trial";
 import { LeadStatus } from "../../../generated/prisma/client";
 import { LeadsFilters } from "./_components/leads-filters";
 import { LeadsTable } from "./_components/leads-table";
@@ -36,7 +38,6 @@ export default async function LeadsPage({
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
-  const isTrialLimited = session.user.role === "DEMO";
 
   const status = params.status && VALID_STATUSES.has(params.status) ? (params.status as LeadStatus) : undefined;
   const sortField: LeadSortField =
@@ -44,7 +45,7 @@ export default async function LeadsPage({
   const sortDirection: SortDirection = params.direction === "asc" ? "asc" : "desc";
   const page = params.page ? Math.max(1, Number.parseInt(params.page, 10) || 1) : 1;
 
-  const [{ leads, totalCount, totalPages }, industries, company, totalLeadsForCompany] = await Promise.all([
+  const [{ leads, totalCount, totalPages }, industries, company, totalLeadsForCompany, flags] = await Promise.all([
     getLeadsPage(companyId, {
       search: params.search,
       status,
@@ -54,10 +55,16 @@ export default async function LeadsPage({
       page,
     }),
     getLeadIndustries(companyId),
-    prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true } }),
+    prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true } }),
     prisma.lead.count({ where: { companyId } }),
+    getCompanyFeatureFlags(companyId),
   ]);
-  const usage = await getLeadUsage(companyId, company?.subscriptionPlanCode ?? "FREE");
+  const isTrialLimited = !flags.leadManagement;
+  const usage = await getLeadUsage(
+    companyId,
+    company?.subscriptionPlanCode ?? "FREE",
+    company ? isTrialActive(company) : false,
+  );
   const hasNoLeadsAtAll = totalLeadsForCompany === 0;
 
   return (
@@ -78,7 +85,7 @@ export default async function LeadsPage({
 
       {isTrialLimited && (
         <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-400">
-          You&apos;re viewing sample leads. Upgrade to Starter to capture real leads from your own site.
+          Your trial has ended. Upgrade to Starter to keep capturing real leads from your own site.
         </p>
       )}
 

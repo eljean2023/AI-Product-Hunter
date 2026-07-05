@@ -1,7 +1,7 @@
 import { prisma } from "../prisma";
 import { LeadStatus, type Lead, type ActivityLog, type SubscriptionPlanCode } from "../../generated/prisma/client";
 import { HOT_LEAD_SCORE_THRESHOLD } from "./scoring";
-import { getLeadLimitForPlan } from "../subscriptions/limits";
+import { getLeadLimitForPlan, TRIAL_LEAD_LIMIT } from "../subscriptions/limits";
 
 export { HOT_LEAD_SCORE_THRESHOLD };
 const RECENT_DAYS_WINDOW = 14;
@@ -278,8 +278,12 @@ export interface LeadUsage {
   isAtLimit: boolean;
 }
 
-export async function getLeadUsage(companyId: string, planCode: SubscriptionPlanCode | string): Promise<LeadUsage> {
-  const limit = getLeadLimitForPlan(planCode);
+export async function getLeadUsage(
+  companyId: string,
+  planCode: SubscriptionPlanCode | string,
+  trialActive = false,
+): Promise<LeadUsage> {
+  const limit = trialActive ? TRIAL_LEAD_LIMIT : getLeadLimitForPlan(planCode);
   const count = await prisma.lead.count({ where: { companyId } });
   return { count, limit, isAtLimit: limit !== null && count >= limit };
 }

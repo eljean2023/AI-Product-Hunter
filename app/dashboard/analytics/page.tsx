@@ -41,7 +41,7 @@ export default async function AnalyticsPage() {
 
       {isTrialLimited && (
         <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-400">
-          You&apos;re viewing sample data. Upgrade to Starter to see real analytics from your own leads.
+          Your trial has ended. Upgrade to Starter to keep seeing analytics from your own leads.
         </p>
       )}
 
