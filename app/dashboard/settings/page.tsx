@@ -26,10 +26,13 @@ export default async function SettingsPage() {
     getOrCreateLeadChannels(companyId),
   ]);
 
-  const baseUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
-  const apiEndpointUrl = `${baseUrl}/api/v1/sales/assistant`;
-  const embedFormUrl = `${baseUrl}/api/public/leads/${leadChannels.embedForm.token}`;
-  const webhookUrl = `${baseUrl}/api/public/leads/${leadChannels.webhook.token}`;
+  // No hardcoded localhost fallback: if neither env var is configured (e.g. preview
+  // deployments), the client resolves the origin itself via window.location.origin
+  // so generated examples never show localhost in production.
+  const configuredBaseUrl = process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXTAUTH_URL ?? null;
+  const apiPath = "/api/v1/sales/assistant";
+  const embedFormPath = `/api/public/leads/${leadChannels.embedForm.token}`;
+  const webhookPath = `/api/public/leads/${leadChannels.webhook.token}`;
 
   const teamMemberRows: TeamMemberRow[] = teamMembers.map((member) => ({
     id: member.id,
@@ -93,9 +96,10 @@ export default async function SettingsPage() {
 
       <LeadIngestionSettings
         dict={dict}
-        apiEndpointUrl={apiEndpointUrl}
-        embedFormUrl={embedFormUrl}
-        webhookUrl={webhookUrl}
+        baseUrl={configuredBaseUrl}
+        apiPath={apiPath}
+        embedFormPath={embedFormPath}
+        webhookPath={webhookPath}
         locked={isTrialLimited}
       />
 

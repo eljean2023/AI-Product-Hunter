@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { KeyRound } from "lucide-react";
 import { Card } from "../../../../components/ui/card";
 import { CopyButton } from "../../../../components/ui/copy-button";
@@ -13,19 +13,35 @@ const CODE_BLOCK_CLASS =
 
 export function LeadIngestionSettings({
   dict,
-  apiEndpointUrl,
-  embedFormUrl,
-  webhookUrl,
+  baseUrl,
+  apiPath,
+  embedFormPath,
+  webhookPath,
   locked = false,
 }: {
   dict: LanguageDictionary;
-  apiEndpointUrl: string;
-  embedFormUrl: string;
-  webhookUrl: string;
+  baseUrl: string | null;
+  apiPath: string;
+  embedFormPath: string;
+  webhookPath: string;
   locked?: boolean;
 }) {
   const copy = dict.leadIngestionSettings;
   const [lockedModalOpen, setLockedModalOpen] = useState(false);
+
+  // baseUrl is set server-side from NEXT_PUBLIC_APP_URL / NEXTAUTH_URL. When neither is
+  // configured, fall back to the browser's own origin instead of a hardcoded localhost URL
+  // so production deployments never show localhost in copy-pasteable examples.
+  const [origin, setOrigin] = useState(baseUrl ?? "");
+  useEffect(() => {
+    if (!baseUrl && typeof window !== "undefined") {
+      setOrigin(window.location.origin);
+    }
+  }, [baseUrl]);
+
+  const apiEndpointUrl = `${origin}${apiPath}`;
+  const embedFormUrl = `${origin}${embedFormPath}`;
+  const webhookUrl = `${origin}${webhookPath}`;
 
   function guardSandbox(event: FormEvent<HTMLFormElement>): void {
     if (locked) {
