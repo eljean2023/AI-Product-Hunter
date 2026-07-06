@@ -6,6 +6,7 @@ import { prisma } from "../../../lib/prisma";
 import { generateApiKey } from "../../../lib/auth/api-key";
 import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
 import { NotificationChannel } from "../../../generated/prisma/client";
+import { isSmsPlatformConfigured, isWhatsAppPlatformConfigured } from "../../../lib/notifications/send";
 import type { NotificationSettingsState } from "./notification-settings-state";
 import type { ApiKeySettingsState } from "./api-key-settings-state";
 
@@ -44,6 +45,15 @@ export async function updateNotificationSettingsAction(
   }
   if (webhookEnabled && !isValidUrl(webhookUrl)) {
     return { status: "error", errorMessage: "Enter a valid webhook URL." };
+  }
+  // Platform-level gate, checked before format validation and plan flags: a tenant can't
+  // enable a channel that has no real Twilio/WhatsApp account behind this deployment,
+  // regardless of what their plan would otherwise allow.
+  if (whatsappEnabled && !isWhatsAppPlatformConfigured()) {
+    return { status: "error", errorMessage: "WhatsApp notifications are not configured by the platform administrator." };
+  }
+  if (smsEnabled && !isSmsPlatformConfigured()) {
+    return { status: "error", errorMessage: "SMS notifications are not configured by the platform administrator." };
   }
   if (whatsappEnabled && !whatsappApiToken) {
     return { status: "error", errorMessage: "Enter a WhatsApp Business API token." };

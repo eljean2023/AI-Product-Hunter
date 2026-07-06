@@ -85,6 +85,17 @@ export async function sendWebhookNotification(url: string, payload: Record<strin
   }
 }
 
+// Platform-level gate: is there a real WhatsApp/Twilio account behind this deployment at
+// all? Distinct from the per-tenant plan flags in lib/subscriptions/features.ts (which
+// answer "is this tenant's plan allowed to use the channel") and from the runtime
+// fallback below (which lets a stray isEnabled=true config simulate a send instead of
+// crashing). This one answers "would enabling the channel do anything real" and is used
+// by the Settings UI/action to stop tenants from enabling a channel that could only ever
+// simulate sends.
+export function isWhatsAppPlatformConfigured(): boolean {
+  return Boolean(process.env.WHATSAPP_PHONE_NUMBER_ID);
+}
+
 const WHATSAPP_API_VERSION = "v21.0";
 
 // Uses Meta's WhatsApp Cloud API directly. The sending number's phone_number_id is a
@@ -123,6 +134,11 @@ export async function sendWhatsAppNotification(apiToken: string, toPhoneNumber: 
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Unknown WhatsApp delivery error." };
   }
+}
+
+// Same platform-level gate as isWhatsAppPlatformConfigured, for the Twilio/SMS channel.
+export function isSmsPlatformConfigured(): boolean {
+  return Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM_NUMBER);
 }
 
 let twilioClient: ReturnType<typeof twilio> | null = null;

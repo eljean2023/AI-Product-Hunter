@@ -24,6 +24,8 @@ export function NotificationSettingsForm({
   sandboxMode = false,
   smsFeatureEnabled = true,
   whatsappFeatureEnabled = true,
+  smsPlatformConfigured = true,
+  whatsappPlatformConfigured = true,
   locked = false,
 }: {
   dict: LanguageDictionary;
@@ -42,8 +44,15 @@ export function NotificationSettingsForm({
   // so existing callers (e.g. the demo sandbox) are unaffected.
   smsFeatureEnabled?: boolean;
   whatsappFeatureEnabled?: boolean;
+  // Platform-level gate: whether this deployment has real Twilio/WhatsApp credentials at
+  // all, independent of the tenant's plan. Defaults to true so existing callers (e.g. the
+  // demo sandbox) are unaffected.
+  smsPlatformConfigured?: boolean;
+  whatsappPlatformConfigured?: boolean;
   locked?: boolean;
 }) {
+  const whatsappAvailable = whatsappFeatureEnabled && whatsappPlatformConfigured;
+  const smsAvailable = smsFeatureEnabled && smsPlatformConfigured;
   const [state, formAction, isPending] = useActionState(
     updateNotificationSettingsAction,
     INITIAL_NOTIFICATION_SETTINGS_STATE,
@@ -153,14 +162,18 @@ export function NotificationSettingsForm({
                 type="checkbox"
                 name="whatsappEnabled"
                 defaultChecked={whatsappEnabled}
-                disabled={!whatsappFeatureEnabled}
+                disabled={!whatsappAvailable}
                 className="h-4 w-4 rounded border-slate-300 bg-white accent-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950"
               />
               {dict.settingsPage.enabledLabel}
             </label>
           </div>
-          {!whatsappFeatureEnabled && (
-            <p className="text-xs font-medium text-amber-600 dark:text-amber-400">Upgrade to Professional to unlock WhatsApp notifications.</p>
+          {!whatsappPlatformConfigured ? (
+            <p className="text-xs font-medium text-amber-600 dark:text-amber-400">{dict.settingsPage.whatsappPlatformNotConfiguredMessage}</p>
+          ) : (
+            !whatsappFeatureEnabled && (
+              <p className="text-xs font-medium text-amber-600 dark:text-amber-400">Upgrade to Professional to unlock WhatsApp notifications.</p>
+            )
           )}
           <div>
             <label htmlFor="whatsappApiToken" className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -172,7 +185,7 @@ export function NotificationSettingsForm({
               name="whatsappApiToken"
               autoComplete="off"
               defaultValue={whatsappApiToken}
-              disabled={!whatsappFeatureEnabled}
+              disabled={!whatsappAvailable}
               placeholder={dict.settingsPage.whatsappTokenPlaceholder}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-600/50 focus:ring-1 focus:ring-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
             />
@@ -186,7 +199,7 @@ export function NotificationSettingsForm({
               type="tel"
               name="whatsappPhoneNumber"
               defaultValue={whatsappPhoneNumber}
-              disabled={!whatsappFeatureEnabled}
+              disabled={!whatsappAvailable}
               placeholder={dict.settingsPage.whatsappPhonePlaceholder}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-600/50 focus:ring-1 focus:ring-emerald-600/30 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
             />
@@ -209,14 +222,18 @@ export function NotificationSettingsForm({
                 type="checkbox"
                 name="smsEnabled"
                 defaultChecked={smsEnabled}
-                disabled={!smsFeatureEnabled}
+                disabled={!smsAvailable}
                 className="h-4 w-4 rounded border-slate-300 bg-white accent-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950"
               />
               {dict.settingsPage.enabledLabel}
             </label>
           </div>
-          {!smsFeatureEnabled && (
-            <p className="text-xs font-medium text-amber-600 dark:text-amber-400">Upgrade to Professional to unlock SMS notifications.</p>
+          {!smsPlatformConfigured ? (
+            <p className="text-xs font-medium text-amber-600 dark:text-amber-400">{dict.settingsPage.smsPlatformNotConfiguredMessage}</p>
+          ) : (
+            !smsFeatureEnabled && (
+              <p className="text-xs font-medium text-amber-600 dark:text-amber-400">Upgrade to Professional to unlock SMS notifications.</p>
+            )
           )}
           <div>
             <label htmlFor="smsPhoneNumber" className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
@@ -227,7 +244,7 @@ export function NotificationSettingsForm({
               type="tel"
               name="smsPhoneNumber"
               defaultValue={smsPhoneNumber}
-              disabled={!smsFeatureEnabled}
+              disabled={!smsAvailable}
               placeholder={dict.settingsPage.smsPhonePlaceholder}
               className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
             />

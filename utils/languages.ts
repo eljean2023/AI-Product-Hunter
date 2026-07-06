@@ -85,10 +85,12 @@ export interface LanguageDictionary {
     whatsappTokenPlaceholder: string;
     whatsappPhoneLabel: string;
     whatsappPhonePlaceholder: string;
+    whatsappPlatformNotConfiguredMessage: string;
     smsChannelTitle: string;
     smsChannelDescription: string;
     smsPhoneLabel: string;
     smsPhonePlaceholder: string;
+    smsPlatformNotConfiguredMessage: string;
     enabledLabel: string;
     webhookUrlLabel: string;
     webhookUrlPlaceholder: string;
@@ -789,10 +791,12 @@ export const languages: Record<Locale, LanguageDictionary> = {
       whatsappTokenPlaceholder: "EAAG...",
       whatsappPhoneLabel: "Target Manager Phone Number",
       whatsappPhonePlaceholder: "+15552349821",
+      whatsappPlatformNotConfiguredMessage: "WhatsApp notifications are not configured by the platform administrator.",
       smsChannelTitle: "SMS (Twilio)",
       smsChannelDescription: "Send a text message straight to your sales team manager when a lead goes hot.",
       smsPhoneLabel: "Target Manager Phone Number",
       smsPhonePlaceholder: "+15552349821",
+      smsPlatformNotConfiguredMessage: "SMS notifications are not configured by the platform administrator.",
       enabledLabel: "Enabled",
       webhookUrlLabel: "Webhook URL",
       webhookUrlPlaceholder: "https://hooks.example.com/...",
@@ -1723,10 +1727,12 @@ export const languages: Record<Locale, LanguageDictionary> = {
       whatsappTokenPlaceholder: "EAAG...",
       whatsappPhoneLabel: "Número de Teléfono del Gerente Destinatario",
       whatsappPhonePlaceholder: "+15552349821",
+      whatsappPlatformNotConfiguredMessage: "Las notificaciones de WhatsApp no están configuradas por el administrador de la plataforma.",
       smsChannelTitle: "SMS (Twilio)",
       smsChannelDescription: "Envía un mensaje de texto directamente al gerente de tu equipo de ventas cuando un cliente potencial se caliente.",
       smsPhoneLabel: "Número de Teléfono del Gerente Destinatario",
       smsPhonePlaceholder: "+15552349821",
+      smsPlatformNotConfiguredMessage: "Las notificaciones por SMS no están configuradas por el administrador de la plataforma.",
       enabledLabel: "Habilitado",
       webhookUrlLabel: "URL del Webhook",
       webhookUrlPlaceholder: "https://hooks.ejemplo.com/...",
@@ -2658,10 +2664,12 @@ export const languages: Record<Locale, LanguageDictionary> = {
       whatsappTokenPlaceholder: "EAAG...",
       whatsappPhoneLabel: "Numéro de Téléphone du Gestionnaire Cible",
       whatsappPhonePlaceholder: "+15145550123",
+      whatsappPlatformNotConfiguredMessage: "Les notifications WhatsApp ne sont pas configurées par l'administrateur de la plateforme.",
       smsChannelTitle: "SMS (Twilio)",
       smsChannelDescription: "Envoyez un message texte directement au gestionnaire de votre équipe de ventes lorsqu'un prospect devient chaud.",
       smsPhoneLabel: "Numéro de Téléphone du Gestionnaire Cible",
       smsPhonePlaceholder: "+15145550123",
+      smsPlatformNotConfiguredMessage: "Les notifications SMS ne sont pas configurées par l'administrateur de la plateforme.",
       enabledLabel: "Activé",
       webhookUrlLabel: "URL du Webhook",
       webhookUrlPlaceholder: "https://hooks.exemple.com/...",

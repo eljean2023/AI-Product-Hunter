@@ -4,6 +4,7 @@ import { getDictionary } from "../../../utils/languages";
 import { prisma } from "../../../lib/prisma";
 import { NotificationChannel } from "../../../generated/prisma/client";
 import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
+import { isSmsPlatformConfigured, isWhatsAppPlatformConfigured } from "../../../lib/notifications/send";
 import { NotificationSettingsForm } from "./_components/notification-settings-form";
 import { ApiKeysSettings, type ApiKeyRow } from "./_components/api-keys-settings";
 import { TeamMembersSettings, type TeamMemberRow } from "./_components/team-members-settings";
@@ -82,6 +83,8 @@ export default async function SettingsPage() {
           smsPhoneNumber={(smsConfig?.config as { phoneNumber?: string } | null)?.phoneNumber ?? ""}
           smsFeatureEnabled={featureFlags.smsEnabled}
           whatsappFeatureEnabled={featureFlags.whatsappEnabled}
+          smsPlatformConfigured={isSmsPlatformConfigured()}
+          whatsappPlatformConfigured={isWhatsAppPlatformConfigured()}
           locked={isTrialLimited}
         />
       </div>
