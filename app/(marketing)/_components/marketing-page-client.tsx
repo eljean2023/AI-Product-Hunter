@@ -18,7 +18,6 @@ import { FaqSection } from "./faq-section";
 import { LeadIntakeSection } from "./lead-intake-section";
 import { FinalCtaSection } from "./final-cta-section";
 import { FooterSection } from "./footer-section";
-import { ContactSalesModal } from "../../../components/marketing/contact-sales-modal";
 
 interface LivePlanPrice {
   amount: number;
@@ -35,7 +34,6 @@ export function MarketingPageClient({
   livePrices: Record<string, LivePlanPrice>;
 }) {
   const [locale, setLocale] = useState<Locale>("en");
-  const [contactSalesOpen, setContactSalesOpen] = useState(false);
   const dict = getDictionary(locale);
 
   return (
@@ -45,7 +43,6 @@ export function MarketingPageClient({
         onLocaleChange={setLocale}
         dict={dict}
         theme={theme}
-        onOpenContactSales={() => setContactSalesOpen(true)}
       />
       <HeroSection dict={dict} locale={locale} onLocaleChange={setLocale} />
       <DashboardPreviewSection dict={dict} />
@@ -61,13 +58,6 @@ export function MarketingPageClient({
       <LeadIntakeSection locale={locale} dict={dict} />
       <FinalCtaSection dict={dict} />
       <FooterSection dict={dict} />
-
-      <ContactSalesModal
-        open={contactSalesOpen}
-        onClose={() => setContactSalesOpen(false)}
-        dict={dict}
-        locale={locale}
-      />
     </div>
   );
 }

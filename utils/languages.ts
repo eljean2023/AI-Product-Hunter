@@ -122,7 +122,6 @@ export interface LanguageDictionary {
   marketing: {
     header: {
       getStarted: string;
-      contactSales: string;
       login: string;
     };
     hero: {
@@ -540,8 +539,6 @@ export interface LanguageDictionary {
       title: string;
       subtitle: string;
       narration: string;
-      requestDemo: string;
-      contactSales: string;
       startTrial: string;
       backToHome: string;
     };
@@ -631,52 +628,10 @@ export interface LanguageDictionary {
         subtitle: string;
         narration: string;
         startTrial: string;
-        bookDemo: string;
-        contactSales: string;
         perfectForTitle: string;
         perfectForItems: string[];
       };
     };
-  };
-  bookDemo: {
-    title: string;
-    subtitle: string;
-    nameLabel: string;
-    namePlaceholder: string;
-    emailLabel: string;
-    emailPlaceholder: string;
-    companyLabel: string;
-    companyPlaceholder: string;
-    phoneLabel: string;
-    phonePlaceholder: string;
-    dateLabel: string;
-    timeLabel: string;
-    messageLabel: string;
-    messagePlaceholder: string;
-    submitButton: string;
-    submitButtonLoading: string;
-    successTitle: string;
-    successMessage: string;
-    errorMessage: string;
-    closeLabel: string;
-  };
-  contactSales: {
-    title: string;
-    subtitle: string;
-    nameLabel: string;
-    namePlaceholder: string;
-    emailLabel: string;
-    emailPlaceholder: string;
-    companyLabel: string;
-    companyPlaceholder: string;
-    messageLabel: string;
-    messagePlaceholder: string;
-    submitButton: string;
-    submitButtonLoading: string;
-    successTitle: string;
-    successMessage: string;
-    errorMessage: string;
-    closeLabel: string;
   };
   demoSandbox: {
     banner: string;
@@ -872,7 +827,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
     marketing: {
       header: {
         getStarted: "Get Started",
-        contactSales: "Contact Sales",
         login: "Log In",
       },
       hero: {
@@ -1445,8 +1399,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
           "AI Sales Assistant helps businesses turn more leads into customers through automation and intelligent lead management.",
         narration:
           "Ready to close more deals? Start your free trial or talk to our sales team today.",
-        requestDemo: "Request Demo",
-        contactSales: "Contact Sales",
         startTrial: "Start Free Trial",
         backToHome: "Back to Home",
       },
@@ -1590,52 +1542,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
           subtitle: "Turn more leads into customers with intelligent lead management.",
           narration: "Ready to close more deals? Start your free trial, book a demo, or talk to our sales team today.",
           startTrial: "Start Free Trial",
-          bookDemo: "Book a Demo",
-          contactSales: "Contact Sales",
           perfectForTitle: "Perfect for:",
           perfectForItems: ["Agencies", "Real Estate", "Consultants", "Small Businesses", "Service Companies"],
         },
       },
-    },
-    bookDemo: {
-      title: "Book a Demo",
-      subtitle: "Pick a time and we'll walk you through AI Sales Assistant live.",
-      nameLabel: "Full Name",
-      namePlaceholder: "Jane Cooper",
-      emailLabel: "Work Email",
-      emailPlaceholder: "jane@company.com",
-      companyLabel: "Company",
-      companyPlaceholder: "Acme Inc.",
-      phoneLabel: "Phone",
-      phonePlaceholder: "+1 (555) 234-9821",
-      dateLabel: "Preferred Date",
-      timeLabel: "Preferred Time",
-      messageLabel: "Anything we should know? (optional)",
-      messagePlaceholder: "Tell us about your team or use case...",
-      submitButton: "Request Demo",
-      submitButtonLoading: "Sending...",
-      successTitle: "Request received",
-      successMessage: "Thanks! Our team will confirm your demo time by email shortly.",
-      errorMessage: "Something went wrong. Please try again.",
-      closeLabel: "Close",
-    },
-    contactSales: {
-      title: "Contact Sales",
-      subtitle: "Tell us about your business and a sales rep will reach out.",
-      nameLabel: "Full Name",
-      namePlaceholder: "Jane Cooper",
-      emailLabel: "Work Email",
-      emailPlaceholder: "jane@company.com",
-      companyLabel: "Company",
-      companyPlaceholder: "Acme Inc.",
-      messageLabel: "Message",
-      messagePlaceholder: "What are you hoping to solve?",
-      submitButton: "Send Message",
-      submitButtonLoading: "Sending...",
-      successTitle: "Message sent",
-      successMessage: "Thanks for reaching out! Our sales team will respond within one business day.",
-      errorMessage: "Something went wrong. Please try again.",
-      closeLabel: "Close",
     },
     demoSandbox: {
       banner: "You're viewing a live interactive demo — no signup required.",
@@ -1851,7 +1761,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
     marketing: {
       header: {
         getStarted: "Comenzar",
-        contactSales: "Contactar Ventas",
         login: "Iniciar Sesión",
       },
       hero: {
@@ -2424,8 +2333,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
           "AI Sales Assistant ayuda a las empresas a convertir más clientes potenciales en clientes mediante automatización y gestión inteligente de clientes potenciales.",
         narration:
           "¿Listo para cerrar más negocios? Comienza tu prueba gratuita o habla hoy con nuestro equipo de ventas.",
-        requestDemo: "Solicitar Demo",
-        contactSales: "Contactar Ventas",
         startTrial: "Iniciar Prueba Gratuita",
         backToHome: "Volver al Inicio",
       },
@@ -2569,52 +2476,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
           subtitle: "Convierte más clientes potenciales en clientes con una gestión inteligente de clientes potenciales.",
           narration: "¿Listo para cerrar más negocios? Inicia tu prueba gratuita, agenda una demo o habla hoy con nuestro equipo de ventas.",
           startTrial: "Iniciar Prueba Gratuita",
-          bookDemo: "Agendar una Demo",
-          contactSales: "Contactar Ventas",
           perfectForTitle: "Ideal para:",
           perfectForItems: ["Agencias", "Bienes Raíces", "Consultores", "Pequeñas Empresas", "Empresas de Servicios"],
         },
       },
-    },
-    bookDemo: {
-      title: "Agenda una Demo",
-      subtitle: "Elige un horario y te mostraremos AI Sales Assistant en vivo.",
-      nameLabel: "Nombre Completo",
-      namePlaceholder: "Juana Pérez",
-      emailLabel: "Correo de Trabajo",
-      emailPlaceholder: "juana@empresa.com",
-      companyLabel: "Empresa",
-      companyPlaceholder: "Acme S.A.",
-      phoneLabel: "Teléfono",
-      phonePlaceholder: "+52 55 1234 5678",
-      dateLabel: "Fecha Preferida",
-      timeLabel: "Hora Preferida",
-      messageLabel: "¿Algo que debamos saber? (opcional)",
-      messagePlaceholder: "Cuéntanos sobre tu equipo o caso de uso...",
-      submitButton: "Solicitar Demo",
-      submitButtonLoading: "Enviando...",
-      successTitle: "Solicitud recibida",
-      successMessage: "¡Gracias! Nuestro equipo confirmará el horario de tu demo por correo pronto.",
-      errorMessage: "Algo salió mal. Por favor intenta de nuevo.",
-      closeLabel: "Cerrar",
-    },
-    contactSales: {
-      title: "Contactar Ventas",
-      subtitle: "Cuéntanos sobre tu negocio y un representante de ventas te contactará.",
-      nameLabel: "Nombre Completo",
-      namePlaceholder: "Juana Pérez",
-      emailLabel: "Correo de Trabajo",
-      emailPlaceholder: "juana@empresa.com",
-      companyLabel: "Empresa",
-      companyPlaceholder: "Acme S.A.",
-      messageLabel: "Mensaje",
-      messagePlaceholder: "¿Qué te gustaría resolver?",
-      submitButton: "Enviar Mensaje",
-      submitButtonLoading: "Enviando...",
-      successTitle: "Mensaje enviado",
-      successMessage: "¡Gracias por contactarnos! Nuestro equipo de ventas responderá en un día hábil.",
-      errorMessage: "Algo salió mal. Por favor intenta de nuevo.",
-      closeLabel: "Cerrar",
     },
     demoSandbox: {
       banner: "Estás viendo una demo interactiva en vivo — no se requiere registro.",
@@ -2831,7 +2696,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
     marketing: {
       header: {
         getStarted: "Commencer",
-        contactSales: "Contacter les Ventes",
         login: "Se Connecter",
       },
       hero: {
@@ -3404,8 +3268,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
           "AI Sales Assistant aide les entreprises à convertir plus de prospects en clients grâce à l'automatisation et à une gestion intelligente des prospects.",
         narration:
           "Prêt à conclure plus de ventes ? Commencez votre essai gratuit ou parlez dès aujourd'hui à notre équipe commerciale.",
-        requestDemo: "Demander une Démo",
-        contactSales: "Contacter les Ventes",
         startTrial: "Démarrer l'Essai Gratuit",
         backToHome: "Retour à l'Accueil",
       },
@@ -3549,52 +3411,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
           subtitle: "Convertissez plus de prospects en clients grâce à une gestion intelligente des prospects.",
           narration: "Prêt à conclure plus de ventes ? Démarrez votre essai gratuit, réservez une démo ou parlez dès aujourd'hui à notre équipe commerciale.",
           startTrial: "Démarrer l'Essai Gratuit",
-          bookDemo: "Réserver une Démo",
-          contactSales: "Contacter les Ventes",
           perfectForTitle: "Idéal pour :",
           perfectForItems: ["Agences", "Immobilier", "Consultants", "Petites Entreprises", "Entreprises de Services"],
         },
       },
-    },
-    bookDemo: {
-      title: "Réserver une Démo",
-      subtitle: "Choisissez un horaire et nous vous présenterons AI Sales Assistant en direct.",
-      nameLabel: "Nom Complet",
-      namePlaceholder: "Jeanne Dupont",
-      emailLabel: "Courriel Professionnel",
-      emailPlaceholder: "jeanne@entreprise.com",
-      companyLabel: "Entreprise",
-      companyPlaceholder: "Acme Inc.",
-      phoneLabel: "Téléphone",
-      phonePlaceholder: "+1 (514) 234-9821",
-      dateLabel: "Date Préférée",
-      timeLabel: "Heure Préférée",
-      messageLabel: "Quelque chose à ajouter ? (optionnel)",
-      messagePlaceholder: "Parlez-nous de votre équipe ou de votre cas d'usage...",
-      submitButton: "Demander une Démo",
-      submitButtonLoading: "Envoi en cours...",
-      successTitle: "Demande reçue",
-      successMessage: "Merci ! Notre équipe confirmera l'horaire de votre démo par courriel sous peu.",
-      errorMessage: "Une erreur est survenue. Veuillez réessayer.",
-      closeLabel: "Fermer",
-    },
-    contactSales: {
-      title: "Contacter les Ventes",
-      subtitle: "Parlez-nous de votre entreprise et un représentant vous contactera.",
-      nameLabel: "Nom Complet",
-      namePlaceholder: "Jeanne Dupont",
-      emailLabel: "Courriel Professionnel",
-      emailPlaceholder: "jeanne@entreprise.com",
-      companyLabel: "Entreprise",
-      companyPlaceholder: "Acme Inc.",
-      messageLabel: "Message",
-      messagePlaceholder: "Que souhaitez-vous résoudre ?",
-      submitButton: "Envoyer le Message",
-      submitButtonLoading: "Envoi en cours...",
-      successTitle: "Message envoyé",
-      successMessage: "Merci de nous avoir contactés ! Notre équipe commerciale répondra sous un jour ouvrable.",
-      errorMessage: "Une erreur est survenue. Veuillez réessayer.",
-      closeLabel: "Fermer",
     },
     demoSandbox: {
       banner: "Vous consultez une démo interactive en direct — aucune inscription requise.",

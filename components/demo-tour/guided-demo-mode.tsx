@@ -107,8 +107,6 @@ function getPhaseContent(phase: Exclude<Phase, "tour">, dict: LanguageDictionary
         subtitle: t.cta.subtitle,
         node: (
           <DemoCtaButtons
-            requestDemoLabel={t.cta.requestDemo}
-            contactSalesLabel={t.cta.contactSales}
             startTrialLabel={t.cta.startTrial}
             backToHomeLabel={t.cta.backToHome}
             dict={dict}
@@ -148,9 +146,9 @@ interface GuidedDemoModeProps {
   firstLeadId: string | null;
   basePath?: string;
   // When set, finishing the tour (reaching the closing CTA phase) skips the marketing
-  // CTA scene (Register/Contact Sales/Book Demo — meant for logged-out visitors) and
-  // instead closes the tour and navigates here. Used for real, authenticated dashboard
-  // users; left unset for the public demo-sandbox where those marketing links are correct.
+  // CTA scene (meant for logged-out visitors) and instead closes the tour and navigates
+  // here. Used for real, authenticated dashboard users; left unset for the public
+  // demo-sandbox where that marketing scene is correct.
   finishHref?: string;
 }
 

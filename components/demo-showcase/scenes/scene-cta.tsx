@@ -1,12 +1,9 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { Check } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
-import { BookDemoModal } from "../../marketing/book-demo-modal";
-import { ContactSalesModal } from "../../marketing/contact-sales-modal";
 import { PlanPicker } from "../../billing/plan-picker";
 import { usePublicPlans } from "../../../lib/plans/use-public-plans";
 
@@ -17,8 +14,6 @@ interface SceneCtaProps {
 }
 
 export function SceneCta({ t, dict, locale }: SceneCtaProps) {
-  const [bookDemoOpen, setBookDemoOpen] = useState(false);
-  const [contactSalesOpen, setContactSalesOpen] = useState(false);
   const plans = usePublicPlans();
 
   return (
@@ -66,24 +61,6 @@ export function SceneCta({ t, dict, locale }: SceneCtaProps) {
             {t.startTrial}
           </Link>
         </motion.div>
-        <motion.button
-          type="button"
-          onClick={() => setBookDemoOpen(true)}
-          variants={{ hidden: { opacity: 0, y: 12, scale: 0.96 }, visible: { opacity: 1, y: 0, scale: 1 } }}
-          transition={{ duration: 0.35, ease: "easeOut" }}
-          className="w-full rounded-lg border border-emerald-500/30 px-6 py-3 text-center text-sm font-semibold text-emerald-300 transition-all duration-200 hover:scale-[1.03] hover:bg-emerald-500/10 sm:w-auto"
-        >
-          {t.bookDemo}
-        </motion.button>
-        <motion.button
-          type="button"
-          onClick={() => setContactSalesOpen(true)}
-          variants={{ hidden: { opacity: 0, y: 12, scale: 0.96 }, visible: { opacity: 1, y: 0, scale: 1 } }}
-          transition={{ duration: 0.35, ease: "easeOut" }}
-          className="w-full rounded-lg border border-slate-700 px-6 py-3 text-center text-sm font-semibold text-slate-300 transition-all duration-200 hover:scale-[1.03] hover:bg-slate-800 sm:w-auto"
-        >
-          {t.contactSales}
-        </motion.button>
       </motion.div>
 
       <motion.div
@@ -113,9 +90,6 @@ export function SceneCta({ t, dict, locale }: SceneCtaProps) {
           ))}
         </div>
       </motion.div>
-
-      <BookDemoModal open={bookDemoOpen} onClose={() => setBookDemoOpen(false)} dict={dict} locale={locale} />
-      <ContactSalesModal open={contactSalesOpen} onClose={() => setContactSalesOpen(false)} dict={dict} locale={locale} />
     </>
   );
 }
