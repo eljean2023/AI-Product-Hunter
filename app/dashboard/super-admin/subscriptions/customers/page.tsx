@@ -5,7 +5,7 @@ import { CustomersTable, type CustomerRow } from "./_components/customers-table"
 import { TrialSettingsCard } from "./_components/trial-settings-card";
 
 export default async function SubscriptionCustomersPage() {
-  const [companies, defaultTrialDays] = await Promise.all([
+  const [companies, defaultTrialDays, paidCompanyIdRows] = await Promise.all([
     prisma.company.findMany({
       orderBy: { createdAt: "desc" },
       include: {
@@ -19,7 +19,12 @@ export default async function SubscriptionCustomersPage() {
       },
     }),
     getDefaultTrialDays(),
+    // Companies with any recorded payment — used below so End Trial / Reset Trial can be
+    // disabled for a customer who has ever paid, even after they've since canceled and
+    // stripeSubscriptionId was cleared.
+    prisma.subscriptionPayment.findMany({ select: { companyId: true }, distinct: ["companyId"] }),
   ]);
+  const paidCompanyIds = new Set(paidCompanyIdRows.map((row) => row.companyId));
 
   const rows: CustomerRow[] = companies.map((company) => {
     const owner = company.users[0] ?? null;
@@ -27,6 +32,7 @@ export default async function SubscriptionCustomersPage() {
       company.subscriptionStatus === SubscriptionStatus.ACTIVE ||
       company.subscriptionStatus === SubscriptionStatus.PAST_DUE ||
       Boolean(company.stripeSubscriptionId);
+    const hasBillingHistory = hasActiveSubscription || paidCompanyIds.has(company.id);
 
     return {
       id: company.id,
@@ -40,6 +46,9 @@ export default async function SubscriptionCustomersPage() {
       trialEndsAt: company.trialEndsAt ? company.trialEndsAt.toISOString() : null,
       isIncomplete: !owner,
       canDelete: !hasActiveSubscription,
+      // Safeguard: disables End Trial / Reset Trial in the UI for any customer with an
+      // active subscription or payment history (see hasBillingHistory in ../actions.ts).
+      canRunTrialActions: !hasBillingHistory,
     };
   });
 

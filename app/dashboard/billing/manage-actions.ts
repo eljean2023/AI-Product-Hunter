@@ -35,20 +35,21 @@ export async function cancelMySubscriptionAction(
     return { status: "error", simulated: false, errorMessage: "No active subscription to cancel." };
   }
 
-  // Try the real Stripe call first; if it throws (misconfigured keys, no Stripe price,
-  // etc.) fall back to a local-only mutation so the flow still works end to end.
-  let simulated = false;
+  // Safeguard (billing-drift fix): the local cancellation state must never be written unless
+  // Stripe has actually confirmed the subscription is scheduled to cancel. Previously a failed
+  // Stripe call still wrote CANCELED locally — the customer believed billing had stopped while
+  // Stripe kept charging their card every period. On failure, stop here and change nothing.
   try {
     await cancelSubscription(company.stripeSubscriptionId);
   } catch (err) {
-    console.error("[billing] Stripe cancel failed, applying local-only fallback:", err);
-    simulated = true;
+    console.error("[billing] Stripe cancel failed:", err);
+    return {
+      status: "error",
+      simulated: false,
+      errorMessage: "Couldn't reach Stripe to cancel this subscription. Nothing was changed — please try again.",
+    };
   }
 
-  // The DB writes below run whether or not the Stripe call itself succeeded — if one of
-  // *these* throws it must still return an error state instead of an uncaught exception,
-  // since a Server Action throw has no error boundary in this modal and would surface as a
-  // full-page crash instead of the toast this form is set up to show.
   try {
     await prisma.company.update({
       where: { id: company.id },
@@ -57,11 +58,11 @@ export async function cancelMySubscriptionAction(
     await logActivity(company.id, ActivityType.SUBSCRIPTION_CANCELED, `${session.user.name} canceled the subscription.`);
   } catch (err) {
     console.error("[billing] Failed to persist subscription cancellation:", err);
-    return { status: "error", simulated, errorMessage: "Failed to save the cancellation. Please try again." };
+    return { status: "error", simulated: false, errorMessage: "Failed to save the cancellation. Please try again." };
   }
 
   revalidatePath("/dashboard/billing");
-  return { status: "success", simulated };
+  return { status: "success", simulated: false };
 }
 
 export async function reactivateMySubscriptionAction(
@@ -78,12 +79,28 @@ export async function reactivateMySubscriptionAction(
     return { status: "error", simulated: false, errorMessage: "No subscription to reactivate." };
   }
 
-  let simulated = false;
+  // Safeguard (billing-drift fix): confirm Stripe actually reports the subscription as active
+  // (not just that the call didn't throw) before granting local access back. Previously a
+  // subscription Stripe had already fully deleted would fail this call, but the DB was still
+  // flipped to ACTIVE anyway — granting permanent free access with no billing behind it.
+  let subscription;
   try {
-    await reactivateSubscription(company.stripeSubscriptionId);
+    subscription = await reactivateSubscription(company.stripeSubscriptionId);
   } catch (err) {
-    console.error("[billing] Stripe reactivate failed, applying local-only fallback:", err);
-    simulated = true;
+    console.error("[billing] Stripe reactivate failed:", err);
+    return {
+      status: "error",
+      simulated: false,
+      errorMessage: "Couldn't reach Stripe to reactivate this subscription. Nothing was changed — please try again.",
+    };
+  }
+
+  if (subscription.status !== "active" && subscription.status !== "trialing") {
+    return {
+      status: "error",
+      simulated: false,
+      errorMessage: `Stripe reports this subscription as "${subscription.status}" and it can't be reactivated. Please start a new subscription instead.`,
+    };
   }
 
   try {
@@ -91,11 +108,11 @@ export async function reactivateMySubscriptionAction(
     await logActivity(company.id, ActivityType.SUBSCRIPTION_ACTIVATED, `${session.user.name} reactivated the subscription.`);
   } catch (err) {
     console.error("[billing] Failed to persist subscription reactivation:", err);
-    return { status: "error", simulated, errorMessage: "Failed to save the reactivation. Please try again." };
+    return { status: "error", simulated: false, errorMessage: "Failed to save the reactivation. Please try again." };
   }
 
   revalidatePath("/dashboard/billing");
-  return { status: "success", simulated };
+  return { status: "success", simulated: false };
 }
 
 export async function changeMyPlanAction(
@@ -119,16 +136,27 @@ export async function changeMyPlanAction(
 
   const newPlan = await prisma.subscriptionPlan.findUnique({ where: { code: newPlanCode as SubscriptionPlanCode } });
 
-  let simulated = false;
-  if (newPlan?.stripePriceId) {
-    try {
-      await reviseSubscription(company.stripeSubscriptionId, newPlan.stripePriceId);
-    } catch (err) {
-      console.error("[billing] Stripe revise failed, applying local-only fallback:", err);
-      simulated = true;
-    }
-  } else {
-    simulated = true;
+  // Safeguard (billing-drift fix): refuse the change outright if this plan has no Stripe price
+  // (never synced from Super Admin > Plans) or if the Stripe revision call fails. Previously
+  // either case still wrote the new plan code locally — the customer got the new plan's limits
+  // immediately while Stripe kept billing the old, lower price forever.
+  if (!newPlan?.stripePriceId) {
+    return {
+      status: "error",
+      simulated: false,
+      errorMessage: "This plan isn't available for self-service changes yet. Please contact support.",
+    };
+  }
+
+  try {
+    await reviseSubscription(company.stripeSubscriptionId, newPlan.stripePriceId);
+  } catch (err) {
+    console.error("[billing] Stripe revise failed:", err);
+    return {
+      status: "error",
+      simulated: false,
+      errorMessage: "Couldn't reach Stripe to change your plan. Nothing was changed — please try again.",
+    };
   }
 
   try {
@@ -143,9 +171,9 @@ export async function changeMyPlanAction(
     );
   } catch (err) {
     console.error("[billing] Failed to persist plan change:", err);
-    return { status: "error", simulated, errorMessage: "Failed to save the plan change. Please try again." };
+    return { status: "error", simulated: false, errorMessage: "Failed to save the plan change. Please try again." };
   }
 
   revalidatePath("/dashboard/billing");
-  return { status: "success", simulated };
+  return { status: "success", simulated: false };
 }

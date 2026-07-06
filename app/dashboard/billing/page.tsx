@@ -98,6 +98,12 @@ export default async function BillingPage({
         </div>
       )}
 
+      {error === "already_subscribed" && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
+          You already have an active subscription. Use "Manage Subscription" below to change plans instead of checking out again.
+        </div>
+      )}
+
       {payment === "success" && (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
           Payment successful. Your {PLAN_LABELS[planCode] ?? planCode} subscription is now active.

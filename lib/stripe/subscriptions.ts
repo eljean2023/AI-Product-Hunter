@@ -11,6 +11,26 @@ interface CreateCheckoutSessionParams {
   cancelUrl: string;
 }
 
+// Thrown by createCheckoutSession's duplicate-subscription safeguard below — a distinct type
+// so callers (e.g. the checkout page) can show a specific "you're already subscribed" message
+// instead of a generic "checkout failed" error.
+export class AlreadySubscribedError extends Error {
+  constructor() {
+    super("This company already has an active Stripe subscription.");
+    this.name = "AlreadySubscribedError";
+  }
+}
+
+// Statuses in which Stripe still considers a subscription "alive" (billing or about to bill).
+// Only a subscription outside this set (fully canceled/expired) is safe to replace.
+const LIVE_SUBSCRIPTION_STATUSES = new Set<Stripe.Subscription.Status>([
+  "active",
+  "trialing",
+  "past_due",
+  "unpaid",
+  "incomplete",
+]);
+
 export async function createCheckoutSession(params: CreateCheckoutSessionParams): Promise<{ sessionId: string; url: string }> {
   const plan = await prisma.subscriptionPlan.findUnique({ where: { code: params.planCode as never } });
   if (!plan?.stripePriceId) {
@@ -22,8 +42,28 @@ export async function createCheckoutSession(params: CreateCheckoutSessionParams)
     prisma.user.findUniqueOrThrow({ where: { id: params.userId } }),
   ]);
 
-  const stripeCustomerId = await getOrCreateStripeCustomer(company, user);
   const stripe = getStripeClient();
+
+  // Safeguard: block a second Checkout Session for a company that already has a live Stripe
+  // subscription. Without this, a replayed/duplicate checkout request (bookmarked link,
+  // double-submit, browser back-forward) can create a second subscription that bills the
+  // customer twice, while the Company row only ever tracks one of them. Checked directly
+  // against Stripe (not just the local flag) so a stale local id can't produce a false negative.
+  if (company.stripeSubscriptionId) {
+    let stillLive = false;
+    try {
+      const existing = await stripe.subscriptions.retrieve(company.stripeSubscriptionId);
+      stillLive = LIVE_SUBSCRIPTION_STATUSES.has(existing.status);
+    } catch {
+      // Stripe no longer recognizes this id (already fully deleted) — safe to proceed.
+      stillLive = false;
+    }
+    if (stillLive) {
+      throw new AlreadySubscribedError();
+    }
+  }
+
+  const stripeCustomerId = await getOrCreateStripeCustomer(company, user);
 
   // One recurring line item + (optionally) one one-time line item — the one-time item
   // bills only on the Checkout Session's initial invoice, never on renewals, exactly
@@ -79,9 +119,12 @@ export async function cancelSubscription(subscriptionId: string): Promise<void> 
 // (a harmless no-op for whichever wasn't actually set). Cannot resurrect a subscription Stripe
 // has already fully deleted (status "canceled") — same real-world limit PayPal's activate had
 // on an already-EXPIRED subscription.
-export async function reactivateSubscription(subscriptionId: string): Promise<void> {
+// Returns the updated Stripe subscription (rather than void) so callers can confirm it's
+// actually "active" before writing local state — see the reactivate safeguards in
+// app/dashboard/billing/manage-actions.ts and the Super Admin customers actions.
+export async function reactivateSubscription(subscriptionId: string): Promise<Stripe.Subscription> {
   const stripe = getStripeClient();
-  await stripe.subscriptions.update(subscriptionId, { cancel_at_period_end: false, pause_collection: null });
+  return stripe.subscriptions.update(subscriptionId, { cancel_at_period_end: false, pause_collection: null });
 }
 
 // Closest Stripe analog to PayPal's suspend — stops invoicing without canceling.
