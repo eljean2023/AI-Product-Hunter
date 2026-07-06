@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Card } from "../../../../../../components/ui/card";
 import { Badge, type BadgeVariant } from "../../../../../../components/ui/badge";
 import {
@@ -10,18 +11,21 @@ import {
   endTrialAction,
   extendTrialAction,
   resetTrialAction,
+  deleteCustomerAction,
 } from "../actions";
 
 export interface CustomerRow {
   id: string;
   name: string;
-  email: string;
+  email: string | null;
   planCode: string;
   status: string;
   currentPeriodEnd: string | null;
   lastPaymentAt: string | null;
   stripeSubscriptionId: string | null;
   trialEndsAt: string | null;
+  isIncomplete: boolean;
+  canDelete: boolean;
 }
 
 const STATUS_VARIANT: Record<string, BadgeVariant> = {
@@ -39,10 +43,40 @@ function formatDate(value: string | null): string {
 }
 
 export function CustomersTable({ rows }: { rows: CustomerRow[] }) {
+  const [filter, setFilter] = useState<"all" | "incomplete">("all");
+  const incompleteCount = rows.filter((row) => row.isIncomplete).length;
+  const visibleRows = filter === "incomplete" ? rows.filter((row) => row.isIncomplete) : rows;
+
   return (
     <Card>
-      {rows.length === 0 ? (
-        <p className="text-sm text-slate-500">No companies yet.</p>
+      <div className="mb-4 flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setFilter("all")}
+          className={`rounded-full px-3 py-1 text-xs font-medium ${
+            filter === "all"
+              ? "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
+              : "bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-300"
+          }`}
+        >
+          All ({rows.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setFilter("incomplete")}
+          className={`rounded-full px-3 py-1 text-xs font-medium ${
+            filter === "incomplete"
+              ? "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
+              : "bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-300"
+          }`}
+        >
+          Incomplete Accounts ({incompleteCount})
+        </button>
+      </div>
+      {visibleRows.length === 0 ? (
+        <p className="text-sm text-slate-500">
+          {filter === "incomplete" ? "No incomplete accounts." : "No companies yet."}
+        </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
@@ -60,10 +94,15 @@ export function CustomersTable({ rows }: { rows: CustomerRow[] }) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
+              {visibleRows.map((row) => (
                 <tr key={row.id} className="border-b border-slate-100 last:border-0 dark:border-slate-900">
-                  <td className="py-2 pr-4 text-slate-800 dark:text-slate-200">{row.name}</td>
-                  <td className="py-2 pr-4 text-slate-500">{row.email}</td>
+                  <td className="py-2 pr-4 text-slate-800 dark:text-slate-200">
+                    <div className="flex items-center gap-2">
+                      <span>{row.name}</span>
+                      {row.isIncomplete && <Badge variant="warning">⚠ Incomplete</Badge>}
+                    </div>
+                  </td>
+                  <td className="py-2 pr-4 text-slate-500">{row.email ?? "No owner assigned"}</td>
                   <td className="py-2 pr-4 text-slate-500">{row.planCode}</td>
                   <td className="py-2 pr-4">
                     <Badge variant={STATUS_VARIANT[row.status] ?? "neutral"}>{row.status}</Badge>
@@ -125,6 +164,24 @@ export function CustomersTable({ rows }: { rows: CustomerRow[] }) {
                         </select>
                         <button type="submit" className="text-xs font-medium text-sky-600 hover:text-sky-700 dark:text-sky-400">
                           Change plan
+                        </button>
+                      </form>
+                      <form
+                        action={deleteCustomerAction}
+                        onSubmit={(event) => {
+                          if (!window.confirm(`Delete "${row.name}"? This action cannot be undone.`)) {
+                            event.preventDefault();
+                          }
+                        }}
+                      >
+                        <input type="hidden" name="companyId" value={row.id} />
+                        <button
+                          type="submit"
+                          disabled={!row.canDelete}
+                          title={row.canDelete ? undefined : "This account has an active subscription and cannot be deleted."}
+                          className="text-xs font-medium text-red-700 hover:text-red-800 disabled:cursor-not-allowed disabled:text-slate-400 disabled:hover:text-slate-400 dark:text-red-400 dark:disabled:text-slate-600"
+                        >
+                          Delete
                         </button>
                       </form>
                     </div>

@@ -165,6 +165,27 @@ export async function resetTrialAction(formData: FormData): Promise<void> {
   revalidatePath(REVALIDATE_PATH);
 }
 
+// Deletes a company and its dependent data (Users, Leads, ActivityLogs, etc. all cascade at the
+// DB level per prisma/schema.prisma). Guarded so an active/paying customer can never be deleted
+// by mistake — the same check backs the disabled state of the Delete button in the UI.
+export async function deleteCustomerAction(formData: FormData): Promise<void> {
+  await requireSuperAdmin();
+  const companyId = String(formData.get("companyId") ?? "");
+  const company = await prisma.company.findUnique({ where: { id: companyId } });
+  if (!company) return;
+
+  const hasActiveSubscription =
+    company.subscriptionStatus === SubscriptionStatus.ACTIVE ||
+    company.subscriptionStatus === SubscriptionStatus.PAST_DUE ||
+    Boolean(company.stripeSubscriptionId);
+  if (hasActiveSubscription) return;
+
+  await prisma.company.delete({ where: { id: companyId } });
+  // companyId omitted (null) so this audit entry survives the cascade delete above.
+  await logActivity(null, ActivityType.SUBSCRIPTION_CANCELED, `Company "${company.name}" (${company.id}) deleted by Super Admin.`);
+  revalidatePath(REVALIDATE_PATH);
+}
+
 // Global default trial length for new signups (lib/subscriptions/trial.ts getDefaultTrialDays).
 // Only affects companies that sign up after this change — existing trials keep their own
 // trialEndsAt (use Extend/Reset above to change those).
