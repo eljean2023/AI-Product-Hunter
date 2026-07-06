@@ -122,7 +122,6 @@ export interface LanguageDictionary {
   marketing: {
     header: {
       getStarted: string;
-      bookDemo: string;
       contactSales: string;
       login: string;
     };
@@ -130,7 +129,6 @@ export interface LanguageDictionary {
       headline: string;
       subheadline: string;
       primaryCtaGetStarted: string;
-      primaryCtaBookDemo: string;
       secondaryCtaWatchDemo: string;
       trustMicrocopy: string;
       demoComingSoon: string;
@@ -242,6 +240,9 @@ export interface LanguageDictionary {
       gdpr: string;
       fastResponse: string;
       aiPowered: string;
+    };
+    footer: {
+      tagline: string;
     };
   };
   form: {
@@ -871,7 +872,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
     marketing: {
       header: {
         getStarted: "Get Started",
-        bookDemo: "Book a Demo",
         contactSales: "Contact Sales",
         login: "Log In",
       },
@@ -879,7 +879,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
         headline: "Never Lose a Lead Again",
         subheadline: "Respond, qualify, and prioritize your prospects in under 60 seconds using AI.",
         primaryCtaGetStarted: "Get Started",
-        primaryCtaBookDemo: "Book a Demo",
         secondaryCtaWatchDemo: "Watch Demo",
         trustMicrocopy: "No credit card required · Cancel anytime",
         demoComingSoon: "Demo video coming soon",
@@ -1070,13 +1069,16 @@ export const languages: Record<Locale, LanguageDictionary> = {
       finalCta: {
         headline: "Stop losing leads to slow follow-up.",
         subheadline: "Join sales teams who respond in seconds, not hours.",
-        button: "Book a Demo",
+        button: "Get Started",
       },
       trustBadges: {
         security: "Bank-Level Security",
         gdpr: "GDPR Compliant",
         fastResponse: "< 60s Response Time",
         aiPowered: "AI-Powered",
+      },
+      footer: {
+        tagline: "AI-powered lead management and sales automation.",
       },
     },
     form: {
@@ -1849,7 +1851,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
     marketing: {
       header: {
         getStarted: "Comenzar",
-        bookDemo: "Agendar Demo",
         contactSales: "Contactar Ventas",
         login: "Iniciar Sesión",
       },
@@ -1857,7 +1858,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
         headline: "Nunca Pierdas un Cliente Potencial",
         subheadline: "Responde, califica y prioriza a tus prospectos en menos de 60 segundos usando IA.",
         primaryCtaGetStarted: "Comenzar",
-        primaryCtaBookDemo: "Agendar Demo",
         secondaryCtaWatchDemo: "Ver Demo",
         trustMicrocopy: "No se requiere tarjeta de crédito · Cancela cuando quieras",
         demoComingSoon: "Video de demostración próximamente",
@@ -2048,13 +2048,16 @@ export const languages: Record<Locale, LanguageDictionary> = {
       finalCta: {
         headline: "Deja de perder clientes potenciales por respuestas lentas.",
         subheadline: "Únete a los equipos de ventas que responden en segundos, no en horas.",
-        button: "Agendar Demo",
+        button: "Comenzar",
       },
       trustBadges: {
         security: "Seguridad de Nivel Bancario",
         gdpr: "Cumple con GDPR",
         fastResponse: "Respuesta en < 60s",
         aiPowered: "Impulsado por IA",
+      },
+      footer: {
+        tagline: "Gestión de clientes potenciales y automatización de ventas impulsada por IA.",
       },
     },
     form: {
@@ -2828,7 +2831,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
     marketing: {
       header: {
         getStarted: "Commencer",
-        bookDemo: "Réserver une Démo",
         contactSales: "Contacter les Ventes",
         login: "Se Connecter",
       },
@@ -2836,7 +2838,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
         headline: "Ne Perdez Plus Jamais un Prospect",
         subheadline: "Répondez, qualifiez et priorisez vos prospects en moins de 60 secondes grâce à l'IA.",
         primaryCtaGetStarted: "Commencer",
-        primaryCtaBookDemo: "Réserver une Démo",
         secondaryCtaWatchDemo: "Regarder la Démo",
         trustMicrocopy: "Aucune carte de crédit requise · Annulez à tout moment",
         demoComingSoon: "Vidéo de démonstration à venir",
@@ -3027,13 +3028,16 @@ export const languages: Record<Locale, LanguageDictionary> = {
       finalCta: {
         headline: "Cessez de perdre des prospects à cause d'un suivi lent.",
         subheadline: "Joignez-vous aux équipes de ventes qui répondent en secondes, pas en heures.",
-        button: "Réserver une Démo",
+        button: "Commencer",
       },
       trustBadges: {
         security: "Sécurité de Niveau Bancaire",
         gdpr: "Conforme au RGPD",
         fastResponse: "Réponse en < 60s",
         aiPowered: "Propulsé par l'IA",
+      },
+      footer: {
+        tagline: "Gestion des prospects et automatisation des ventes propulsées par l'IA.",
       },
     },
     form: {

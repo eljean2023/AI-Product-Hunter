@@ -17,7 +17,7 @@ import { PricingSection } from "./pricing-section";
 import { FaqSection } from "./faq-section";
 import { LeadIntakeSection } from "./lead-intake-section";
 import { FinalCtaSection } from "./final-cta-section";
-import { BookDemoModal } from "../../../components/marketing/book-demo-modal";
+import { FooterSection } from "./footer-section";
 import { ContactSalesModal } from "../../../components/marketing/contact-sales-modal";
 
 interface LivePlanPrice {
@@ -35,7 +35,6 @@ export function MarketingPageClient({
   livePrices: Record<string, LivePlanPrice>;
 }) {
   const [locale, setLocale] = useState<Locale>("en");
-  const [bookDemoOpen, setBookDemoOpen] = useState(false);
   const [contactSalesOpen, setContactSalesOpen] = useState(false);
   const dict = getDictionary(locale);
 
@@ -46,15 +45,9 @@ export function MarketingPageClient({
         onLocaleChange={setLocale}
         dict={dict}
         theme={theme}
-        onOpenBookDemo={() => setBookDemoOpen(true)}
         onOpenContactSales={() => setContactSalesOpen(true)}
       />
-      <HeroSection
-        dict={dict}
-        locale={locale}
-        onLocaleChange={setLocale}
-        onOpenBookDemo={() => setBookDemoOpen(true)}
-      />
+      <HeroSection dict={dict} locale={locale} onLocaleChange={setLocale} />
       <DashboardPreviewSection dict={dict} />
       <WhoIsThisForSection dict={dict} />
       <AnimatedMetricsSection dict={dict} />
@@ -66,9 +59,9 @@ export function MarketingPageClient({
       <PricingSection dict={dict} isLoggedIn={isLoggedIn} locale={locale} livePrices={livePrices} />
       <FaqSection dict={dict} />
       <LeadIntakeSection locale={locale} dict={dict} />
-      <FinalCtaSection dict={dict} onOpenBookDemo={() => setBookDemoOpen(true)} />
+      <FinalCtaSection dict={dict} />
+      <FooterSection dict={dict} />
 
-      <BookDemoModal open={bookDemoOpen} onClose={() => setBookDemoOpen(false)} dict={dict} locale={locale} />
       <ContactSalesModal
         open={contactSalesOpen}
         onClose={() => setContactSalesOpen(false)}
