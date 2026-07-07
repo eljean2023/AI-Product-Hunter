@@ -21,6 +21,7 @@ import {
   getNextAvailableHour,
 } from "../../lib/leads/scoring";
 import { addDays, getDefaultTrialDays } from "../../lib/subscriptions/trial";
+import { emitPlatformEvent } from "../../lib/platform-events/emit";
 import type { AuthActionState } from "./auth-state";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -115,9 +116,12 @@ export async function registerAction(
   const passwordHash = await hashPassword(password);
   const trialEndsAt = addDays(new Date(), await getDefaultTrialDays());
 
+  let registeredCompany: { id: string; name: string } | undefined;
+
   try {
     await prisma.$transaction(async (tx) => {
       const company = await tx.company.create({ data: { name: companyName, trialEndsAt } });
+      registeredCompany = company;
       const user = await tx.user.create({
         data: { name, email, passwordHash, role: "DEMO", companyId: company.id },
       });
@@ -179,6 +183,26 @@ export async function registerAction(
   } catch (err) {
     console.error("[auth] Failed to register user:", err);
     return { status: "error", errorCode: "GENERIC_ERROR" };
+  }
+
+  // Emitted after the transaction has committed — never from inside it — so a rolled-back
+  // registration can never have already recorded/pushed a platform event for it.
+  if (registeredCompany) {
+    await emitPlatformEvent({
+      type: "COMPANY_REGISTERED",
+      companyId: registeredCompany.id,
+      metadata: { companyName: registeredCompany.name },
+    });
+    await emitPlatformEvent({
+      type: "USER_REGISTERED",
+      companyId: registeredCompany.id,
+      metadata: { email },
+    });
+    await emitPlatformEvent({
+      type: "TRIAL_STARTED",
+      companyId: registeredCompany.id,
+      metadata: { companyName: registeredCompany.name },
+    });
   }
 
   const welcomeResult = await sendWelcomeEmail(email, name);

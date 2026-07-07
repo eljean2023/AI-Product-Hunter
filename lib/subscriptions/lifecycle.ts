@@ -29,21 +29,25 @@ export async function ensureGracePeriodExpired(companyId: string): Promise<void>
 // up the locked (FREE_TIER_FLAGS) experience on its next load instead of requiring a scheduled
 // job. The where-clause re-asserts the just-read trialEndsAt so a concurrent Super Admin action
 // (extend/reset) racing this can't be clobbered — updateMany matches zero rows if it already moved on.
-export async function ensureTrialExpired(companyId: string): Promise<void> {
+// Returns whether this call actually flipped the company (vs. it already being expired, still
+// within its trial, or not on TRIAL at all) — used by the platform-events cron sweep to know
+// which companies to emit TRIAL_EXPIRED for, without duplicating the eligibility check above.
+export async function ensureTrialExpired(companyId: string): Promise<boolean> {
   const company = await prisma.company.findUnique({
     where: { id: companyId },
     select: { subscriptionStatus: true, trialEndsAt: true },
   });
-  if (!company) return;
+  if (!company) return false;
 
   const trialOver =
     company.subscriptionStatus === SubscriptionStatus.TRIAL &&
     !!company.trialEndsAt &&
     company.trialEndsAt.getTime() <= Date.now();
-  if (!trialOver) return;
+  if (!trialOver) return false;
 
-  await prisma.company.updateMany({
+  const result = await prisma.company.updateMany({
     where: { id: companyId, subscriptionStatus: SubscriptionStatus.TRIAL, trialEndsAt: company.trialEndsAt },
     data: { subscriptionStatus: SubscriptionStatus.EXPIRED, subscriptionPlanCode: SubscriptionPlanCode.FREE },
   });
+  return result.count > 0;
 }

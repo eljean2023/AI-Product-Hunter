@@ -6,6 +6,8 @@ import { prisma } from "../../../../../lib/prisma";
 import { ActivityType, SubscriptionPlanCode, SubscriptionStatus } from "../../../../../generated/prisma/client";
 import { suspendSubscription, reactivateSubscription, cancelSubscription, reviseSubscription } from "../../../../../lib/stripe/subscriptions";
 import { addDays, getDefaultTrialDays } from "../../../../../lib/subscriptions/trial";
+import { determinePlanDirection } from "../../../../../lib/subscriptions/planDirection";
+import { emitPlatformEvent } from "../../../../../lib/platform-events/emit";
 import type { CustomerActionState } from "./actions-state";
 
 const EXTEND_TRIAL_DAYS = 7;
@@ -62,6 +64,7 @@ export async function suspendCustomerAction(
 
   await prisma.company.update({ where: { id: companyId }, data: { subscriptionStatus: SubscriptionStatus.PAST_DUE } });
   await logActivity(companyId, ActivityType.PAYMENT_FAILED, "Subscription suspended by Super Admin.");
+  await emitPlatformEvent({ type: "COMPANY_SUSPENDED", companyId, metadata: { companyName: company.name } });
   revalidatePath(REVALIDATE_PATH);
   return { status: "success" };
 }
@@ -99,6 +102,7 @@ export async function reactivateCustomerAction(
 
   await prisma.company.update({ where: { id: companyId }, data: { subscriptionStatus: SubscriptionStatus.ACTIVE } });
   await logActivity(companyId, ActivityType.SUBSCRIPTION_ACTIVATED, "Subscription reactivated by Super Admin.");
+  await emitPlatformEvent({ type: "COMPANY_REACTIVATED", companyId, metadata: { companyName: company.name } });
   revalidatePath(REVALIDATE_PATH);
   return { status: "success" };
 }
@@ -131,6 +135,7 @@ export async function cancelCustomerAction(
     data: { subscriptionStatus: SubscriptionStatus.CANCELED, canceledAt: new Date() },
   });
   await logActivity(companyId, ActivityType.SUBSCRIPTION_CANCELED, "Subscription canceled by Super Admin.");
+  await emitPlatformEvent({ type: "SUBSCRIPTION_CANCELED", companyId, metadata: { companyName: company.name } });
   revalidatePath(REVALIDATE_PATH);
   return { status: "success" };
 }
@@ -139,12 +144,16 @@ async function changePlan(companyId: string, newPlanCode: SubscriptionPlanCode):
   const company = await prisma.company.findUnique({ where: { id: companyId } });
   if (!company) return { status: "error", errorMessage: "Company not found." };
 
+  const [oldPlan, newPlan] = await Promise.all([
+    prisma.subscriptionPlan.findUnique({ where: { code: company.subscriptionPlanCode } }),
+    prisma.subscriptionPlan.findUnique({ where: { code: newPlanCode } }),
+  ]);
+
   // Safeguard (billing-drift fix): refuse the change if the plan has no Stripe price, or if
   // the Stripe revision call fails — matches the self-service safeguard in manage-actions.ts.
   // Previously either case still wrote the new plan code locally while Stripe kept billing the
   // old price, an unrecoverable undercharge.
   if (company.stripeSubscriptionId) {
-    const newPlan = await prisma.subscriptionPlan.findUnique({ where: { code: newPlanCode } });
     if (!newPlan?.stripePriceId) {
       return {
         status: "error",
@@ -164,6 +173,23 @@ async function changePlan(companyId: string, newPlanCode: SubscriptionPlanCode):
 
   await prisma.company.update({ where: { id: companyId }, data: { subscriptionPlanCode: newPlanCode } });
   await logActivity(companyId, ActivityType.SUBSCRIPTION_PROVISIONED, `Plan changed to ${newPlanCode} by Super Admin.`);
+
+  if (oldPlan && newPlan) {
+    const direction = determinePlanDirection(oldPlan, newPlan);
+    if (direction !== "UNCHANGED") {
+      await emitPlatformEvent({
+        type: direction === "UPGRADED" ? "SUBSCRIPTION_UPGRADED" : "SUBSCRIPTION_DOWNGRADED",
+        companyId,
+        metadata: {
+          companyName: company.name,
+          oldPlanName: oldPlan.name,
+          newPlanName: newPlan.name,
+          mrrDelta: newPlan.monthlyPrice.minus(oldPlan.monthlyPrice).toString(),
+        },
+      });
+    }
+  }
+
   revalidatePath(REVALIDATE_PATH);
   return { status: "success" };
 }
@@ -231,6 +257,7 @@ export async function extendTrialAction(formData: FormData): Promise<void> {
     data: { subscriptionStatus: SubscriptionStatus.TRIAL, trialEndsAt },
   });
   await logActivity(companyId, ActivityType.TRIAL_EXTENDED, `Trial extended by ${EXTEND_TRIAL_DAYS} days by Super Admin.`);
+  await emitPlatformEvent({ type: "TRIAL_STARTED", companyId, metadata: { companyName: company.name } });
   revalidatePath(REVALIDATE_PATH);
 }
 
@@ -266,6 +293,7 @@ export async function resetTrialAction(
     },
   });
   await logActivity(companyId, ActivityType.TRIAL_RESET, "Trial reset by Super Admin.");
+  await emitPlatformEvent({ type: "TRIAL_STARTED", companyId, metadata: { companyName: company.name } });
   revalidatePath(REVALIDATE_PATH);
   return { status: "success" };
 }

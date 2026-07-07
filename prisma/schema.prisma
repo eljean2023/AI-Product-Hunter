@@ -96,6 +96,40 @@ enum PushSubscriptionStatus {
   DISABLED
 }
 
+enum PlatformEventType {
+  COMPANY_REGISTERED
+  USER_REGISTERED
+  TRIAL_STARTED
+  TRIAL_CONVERTED_TO_PAID
+  TRIAL_EXPIRED
+  SUBSCRIPTION_PURCHASED
+  SUBSCRIPTION_UPGRADED
+  SUBSCRIPTION_DOWNGRADED
+  SUBSCRIPTION_RENEWED
+  PAYMENT_SUCCEEDED
+  PAYMENT_FAILED
+  SUBSCRIPTION_CANCELED
+  COMPANY_SUSPENDED
+  COMPANY_REACTIVATED
+  WEBHOOK_FAILED
+  SYSTEM_ERROR
+}
+
+enum PlatformEventPriority {
+  INFO
+  SUCCESS
+  WARNING
+  ERROR
+  CRITICAL
+}
+
+enum PlatformEventCategory {
+  BUSINESS
+  PAYMENT
+  SYSTEM
+  SECURITY
+}
+
 model Company {
   id        String   @id @default(cuid())
   name      String
@@ -127,6 +161,7 @@ model Company {
   pushSubscriptions   UniversalPushSubscription[]
   payments            SubscriptionPayment[]
   leadChannels        LeadChannel[]
+  mobileDevices       MobileDevice[]
 }
 
 model User {
@@ -145,6 +180,7 @@ model User {
   activityLogs      ActivityLog[]
   leadNotes         LeadNote[]
   pushSubscriptions UniversalPushSubscription[]
+  mobileDevices     MobileDevice[]
 
   @@index([companyId])
 }
@@ -398,4 +434,49 @@ model PlatformSettings {
   id               String   @id @default("singleton")
   defaultTrialDays Int      @default(14)
   updatedAt        DateTime @updatedAt
+}
+
+// Durable, platform-wide (not tenant-scoped) audit trail of business events the Super Admin
+// cares about, written by lib/platform-events/emit.ts. Deliberately separate from ActivityLog:
+// that table's tenant scoping is manual-convention-only (no Prisma middleware enforces it), so
+// mixing WEBHOOK_FAILED/SYSTEM_ERROR rows into it would risk a future missing `where` clause
+// leaking platform-internal events into a tenant's own activity feed.
+model PlatformEvent {
+  id        String                 @id @default(cuid())
+  type      PlatformEventType
+  priority  PlatformEventPriority
+  category  PlatformEventCategory
+  title     String
+  body      String?
+  metadata  Json?
+  companyId String?
+  createdAt DateTime               @default(now())
+
+  @@index([type])
+  @@index([priority])
+  @@index([category])
+  @@index([createdAt])
+}
+
+// A mobile app installation registered for push notifications (AI Sales Assistant Mobile).
+// `deviceId` — not `fcmToken` — is the identity anchor, since the FCM token can rotate while the
+// installation itself doesn't; register/unregister upsert on `deviceId`.
+model MobileDevice {
+  id         String           @id @default(cuid())
+  userId     String
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyId  String
+  company    Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  platform   PushPlatformType
+  deviceName String?
+  deviceId   String           @unique
+  fcmToken   String
+  lastSeen   DateTime         @default(now())
+  lastIp     String?
+  appVersion String
+  isActive   Boolean          @default(true)
+  createdAt  DateTime         @default(now())
+
+  @@index([userId])
+  @@index([companyId])
 }
