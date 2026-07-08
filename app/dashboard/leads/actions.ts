@@ -10,6 +10,7 @@ import { getLeadUsage, HOT_LEAD_SCORE_THRESHOLD } from "../../../lib/leads/queri
 import { createLeadRecord } from "../../../lib/leads/create-lead";
 import { manualLeadSchema, csvLeadRowSchema } from "../../../lib/leads/lead.schemas";
 import { notifyHotLead, notifyDemoBooked } from "../../../lib/notifications/send";
+import { emitTenantNotification } from "../../../lib/tenant-notifications/emit";
 import type { AddLeadState } from "./add-lead-state";
 import type { CsvImportState, CsvImportSummary } from "./csv-import-state";
 
@@ -75,6 +76,19 @@ export async function createLeadAction(_prevState: AddLeadState, formData: FormD
         purgeDemoLeads: true,
       }),
     );
+
+    if (lead.companyId) {
+      try {
+        await emitTenantNotification({
+          type: "LEAD_CREATED",
+          companyId: lead.companyId,
+          leadId: lead.id,
+          metadata: { leadName: lead.name, nicho: lead.nicho },
+        });
+      } catch (err) {
+        console.error("[leads] Lead-created notification failed:", err);
+      }
+    }
 
     if (lead.leadScore >= HOT_LEAD_SCORE_THRESHOLD) {
       try {

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { sendTeamInviteEmail } from "../../../lib/notifications/send";
+import { emitTenantNotification } from "../../../lib/tenant-notifications/emit";
 import { ActivityType, UserRole } from "../../../generated/prisma/client";
 import type { TeamMemberSettingsState } from "./team-member-settings-state";
 
@@ -48,6 +49,12 @@ export async function inviteTeamMemberAction(
     },
   });
 
+  await emitTenantNotification({
+    type: "TEAM_MEMBER_INVITED",
+    companyId,
+    metadata: { email, invitedBy: session.user.name },
+  });
+
   revalidatePath("/dashboard/settings");
   return { status: "success" };
 }
@@ -73,6 +80,12 @@ export async function removeTeamMemberAction(formData: FormData): Promise<void> 
       type: ActivityType.TEAM_MEMBER_REMOVED,
       message: `${session.user.name} removed ${member.email} from the team.`,
     },
+  });
+
+  await emitTenantNotification({
+    type: "TEAM_MEMBER_REMOVED",
+    companyId,
+    metadata: { email: member.email, removedBy: session.user.name },
   });
 
   revalidatePath("/dashboard/settings");

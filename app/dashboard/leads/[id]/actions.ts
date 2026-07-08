@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin, requireSession } from "../../../../lib/auth/session";
 import { prisma } from "../../../../lib/prisma";
 import { addLeadNoteSchema } from "../../../../lib/leads/lead.schemas";
+import { emitTenantNotification } from "../../../../lib/tenant-notifications/emit";
 import { ActivityType, LeadStatus } from "../../../../generated/prisma/client";
 import type { AddLeadNoteState } from "./lead-note-state";
 import type { UpdateLeadStatusState } from "./lead-status-state";
@@ -75,6 +76,13 @@ export async function updateLeadStatusAction(
       },
     }),
   ]);
+
+  await emitTenantNotification({
+    type: "LEAD_STATUS_CHANGED",
+    companyId: session.user.companyId,
+    leadId,
+    metadata: { leadName: lead.name, newStatus: nextStatus, changedBy: session.user.name },
+  });
 
   revalidatePath(`/dashboard/leads/${leadId}`);
   revalidatePath("/dashboard/leads");

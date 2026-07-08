@@ -130,6 +130,17 @@ enum PlatformEventCategory {
   SECURITY
 }
 
+// Tenant-scoped notification types — deliberately a separate enum from PlatformEventType (see
+// TenantNotification below for why this is a separate table, not an extension of PlatformEvent).
+enum TenantNotificationType {
+  LEAD_CREATED
+  LEAD_HOT
+  LEAD_STATUS_CHANGED
+  APPOINTMENT_SCHEDULED
+  TEAM_MEMBER_INVITED
+  TEAM_MEMBER_REMOVED
+}
+
 model Company {
   id        String   @id @default(cuid())
   name      String
@@ -157,11 +168,12 @@ model Company {
   activityLogs        ActivityLog[]
   notifications       Notification[]
   notificationConfigs NotificationChannelConfig[]
-  apiKeys             ApiKey[]
-  pushSubscriptions   UniversalPushSubscription[]
-  payments            SubscriptionPayment[]
-  leadChannels        LeadChannel[]
-  mobileDevices       MobileDevice[]
+  apiKeys              ApiKey[]
+  pushSubscriptions    UniversalPushSubscription[]
+  payments             SubscriptionPayment[]
+  leadChannels         LeadChannel[]
+  mobileDevices        MobileDevice[]
+  tenantNotifications  TenantNotification[]
 }
 
 model User {
@@ -177,10 +189,12 @@ model User {
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
-  activityLogs      ActivityLog[]
-  leadNotes         LeadNote[]
-  pushSubscriptions UniversalPushSubscription[]
-  mobileDevices     MobileDevice[]
+  activityLogs        ActivityLog[]
+  leadNotes           LeadNote[]
+  pushSubscriptions   UniversalPushSubscription[]
+  mobileDevices       MobileDevice[]
+  mobileRefreshTokens MobileRefreshToken[]
+  tenantNotifications TenantNotification[]
 
   @@index([companyId])
 }
@@ -233,10 +247,11 @@ model Lead {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  scoreHistory  LeadScore[]
-  notes         LeadNote[]
-  activityLogs  ActivityLog[]
-  notifications Notification[]
+  scoreHistory        LeadScore[]
+  notes               LeadNote[]
+  activityLogs        ActivityLog[]
+  notifications       Notification[]
+  tenantNotifications TenantNotification[]
 
   @@index([status])
   @@index([nicho])
@@ -458,6 +473,25 @@ model PlatformEvent {
   @@index([createdAt])
 }
 
+// Rotating, revocable refresh token for a mobile session (AI Sales Assistant Mobile). Auth.js
+// itself has no equivalent (the web JWT is a single stateless token, invalidated only by expiry
+// or secret rotation) — this is the one genuinely new piece of auth plumbing a mobile client
+// needs on top of the reused Auth.js identity/credential system. `tokenHash` is a sha256 of the
+// raw token, same "never store the secret itself" pattern as User.passwordResetTokenHash and
+// ApiKey.keyHash; rotated (old row revoked, new row created) on every use by
+// lib/auth/mobile-tokens.ts, never updated in place.
+model MobileRefreshToken {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique
+  createdAt DateTime  @default(now())
+  expiresAt DateTime
+  revokedAt DateTime?
+
+  @@index([userId])
+}
+
 // A mobile app installation registered for push notifications (AI Sales Assistant Mobile).
 // `deviceId` — not `fcmToken` — is the identity anchor, since the FCM token can rotate while the
 // installation itself doesn't; register/unregister upsert on `deviceId`.
@@ -479,4 +513,33 @@ model MobileDevice {
 
   @@index([userId])
   @@index([companyId])
+}
+
+// Tenant-scoped, in-app/push notification for a customer's company — the ADMIN/USER equivalent
+// of PlatformEvent, but deliberately a fully separate table: PlatformEvent has no companyId
+// access-control gate (it isn't supposed to be filterable to "my company" at all), and mixing the
+// two would risk exactly that gate going missing one day. Written by
+// lib/tenant-notifications/emit.ts, never by lib/platform-events/*.
+// `userId` null = broadcast to every active user in the company (the only mode implemented today,
+// since Lead has no assignee field yet); set = targeted to one user, for a future
+// "notifications relevant to my assigned leads" mode without another migration.
+model TenantNotification {
+  id        String                 @id @default(cuid())
+  companyId String
+  company   Company                @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  leadId    String?
+  lead      Lead?                  @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  type      TenantNotificationType
+  title     String
+  body      String?
+  metadata  Json?
+  readAt    DateTime?
+  createdAt DateTime               @default(now())
+
+  @@index([companyId])
+  @@index([userId])
+  @@index([leadId])
+  @@index([createdAt])
 }

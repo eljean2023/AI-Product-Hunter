@@ -3,6 +3,7 @@ import { prisma } from "../prisma";
 import { ActivityType, NotificationChannel, NotificationStatus, type Prisma } from "../../generated/prisma/client";
 import { broadcastUniversalPush } from "./universalPush";
 import { getCompanyFeatureFlags } from "../subscriptions/features";
+import { emitTenantNotification } from "../tenant-notifications/emit";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
 
@@ -259,6 +260,16 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
     leadId: lead.id,
   });
 
+  // Tenant in-app/mobile-push notification (TenantNotification + MobileDevice) — independent of
+  // the per-tenant channel toggles and the UniversalPushSubscription broadcast above; gated on
+  // the company's `notifications` feature flag inside emitTenantNotification itself.
+  await emitTenantNotification({
+    type: "LEAD_HOT",
+    companyId: lead.companyId,
+    leadId: lead.id,
+    metadata: { leadName: lead.name, leadScore: lead.leadScore },
+  });
+
   await prisma.activityLog.create({
     data: {
       companyId: lead.companyId,
@@ -333,6 +344,13 @@ export async function notifyDemoBooked(lead: DemoBookingInput): Promise<void> {
       type: ActivityType.NOTIFICATION_SENT,
       message: `Demo booking alert sent for "${lead.name}" (${formattedDate}).`,
     },
+  });
+
+  await emitTenantNotification({
+    type: "APPOINTMENT_SCHEDULED",
+    companyId: lead.companyId,
+    leadId: lead.id,
+    metadata: { leadName: lead.name, scheduledDate: formattedDate },
   });
 }
 
