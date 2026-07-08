@@ -54,13 +54,18 @@ export function isFcmConfigured(): boolean {
   return getFirebaseApp() !== null;
 }
 
-export async function sendPushToDevice(device: PushableDevice, message: PushMessage): Promise<void> {
+export type SendPushResult =
+  | { ok: true; messageId: string }
+  | { ok: false; reason: "not_configured" }
+  | { ok: false; reason: "send_failed"; code: string; message: string };
+
+export async function sendPushToDevice(device: PushableDevice, message: PushMessage): Promise<SendPushResult> {
   const app = getFirebaseApp();
   if (!app) {
     console.warn(
       `[push] FIREBASE NOT CONFIGURED — simulated send only. Missing one or more of FIREBASE_PROJECT_ID/FIREBASE_CLIENT_EMAIL/FIREBASE_PRIVATE_KEY in this environment. deviceId=${device.id} token=${device.fcmToken} title="${message.title}"`,
     );
-    return;
+    return { ok: false, reason: "not_configured" };
   }
 
   console.log(`[push] sending FCM message deviceId=${device.id} token=${device.fcmToken} title="${message.title}"`);
@@ -70,14 +75,16 @@ export async function sendPushToDevice(device: PushableDevice, message: PushMess
       notification: { title: message.title, body: message.body },
     });
     console.log(`[push] FCM send succeeded deviceId=${device.id} messageId=${response}`);
+    return { ok: true, messageId: response };
   } catch (err) {
-    const code = (err as { code?: string }).code;
-    console.error(`[push] FCM send failed deviceId=${device.id} code=${code ?? "unknown"}:`, err);
+    const code = (err as { code?: string }).code ?? "unknown";
+    console.error(`[push] FCM send failed deviceId=${device.id} code=${code}:`, err);
     // The token is permanently invalid (uninstalled app, expired registration, etc.) — mirrors
     // broadcastUniversalPush's handling of an expired Web Push endpoint: stop retrying it
     // instead of leaving a dead device active forever.
     if (code === "messaging/registration-token-not-registered" || code === "messaging/invalid-registration-token") {
       await prisma.mobileDevice.updateMany({ where: { id: device.id }, data: { isActive: false } });
     }
+    return { ok: false, reason: "send_failed", code, message: err instanceof Error ? err.message : String(err) };
   }
 }
