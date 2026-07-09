@@ -749,6 +749,21 @@ export interface LanguageDictionary {
     hubspot: { name: string; description: string };
     salesforce: { name: string; description: string };
   };
+  mobileApp: {
+    pageTitle: string;
+    pageDescription: string;
+    versionLabel: string;
+    lastUpdatedLabel: string;
+    requirementsTitle: string;
+    requirements: string[];
+    downloadButtonLabel: string;
+    downloadUnavailableLabel: string;
+    qrCaption: string;
+    installTitle: string;
+    installSteps: string[];
+    settingsSectionTitle: string;
+    settingsSectionSubtitle: string;
+  };
   leadsOnboarding: {
     title: string;
     subtitle: string;
@@ -1668,6 +1683,31 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       hubspot: { name: "HubSpot", description: "Two-way sync with your HubSpot CRM contacts." },
       salesforce: { name: "Salesforce", description: "Push qualified leads straight into Salesforce." },
+    },
+    mobileApp: {
+      pageTitle: "AI Sales Assistant Mobile",
+      pageDescription:
+        "Manage leads, get hot-lead alerts, and stay on top of your pipeline from your Android phone.",
+      versionLabel: "Version",
+      lastUpdatedLabel: "Last updated",
+      requirementsTitle: "Android requirements",
+      requirements: [
+        "Android 8.0 (Oreo) or higher",
+        "Around 40 MB of free storage",
+        "An internet connection to sync leads",
+      ],
+      downloadButtonLabel: "Download for Android",
+      downloadUnavailableLabel: "Download coming soon",
+      qrCaption: "Scan to open this page on your phone",
+      installTitle: "Installation instructions",
+      installSteps: [
+        'Tap "Download for Android" and wait for the file to finish downloading.',
+        "Open the downloaded file. If prompted, allow installs from this browser/source in Settings.",
+        'Tap "Install" and wait for the app to finish installing.',
+        "Open AI Sales Assistant and sign in with your existing account.",
+      ],
+      settingsSectionTitle: "Mobile App",
+      settingsSectionSubtitle: "Share the Android app with your team using the QR code or download link below.",
     },
     leadsOnboarding: {
       title: "Get your first leads in",
@@ -2608,6 +2648,32 @@ export const languages: Record<Locale, LanguageDictionary> = {
       hubspot: { name: "HubSpot", description: "Sincronización bidireccional con tus contactos de HubSpot CRM." },
       salesforce: { name: "Salesforce", description: "Envía clientes calificados directamente a Salesforce." },
     },
+    mobileApp: {
+      pageTitle: "AI Sales Assistant Móvil",
+      pageDescription:
+        "Gestiona clientes potenciales, recibe alertas de clientes calientes y controla tu pipeline desde tu teléfono Android.",
+      versionLabel: "Versión",
+      lastUpdatedLabel: "Última actualización",
+      requirementsTitle: "Requisitos de Android",
+      requirements: [
+        "Android 8.0 (Oreo) o superior",
+        "Alrededor de 40 MB de almacenamiento libre",
+        "Conexión a internet para sincronizar clientes potenciales",
+      ],
+      downloadButtonLabel: "Descargar para Android",
+      downloadUnavailableLabel: "Descarga próximamente",
+      qrCaption: "Escanea para abrir esta página en tu teléfono",
+      installTitle: "Instrucciones de instalación",
+      installSteps: [
+        'Toca "Descargar para Android" y espera a que termine la descarga.',
+        "Abre el archivo descargado. Si se te solicita, permite instalar desde este navegador/origen en Ajustes.",
+        'Toca "Instalar" y espera a que termine la instalación.',
+        "Abre AI Sales Assistant e inicia sesión con tu cuenta existente.",
+      ],
+      settingsSectionTitle: "Aplicación Móvil",
+      settingsSectionSubtitle:
+        "Comparte la app de Android con tu equipo usando el código QR o el enlace de descarga a continuación.",
+    },
     leadsOnboarding: {
       title: "Consigue tus primeros clientes potenciales",
       subtitle: "Elige cómo quieres empezar a capturar clientes potenciales reales.",
@@ -3544,6 +3610,32 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       hubspot: { name: "HubSpot", description: "Synchronisation bidirectionnelle avec vos contacts HubSpot CRM." },
       salesforce: { name: "Salesforce", description: "Envoyez directement les prospects qualifiés vers Salesforce." },
+    },
+    mobileApp: {
+      pageTitle: "AI Sales Assistant Mobile",
+      pageDescription:
+        "Gérez vos prospects, recevez des alertes de prospects chauds et suivez votre pipeline depuis votre téléphone Android.",
+      versionLabel: "Version",
+      lastUpdatedLabel: "Dernière mise à jour",
+      requirementsTitle: "Configuration Android requise",
+      requirements: [
+        "Android 8.0 (Oreo) ou supérieur",
+        "Environ 40 Mo d'espace de stockage libre",
+        "Une connexion internet pour synchroniser les prospects",
+      ],
+      downloadButtonLabel: "Télécharger pour Android",
+      downloadUnavailableLabel: "Téléchargement bientôt disponible",
+      qrCaption: "Scannez pour ouvrir cette page sur votre téléphone",
+      installTitle: "Instructions d'installation",
+      installSteps: [
+        "Appuyez sur « Télécharger pour Android » et attendez la fin du téléchargement.",
+        "Ouvrez le fichier téléchargé. Si demandé, autorisez l'installation depuis ce navigateur/source dans les Paramètres.",
+        "Appuyez sur « Installer » et attendez la fin de l'installation.",
+        "Ouvrez AI Sales Assistant et connectez-vous avec votre compte existant.",
+      ],
+      settingsSectionTitle: "Application Mobile",
+      settingsSectionSubtitle:
+        "Partagez l'application Android avec votre équipe grâce au code QR ou au lien de téléchargement ci-dessous.",
     },
     leadsOnboarding: {
       title: "Obtenez vos premiers prospects",

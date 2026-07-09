@@ -10,10 +10,12 @@ import { ApiKeysSettings, type ApiKeyRow } from "./_components/api-keys-settings
 import { TeamMembersSettings, type TeamMemberRow } from "./_components/team-members-settings";
 import { LeadIngestionSettings } from "./_components/lead-ingestion-settings";
 import { IntegrationsSettings } from "./_components/integrations-settings";
+import { MobileAppSettings } from "./_components/mobile-app-settings";
 import { getOrCreateLeadChannels } from "../../../lib/leads/channels";
 
 export default async function SettingsPage() {
   const { session, isTrialLimited } = await requireAdminOrTrialView();
+  const isAdminRole = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN";
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
@@ -107,6 +109,12 @@ export default async function SettingsPage() {
       />
 
       <IntegrationsSettings dict={dict} />
+
+      {isAdminRole && (
+        <div data-tour-id="tour-mobile-app">
+          <MobileAppSettings dict={dict} locale={locale} />
+        </div>
+      )}
     </div>
   );
 }
