@@ -189,12 +189,13 @@ model User {
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
-  activityLogs        ActivityLog[]
-  leadNotes           LeadNote[]
-  pushSubscriptions   UniversalPushSubscription[]
-  mobileDevices       MobileDevice[]
-  mobileRefreshTokens MobileRefreshToken[]
-  tenantNotifications TenantNotification[]
+  activityLogs           ActivityLog[]
+  leadNotes              LeadNote[]
+  pushSubscriptions      UniversalPushSubscription[]
+  mobileDevices          MobileDevice[]
+  mobileRefreshTokens    MobileRefreshToken[]
+  tenantNotifications    TenantNotification[]
+  notificationDismissals NotificationDismissal[]
 
   @@index([companyId])
 }
@@ -542,4 +543,23 @@ model TenantNotification {
   @@index([userId])
   @@index([leadId])
   @@index([createdAt])
+}
+
+// Per-user "hide this from my Notification Center" marker for mobile notifications. Neither
+// PlatformEvent nor TenantNotification can be deleted/mutated directly to represent this: both
+// are rows a single record can be shared across multiple viewers (PlatformEvent has no userId at
+// all; TenantNotification's userId can be null for a company-wide broadcast), so deleting or
+// flagging the row itself would remove it from every viewer, not just the one who dismissed it.
+// `notificationId` is the id of the PlatformEvent or TenantNotification row it hides; `source`
+// says which table, mirroring MobileNotificationSummary.source in lib/mobile-notifications.ts.
+model NotificationDismissal {
+  id             String   @id @default(cuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  source         String
+  notificationId String
+  createdAt      DateTime @default(now())
+
+  @@unique([userId, source, notificationId])
+  @@index([userId])
 }

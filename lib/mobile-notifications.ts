@@ -16,13 +16,35 @@ export interface MobileNotificationSummary {
   body: string | null;
   createdAt: Date;
   readAt: Date | null;
+  companyId: string | null;
+  metadata: unknown;
 }
 
-const LIST_LIMIT = 50;
+// Notification Center shows the last 30 days; LIST_LIMIT below that point is only a defensive
+// ceiling against pathological volume, not the intended truncation boundary.
+const RETENTION_DAYS = 30;
+const LIST_LIMIT = 1000;
+
+function thirtyDaysAgo(): Date {
+  return new Date(Date.now() - RETENTION_DAYS * 24 * 60 * 60 * 1000);
+}
+
+async function dismissedIds(userId: string, source: "platform" | "tenant"): Promise<string[]> {
+  const rows = await prisma.notificationDismissal.findMany({
+    where: { userId, source },
+    select: { notificationId: true },
+  });
+  return rows.map((row) => row.notificationId);
+}
 
 export async function listMobileNotifications(session: MobileSession): Promise<MobileNotificationSummary[]> {
   if (session.role === UserRole.SUPER_ADMIN) {
+    const hidden = await dismissedIds(session.userId, "platform");
     const events = await prisma.platformEvent.findMany({
+      where: {
+        createdAt: { gte: thirtyDaysAgo() },
+        id: { notIn: hidden },
+      },
       orderBy: { createdAt: "desc" },
       take: LIST_LIMIT,
     });
@@ -34,13 +56,18 @@ export async function listMobileNotifications(session: MobileSession): Promise<M
       body: event.body,
       createdAt: event.createdAt,
       readAt: null,
+      companyId: event.companyId,
+      metadata: event.metadata,
     }));
   }
 
+  const hidden = await dismissedIds(session.userId, "tenant");
   const notifications = await prisma.tenantNotification.findMany({
     where: {
       companyId: session.companyId,
       OR: [{ userId: null }, { userId: session.userId }],
+      createdAt: { gte: thirtyDaysAgo() },
+      id: { notIn: hidden },
     },
     orderBy: { createdAt: "desc" },
     take: LIST_LIMIT,
@@ -53,6 +80,8 @@ export async function listMobileNotifications(session: MobileSession): Promise<M
     body: notification.body,
     createdAt: notification.createdAt,
     readAt: notification.readAt,
+    companyId: notification.companyId,
+    metadata: notification.metadata,
   }));
 }
 
@@ -71,6 +100,8 @@ export async function getMobileNotification(
       body: event.body,
       createdAt: event.createdAt,
       readAt: null,
+      companyId: event.companyId,
+      metadata: event.metadata,
     };
   }
 
@@ -86,6 +117,8 @@ export async function getMobileNotification(
     body: notification.body,
     createdAt: notification.createdAt,
     readAt: notification.readAt,
+    companyId: notification.companyId,
+    metadata: notification.metadata,
   };
 }
 
@@ -101,4 +134,35 @@ export async function markMobileNotificationRead(session: MobileSession, id: str
     data: { readAt: new Date() },
   });
   return result.count > 0;
+}
+
+// "Delete" never touches PlatformEvent/TenantNotification rows themselves — both can be shared
+// across multiple viewers, so removing or flagging the row would hide it for everyone, not just
+// the caller. Instead this records a per-user NotificationDismissal marker and the list query
+// above excludes anything the caller has dismissed. Confirms visibility first so a user can't
+// create a dismissal row for a notification outside their own scope.
+export async function deleteMobileNotification(session: MobileSession, id: string): Promise<boolean> {
+  const notification = await getMobileNotification(session, id);
+  if (!notification) return false;
+
+  await prisma.notificationDismissal.upsert({
+    where: { userId_source_notificationId: { userId: session.userId, source: notification.source, notificationId: id } },
+    create: { userId: session.userId, source: notification.source, notificationId: id },
+    update: {},
+  });
+  return true;
+}
+
+export async function deleteAllMobileNotifications(session: MobileSession): Promise<void> {
+  const visible = await listMobileNotifications(session);
+  if (visible.length === 0) return;
+
+  await prisma.notificationDismissal.createMany({
+    data: visible.map((notification) => ({
+      userId: session.userId,
+      source: notification.source,
+      notificationId: notification.id,
+    })),
+    skipDuplicates: true,
+  });
 }
