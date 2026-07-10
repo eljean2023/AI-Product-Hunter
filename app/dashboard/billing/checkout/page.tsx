@@ -2,11 +2,12 @@ import { redirect } from "next/navigation";
 import { requireSession } from "../../../../lib/auth/session";
 import { createCheckoutSession, AlreadySubscribedError } from "../../../../lib/stripe/subscriptions";
 import { getAppUrl } from "../../../../lib/url";
+import { resolveRequestCurrency } from "../../../../lib/currency/detectCurrency";
 
 const VALID_PLANS = new Set(["STARTER", "PROFESSIONAL"]);
 
-export default async function BillingCheckoutPage({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
-  const { plan } = await searchParams;
+export default async function BillingCheckoutPage({ searchParams }: { searchParams: Promise<{ plan?: string; currency?: string }> }) {
+  const { plan, currency: explicitCurrency } = await searchParams;
   const session = await requireSession();
 
   if (!plan || !VALID_PLANS.has(plan)) {
@@ -14,6 +15,7 @@ export default async function BillingCheckoutPage({ searchParams }: { searchPara
   }
 
   const appUrl = getAppUrl();
+  const currency = await resolveRequestCurrency(explicitCurrency);
 
   let url: string;
   try {
@@ -23,6 +25,7 @@ export default async function BillingCheckoutPage({ searchParams }: { searchPara
       companyId: session.user.companyId,
       successUrl: `${appUrl}/dashboard/billing`,
       cancelUrl: `${appUrl}/dashboard/billing`,
+      currency,
     });
     url = result.url;
   } catch (err) {

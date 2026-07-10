@@ -161,7 +161,7 @@ async function changePlan(companyId: string, newPlanCode: SubscriptionPlanCode):
       };
     }
     try {
-      await reviseSubscription(company.stripeSubscriptionId, newPlan.stripePriceId);
+      await reviseSubscription(company.stripeSubscriptionId, newPlanCode);
     } catch (err) {
       console.error("[subscriptions-customers] Stripe revise failed:", err);
       return {

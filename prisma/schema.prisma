@@ -414,6 +414,31 @@ model SubscriptionPlan {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  prices SubscriptionPlanPrice[]
+}
+
+// Additional Stripe Prices for the same plan in a currency other than its base `currency`
+// (USD in production). One row per (planId, currency) — the base plan's own currency/price
+// columns above are never duplicated here. Populated manually (no exchange-rate math) by
+// Super Admin > Subscriptions > Plans and mirrored into Stripe by lib/stripe/plans.ts, reusing
+// the plan's existing stripeProductId/stripeSetupFeeProductId (one Product, many currency Prices).
+model SubscriptionPlanPrice {
+  id                    String           @id @default(cuid())
+  planId                String
+  plan                  SubscriptionPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  currency              String
+  monthlyPrice          Decimal
+  setupFee              Decimal          @default(0)
+  stripePriceId         String?
+  stripeSetupFeePriceId String?
+  lastSyncedAt          DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([planId, currency])
+  @@index([planId])
 }
 
 // Idempotency ledger for /api/webhooks/stripe — the unique constraint on eventId is what

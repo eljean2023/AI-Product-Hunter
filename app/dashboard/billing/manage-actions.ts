@@ -156,7 +156,7 @@ export async function changeMyPlanAction(
   }
 
   try {
-    await reviseSubscription(company.stripeSubscriptionId, newPlan.stripePriceId);
+    await reviseSubscription(company.stripeSubscriptionId, newPlanCode);
   } catch (err) {
     console.error("[billing] Stripe revise failed:", err);
     return {

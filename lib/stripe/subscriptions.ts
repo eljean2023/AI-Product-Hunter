@@ -2,6 +2,7 @@ import Stripe from "stripe";
 import { prisma } from "../prisma";
 import { getStripeClient } from "./client";
 import { getOrCreateStripeCustomer } from "./customers";
+import { getStripePrice } from "./getStripePrice";
 
 interface CreateCheckoutSessionParams {
   planCode: string;
@@ -9,6 +10,9 @@ interface CreateCheckoutSessionParams {
   companyId: string;
   successUrl: string;
   cancelUrl: string;
+  // Optional — defaults to "USD" (today's exact behavior for every existing caller that
+  // doesn't pass it). Resolved to a Stripe Price ID via getStripePrice below.
+  currency?: string;
 }
 
 // Thrown by createCheckoutSession's duplicate-subscription safeguard below — a distinct type
@@ -32,10 +36,7 @@ const LIVE_SUBSCRIPTION_STATUSES = new Set<Stripe.Subscription.Status>([
 ]);
 
 export async function createCheckoutSession(params: CreateCheckoutSessionParams): Promise<{ sessionId: string; url: string }> {
-  const plan = await prisma.subscriptionPlan.findUnique({ where: { code: params.planCode as never } });
-  if (!plan?.stripePriceId) {
-    throw new Error(`No Stripe price configured for plan code ${params.planCode}. Sync it from Super Admin > Subscriptions > Plans first.`);
-  }
+  const resolvedPrice = await getStripePrice(params.planCode, params.currency ?? "USD");
 
   const [company, user] = await Promise.all([
     prisma.company.findUniqueOrThrow({ where: { id: params.companyId } }),
@@ -68,9 +69,9 @@ export async function createCheckoutSession(params: CreateCheckoutSessionParams)
   // One recurring line item + (optionally) one one-time line item — the one-time item
   // bills only on the Checkout Session's initial invoice, never on renewals, exactly
   // matching PayPal's payment_preferences.setup_fee semantics.
-  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [{ price: plan.stripePriceId, quantity: 1 }];
-  if (plan.stripeSetupFeePriceId) {
-    lineItems.push({ price: plan.stripeSetupFeePriceId, quantity: 1 });
+  const lineItems: Stripe.Checkout.SessionCreateParams.LineItem[] = [{ price: resolvedPrice.priceId, quantity: 1 }];
+  if (resolvedPrice.setupFeePriceId) {
+    lineItems.push({ price: resolvedPrice.setupFeePriceId, quantity: 1 });
   }
 
   const metadata = { userId: params.userId, companyId: params.companyId, selectedPlan: params.planCode };
@@ -136,7 +137,12 @@ export async function suspendSubscription(subscriptionId: string): Promise<void>
 // PayPal's /revise had no in-app proration logic (it handled proration internally); Stripe's
 // default "create_prorations" behavior is the standard SaaS choice and not a regression from
 // anything the app modeled before.
-export async function reviseSubscription(subscriptionId: string, newPriceId: string): Promise<void> {
+//
+// Takes a plan code (not a Price ID directly) so it can resolve the new Price in whatever
+// currency the subscription already bills in — Stripe subscriptions can't change currency
+// mid-life. `subscription.currency` here comes straight from Stripe's own record of the live
+// subscription, not from any locally-detected value.
+export async function reviseSubscription(subscriptionId: string, newPlanCode: string): Promise<void> {
   const stripe = getStripeClient();
   const subscription = await stripe.subscriptions.retrieve(subscriptionId);
   const item = subscription.items.data[0];
@@ -144,8 +150,22 @@ export async function reviseSubscription(subscriptionId: string, newPriceId: str
     throw new Error(`Subscription ${subscriptionId} has no subscription item to revise.`);
   }
 
+  const subscriptionCurrency = subscription.currency.toUpperCase();
+  const resolved = await getStripePrice(newPlanCode, subscriptionCurrency);
+
+  // getStripePrice silently falls back to the plan's base currency when the requested one
+  // isn't configured for that plan yet — the right behavior for a brand-new Checkout Session,
+  // but not here: Stripe rejects putting a different-currency Price on an existing
+  // subscription outright, so surface a clear, specific error before ever calling Stripe
+  // instead of letting that rejection (or, worse, an unnoticed mismatch) happen deeper down.
+  if (resolved.currency !== subscriptionCurrency) {
+    throw new Error(
+      `Plan ${newPlanCode} has no Stripe price configured in ${subscriptionCurrency} yet — add one from Super Admin > Subscriptions > Plans before switching this subscription to it.`,
+    );
+  }
+
   await stripe.subscriptions.update(subscriptionId, {
-    items: [{ id: item.id, price: newPriceId }],
+    items: [{ id: item.id, price: resolved.priceId }],
     proration_behavior: "create_prorations",
   });
 }

@@ -9,6 +9,8 @@ import { getBillingHistoryForCompany } from "../../../lib/subscriptions/queries"
 import { getSubscriptionBadge } from "../../../lib/subscriptions/badge";
 import { getLeadUsage } from "../../../lib/leads/queries";
 import { getTrialDaysRemaining, isTrialActive } from "../../../lib/subscriptions/trial";
+import { resolveRequestCurrency } from "../../../lib/currency/detectCurrency";
+import { findLocalizedPrice } from "../../../lib/pricing/findLocalizedPrice";
 import { Badge } from "../../../components/ui/badge";
 import { PlanPicker, type PlanPickerPlan } from "../../../components/billing/plan-picker";
 import { ManageSubscriptionModalTrigger } from "./_components/manage-subscription-modal";
@@ -54,6 +56,7 @@ export default async function BillingPage({
     prisma.subscriptionPlan.findMany({
       where: { code: { in: [SubscriptionPlanCode.STARTER, SubscriptionPlanCode.PROFESSIONAL] } },
       orderBy: { monthlyPrice: "asc" },
+      include: { prices: true },
     }),
   ]);
 
@@ -66,17 +69,24 @@ export default async function BillingPage({
   // stripeSubscriptionId and should see trial-specific messaging here.
   const trialExpired =
     !trialActive && !!company?.trialEndsAt && !company?.stripeSubscriptionId && company?.subscriptionStatus !== "ACTIVE";
-  const plans: PlanPickerPlan[] = paidPlans.map((plan) => ({
-    code: plan.code,
-    name: plan.name,
-    monthlyPrice: Number(plan.monthlyPrice),
-    setupFee: Number(plan.setupFee),
-    currency: plan.currency,
-    maxUsers: plan.maxUsers,
-    smsEnabled: plan.smsEnabled,
-    whatsappEnabled: plan.whatsappEnabled,
-    apiEnabled: plan.apiEnabled,
-  }));
+  // Only meaningful for a brand-new checkout (FREE tier below) — an existing subscriber's
+  // plan is already billing in whatever currency their live Stripe subscription uses, which
+  // reviseSubscription resolves directly from Stripe, not from this detected value.
+  const displayCurrency = planCode === "FREE" ? await resolveRequestCurrency(undefined) : null;
+  const plans: PlanPickerPlan[] = paidPlans.map((plan) => {
+    const localized = findLocalizedPrice(plan.prices, displayCurrency);
+    return {
+      code: plan.code,
+      name: plan.name,
+      monthlyPrice: localized ? Number(localized.monthlyPrice) : Number(plan.monthlyPrice),
+      setupFee: localized ? Number(localized.setupFee) : Number(plan.setupFee),
+      currency: localized ? localized.currency : plan.currency,
+      maxUsers: plan.maxUsers,
+      smsEnabled: plan.smsEnabled,
+      whatsappEnabled: plan.whatsappEnabled,
+      apiEnabled: plan.apiEnabled,
+    };
+  });
   const badge = getSubscriptionBadge({
     subscriptionStatus: company?.subscriptionStatus ?? "TRIAL",
     subscriptionPlanCode: planCode,
@@ -167,7 +177,7 @@ export default async function BillingPage({
                 locale="en"
                 renderAction={(plan) => (
                   <Link
-                    href={`/dashboard/billing/checkout?plan=${plan.code}`}
+                    href={`/dashboard/billing/checkout?plan=${plan.code}${displayCurrency ? `&currency=${displayCurrency}` : ""}`}
                     className="block w-full rounded-lg bg-emerald-500 px-3 py-2 text-center text-sm font-medium text-white hover:bg-emerald-600"
                   >
                     Choose {plan.name}

@@ -20,11 +20,13 @@ export function PricingSection({
   isLoggedIn,
   locale,
   livePrices,
+  checkoutCurrency,
 }: {
   dict: LanguageDictionary;
   isLoggedIn: boolean;
   locale: Locale;
   livePrices: Record<string, LivePlanPrice>;
+  checkoutCurrency?: string | null;
 }) {
   return (
     <section className="border-y border-slate-200 bg-white/60 py-20 dark:border-slate-900 dark:bg-slate-900/20">
@@ -73,9 +75,13 @@ export function PricingSection({
               </ul>
 
               {(() => {
+                // Registration doesn't consume a currency param (checkout happens later, after
+                // login, where the currency is re-detected) — only append it for the logged-in
+                // checkout link, which uses it directly.
+                const currencySuffix = checkoutCurrency ? `&currency=${checkoutCurrency}` : "";
                 const href = planCode
                   ? isLoggedIn
-                    ? `/dashboard/billing/checkout?plan=${planCode}`
+                    ? `/dashboard/billing/checkout?plan=${planCode}${currencySuffix}`
                     : `/register?plan=${planCode}`
                   : "/register";
                 return (

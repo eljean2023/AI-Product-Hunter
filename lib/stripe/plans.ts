@@ -1,5 +1,5 @@
 import { prisma } from "../prisma";
-import type { SubscriptionPlan } from "../../generated/prisma/client";
+import type { SubscriptionPlan, SubscriptionPlanPrice } from "../../generated/prisma/client";
 import { getStripeClient } from "./client";
 import { ensureProductForPlan, ensureSetupFeeProductForPlan } from "./products";
 
@@ -123,10 +123,138 @@ async function syncSetupFeePrice(plan: SubscriptionPlan): Promise<string | null>
   return currentPriceId;
 }
 
+// Same immutable-Price-swap logic as syncRecurringPrice/syncSetupFeePrice above, but for a
+// single non-base currency row. Reuses the plan's existing Products (one Product per plan
+// tier, many currency Prices under it) — never creates a second Product per currency.
+async function syncCurrencyPriceRow(
+  priceRow: SubscriptionPlanPrice,
+  productId: string,
+  setupFeeProductId: string | null,
+  isActive: boolean,
+): Promise<void> {
+  const stripe = getStripeClient();
+  const targetAmount = toMinorUnits(priceRow.monthlyPrice);
+  const currency = priceRow.currency.toLowerCase();
+
+  let currentPriceId = priceRow.stripePriceId;
+  let needsNewPrice = !currentPriceId;
+
+  if (currentPriceId) {
+    try {
+      const existing = await stripe.prices.retrieve(currentPriceId);
+      if (existing.unit_amount !== targetAmount || existing.currency !== currency) {
+        needsNewPrice = true;
+      }
+    } catch {
+      needsNewPrice = true;
+      currentPriceId = null;
+    }
+  }
+
+  if (needsNewPrice) {
+    const created = await stripe.prices.create({
+      product: productId,
+      currency,
+      unit_amount: targetAmount,
+      recurring: { interval: "month" },
+    });
+    if (currentPriceId) {
+      await stripe.prices.update(currentPriceId, { active: false });
+    }
+    currentPriceId = created.id;
+  }
+
+  // Mirrors syncRecurringPrice's own trailing `active: plan.isActive` update — without this,
+  // deactivating a plan (isActive=false) only blocked new Checkout Sessions in its base
+  // currency, leaving every additional-currency Price still biddable.
+  await stripe.prices.update(currentPriceId!, { active: isActive });
+
+  let setupFeePriceId = priceRow.stripeSetupFeePriceId;
+  const setupFeeAmount = toMinorUnits(priceRow.setupFee);
+  if (setupFeeAmount > 0 && setupFeeProductId) {
+    let needsNewSetupFeePrice = !setupFeePriceId;
+    if (setupFeePriceId) {
+      try {
+        const existing = await stripe.prices.retrieve(setupFeePriceId);
+        const existingProductId = typeof existing.product === "string" ? existing.product : existing.product.id;
+        if (existing.unit_amount !== setupFeeAmount || existing.currency !== currency || existingProductId !== setupFeeProductId) {
+          needsNewSetupFeePrice = true;
+        }
+      } catch {
+        needsNewSetupFeePrice = true;
+        setupFeePriceId = null;
+      }
+    }
+    if (needsNewSetupFeePrice) {
+      const created = await stripe.prices.create({ product: setupFeeProductId, currency, unit_amount: setupFeeAmount });
+      if (setupFeePriceId) {
+        await stripe.prices.update(setupFeePriceId, { active: false });
+      }
+      setupFeePriceId = created.id;
+    }
+  } else if (setupFeePriceId) {
+    await stripe.prices.update(setupFeePriceId, { active: false });
+    setupFeePriceId = null;
+  }
+
+  await prisma.subscriptionPlanPrice.update({
+    where: { id: priceRow.id },
+    data: { stripePriceId: currentPriceId, stripeSetupFeePriceId: setupFeePriceId, lastSyncedAt: new Date() },
+  });
+}
+
+// Syncs every additional-currency price configured for this plan (Super Admin > Subscriptions
+// > Plans > Additional currencies). Each row is synced independently — a problem with one
+// currency (e.g. a bad Stripe id left over from a previous attempt) is logged and skipped
+// rather than aborting the whole sync, so it can never block the base-currency sync above.
+async function syncPlanCurrencyPrices(plan: SubscriptionPlan, productId: string): Promise<void> {
+  const priceRows = await prisma.subscriptionPlanPrice.findMany({ where: { planId: plan.id } });
+  if (priceRows.length === 0) return;
+
+  // Re-fetch the plan so a setup-fee product just created by syncSetupFeePrice() above (first
+  // time the base plan ever got a setup fee) is picked up instead of minting a duplicate. Kept
+  // inside its own try/catch — same isolation guarantee as the per-row loop below — so a
+  // problem resolving the setup-fee product (e.g. a transient Stripe error) degrades to
+  // "skip setup fees for additional currencies this run" rather than aborting the sync.
+  const needsSetupFeeProduct = priceRows.some((row) => toMinorUnits(row.setupFee) > 0);
+  let setupFeeProductId: string | null = null;
+  if (needsSetupFeeProduct) {
+    try {
+      const freshPlan = await prisma.subscriptionPlan.findUniqueOrThrow({ where: { id: plan.id } });
+      setupFeeProductId = await ensureSetupFeeProductForPlan(freshPlan);
+    } catch (err) {
+      console.error(`[stripe-plans] Failed to resolve setup-fee product for plan ${plan.code}'s additional currencies:`, err);
+    }
+  }
+
+  // Each row touches a different SubscriptionPlanPrice id and a distinct Stripe Price, so
+  // there's no shared state between iterations — safe (and faster, avoiding N sequential
+  // Stripe round-trips) to sync every currency concurrently. Each row's own try/catch still
+  // isolates its failure from the others.
+  await Promise.all(
+    priceRows.map(async (row) => {
+      try {
+        await syncCurrencyPriceRow(row, productId, setupFeeProductId, plan.isActive);
+      } catch (err) {
+        console.error(`[stripe-plans] Failed to sync ${row.currency} price for plan ${plan.code}:`, err);
+      }
+    }),
+  );
+}
+
 export async function syncPlanToStripe(plan: SubscriptionPlan): Promise<{ stripePriceId: string; stripeSetupFeePriceId: string | null }> {
   const productId = await ensureProductForPlan(plan);
   const stripePriceId = await syncRecurringPrice(plan, productId);
   const stripeSetupFeePriceId = await syncSetupFeePrice(plan);
+
+  // Isolated from the base-currency sync above by design (see syncPlanCurrencyPrices' own
+  // comment) — an unexpected failure here (e.g. the initial findMany) must never prevent
+  // lastSyncedAt from advancing for a base sync that already succeeded.
+  try {
+    await syncPlanCurrencyPrices(plan, productId);
+  } catch (err) {
+    console.error(`[stripe-plans] Failed to sync additional-currency prices for plan ${plan.code}:`, err);
+  }
 
   await prisma.subscriptionPlan.update({
     where: { id: plan.id },

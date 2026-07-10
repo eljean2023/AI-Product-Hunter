@@ -28,10 +28,12 @@ export function MarketingPageClient({
   theme,
   isLoggedIn,
   livePrices,
+  checkoutCurrency,
 }: {
   theme: Theme;
   isLoggedIn: boolean;
   livePrices: Record<string, LivePlanPrice>;
+  checkoutCurrency?: string | null;
 }) {
   const [locale, setLocale] = useState<Locale>("en");
   const dict = getDictionary(locale);
@@ -53,7 +55,7 @@ export function MarketingPageClient({
       <FeaturesSection dict={dict} />
       <IntegrationsSection dict={dict} />
       <TestimonialsSection dict={dict} />
-      <PricingSection dict={dict} isLoggedIn={isLoggedIn} locale={locale} livePrices={livePrices} />
+      <PricingSection dict={dict} isLoggedIn={isLoggedIn} locale={locale} livePrices={livePrices} checkoutCurrency={checkoutCurrency} />
       <FaqSection dict={dict} />
       <LeadIntakeSection locale={locale} dict={dict} />
       <FinalCtaSection dict={dict} />
