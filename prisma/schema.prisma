@@ -152,6 +152,11 @@ model Company {
 
   subscriptionPlanCode SubscriptionPlanCode @default(FREE)
   subscriptionStatus   SubscriptionStatus   @default(TRIAL)
+  // The currency the company's live Stripe subscription actually bills in (e.g. "USD", "MXN").
+  // Set by the webhook handlers from the Stripe subscription/session, not user-editable — the
+  // billing UI reads this instead of the plan's base currency so a non-USD subscriber keeps
+  // seeing their own currency after checkout. Defaults to USD for FREE/pre-checkout companies.
+  currency             String               @default("USD")
 
   stripeCustomerId     String?
   stripeSubscriptionId String?

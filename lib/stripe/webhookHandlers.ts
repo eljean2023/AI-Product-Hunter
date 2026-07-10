@@ -97,6 +97,9 @@ async function handleCheckoutSessionCompleted(
 
   const item = subscription.items.data[0];
   const currentPeriodEnd = item ? new Date(item.current_period_end * 1000) : addOneMonth(new Date());
+  // subscription.currency is the authoritative currency for the whole subscription; the item's
+  // price currency is a fallback for the rare case a Subscription object lacks it.
+  const currency = (subscription.currency ?? item?.price.currency ?? "usd").toUpperCase();
 
   await tx.company.update({
     where: { id: company.id },
@@ -108,6 +111,7 @@ async function handleCheckoutSessionCompleted(
       subscriptionStartedAt: company.subscriptionStartedAt ?? new Date(),
       currentPeriodEnd,
       lastPaymentAt: new Date(),
+      currency,
     },
   });
 
@@ -204,6 +208,10 @@ async function handleSubscriptionUpdated(tx: Prisma.TransactionClient, subscript
 
   const item = subscription.items.data[0];
   const newPeriodEnd = item ? new Date(item.current_period_end * 1000) : null;
+  // Self-heals Company.currency for subscriptions that predate that column, in addition to
+  // keeping it current — Stripe subscriptions never change currency mid-life, so this is
+  // idempotent with what checkout.session.completed already wrote.
+  const currency = (subscription.currency ?? item?.price.currency ?? "usd").toUpperCase();
 
   if (subscription.cancel_at_period_end) {
     if (company.subscriptionStatus !== SubscriptionStatus.CANCELED) {
@@ -223,7 +231,7 @@ async function handleSubscriptionUpdated(tx: Prisma.TransactionClient, subscript
   if (periodAdvanced) {
     await tx.company.update({
       where: { id: company.id },
-      data: { currentPeriodEnd: newPeriodEnd!, lastPaymentAt: new Date(), subscriptionStatus: SubscriptionStatus.ACTIVE },
+      data: { currentPeriodEnd: newPeriodEnd!, lastPaymentAt: new Date(), subscriptionStatus: SubscriptionStatus.ACTIVE, currency },
     });
 
     // Dedup guards against duplicate webhook delivery — there's no separate "payment
@@ -234,7 +242,6 @@ async function handleSubscriptionUpdated(tx: Prisma.TransactionClient, subscript
     });
     const amount = item?.price.unit_amount != null ? item.price.unit_amount / 100 : 0;
     if (!recentPayment) {
-      const currency = (item?.price.currency ?? "usd").toUpperCase();
       await tx.subscriptionPayment.create({
         data: {
           companyId: company.id,

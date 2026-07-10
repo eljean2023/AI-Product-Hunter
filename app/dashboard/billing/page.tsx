@@ -69,10 +69,11 @@ export default async function BillingPage({
   // stripeSubscriptionId and should see trial-specific messaging here.
   const trialExpired =
     !trialActive && !!company?.trialEndsAt && !company?.stripeSubscriptionId && company?.subscriptionStatus !== "ACTIVE";
-  // Only meaningful for a brand-new checkout (FREE tier below) — an existing subscriber's
-  // plan is already billing in whatever currency their live Stripe subscription uses, which
-  // reviseSubscription resolves directly from Stripe, not from this detected value.
-  const displayCurrency = planCode === "FREE" ? await resolveRequestCurrency(undefined) : null;
+  // A paid company displays in whatever currency its live Stripe subscription actually bills in
+  // (persisted by the webhook handlers onto Company.currency — see lib/stripe/webhookHandlers.ts).
+  // Only a FREE/pre-checkout company has no subscription currency yet, so that case falls back to
+  // request-based geo/query detection instead.
+  const displayCurrency = planCode === "FREE" ? await resolveRequestCurrency(undefined) : company?.currency ?? "USD";
   const plans: PlanPickerPlan[] = paidPlans.map((plan) => {
     const localized = findLocalizedPrice(plan.prices, displayCurrency);
     return {
