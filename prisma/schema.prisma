@@ -86,6 +86,15 @@ enum NotificationStatus {
   FAILED
 }
 
+// Status of a single recipient's send within a bulk marketing email batch (Dashboard >
+// Marketing > Email Sender) — same PENDING -> SENT/FAILED shape as NotificationStatus, kept
+// as a separate enum since EmailLog rows are never a NotificationChannel delivery.
+enum EmailLogStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
 enum PushPlatformType {
   IOS
   ANDROID
@@ -179,6 +188,7 @@ model Company {
   leadChannels         LeadChannel[]
   mobileDevices        MobileDevice[]
   tenantNotifications  TenantNotification[]
+  emailLogs            EmailLog[]
 }
 
 model User {
@@ -201,6 +211,7 @@ model User {
   mobileRefreshTokens    MobileRefreshToken[]
   tenantNotifications    TenantNotification[]
   notificationDismissals NotificationDismissal[]
+  emailLogs              EmailLog[]
 
   @@index([companyId])
 }
@@ -321,6 +332,30 @@ model Notification {
   createdAt DateTime            @default(now())
 
   @@index([companyId])
+  @@index([status])
+}
+
+// Bulk marketing email log (Dashboard > Marketing > Email Sender) — one row per individual
+// recipient send, never a single multi-recipient email (each recipient gets their own
+// EmailLog row and their own Resend API call, so recipients never see each other). Powers the
+// per-plan daily send-limit check in lib/subscriptions/email-limits.ts (count of today's SENT
+// rows) and the send-history table on the page. Distinct from Notification: that table logs
+// automated lead-triggered alerts, this logs admin-initiated outbound marketing sends.
+model EmailLog {
+  id        String         @id @default(cuid())
+  companyId String
+  company   Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  recipient String
+  subject   String
+  status    EmailLogStatus @default(PENDING)
+  error     String?
+  sentAt    DateTime?
+  createdAt DateTime       @default(now())
+
+  @@index([companyId])
+  @@index([companyId, createdAt])
   @@index([status])
 }
 

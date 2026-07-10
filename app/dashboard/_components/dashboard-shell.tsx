@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, Bot, CreditCard, LayoutDashboard, Lock, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, X } from "lucide-react";
+import { BarChart3, Bot, CreditCard, LayoutDashboard, Lock, Mail, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, X } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { DashboardLocaleToggle } from "./dashboard-locale-toggle";
@@ -57,6 +57,9 @@ export function DashboardShell({
     ...(isSuperAdmin ? [{ href: "/dashboard/super-admin/subscriptions", label: "Subscriptions", icon: CreditCard }] : []),
     // Hardcoded label, same reasoning — Billing had no sidebar entry before this.
     { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
+    // Hardcoded label, same reasoning — Email Sender is net-new (Marketing > Email Sender),
+    // admin-only to match the requireAdmin() gate on the page itself.
+    ...(isAdmin ? [{ href: "/dashboard/marketing/email-sender", label: "Email Sender", icon: Mail }] : []),
     { href: "/dashboard/settings", label: dict.nav.settings, icon: Settings },
   ];
   const lockedNavHrefs = new Set(
