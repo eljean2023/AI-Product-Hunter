@@ -40,9 +40,9 @@ const PLAN_LABELS: Record<string, string> = { FREE: "Free", STARTER: "Starter", 
 export default async function BillingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; session_id?: string; payment?: string }>;
+  searchParams: Promise<{ error?: string; session_id?: string; payment?: string; debug?: string }>;
 }) {
-  const { error, session_id, payment } = await searchParams;
+  const { error, session_id, payment, debug } = await searchParams;
   const session = await requireSession();
 
   if (session_id) {
@@ -105,6 +105,10 @@ export default async function BillingPage({
       {error === "checkout_failed" && (
         <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
           Something went wrong starting checkout. Please try again.
+          {/* TEMPORARY (dev-only) — remove once the MXN checkout failure is root-caused. */}
+          {debug && process.env.NODE_ENV !== "production" && (
+            <p className="mt-2 border-t border-red-500/30 pt-2 font-mono text-xs">{debug}</p>
+          )}
         </div>
       )}
 

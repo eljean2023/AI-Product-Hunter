@@ -35,6 +35,13 @@ export default async function BillingCheckoutPage({ searchParams }: { searchPara
       redirect("/dashboard/billing?error=already_subscribed");
     }
     console.error("[stripe-checkout] Failed to create checkout session:", err);
+    // TEMPORARY (dev-only) — surface the real exception message so we can diagnose the MXN
+    // checkout failure instead of guessing. Remove this `debug` param once root-caused; it
+    // must never leak Stripe error details in production.
+    if (process.env.NODE_ENV !== "production") {
+      const message = err instanceof Error ? err.message : String(err);
+      redirect(`/dashboard/billing?error=checkout_failed&debug=${encodeURIComponent(message)}`);
+    }
     redirect("/dashboard/billing?error=checkout_failed");
   }
 

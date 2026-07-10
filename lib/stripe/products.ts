@@ -1,6 +1,11 @@
+import Stripe from "stripe";
 import { prisma } from "../prisma";
 import { getStripeClient } from "./client";
 import type { SubscriptionPlan } from "../../generated/prisma/client";
+
+function isResourceMissing(err: unknown): boolean {
+  return err instanceof Stripe.errors.StripeInvalidRequestError && err.code === "resource_missing";
+}
 
 // Unlike PayPal (one shared Product reused via PAYPAL_PRODUCT_ID for every plan tier),
 // Stripe Products are cheap and purely organizational — one per plan tier is the idiomatic
@@ -10,8 +15,19 @@ export async function ensureProductForPlan(plan: SubscriptionPlan): Promise<stri
   const name = `${plan.name} Subscription`;
 
   if (plan.stripeProductId) {
-    await stripe.products.update(plan.stripeProductId, { name });
-    return plan.stripeProductId;
+    try {
+      await stripe.products.update(plan.stripeProductId, { name });
+      return plan.stripeProductId;
+    } catch (err) {
+      // Same class of failure as a stale Customer/Price id (see lib/stripe/customers.ts) — the
+      // stored Product id doesn't resolve in the current Stripe account (test/live mismatch,
+      // or the object was deleted/recreated there). Fall through and mint a replacement instead
+      // of throwing, so a plan sync self-heals rather than permanently wedging on this plan.
+      if (!isResourceMissing(err)) throw err;
+      console.warn(
+        `[stripe-plans] Stripe product ${plan.stripeProductId} for plan ${plan.code} not found in current Stripe account; creating a replacement.`,
+      );
+    }
   }
 
   const product = await stripe.products.create({
@@ -38,8 +54,15 @@ export async function ensureSetupFeeProductForPlan(plan: SubscriptionPlan): Prom
   const name = `${plan.name} Setup Fee`;
 
   if (plan.stripeSetupFeeProductId) {
-    await stripe.products.update(plan.stripeSetupFeeProductId, { name });
-    return plan.stripeSetupFeeProductId;
+    try {
+      await stripe.products.update(plan.stripeSetupFeeProductId, { name });
+      return plan.stripeSetupFeeProductId;
+    } catch (err) {
+      if (!isResourceMissing(err)) throw err;
+      console.warn(
+        `[stripe-plans] Stripe setup-fee product ${plan.stripeSetupFeeProductId} for plan ${plan.code} not found in current Stripe account; creating a replacement.`,
+      );
+    }
   }
 
   const product = await stripe.products.create({
