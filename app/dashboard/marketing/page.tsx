@@ -1,0 +1,75 @@
+import { requireAdmin } from "../../../lib/auth/session";
+import { prisma } from "../../../lib/prisma";
+import { isTrialActive } from "../../../lib/subscriptions/trial";
+import { getEmailDailyLimitForPlan, TRIAL_EMAIL_DAILY_LIMIT } from "../../../lib/subscriptions/email-limits";
+import { getEmailUsageToday } from "../../../lib/marketing/send-bulk-email";
+import {
+  ensurePlatformTemplatesSeeded,
+  ensureCompanyTemplates,
+  getTemplatesForViewer,
+  getRecentActivity,
+  getEmailUsageForRange,
+} from "../../../lib/marketing/templates";
+import { EmailSenderForm } from "./_components/email-sender-form";
+import { StatsOverview, type MarketingOverviewStats } from "./_components/stats-overview";
+import { RecentActivity } from "./_components/recent-activity";
+import { StatisticsSection } from "./_components/statistics-section";
+
+function startOfMonth(date: Date): Date {
+  return new Date(date.getFullYear(), date.getMonth(), 1);
+}
+
+export default async function MarketingCenterPage() {
+  const session = await requireAdmin();
+  const companyId = session.user.companyId;
+  const isSuperAdmin = session.user.role === "SUPER_ADMIN";
+
+  const company = await prisma.company.findUnique({
+    where: { id: companyId },
+    select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true },
+  });
+  const trialActive = company ? isTrialActive(company) : false;
+  const limit = trialActive ? TRIAL_EMAIL_DAILY_LIMIT : getEmailDailyLimitForPlan(company?.subscriptionPlanCode ?? "FREE");
+
+  await ensurePlatformTemplatesSeeded();
+  if (!isSuperAdmin) {
+    await ensureCompanyTemplates(companyId);
+  }
+
+  const [usage, templates, recentActivity, monthUsage] = await Promise.all([
+    getEmailUsageToday(companyId, limit),
+    getTemplatesForViewer({ role: session.user.role, companyId }),
+    getRecentActivity(companyId),
+    getEmailUsageForRange(companyId, startOfMonth(new Date())),
+  ]);
+
+  const totalThisMonth = monthUsage.sent + monthUsage.failed;
+  const stats: MarketingOverviewStats = {
+    templatesCreated: templates.length,
+    sentToday: usage.count,
+    sentThisMonth: totalThisMonth,
+    successful: monthUsage.sent,
+    failed: monthUsage.failed,
+    successRate: totalThisMonth > 0 ? Math.round((monthUsage.sent / totalThisMonth) * 100) : 0,
+    dailyRemaining: usage.remaining,
+  };
+
+  return (
+    <div className="max-w-5xl space-y-8">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Marketing Center</h1>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+          Create campaigns, manage templates, send bulk emails, and monitor your marketing activity.
+        </p>
+      </div>
+
+      <StatsOverview stats={stats} />
+
+      <EmailSenderForm usage={usage} templates={templates} />
+
+      <RecentActivity activity={recentActivity} />
+
+      <StatisticsSection templates={templates} />
+    </div>
+  );
+}

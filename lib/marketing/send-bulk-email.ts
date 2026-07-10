@@ -8,6 +8,7 @@ export interface SendBulkEmailInput {
   subject: string;
   recipients: string[];
   html: string;
+  templateId?: string;
 }
 
 export interface SendBulkEmailResult {
@@ -30,6 +31,7 @@ export async function sendBulkEmail(input: SendBulkEmailInput): Promise<SendBulk
       data: {
         companyId: input.companyId,
         userId: input.userId,
+        templateId: input.templateId,
         recipient,
         subject: input.subject,
         status: EmailLogStatus.PENDING,

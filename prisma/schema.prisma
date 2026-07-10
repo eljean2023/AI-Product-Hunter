@@ -95,6 +95,20 @@ enum EmailLogStatus {
   FAILED
 }
 
+enum TemplateScope {
+  PLATFORM
+  COMPANY
+}
+
+enum TemplateCategory {
+  AI_SALES_ASSISTANT
+  SALES
+  PROMOTION
+  FOLLOW_UP
+  WELCOME
+  CUSTOM
+}
+
 enum PushPlatformType {
   IOS
   ANDROID
@@ -189,6 +203,7 @@ model Company {
   mobileDevices        MobileDevice[]
   tenantNotifications  TenantNotification[]
   emailLogs            EmailLog[]
+  emailTemplates       EmailTemplate[]
 }
 
 model User {
@@ -212,6 +227,8 @@ model User {
   tenantNotifications    TenantNotification[]
   notificationDismissals NotificationDismissal[]
   emailLogs              EmailLog[]
+  createdEmailTemplates  EmailTemplate[] @relation("EmailTemplateCreatedBy")
+  updatedEmailTemplates  EmailTemplate[] @relation("EmailTemplateUpdatedBy")
 
   @@index([companyId])
 }
@@ -342,21 +359,61 @@ model Notification {
 // rows) and the send-history table on the page. Distinct from Notification: that table logs
 // automated lead-triggered alerts, this logs admin-initiated outbound marketing sends.
 model EmailLog {
-  id        String         @id @default(cuid())
-  companyId String
-  company   Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  userId    String?
-  user      User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
-  recipient String
-  subject   String
-  status    EmailLogStatus @default(PENDING)
-  error     String?
-  sentAt    DateTime?
-  createdAt DateTime       @default(now())
+  id         String         @id @default(cuid())
+  companyId  String
+  company    Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId     String?
+  user       User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  templateId String?
+  template   EmailTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  recipient  String
+  subject    String
+  status     EmailLogStatus @default(PENDING)
+  error      String?
+  sentAt     DateTime?
+  createdAt  DateTime       @default(now())
 
   @@index([companyId])
   @@index([companyId, createdAt])
   @@index([status])
+  @@index([templateId])
+}
+
+// Marketing Center template library (Dashboard > Marketing). PLATFORM-scope rows are
+// SUPER_ADMIN-owned (companyId null) and act as the built-in defaults; COMPANY-scope rows are
+// each company's own editable copy, seeded from the PLATFORM templates on that company's first
+// visit (see ensureCompanyTemplates in lib/marketing/templates.ts) so editing one company's copy
+// never affects another company's or the platform originals. Usage counters are denormalized
+// (updated once, from sendBulkEmailAction) rather than aggregated from EmailLog on every read.
+model EmailTemplate {
+  id            String            @id @default(cuid())
+  scope         TemplateScope
+  companyId     String?
+  company       Company?          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name          String
+  subject       String
+  message       String
+  // "en" | "es" — a plain String validated by zod against EMAIL_SENDER_LANGUAGES, mirroring
+  // Company.currency's existing String-not-enum convention for a small TS-typed value set.
+  language      String
+  category      TemplateCategory  @default(CUSTOM)
+  isFavorite    Boolean           @default(false)
+  createdById   String?
+  createdBy     User?             @relation("EmailTemplateCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById   String?
+  updatedBy     User?             @relation("EmailTemplateUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  timesUsed     Int               @default(0)
+  emailsSent    Int               @default(0)
+  emailsFailed  Int               @default(0)
+  lastUsedAt    DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  emailLogs EmailLog[]
+
+  @@index([companyId])
+  @@index([scope])
+  @@index([companyId, category])
 }
 
 // Per-tenant channel config (Settings page, Phase 2). Schema-only in Phase 1.
