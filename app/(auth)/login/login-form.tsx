@@ -8,6 +8,7 @@ import { INITIAL_AUTH_ACTION_STATE, type AuthErrorCode } from "../auth-state";
 import { getDictionary, type Locale } from "../../../utils/languages";
 import { LocaleToggle } from "../../../components/locale-toggle";
 import { usePublicLocale } from "../../../lib/locale/usePublicLocale";
+import { PasswordInput } from "../../../components/ui/password-input";
 
 function errorMessage(errorCode: AuthErrorCode | undefined, dict: ReturnType<typeof getDictionary>): string | null {
   if (!errorCode) return null;
@@ -50,11 +51,12 @@ export function LoginForm({ initialLocale, wasExplicitLocale }: { initialLocale:
           <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
             {dict.auth.login.passwordLabel}
           </label>
-          <input
+          <PasswordInput
             id="password"
             name="password"
-            type="password"
             required
+            showLabel={dict.auth.login.showPasswordLabel}
+            hideLabel={dict.auth.login.hidePasswordLabel}
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
           />
         </div>

@@ -83,11 +83,6 @@ export interface LanguageDictionary {
     slackChannelDescription: string;
     webhookChannelTitle: string;
     webhookChannelDescription: string;
-    smsChannelTitle: string;
-    smsChannelDescription: string;
-    smsPhoneLabel: string;
-    smsPhonePlaceholder: string;
-    smsPlatformNotConfiguredMessage: string;
     enabledLabel: string;
     webhookUrlLabel: string;
     webhookUrlPlaceholder: string;
@@ -312,6 +307,8 @@ export interface LanguageDictionary {
       subtitle: string;
       emailLabel: string;
       passwordLabel: string;
+      showPasswordLabel: string;
+      hidePasswordLabel: string;
       submitButton: string;
       submitButtonLoading: string;
       forgotPasswordLink: string;
@@ -871,11 +868,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
       slackChannelDescription: "Post hot lead alerts to a Slack channel via an incoming webhook.",
       webhookChannelTitle: "Webhook",
       webhookChannelDescription: "Send a JSON payload to your own endpoint when a lead goes hot.",
-      smsChannelTitle: "SMS (Twilio)",
-      smsChannelDescription: "Send a text message straight to your sales team manager when a lead goes hot.",
-      smsPhoneLabel: "Target Manager Phone Number",
-      smsPhonePlaceholder: "+15552349821",
-      smsPlatformNotConfiguredMessage: "SMS notifications are not configured by the platform administrator.",
       enabledLabel: "Enabled",
       webhookUrlLabel: "Webhook URL",
       webhookUrlPlaceholder: "https://hooks.example.com/...",
@@ -1188,6 +1180,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         subtitle: "Log in to your operations dashboard.",
         emailLabel: "Email Address",
         passwordLabel: "Password",
+        showPasswordLabel: "Show password",
+        hidePasswordLabel: "Hide password",
         submitButton: "Log In",
         submitButtonLoading: "Logging in...",
         forgotPasswordLink: "Forgot your password?",
@@ -1900,11 +1894,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
       slackChannelDescription: "Publica alertas en un canal de Slack mediante un webhook entrante.",
       webhookChannelTitle: "Webhook",
       webhookChannelDescription: "Envía un payload JSON a tu propio endpoint cuando un cliente potencial se caliente.",
-      smsChannelTitle: "SMS (Twilio)",
-      smsChannelDescription: "Envía un mensaje de texto directamente al gerente de tu equipo de ventas cuando un cliente potencial se caliente.",
-      smsPhoneLabel: "Número de Teléfono del Gerente Destinatario",
-      smsPhonePlaceholder: "+15552349821",
-      smsPlatformNotConfiguredMessage: "Las notificaciones por SMS no están configuradas por el administrador de la plataforma.",
       enabledLabel: "Habilitado",
       webhookUrlLabel: "URL del Webhook",
       webhookUrlPlaceholder: "https://hooks.ejemplo.com/...",
@@ -2217,6 +2206,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         subtitle: "Inicia sesión en tu panel de operaciones.",
         emailLabel: "Correo Electrónico",
         passwordLabel: "Contraseña",
+        showPasswordLabel: "Mostrar contraseña",
+        hidePasswordLabel: "Ocultar contraseña",
         submitButton: "Iniciar Sesión",
         submitButtonLoading: "Iniciando sesión...",
         forgotPasswordLink: "¿Olvidaste tu contraseña?",
@@ -2932,11 +2923,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
       slackChannelDescription: "Publiez les alertes de prospects chauds dans un canal Slack via un webhook entrant.",
       webhookChannelTitle: "Webhook",
       webhookChannelDescription: "Envoyez une charge JSON à votre propre point de terminaison lorsqu'un prospect devient chaud.",
-      smsChannelTitle: "SMS (Twilio)",
-      smsChannelDescription: "Envoyez un message texte directement au gestionnaire de votre équipe de ventes lorsqu'un prospect devient chaud.",
-      smsPhoneLabel: "Numéro de Téléphone du Gestionnaire Cible",
-      smsPhonePlaceholder: "+15145550123",
-      smsPlatformNotConfiguredMessage: "Les notifications SMS ne sont pas configurées par l'administrateur de la plateforme.",
       enabledLabel: "Activé",
       webhookUrlLabel: "URL du Webhook",
       webhookUrlPlaceholder: "https://hooks.exemple.com/...",
@@ -3249,6 +3235,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         subtitle: "Connectez-vous à votre tableau de bord des opérations.",
         emailLabel: "Adresse Courriel",
         passwordLabel: "Mot de Passe",
+        showPasswordLabel: "Afficher le mot de passe",
+        hidePasswordLabel: "Masquer le mot de passe",
         submitButton: "Se Connecter",
         submitButtonLoading: "Connexion...",
         forgotPasswordLink: "Mot de passe oublié?",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { CheckCircle2, Hash, Loader2, Mail, MessageSquareText, TriangleAlert, Webhook } from "lucide-react";
+import { CheckCircle2, Hash, Loader2, Mail, TriangleAlert, Webhook } from "lucide-react";
 import { Card } from "../../../../components/ui/card";
 import { updateNotificationSettingsAction } from "../actions";
 import { INITIAL_NOTIFICATION_SETTINGS_STATE } from "../notification-settings-state";
@@ -16,11 +16,7 @@ export function NotificationSettingsForm({
   slackUrl,
   webhookEnabled,
   webhookUrl,
-  smsEnabled,
-  smsPhoneNumber,
   sandboxMode = false,
-  smsFeatureEnabled = true,
-  smsPlatformConfigured = true,
   locked = false,
 }: {
   dict: LanguageDictionary;
@@ -29,19 +25,9 @@ export function NotificationSettingsForm({
   slackUrl: string;
   webhookEnabled: boolean;
   webhookUrl: string;
-  smsEnabled: boolean;
-  smsPhoneNumber: string;
   sandboxMode?: boolean;
-  // Derived from the company's SubscriptionPlan (Professional-tier only). Defaults to true
-  // so existing callers (e.g. the demo sandbox) are unaffected.
-  smsFeatureEnabled?: boolean;
-  // Platform-level gate: whether this deployment has real Twilio credentials at all,
-  // independent of the tenant's plan. Defaults to true so existing callers (e.g. the demo
-  // sandbox) are unaffected.
-  smsPlatformConfigured?: boolean;
   locked?: boolean;
 }) {
-  const smsAvailable = smsFeatureEnabled && smsPlatformConfigured;
   const [state, formAction, isPending] = useActionState(
     updateNotificationSettingsAction,
     INITIAL_NOTIFICATION_SETTINGS_STATE,
@@ -133,51 +119,6 @@ export function NotificationSettingsForm({
             placeholder={dict.settingsPage.webhookUrlPlaceholder}
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
           />
-        </div>
-      </Card>
-
-      <Card className="flex items-start gap-4 border-emerald-500/30 ring-1 ring-emerald-500/10 dark:border-emerald-500/20">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10">
-          <MessageSquareText className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
-        </div>
-        <div className="flex-1 space-y-3">
-          <div className="flex items-center justify-between gap-4">
-            <div>
-              <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{dict.settingsPage.smsChannelTitle}</h2>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.settingsPage.smsChannelDescription}</p>
-            </div>
-            <label className="flex shrink-0 items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
-              <input
-                type="checkbox"
-                name="smsEnabled"
-                defaultChecked={smsEnabled}
-                disabled={!smsAvailable}
-                className="h-4 w-4 rounded border-slate-300 bg-white accent-emerald-600 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950"
-              />
-              {dict.settingsPage.enabledLabel}
-            </label>
-          </div>
-          {!smsPlatformConfigured ? (
-            <p className="text-xs font-medium text-amber-600 dark:text-amber-400">{dict.settingsPage.smsPlatformNotConfiguredMessage}</p>
-          ) : (
-            !smsFeatureEnabled && (
-              <p className="text-xs font-medium text-amber-600 dark:text-amber-400">Upgrade to Professional to unlock SMS notifications.</p>
-            )
-          )}
-          <div>
-            <label htmlFor="smsPhoneNumber" className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
-              {dict.settingsPage.smsPhoneLabel}
-            </label>
-            <input
-              id="smsPhoneNumber"
-              type="tel"
-              name="smsPhoneNumber"
-              defaultValue={smsPhoneNumber}
-              disabled={!smsAvailable}
-              placeholder={dict.settingsPage.smsPhonePlaceholder}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
-            />
-          </div>
         </div>
       </Card>
 

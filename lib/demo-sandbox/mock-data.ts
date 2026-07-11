@@ -424,8 +424,6 @@ export const MOCK_NOTIFICATION_SETTINGS = {
   slackUrl: "https://hooks.slack.com/services/T00000/B00000/xxxxxxxxxxxxxxxxxxxxxxxx",
   webhookEnabled: false,
   webhookUrl: "",
-  smsEnabled: false,
-  smsPhoneNumber: "",
 };
 
 export function getMockPlatformSummary(): PlatformSummary {
