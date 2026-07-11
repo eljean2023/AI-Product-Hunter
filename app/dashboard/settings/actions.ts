@@ -6,7 +6,7 @@ import { prisma } from "../../../lib/prisma";
 import { generateApiKey } from "../../../lib/auth/api-key";
 import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
 import { NotificationChannel } from "../../../generated/prisma/client";
-import { isSmsPlatformConfigured, isWhatsAppPlatformConfigured } from "../../../lib/notifications/send";
+import { isSmsPlatformConfigured } from "../../../lib/notifications/send";
 import type { NotificationSettingsState } from "./notification-settings-state";
 import type { ApiKeySettingsState } from "./api-key-settings-state";
 
@@ -34,9 +34,6 @@ export async function updateNotificationSettingsAction(
   const slackUrl = String(formData.get("slackUrl") ?? "").trim();
   const webhookEnabled = formData.get("webhookEnabled") === "on";
   const webhookUrl = String(formData.get("webhookUrl") ?? "").trim();
-  const whatsappEnabled = formData.get("whatsappEnabled") === "on";
-  const whatsappApiToken = String(formData.get("whatsappApiToken") ?? "").trim();
-  const whatsappPhoneNumber = String(formData.get("whatsappPhoneNumber") ?? "").trim();
   const smsEnabled = formData.get("smsEnabled") === "on";
   const smsPhoneNumber = String(formData.get("smsPhoneNumber") ?? "").trim();
 
@@ -47,19 +44,10 @@ export async function updateNotificationSettingsAction(
     return { status: "error", errorMessage: "Enter a valid webhook URL." };
   }
   // Platform-level gate, checked before format validation and plan flags: a tenant can't
-  // enable a channel that has no real Twilio/WhatsApp account behind this deployment,
-  // regardless of what their plan would otherwise allow.
-  if (whatsappEnabled && !isWhatsAppPlatformConfigured()) {
-    return { status: "error", errorMessage: "WhatsApp notifications are not configured by the platform administrator." };
-  }
+  // enable a channel that has no real Twilio account behind this deployment, regardless of
+  // what their plan would otherwise allow.
   if (smsEnabled && !isSmsPlatformConfigured()) {
     return { status: "error", errorMessage: "SMS notifications are not configured by the platform administrator." };
-  }
-  if (whatsappEnabled && !whatsappApiToken) {
-    return { status: "error", errorMessage: "Enter a WhatsApp Business API token." };
-  }
-  if (whatsappEnabled && !isValidPhoneNumber(whatsappPhoneNumber)) {
-    return { status: "error", errorMessage: "Enter a valid manager phone number (e.g. +15552349821)." };
   }
   if (smsEnabled && !isValidPhoneNumber(smsPhoneNumber)) {
     return { status: "error", errorMessage: "Enter a valid recipient phone number (e.g. +15552349821)." };
@@ -67,9 +55,6 @@ export async function updateNotificationSettingsAction(
 
   const companyId = session.user.companyId;
   const flags = await getCompanyFeatureFlags(companyId);
-  if (whatsappEnabled && !flags.whatsappEnabled) {
-    return { status: "error", errorMessage: "WhatsApp notifications are not included in your current plan. Upgrade to enable this channel." };
-  }
   if (smsEnabled && !flags.smsEnabled) {
     return { status: "error", errorMessage: "SMS notifications are not included in your current plan. Upgrade to enable this channel." };
   }
@@ -84,16 +69,6 @@ export async function updateNotificationSettingsAction(
       where: { companyId_channel: { companyId, channel: NotificationChannel.WEBHOOK } },
       update: { isEnabled: webhookEnabled, config: { url: webhookUrl } },
       create: { companyId, channel: NotificationChannel.WEBHOOK, isEnabled: webhookEnabled, config: { url: webhookUrl } },
-    }),
-    prisma.notificationChannelConfig.upsert({
-      where: { companyId_channel: { companyId, channel: NotificationChannel.WHATSAPP } },
-      update: { isEnabled: whatsappEnabled, config: { apiToken: whatsappApiToken, phoneNumber: whatsappPhoneNumber } },
-      create: {
-        companyId,
-        channel: NotificationChannel.WHATSAPP,
-        isEnabled: whatsappEnabled,
-        config: { apiToken: whatsappApiToken, phoneNumber: whatsappPhoneNumber },
-      },
     }),
     prisma.notificationChannelConfig.upsert({
       where: { companyId_channel: { companyId, channel: NotificationChannel.SMS } },

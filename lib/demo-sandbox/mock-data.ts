@@ -424,9 +424,6 @@ export const MOCK_NOTIFICATION_SETTINGS = {
   slackUrl: "https://hooks.slack.com/services/T00000/B00000/xxxxxxxxxxxxxxxxxxxxxxxx",
   webhookEnabled: false,
   webhookUrl: "",
-  whatsappEnabled: true,
-  whatsappApiToken: "",
-  whatsappPhoneNumber: "+1 (415) 555-0100",
   smsEnabled: false,
   smsPhoneNumber: "",
 };

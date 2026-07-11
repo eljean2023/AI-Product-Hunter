@@ -4,7 +4,7 @@ import { getDictionary } from "../../../utils/languages";
 import { prisma } from "../../../lib/prisma";
 import { NotificationChannel } from "../../../generated/prisma/client";
 import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
-import { isSmsPlatformConfigured, isWhatsAppPlatformConfigured } from "../../../lib/notifications/send";
+import { isSmsPlatformConfigured } from "../../../lib/notifications/send";
 import { NotificationSettingsForm } from "./_components/notification-settings-form";
 import { ApiKeysSettings, type ApiKeyRow } from "./_components/api-keys-settings";
 import { TeamMembersSettings, type TeamMemberRow } from "./_components/team-members-settings";
@@ -60,7 +60,6 @@ export default async function SettingsPage() {
 
   const slackConfig = configs.find((config) => config.channel === NotificationChannel.SLACK);
   const webhookConfig = configs.find((config) => config.channel === NotificationChannel.WEBHOOK);
-  const whatsappConfig = configs.find((config) => config.channel === NotificationChannel.WHATSAPP);
   const smsConfig = configs.find((config) => config.channel === NotificationChannel.SMS);
 
   return (
@@ -78,15 +77,10 @@ export default async function SettingsPage() {
           slackUrl={(slackConfig?.config as { url?: string } | null)?.url ?? ""}
           webhookEnabled={webhookConfig?.isEnabled ?? false}
           webhookUrl={(webhookConfig?.config as { url?: string } | null)?.url ?? ""}
-          whatsappEnabled={whatsappConfig?.isEnabled ?? false}
-          whatsappApiToken={(whatsappConfig?.config as { apiToken?: string } | null)?.apiToken ?? ""}
-          whatsappPhoneNumber={(whatsappConfig?.config as { phoneNumber?: string } | null)?.phoneNumber ?? ""}
           smsEnabled={smsConfig?.isEnabled ?? false}
           smsPhoneNumber={(smsConfig?.config as { phoneNumber?: string } | null)?.phoneNumber ?? ""}
           smsFeatureEnabled={featureFlags.smsEnabled}
-          whatsappFeatureEnabled={featureFlags.whatsappEnabled}
           smsPlatformConfigured={isSmsPlatformConfigured()}
-          whatsappPlatformConfigured={isWhatsAppPlatformConfigured()}
           locked={isTrialLimited}
         />
       </div>

@@ -83,13 +83,6 @@ export interface LanguageDictionary {
     slackChannelDescription: string;
     webhookChannelTitle: string;
     webhookChannelDescription: string;
-    whatsappChannelTitle: string;
-    whatsappChannelDescription: string;
-    whatsappTokenLabel: string;
-    whatsappTokenPlaceholder: string;
-    whatsappPhoneLabel: string;
-    whatsappPhonePlaceholder: string;
-    whatsappPlatformNotConfiguredMessage: string;
     smsChannelTitle: string;
     smsChannelDescription: string;
     smsPhoneLabel: string;
@@ -334,6 +327,8 @@ export interface LanguageDictionary {
       companyNameLabel: string;
       passwordLabel: string;
       confirmPasswordLabel: string;
+      showPasswordLabel: string;
+      hidePasswordLabel: string;
       submitButton: string;
       submitButtonLoading: string;
       loginPrompt: string;
@@ -341,6 +336,19 @@ export interface LanguageDictionary {
       emailTakenError: string;
       passwordMismatchError: string;
       genericError: string;
+      formErrorSummary: string;
+      validation: {
+        nameRequired: string;
+        emailRequired: string;
+        emailInvalid: string;
+        companyRequired: string;
+        passwordMinLength: string;
+        passwordUppercase: string;
+        passwordLowercase: string;
+        passwordNumber: string;
+        passwordSpecialChar: string;
+        passwordMismatch: string;
+      };
     };
     forgotPassword: {
       title: string;
@@ -863,13 +871,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
       slackChannelDescription: "Post hot lead alerts to a Slack channel via an incoming webhook.",
       webhookChannelTitle: "Webhook",
       webhookChannelDescription: "Send a JSON payload to your own endpoint when a lead goes hot.",
-      whatsappChannelTitle: "WhatsApp Integration Setup",
-      whatsappChannelDescription: "Push a WhatsApp alert straight to your sales team manager when a lead goes hot.",
-      whatsappTokenLabel: "WhatsApp Business API Token",
-      whatsappTokenPlaceholder: "EAAG...",
-      whatsappPhoneLabel: "Target Manager Phone Number",
-      whatsappPhonePlaceholder: "+15552349821",
-      whatsappPlatformNotConfiguredMessage: "WhatsApp notifications are not configured by the platform administrator.",
       smsChannelTitle: "SMS (Twilio)",
       smsChannelDescription: "Send a text message straight to your sales team manager when a lead goes hot.",
       smsPhoneLabel: "Target Manager Phone Number",
@@ -1202,6 +1203,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         companyNameLabel: "Company Name",
         passwordLabel: "Password",
         confirmPasswordLabel: "Confirm Password",
+        showPasswordLabel: "Show password",
+        hidePasswordLabel: "Hide password",
         submitButton: "Create Account",
         submitButtonLoading: "Creating account...",
         loginPrompt: "Already have an account?",
@@ -1209,6 +1212,19 @@ export const languages: Record<Locale, LanguageDictionary> = {
         emailTakenError: "An account with this email already exists.",
         passwordMismatchError: "Passwords do not match.",
         genericError: "Something went wrong. Please try again.",
+        formErrorSummary: "Some fields need your attention. Please correct the highlighted fields below.",
+        validation: {
+          nameRequired: "Full name is required.",
+          emailRequired: "Email is required.",
+          emailInvalid: "Please enter a valid email address.",
+          companyRequired: "Company name is required.",
+          passwordMinLength: "At least 8 characters",
+          passwordUppercase: "One uppercase letter",
+          passwordLowercase: "One lowercase letter",
+          passwordNumber: "One number",
+          passwordSpecialChar: "One special character",
+          passwordMismatch: "Passwords do not match.",
+        },
       },
       forgotPassword: {
         title: "Reset Your Password",
@@ -1884,14 +1900,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
       slackChannelDescription: "Publica alertas en un canal de Slack mediante un webhook entrante.",
       webhookChannelTitle: "Webhook",
       webhookChannelDescription: "Envía un payload JSON a tu propio endpoint cuando un cliente potencial se caliente.",
-      whatsappChannelTitle: "Configuración de Integración con WhatsApp",
-      whatsappChannelDescription:
-        "Envía una alerta de WhatsApp directamente al gerente de tu equipo de ventas cuando un cliente potencial se caliente.",
-      whatsappTokenLabel: "Token de API de WhatsApp Business",
-      whatsappTokenPlaceholder: "EAAG...",
-      whatsappPhoneLabel: "Número de Teléfono del Gerente Destinatario",
-      whatsappPhonePlaceholder: "+15552349821",
-      whatsappPlatformNotConfiguredMessage: "Las notificaciones de WhatsApp no están configuradas por el administrador de la plataforma.",
       smsChannelTitle: "SMS (Twilio)",
       smsChannelDescription: "Envía un mensaje de texto directamente al gerente de tu equipo de ventas cuando un cliente potencial se caliente.",
       smsPhoneLabel: "Número de Teléfono del Gerente Destinatario",
@@ -2224,6 +2232,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         companyNameLabel: "Nombre de la Empresa",
         passwordLabel: "Contraseña",
         confirmPasswordLabel: "Confirmar Contraseña",
+        showPasswordLabel: "Mostrar contraseña",
+        hidePasswordLabel: "Ocultar contraseña",
         submitButton: "Crear Cuenta",
         submitButtonLoading: "Creando cuenta...",
         loginPrompt: "¿Ya tienes una cuenta?",
@@ -2231,6 +2241,19 @@ export const languages: Record<Locale, LanguageDictionary> = {
         emailTakenError: "Ya existe una cuenta con este correo electrónico.",
         passwordMismatchError: "Las contraseñas no coinciden.",
         genericError: "Algo salió mal. Por favor intenta de nuevo.",
+        formErrorSummary: "Algunos campos necesitan tu atención. Corrige los campos resaltados a continuación.",
+        validation: {
+          nameRequired: "El nombre completo es obligatorio.",
+          emailRequired: "El correo electrónico es obligatorio.",
+          emailInvalid: "Por favor ingresa un correo electrónico válido.",
+          companyRequired: "El nombre de la empresa es obligatorio.",
+          passwordMinLength: "Al menos 8 caracteres",
+          passwordUppercase: "Una letra mayúscula",
+          passwordLowercase: "Una letra minúscula",
+          passwordNumber: "Un número",
+          passwordSpecialChar: "Un carácter especial",
+          passwordMismatch: "Las contraseñas no coinciden.",
+        },
       },
       forgotPassword: {
         title: "Restablece Tu Contraseña",
@@ -2909,13 +2932,6 @@ export const languages: Record<Locale, LanguageDictionary> = {
       slackChannelDescription: "Publiez les alertes de prospects chauds dans un canal Slack via un webhook entrant.",
       webhookChannelTitle: "Webhook",
       webhookChannelDescription: "Envoyez une charge JSON à votre propre point de terminaison lorsqu'un prospect devient chaud.",
-      whatsappChannelTitle: "Configuration de l'Intégration WhatsApp",
-      whatsappChannelDescription: "Envoyez une alerte WhatsApp directement au gestionnaire de votre équipe de ventes lorsqu'un prospect devient chaud.",
-      whatsappTokenLabel: "Jeton API WhatsApp Business",
-      whatsappTokenPlaceholder: "EAAG...",
-      whatsappPhoneLabel: "Numéro de Téléphone du Gestionnaire Cible",
-      whatsappPhonePlaceholder: "+15145550123",
-      whatsappPlatformNotConfiguredMessage: "Les notifications WhatsApp ne sont pas configurées par l'administrateur de la plateforme.",
       smsChannelTitle: "SMS (Twilio)",
       smsChannelDescription: "Envoyez un message texte directement au gestionnaire de votre équipe de ventes lorsqu'un prospect devient chaud.",
       smsPhoneLabel: "Numéro de Téléphone du Gestionnaire Cible",
@@ -3248,6 +3264,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         companyNameLabel: "Nom de l'Entreprise",
         passwordLabel: "Mot de Passe",
         confirmPasswordLabel: "Confirmer le Mot de Passe",
+        showPasswordLabel: "Afficher le mot de passe",
+        hidePasswordLabel: "Masquer le mot de passe",
         submitButton: "Créer un Compte",
         submitButtonLoading: "Création du compte...",
         loginPrompt: "Vous avez déjà un compte?",
@@ -3255,6 +3273,19 @@ export const languages: Record<Locale, LanguageDictionary> = {
         emailTakenError: "Un compte avec ce courriel existe déjà.",
         passwordMismatchError: "Les mots de passe ne correspondent pas.",
         genericError: "Une erreur s'est produite. Veuillez réessayer.",
+        formErrorSummary: "Certains champs nécessitent votre attention. Veuillez corriger les champs en surbrillance ci-dessous.",
+        validation: {
+          nameRequired: "Le nom complet est requis.",
+          emailRequired: "L'adresse courriel est requise.",
+          emailInvalid: "Veuillez saisir une adresse courriel valide.",
+          companyRequired: "Le nom de l'entreprise est requis.",
+          passwordMinLength: "Au moins 8 caractères",
+          passwordUppercase: "Une lettre majuscule",
+          passwordLowercase: "Une lettre minuscule",
+          passwordNumber: "Un chiffre",
+          passwordSpecialChar: "Un caractère spécial",
+          passwordMismatch: "Les mots de passe ne correspondent pas.",
+        },
       },
       forgotPassword: {
         title: "Réinitialisez Votre Mot de Passe",

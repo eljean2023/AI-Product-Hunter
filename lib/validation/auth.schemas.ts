@@ -2,36 +2,43 @@ import { z } from "zod";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+// Messages below are stable codes, not display text — callers translate them via the
+// active locale dictionary (see auth/register-form.tsx's VALIDATION_MESSAGES map) rather
+// than showing raw zod output, since this schema has no knowledge of the current locale.
 const emailField = z
   .string()
   .trim()
   .toLowerCase()
-  .min(1, "Email is required.")
+  .min(1, "email_required")
   .max(200)
-  .regex(EMAIL_REGEX, "Please enter a valid email address.");
+  .regex(EMAIL_REGEX, "email_invalid");
 
 const passwordField = z
   .string()
-  .min(8, "Password must be at least 8 characters.")
-  .max(200);
+  .min(8, "password_min")
+  .max(200)
+  .regex(/[A-Z]/, "password_uppercase")
+  .regex(/[a-z]/, "password_lowercase")
+  .regex(/[0-9]/, "password_number")
+  .regex(/[^A-Za-z0-9]/, "password_special");
 
 export const loginSchema = z.object({
   email: emailField,
-  password: z.string().min(1, "Password is required."),
+  password: z.string().min(1, "password_required"),
 });
 
 export type LoginPayload = z.infer<typeof loginSchema>;
 
 export const registerSchema = z
   .object({
-    name: z.string().trim().min(1, "Full name is required.").max(200),
+    name: z.string().trim().min(1, "name_required").max(200),
     email: emailField,
-    companyName: z.string().trim().min(1, "Company name is required.").max(200),
+    companyName: z.string().trim().min(1, "company_required").max(200),
     password: passwordField,
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match.",
+    message: "password_mismatch",
     path: ["confirmPassword"],
   });
 

@@ -102,7 +102,21 @@ export async function registerAction(
   });
 
   if (!parsed.success) {
-    return { status: "error", errorCode: "VALIDATION_ERROR" };
+    const fieldErrors: Record<string, string[]> = {};
+    for (const issue of parsed.error.issues) {
+      const field = String(issue.path[0] ?? "form");
+      (fieldErrors[field] ??= []).push(issue.message);
+    }
+    return {
+      status: "error",
+      errorCode: "VALIDATION_ERROR",
+      fieldErrors,
+      values: {
+        name: String(formData.get("name") ?? ""),
+        email: String(formData.get("email") ?? ""),
+        companyName: String(formData.get("companyName") ?? ""),
+      },
+    };
   }
 
   const { name, email, companyName, password } = parsed.data;
