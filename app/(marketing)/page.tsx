@@ -1,4 +1,5 @@
 import { getTheme } from "../../lib/theme/cookie";
+import { resolveInitialLocale } from "../../lib/locale/detectLocale";
 import { auth } from "../../lib/auth/auth";
 import { prisma } from "../../lib/prisma";
 import { resolveRequestCurrency } from "../../lib/currency/detectCurrency";
@@ -7,6 +8,7 @@ import { MarketingPageClient } from "./_components/marketing-page-client";
 
 export default async function MarketingPage() {
   const theme = await getTheme();
+  const { locale: initialLocale, wasExplicit } = await resolveInitialLocale();
   const session = await auth();
 
   const [plans, currency] = await Promise.all([
@@ -34,6 +36,8 @@ export default async function MarketingPage() {
   return (
     <MarketingPageClient
       theme={theme}
+      initialLocale={initialLocale}
+      wasExplicitLocale={wasExplicit}
       isLoggedIn={Boolean(session?.user)}
       livePrices={livePrices}
       checkoutCurrency={checkoutCurrency}

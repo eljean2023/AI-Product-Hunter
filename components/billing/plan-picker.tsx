@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
-import type { Locale } from "../../utils/languages";
+import { getDictionary, type Locale } from "../../utils/languages";
 import { formatPlanPrice } from "../../lib/pricing/formatPlanPrice";
 import { cn } from "../../lib/cn";
 
@@ -26,6 +26,8 @@ interface PlanPickerProps {
 // Single shared plan-card renderer for the billing page, the upgrade picker, and the signup
 // plan preview — so the fee breakdown and feature list are defined once, not copy-pasted.
 export function PlanPicker({ plans, locale, currentPlanCode, renderAction }: PlanPickerProps) {
+  const { billing } = getDictionary(locale);
+  const { planPicker } = billing;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {plans.map((plan) => {
@@ -47,50 +49,52 @@ export function PlanPicker({ plans, locale, currentPlanCode, renderAction }: Pla
               <>
                 <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-50">
                   {formatPlanPrice(total, plan.currency, locale)}
-                  <span className="text-sm font-normal text-slate-500"> due today</span>
+                  <span className="text-sm font-normal text-slate-500"> {planPicker.dueToday}</span>
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  {formatPlanPrice(plan.setupFee, plan.currency, locale)} setup fee + {formatPlanPrice(plan.monthlyPrice, plan.currency, locale)} first month
+                  {planPicker.setupFeePlusFirstMonth
+                    .replace("{setupFee}", formatPlanPrice(plan.setupFee, plan.currency, locale))
+                    .replace("{monthlyPrice}", formatPlanPrice(plan.monthlyPrice, plan.currency, locale))}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  Then {formatPlanPrice(plan.monthlyPrice, plan.currency, locale)}/month
+                  {planPicker.thenPerMonth.replace("{price}", formatPlanPrice(plan.monthlyPrice, plan.currency, locale))}
                 </p>
               </>
             ) : (
               <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-50">
                 {formatPlanPrice(plan.monthlyPrice, plan.currency, locale)}
-                <span className="text-sm font-normal text-slate-500">/mo</span>
+                <span className="text-sm font-normal text-slate-500">{planPicker.perMonth}</span>
               </p>
             )}
 
             <ul className="mt-4 space-y-1.5 text-sm text-slate-700 dark:text-slate-300">
               <li className="flex items-center gap-2">
                 <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                {plan.maxUsers ? `${plan.maxUsers} users` : "Unlimited users"}
+                {plan.maxUsers ? planPicker.usersSuffix.replace("{count}", String(plan.maxUsers)) : planPicker.unlimitedUsers}
               </li>
               {plan.smsEnabled && (
                 <li className="flex items-center gap-2">
                   <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                  SMS notifications
+                  {planPicker.smsNotifications}
                 </li>
               )}
               {plan.whatsappEnabled && (
                 <li className="flex items-center gap-2">
                   <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                  WhatsApp notifications
+                  {planPicker.whatsappNotifications}
                 </li>
               )}
               {plan.apiEnabled && (
                 <li className="flex items-center gap-2">
                   <Check className="h-3.5 w-3.5 shrink-0 text-emerald-500" />
-                  API access
+                  {planPicker.apiAccess}
                 </li>
               )}
             </ul>
 
             <div className="mt-4">
               {isCurrent ? (
-                <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">Current plan</span>
+                <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">{billing.currentPlanBadge}</span>
               ) : (
                 renderAction(plan)
               )}

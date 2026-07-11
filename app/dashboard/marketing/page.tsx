@@ -9,17 +9,25 @@ import {
   getTemplatesForViewer,
   getRecentActivity,
   getEmailUsageForRange,
+  getEmailLogsPage,
 } from "../../../lib/marketing/templates";
 import { EmailSenderForm } from "./_components/email-sender-form";
 import { StatsOverview, type MarketingOverviewStats } from "./_components/stats-overview";
 import { RecentActivity } from "./_components/recent-activity";
+import { EmailHistory } from "./_components/email-history";
 import { StatisticsSection } from "./_components/statistics-section";
 
 function startOfMonth(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), 1);
 }
 
-export default async function MarketingCenterPage() {
+export default async function MarketingCenterPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const { page: pageParam } = await searchParams;
+  const page = Math.max(1, Number(pageParam) || 1);
   const session = await requireAdmin();
   const companyId = session.user.companyId;
   const isSuperAdmin = session.user.role === "SUPER_ADMIN";
@@ -36,11 +44,12 @@ export default async function MarketingCenterPage() {
     await ensureCompanyTemplates(companyId);
   }
 
-  const [usage, templates, recentActivity, monthUsage] = await Promise.all([
+  const [usage, templates, recentActivity, monthUsage, emailLogsPage] = await Promise.all([
     getEmailUsageToday(companyId, limit),
     getTemplatesForViewer({ role: session.user.role, companyId }),
     getRecentActivity(companyId),
     getEmailUsageForRange(companyId, startOfMonth(new Date())),
+    getEmailLogsPage(companyId, page),
   ]);
 
   const totalThisMonth = monthUsage.sent + monthUsage.failed;
@@ -68,6 +77,8 @@ export default async function MarketingCenterPage() {
       <EmailSenderForm usage={usage} templates={templates} />
 
       <RecentActivity activity={recentActivity} />
+
+      <EmailHistory result={emailLogsPage} searchParams={{ page: pageParam }} />
 
       <StatisticsSection templates={templates} />
     </div>

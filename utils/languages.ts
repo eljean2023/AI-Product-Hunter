@@ -407,6 +407,65 @@ export interface LanguageDictionary {
     deleteLeadButton: string;
     deleteLeadConfirm: string;
   };
+  billing: {
+    title: string;
+    subtitle: string;
+    errorCheckoutFailed: string;
+    errorAlreadySubscribed: string;
+    paymentSuccess: string;
+    currentPlanLabel: string;
+    nextBillingDate: string;
+    daysRemaining: string;
+    trialDaysRemaining: string;
+    trialExpired: string;
+    plansTitle: string;
+    plansSubtitleFree: string;
+    plansSubtitlePaid: string;
+    choosePlanButton: string;
+    switchToPlanButton: string;
+    switchingButton: string;
+    currentPlanBadge: string;
+    billingHistoryTitle: string;
+    billingHistoryEmpty: string;
+    billingHistoryColumns: {
+      date: string;
+      amount: string;
+      status: string;
+      transactionId: string;
+      subscriptionId: string;
+    };
+    manageSubscriptionButton: string;
+    manageSubscriptionModal: {
+      title: string;
+      planLabel: string;
+      subscriptionIdLabel: string;
+      nextBillingDateLabel: string;
+      reactivateButton: string;
+      reactivatingButton: string;
+      cancelButton: string;
+      cancelingButton: string;
+    };
+    simulationToast: {
+      simulatedTitle: string;
+      simulatedDescription: string;
+      doneTitle: string;
+      errorTitle: string;
+      planChanged: string;
+      subscriptionCanceled: string;
+      subscriptionReactivated: string;
+    };
+    planPicker: {
+      dueToday: string;
+      setupFeePlusFirstMonth: string;
+      thenPerMonth: string;
+      perMonth: string;
+      usersSuffix: string;
+      unlimitedUsers: string;
+      smsNotifications: string;
+      whatsappNotifications: string;
+      apiAccess: string;
+    };
+  };
   dashboardHome: {
     title: string;
     subtitle: string;
@@ -1224,6 +1283,67 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statusUpdateLabel: "Update status",
       deleteLeadButton: "Delete lead",
       deleteLeadConfirm: "Delete this lead? This cannot be undone.",
+    },
+    billing: {
+      title: "Billing",
+      subtitle: "Manage your subscription plan.",
+      errorCheckoutFailed: "Something went wrong starting checkout. Please try again.",
+      errorAlreadySubscribed:
+        'You already have an active subscription. Use "Manage Subscription" below to change plans instead of checking out again.',
+      paymentSuccess: "Payment successful. Your {plan} subscription is now active.",
+      currentPlanLabel: "Current plan",
+      nextBillingDate: "Next billing date: {date}",
+      daysRemaining: "{days} day(s) remaining",
+      trialDaysRemaining:
+        "{days} day(s) left in your free trial — no credit card required. Full access to all features, up to 100 leads.",
+      trialExpired: "Your free trial has ended. Subscribe below to keep using premium features.",
+      plansTitle: "Plans",
+      plansSubtitleFree: "Choose a plan to unlock real leads, notifications, team access, and API keys.",
+      plansSubtitlePaid: "Switch between Starter and Professional at any time.",
+      choosePlanButton: "Choose {plan}",
+      switchToPlanButton: "Switch to {plan}",
+      switchingButton: "Switching…",
+      currentPlanBadge: "Current plan",
+      billingHistoryTitle: "Billing history",
+      billingHistoryEmpty: "No payments yet.",
+      billingHistoryColumns: {
+        date: "Payment Date",
+        amount: "Amount",
+        status: "Status",
+        transactionId: "Transaction ID",
+        subscriptionId: "Subscription ID",
+      },
+      manageSubscriptionButton: "Manage Subscription",
+      manageSubscriptionModal: {
+        title: "Manage Subscription",
+        planLabel: "Plan",
+        subscriptionIdLabel: "Subscription ID",
+        nextBillingDateLabel: "Next Billing Date",
+        reactivateButton: "Reactivate Subscription",
+        reactivatingButton: "Reactivating…",
+        cancelButton: "Cancel Subscription",
+        cancelingButton: "Canceling…",
+      },
+      simulationToast: {
+        simulatedTitle: "Simulated in sandbox",
+        simulatedDescription: "Stripe wasn't reachable, so this was applied locally only — no real Stripe changes were made.",
+        doneTitle: "Done",
+        errorTitle: "Something went wrong",
+        planChanged: "Plan changed.",
+        subscriptionCanceled: "Subscription canceled.",
+        subscriptionReactivated: "Subscription reactivated.",
+      },
+      planPicker: {
+        dueToday: "due today",
+        setupFeePlusFirstMonth: "{setupFee} setup fee + {monthlyPrice} first month",
+        thenPerMonth: "Then {price}/month",
+        perMonth: "/mo",
+        usersSuffix: "{count} users",
+        unlimitedUsers: "Unlimited users",
+        smsNotifications: "SMS notifications",
+        whatsappNotifications: "WhatsApp notifications",
+        apiAccess: "API access",
+      },
     },
     dashboardHome: {
       title: "Overview",
@@ -2185,6 +2305,67 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statusUpdateLabel: "Actualizar estado",
       deleteLeadButton: "Eliminar cliente potencial",
       deleteLeadConfirm: "¿Eliminar este cliente potencial? Esta acción no se puede deshacer.",
+    },
+    billing: {
+      title: "Facturación",
+      subtitle: "Administra tu plan de suscripción.",
+      errorCheckoutFailed: "Ocurrió un error al iniciar el pago. Inténtalo de nuevo.",
+      errorAlreadySubscribed:
+        'Ya tienes una suscripción activa. Usa "Administrar Suscripción" abajo para cambiar de plan en lugar de pagar de nuevo.',
+      paymentSuccess: "Pago exitoso. Tu suscripción {plan} ya está activa.",
+      currentPlanLabel: "Plan actual",
+      nextBillingDate: "Próxima fecha de cobro: {date}",
+      daysRemaining: "{days} día(s) restante(s)",
+      trialDaysRemaining:
+        "Te quedan {days} día(s) de tu prueba gratuita — no se requiere tarjeta de crédito. Acceso completo a todas las funciones, hasta 100 clientes potenciales.",
+      trialExpired: "Tu prueba gratuita ha terminado. Suscríbete abajo para seguir usando las funciones premium.",
+      plansTitle: "Planes",
+      plansSubtitleFree: "Elige un plan para desbloquear clientes potenciales reales, notificaciones, acceso de equipo y claves API.",
+      plansSubtitlePaid: "Cambia entre Starter y Professional en cualquier momento.",
+      choosePlanButton: "Elegir {plan}",
+      switchToPlanButton: "Cambiar a {plan}",
+      switchingButton: "Cambiando…",
+      currentPlanBadge: "Plan actual",
+      billingHistoryTitle: "Historial de facturación",
+      billingHistoryEmpty: "Aún no hay pagos.",
+      billingHistoryColumns: {
+        date: "Fecha de Pago",
+        amount: "Monto",
+        status: "Estado",
+        transactionId: "ID de Transacción",
+        subscriptionId: "ID de Suscripción",
+      },
+      manageSubscriptionButton: "Administrar Suscripción",
+      manageSubscriptionModal: {
+        title: "Administrar Suscripción",
+        planLabel: "Plan",
+        subscriptionIdLabel: "ID de Suscripción",
+        nextBillingDateLabel: "Próxima Fecha de Cobro",
+        reactivateButton: "Reactivar Suscripción",
+        reactivatingButton: "Reactivando…",
+        cancelButton: "Cancelar Suscripción",
+        cancelingButton: "Cancelando…",
+      },
+      simulationToast: {
+        simulatedTitle: "Simulado en entorno de pruebas",
+        simulatedDescription: "No se pudo contactar a Stripe, así que esto se aplicó solo localmente — no se hicieron cambios reales en Stripe.",
+        doneTitle: "Listo",
+        errorTitle: "Algo salió mal",
+        planChanged: "Plan cambiado.",
+        subscriptionCanceled: "Suscripción cancelada.",
+        subscriptionReactivated: "Suscripción reactivada.",
+      },
+      planPicker: {
+        dueToday: "a pagar hoy",
+        setupFeePlusFirstMonth: "{setupFee} de cuota de instalación + {monthlyPrice} del primer mes",
+        thenPerMonth: "Luego {price}/mes",
+        perMonth: "/mes",
+        usersSuffix: "{count} usuarios",
+        unlimitedUsers: "Usuarios ilimitados",
+        smsNotifications: "Notificaciones por SMS",
+        whatsappNotifications: "Notificaciones por WhatsApp",
+        apiAccess: "Acceso a la API",
+      },
     },
     dashboardHome: {
       title: "Resumen",
@@ -3148,6 +3329,67 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statusUpdateLabel: "Mettre à jour le statut",
       deleteLeadButton: "Supprimer le prospect",
       deleteLeadConfirm: "Supprimer ce prospect? Cette action est irréversible.",
+    },
+    billing: {
+      title: "Facturation",
+      subtitle: "Gérez votre abonnement.",
+      errorCheckoutFailed: "Une erreur s'est produite lors du paiement. Veuillez réessayer.",
+      errorAlreadySubscribed:
+        "Vous avez déjà un abonnement actif. Utilisez « Gérer l'abonnement » ci-dessous pour changer de plan au lieu de payer à nouveau.",
+      paymentSuccess: "Paiement réussi. Votre abonnement {plan} est maintenant actif.",
+      currentPlanLabel: "Plan actuel",
+      nextBillingDate: "Prochaine date de facturation : {date}",
+      daysRemaining: "{days} jour(s) restant(s)",
+      trialDaysRemaining:
+        "Il vous reste {days} jour(s) d'essai gratuit — aucune carte de crédit requise. Accès complet à toutes les fonctionnalités, jusqu'à 100 prospects.",
+      trialExpired: "Votre essai gratuit est terminé. Abonnez-vous ci-dessous pour continuer à utiliser les fonctionnalités premium.",
+      plansTitle: "Plans",
+      plansSubtitleFree: "Choisissez un plan pour débloquer de vrais prospects, les notifications, l'accès d'équipe et les clés API.",
+      plansSubtitlePaid: "Passez de Starter à Professional à tout moment.",
+      choosePlanButton: "Choisir {plan}",
+      switchToPlanButton: "Passer à {plan}",
+      switchingButton: "Changement…",
+      currentPlanBadge: "Plan actuel",
+      billingHistoryTitle: "Historique de facturation",
+      billingHistoryEmpty: "Aucun paiement pour le moment.",
+      billingHistoryColumns: {
+        date: "Date de Paiement",
+        amount: "Montant",
+        status: "Statut",
+        transactionId: "ID de Transaction",
+        subscriptionId: "ID d'Abonnement",
+      },
+      manageSubscriptionButton: "Gérer l'Abonnement",
+      manageSubscriptionModal: {
+        title: "Gérer l'Abonnement",
+        planLabel: "Plan",
+        subscriptionIdLabel: "ID d'Abonnement",
+        nextBillingDateLabel: "Prochaine Date de Facturation",
+        reactivateButton: "Réactiver l'Abonnement",
+        reactivatingButton: "Réactivation…",
+        cancelButton: "Annuler l'Abonnement",
+        cancelingButton: "Annulation…",
+      },
+      simulationToast: {
+        simulatedTitle: "Simulé en bac à sable",
+        simulatedDescription: "Stripe était injoignable, donc ceci a été appliqué localement uniquement — aucun changement réel n'a été effectué sur Stripe.",
+        doneTitle: "Terminé",
+        errorTitle: "Une erreur s'est produite",
+        planChanged: "Plan changé.",
+        subscriptionCanceled: "Abonnement annulé.",
+        subscriptionReactivated: "Abonnement réactivé.",
+      },
+      planPicker: {
+        dueToday: "dû aujourd'hui",
+        setupFeePlusFirstMonth: "{setupFee} de frais d'installation + {monthlyPrice} pour le premier mois",
+        thenPerMonth: "Puis {price}/mois",
+        perMonth: "/mois",
+        usersSuffix: "{count} utilisateurs",
+        unlimitedUsers: "Utilisateurs illimités",
+        smsNotifications: "Notifications SMS",
+        whatsappNotifications: "Notifications WhatsApp",
+        apiAccess: "Accès API",
+      },
     },
     dashboardHome: {
       title: "Aperçu",

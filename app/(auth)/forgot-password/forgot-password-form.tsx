@@ -1,15 +1,22 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Mail, TriangleAlert } from "lucide-react";
 import { requestPasswordResetAction } from "../actions";
 import { INITIAL_AUTH_ACTION_STATE } from "../auth-state";
 import { getDictionary, type Locale } from "../../../utils/languages";
 import { LocaleToggle } from "../../../components/locale-toggle";
+import { usePublicLocale } from "../../../lib/locale/usePublicLocale";
 
-export function ForgotPasswordForm() {
-  const [locale, setLocale] = useState<Locale>("en");
+export function ForgotPasswordForm({
+  initialLocale,
+  wasExplicitLocale,
+}: {
+  initialLocale: Locale;
+  wasExplicitLocale: boolean;
+}) {
+  const [locale, setLocale] = usePublicLocale(initialLocale, wasExplicitLocale);
   const dict = getDictionary(locale);
   const [state, formAction, isPending] = useActionState(requestPasswordResetAction, INITIAL_AUTH_ACTION_STATE);
 

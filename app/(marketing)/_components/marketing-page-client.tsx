@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
 import { getDictionary, type Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
+import { usePublicLocale } from "../../../lib/locale/usePublicLocale";
 import { MarketingHeader } from "./marketing-header";
 import { HeroSection } from "./hero-section";
 import { DashboardPreviewSection } from "./dashboard-preview-section";
@@ -26,16 +26,20 @@ interface LivePlanPrice {
 
 export function MarketingPageClient({
   theme,
+  initialLocale,
+  wasExplicitLocale,
   isLoggedIn,
   livePrices,
   checkoutCurrency,
 }: {
   theme: Theme;
+  initialLocale: Locale;
+  wasExplicitLocale: boolean;
   isLoggedIn: boolean;
   livePrices: Record<string, LivePlanPrice>;
   checkoutCurrency?: string | null;
 }) {
-  const [locale, setLocale] = useState<Locale>("en");
+  const [locale, setLocale] = usePublicLocale(initialLocale, wasExplicitLocale);
   const dict = getDictionary(locale);
 
   return (

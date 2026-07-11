@@ -11,6 +11,8 @@ import { getLeadUsage } from "../../../lib/leads/queries";
 import { getTrialDaysRemaining, isTrialActive } from "../../../lib/subscriptions/trial";
 import { resolveRequestCurrency } from "../../../lib/currency/detectCurrency";
 import { findLocalizedPrice } from "../../../lib/pricing/findLocalizedPrice";
+import { getLocale } from "../../../lib/locale/cookie";
+import { getDictionary } from "../../../utils/languages";
 import { Badge } from "../../../components/ui/badge";
 import { PlanPicker, type PlanPickerPlan } from "../../../components/billing/plan-picker";
 import { ManageSubscriptionModalTrigger } from "./_components/manage-subscription-modal";
@@ -44,6 +46,8 @@ export default async function BillingPage({
 }) {
   const { error, session_id, payment, debug } = await searchParams;
   const session = await requireSession();
+  const locale = await getLocale();
+  const { billing } = getDictionary(locale);
 
   if (session_id) {
     await refreshFromReturnedSession(session_id);
@@ -99,13 +103,13 @@ export default async function BillingPage({
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Billing</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Manage your subscription plan.</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{billing.title}</h1>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{billing.subtitle}</p>
       </div>
 
       {error === "checkout_failed" && (
         <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
-          Something went wrong starting checkout. Please try again.
+          {billing.errorCheckoutFailed}
           {/* TEMPORARY (dev-only) — remove once the MXN checkout failure is root-caused. */}
           {debug && process.env.NODE_ENV !== "production" && (
             <p className="mt-2 border-t border-red-500/30 pt-2 font-mono text-xs">{debug}</p>
@@ -115,40 +119,37 @@ export default async function BillingPage({
 
       {error === "already_subscribed" && (
         <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-700 dark:text-amber-300">
-          You already have an active subscription. Use "Manage Subscription" below to change plans instead of checking out again.
+          {billing.errorAlreadySubscribed}
         </div>
       )}
 
       {payment === "success" && (
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-300">
-          Payment successful. Your {PLAN_LABELS[planCode] ?? planCode} subscription is now active.
+          {billing.paymentSuccess.replace("{plan}", PLAN_LABELS[planCode] ?? planCode)}
         </div>
       )}
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-emerald-500/10 dark:bg-slate-950/80">
-        <p className="text-sm text-slate-500">Current plan</p>
+        <p className="text-sm text-slate-500">{billing.currentPlanLabel}</p>
         <div className="mt-1 flex items-center gap-2">
           <p className="text-xl font-semibold text-slate-900 dark:text-slate-50">{PLAN_LABELS[planCode] ?? planCode}</p>
           <Badge variant={badge.variant}>{badge.label}</Badge>
         </div>
         {company?.currentPeriodEnd && (
           <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-            Next billing date: {company.currentPeriodEnd.toLocaleDateString()}
-            {daysRemaining !== null && ` — ${daysRemaining} day${daysRemaining === 1 ? "" : "s"} remaining`}
+            {billing.nextBillingDate.replace("{date}", company.currentPeriodEnd.toLocaleDateString())}
+            {daysRemaining !== null && ` — ${billing.daysRemaining.replace("{days}", String(daysRemaining))}`}
           </p>
         )}
 
         {trialDaysRemaining !== null && (
           <p className="mt-2 text-sm text-emerald-700 dark:text-emerald-400">
-            {trialDaysRemaining} day{trialDaysRemaining === 1 ? "" : "s"} left in your free trial — no credit card
-            required. Full access to all features, up to 100 leads.
+            {billing.trialDaysRemaining.replace("{days}", String(trialDaysRemaining))}
           </p>
         )}
 
         {trialExpired && (
-          <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">
-            Your free trial has ended. Subscribe below to keep using premium features.
-          </p>
+          <p className="mt-2 text-sm text-amber-700 dark:text-amber-400">{billing.trialExpired}</p>
         )}
 
         <div className="mt-4">
@@ -162,6 +163,7 @@ export default async function BillingPage({
               subscriptionPlanCode={planCode}
               stripeSubscriptionId={company.stripeSubscriptionId}
               currentPeriodEnd={company.currentPeriodEnd?.toISOString() ?? null}
+              locale={locale}
             />
           </div>
         )}
@@ -169,48 +171,46 @@ export default async function BillingPage({
 
       {plans.length > 0 && (
         <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-emerald-500/10 dark:bg-slate-950/80">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Plans</h2>
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">{billing.plansTitle}</h2>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {planCode === "FREE"
-              ? "Choose a plan to unlock real leads, notifications, team access, and API keys."
-              : "Switch between Starter and Professional at any time."}
+            {planCode === "FREE" ? billing.plansSubtitleFree : billing.plansSubtitlePaid}
           </p>
           <div className="mt-4">
             {planCode === "FREE" ? (
               <PlanPicker
                 plans={plans}
-                locale="en"
+                locale={locale}
                 renderAction={(plan) => (
                   <Link
                     href={`/dashboard/billing/checkout?plan=${plan.code}${displayCurrency ? `&currency=${displayCurrency}` : ""}`}
                     className="block w-full rounded-lg bg-emerald-500 px-3 py-2 text-center text-sm font-medium text-white hover:bg-emerald-600"
                   >
-                    Choose {plan.name}
+                    {billing.choosePlanButton.replace("{plan}", plan.name)}
                   </Link>
                 )}
               />
             ) : (
-              <UpgradePlanPicker plans={plans} currentPlanCode={planCode} />
+              <UpgradePlanPicker plans={plans} currentPlanCode={planCode} locale={locale} />
             )}
           </div>
         </div>
       )}
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-emerald-500/10 dark:bg-slate-950/80">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">Billing history</h2>
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">{billing.billingHistoryTitle}</h2>
 
         {billingHistory.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">No payments yet.</p>
+          <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">{billing.billingHistoryEmpty}</p>
         ) : (
           <div className="mt-4 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-800 dark:text-slate-500">
-                  <th className="py-2 pr-4 font-medium">Payment Date</th>
-                  <th className="py-2 pr-4 font-medium">Amount</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 pr-4 font-medium">Transaction ID</th>
-                  <th className="py-2 pr-0 font-medium">Subscription ID</th>
+                  <th className="py-2 pr-4 font-medium">{billing.billingHistoryColumns.date}</th>
+                  <th className="py-2 pr-4 font-medium">{billing.billingHistoryColumns.amount}</th>
+                  <th className="py-2 pr-4 font-medium">{billing.billingHistoryColumns.status}</th>
+                  <th className="py-2 pr-4 font-medium">{billing.billingHistoryColumns.transactionId}</th>
+                  <th className="py-2 pr-0 font-medium">{billing.billingHistoryColumns.subscriptionId}</th>
                 </tr>
               </thead>
               <tbody>

@@ -86,12 +86,18 @@ enum NotificationStatus {
   FAILED
 }
 
-// Status of a single recipient's send within a bulk marketing email batch (Dashboard >
-// Marketing > Email Sender) — same PENDING -> SENT/FAILED shape as NotificationStatus, kept
-// as a separate enum since EmailLog rows are never a NotificationChannel delivery.
+// Lifecycle status of a single recipient's send within a bulk marketing email batch (Dashboard >
+// Marketing > Email Sender). PENDING -> SENT happens synchronously at send time; DELIVERED/OPENED/
+// CLICKED/BOUNCED arrive later via the Resend webhook (see app/api/webhooks/resend/route.ts) and
+// only ever advance the status forward (see STATUS_PRIORITY in lib/resend/webhookHandlers.ts) so an
+// out-of-order event can't regress a badge that already reflects a later stage.
 enum EmailLogStatus {
   PENDING
   SENT
+  DELIVERED
+  OPENED
+  CLICKED
+  BOUNCED
   FAILED
 }
 
@@ -370,7 +376,14 @@ model EmailLog {
   subject    String
   status     EmailLogStatus @default(PENDING)
   error      String?
-  sentAt     DateTime?
+  // Resend's message id for this send, used to correlate incoming webhook events
+  // (data.email_id) back to this row. Null for the simulated send path (no RESEND_API_KEY).
+  resendId    String?   @unique
+  sentAt      DateTime?
+  deliveredAt DateTime?
+  openedAt    DateTime?
+  clickedAt   DateTime?
+  bouncedAt   DateTime?
   createdAt  DateTime       @default(now())
 
   @@index([companyId])

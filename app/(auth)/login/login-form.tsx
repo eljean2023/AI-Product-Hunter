@@ -1,12 +1,13 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import Link from "next/link";
 import { Loader2, LogIn, TriangleAlert } from "lucide-react";
 import { loginAction } from "../actions";
 import { INITIAL_AUTH_ACTION_STATE, type AuthErrorCode } from "../auth-state";
 import { getDictionary, type Locale } from "../../../utils/languages";
 import { LocaleToggle } from "../../../components/locale-toggle";
+import { usePublicLocale } from "../../../lib/locale/usePublicLocale";
 
 function errorMessage(errorCode: AuthErrorCode | undefined, dict: ReturnType<typeof getDictionary>): string | null {
   if (!errorCode) return null;
@@ -15,8 +16,8 @@ function errorMessage(errorCode: AuthErrorCode | undefined, dict: ReturnType<typ
   return dict.auth.register.genericError;
 }
 
-export function LoginForm() {
-  const [locale, setLocale] = useState<Locale>("en");
+export function LoginForm({ initialLocale, wasExplicitLocale }: { initialLocale: Locale; wasExplicitLocale: boolean }) {
+  const [locale, setLocale] = usePublicLocale(initialLocale, wasExplicitLocale);
   const dict = getDictionary(locale);
   const [state, formAction, isPending] = useActionState(loginAction, INITIAL_AUTH_ACTION_STATE);
   const message = errorMessage(state.errorCode, dict);

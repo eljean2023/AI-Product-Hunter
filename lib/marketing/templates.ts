@@ -97,19 +97,8 @@ export interface RecentActivityBucket {
   templatesUsed: string[];
 }
 
-export interface RecentActivityLogRow {
-  id: string;
-  recipient: string;
-  subject: string;
-  status: EmailLogStatus;
-  sentAt: Date | null;
-  createdAt: Date;
-  templateName: string | null;
-}
-
 export interface RecentActivityResult {
   buckets: RecentActivityBucket[];
-  latestLogs: RecentActivityLogRow[];
 }
 
 function startOfDay(date: Date): Date {
@@ -125,9 +114,9 @@ function summarizeBucket(label: string, rows: { status: EmailLogStatus; template
   return { label, sent, failed, recipients: rows.length, templatesUsed };
 }
 
-// One query for the last 7 days, bucketed into Today/Yesterday/Last 7 Days in JS — the same rows
-// also back the "Latest sends" detail table, so this is the only EmailLog query the Recent
-// Activity section needs.
+// One query for the last 7 days, bucketed into Today/Yesterday/Last 7 Days in JS. The
+// paginated "Email History" table (getEmailLogsPage, below) is a separate, unbounded query —
+// this one only ever needs to power the three summary KPI cards.
 export async function getRecentActivity(companyId: string): Promise<RecentActivityResult> {
   const now = new Date();
   const todayStart = startOfDay(now);
@@ -138,8 +127,7 @@ export async function getRecentActivity(companyId: string): Promise<RecentActivi
 
   const logs = await prisma.emailLog.findMany({
     where: { companyId, createdAt: { gte: sevenDaysAgo } },
-    orderBy: { createdAt: "desc" },
-    include: { template: { select: { name: true } } },
+    select: { status: true, createdAt: true, template: { select: { name: true } } },
   });
 
   const todayRows = logs.filter((log) => log.createdAt >= todayStart);
@@ -151,15 +139,71 @@ export async function getRecentActivity(companyId: string): Promise<RecentActivi
       summarizeBucket("Yesterday", yesterdayRows),
       summarizeBucket("Last 7 Days", logs),
     ],
-    latestLogs: logs.slice(0, 10).map((log) => ({
+  };
+}
+
+export interface EmailLogRow {
+  id: string;
+  recipient: string;
+  subject: string;
+  status: EmailLogStatus;
+  error: string | null;
+  sentAt: Date | null;
+  deliveredAt: Date | null;
+  openedAt: Date | null;
+  clickedAt: Date | null;
+  bouncedAt: Date | null;
+  createdAt: Date;
+  templateName: string | null;
+}
+
+export interface EmailLogsPageResult {
+  logs: EmailLogRow[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+const EMAIL_LOG_PAGE_SIZE = 10;
+
+// Paginated Email History list (Dashboard > Marketing) — unbounded by date, unlike
+// getRecentActivity's 7-day KPI buckets, so older sends stay reachable/deletable. Mirrors the
+// skip/take + count shape of getLeadsPage in lib/leads/queries.ts.
+export async function getEmailLogsPage(companyId: string, page: number): Promise<EmailLogsPageResult> {
+  const currentPage = Math.max(1, page);
+  const where = { companyId };
+
+  const [logs, totalCount] = await Promise.all([
+    prisma.emailLog.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (currentPage - 1) * EMAIL_LOG_PAGE_SIZE,
+      take: EMAIL_LOG_PAGE_SIZE,
+      include: { template: { select: { name: true } } },
+    }),
+    prisma.emailLog.count({ where }),
+  ]);
+
+  return {
+    logs: logs.map((log) => ({
       id: log.id,
       recipient: log.recipient,
       subject: log.subject,
       status: log.status,
+      error: log.error,
       sentAt: log.sentAt,
+      deliveredAt: log.deliveredAt,
+      openedAt: log.openedAt,
+      clickedAt: log.clickedAt,
+      bouncedAt: log.bouncedAt,
       createdAt: log.createdAt,
       templateName: log.template?.name ?? null,
     })),
+    totalCount,
+    page: currentPage,
+    pageSize: EMAIL_LOG_PAGE_SIZE,
+    totalPages: Math.max(1, Math.ceil(totalCount / EMAIL_LOG_PAGE_SIZE)),
   };
 }
 

@@ -22,11 +22,17 @@ interface DeliveryResult {
   error?: string;
 }
 
+// Resend's send response includes the message id we later need to correlate webhook events
+// (email.delivered/opened/clicked/bounced) back to the originating EmailLog row.
+interface EmailDeliveryResult extends DeliveryResult {
+  id?: string;
+}
+
 // Uses fetch against Resend's HTTP API directly instead of the `resend` SDK — this
 // project has no email dependency yet, and the API surface needed here (one POST) isn't
 // worth adding one for. Falls back to a console log when no key is configured so local
 // dev / demos don't require a real Resend account.
-export async function sendEmailNotification(to: string, subject: string, html: string): Promise<DeliveryResult> {
+export async function sendEmailNotification(to: string, subject: string, html: string): Promise<EmailDeliveryResult> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.log(
@@ -49,7 +55,8 @@ export async function sendEmailNotification(to: string, subject: string, html: s
       const body = await response.text();
       return { ok: false, error: `Resend responded ${response.status}: ${body}` };
     }
-    return { ok: true };
+    const body: { id?: string } = await response.json();
+    return { ok: true, id: body.id };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : "Unknown email delivery error." };
   }

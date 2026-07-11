@@ -46,6 +46,7 @@ export async function sendBulkEmail(input: SendBulkEmailInput): Promise<SendBulk
         status: result.ok ? EmailLogStatus.SENT : EmailLogStatus.FAILED,
         error: result.error ?? null,
         sentAt: result.ok ? new Date() : null,
+        resendId: result.id ?? null,
       },
     });
 

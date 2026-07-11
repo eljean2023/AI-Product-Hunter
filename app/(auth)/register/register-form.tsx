@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Loader2, TriangleAlert, UserPlus } from "lucide-react";
@@ -9,6 +9,7 @@ import { INITIAL_AUTH_ACTION_STATE, type AuthErrorCode } from "../auth-state";
 import { getDictionary, type Locale } from "../../../utils/languages";
 import { LocaleToggle } from "../../../components/locale-toggle";
 import { PlanPicker, type PlanPickerPlan } from "../../../components/billing/plan-picker";
+import { usePublicLocale } from "../../../lib/locale/usePublicLocale";
 
 function errorMessage(errorCode: AuthErrorCode | undefined, dict: ReturnType<typeof getDictionary>): string | null {
   if (!errorCode) return null;
@@ -17,8 +18,16 @@ function errorMessage(errorCode: AuthErrorCode | undefined, dict: ReturnType<typ
   return dict.auth.register.genericError;
 }
 
-export function RegisterForm({ plans }: { plans: PlanPickerPlan[] }) {
-  const [locale, setLocale] = useState<Locale>("en");
+export function RegisterForm({
+  plans,
+  initialLocale,
+  wasExplicitLocale,
+}: {
+  plans: PlanPickerPlan[];
+  initialLocale: Locale;
+  wasExplicitLocale: boolean;
+}) {
+  const [locale, setLocale] = usePublicLocale(initialLocale, wasExplicitLocale);
   const dict = getDictionary(locale);
   const [state, formAction, isPending] = useActionState(registerAction, INITIAL_AUTH_ACTION_STATE);
   const message = errorMessage(state.errorCode, dict);

@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { prisma } from "../../../lib/prisma";
 import { SubscriptionPlanCode } from "../../../generated/prisma/client";
 import type { PlanPickerPlan } from "../../../components/billing/plan-picker";
+import { resolveInitialLocale } from "../../../lib/locale/detectLocale";
 import { RegisterForm } from "./register-form";
 
 export const metadata: Metadata = {
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RegisterPage() {
+  const { locale: initialLocale, wasExplicit } = await resolveInitialLocale();
   const paidPlans = await prisma.subscriptionPlan.findMany({
     where: { code: { in: [SubscriptionPlanCode.STARTER, SubscriptionPlanCode.PROFESSIONAL] } },
     orderBy: { monthlyPrice: "asc" },
@@ -28,7 +30,7 @@ export default async function RegisterPage() {
 
   return (
     <Suspense>
-      <RegisterForm plans={plans} />
+      <RegisterForm plans={plans} initialLocale={initialLocale} wasExplicitLocale={wasExplicit} />
     </Suspense>
   );
 }

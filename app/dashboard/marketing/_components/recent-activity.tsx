@@ -1,7 +1,6 @@
 import { Card } from "../../../../components/ui/card";
 import { Badge } from "../../../../components/ui/badge";
 import type { RecentActivityResult } from "../../../../lib/marketing/templates";
-import { formatDateTime } from "../../../../lib/marketing/format-date";
 
 export function RecentActivity({ activity }: { activity: RecentActivityResult }) {
   return (
@@ -29,47 +28,6 @@ export function RecentActivity({ activity }: { activity: RecentActivityResult })
           </Card>
         ))}
       </div>
-
-      <Card className="mt-4">
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-50">Latest sends</h3>
-        {activity.latestLogs.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">No emails sent yet.</p>
-        ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-800 dark:text-slate-500">
-                  <th className="py-2 pr-4 font-medium">Recipient</th>
-                  <th className="py-2 pr-4 font-medium">Subject</th>
-                  <th className="py-2 pr-4 font-medium">Template</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                  <th className="py-2 pr-0 font-medium">Sent</th>
-                </tr>
-              </thead>
-              <tbody>
-                {activity.latestLogs.map((log) => (
-                  <tr key={log.id} className="border-b border-slate-100 last:border-0 dark:border-slate-900">
-                    <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{log.recipient}</td>
-                    <td className="max-w-[16rem] truncate py-2 pr-4 text-slate-600 dark:text-slate-400">{log.subject}</td>
-                    <td className="py-2 pr-4 text-slate-500 dark:text-slate-500">{log.templateName ?? "—"}</td>
-                    <td className="py-2 pr-4">
-                      <Badge
-                        variant={log.status === "SENT" ? "success" : log.status === "PENDING" ? "neutral" : "warning"}
-                        className={
-                          log.status === "FAILED" ? "border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300" : undefined
-                        }
-                      >
-                        {log.status}
-                      </Badge>
-                    </td>
-                    <td className="py-2 pr-0 text-slate-500">{log.sentAt ? formatDateTime(log.sentAt) : "—"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
     </section>
   );
 }

@@ -180,6 +180,19 @@ export async function deleteTemplateAction(formData: FormData): Promise<void> {
   revalidatePath("/dashboard/marketing");
 }
 
+// EmailLog.companyId is always set (unlike EmailTemplate's PLATFORM/COMPANY split), so a plain
+// companyId-scoped deleteMany is enough to stop a cross-tenant id from ever being deletable.
+export async function deleteEmailLogAction(formData: FormData): Promise<void> {
+  const session = await requireAdmin();
+  const logId = String(formData.get("logId") ?? "");
+  if (!logId) return;
+
+  await prisma.emailLog.deleteMany({
+    where: { id: logId, companyId: session.user.companyId },
+  });
+  revalidatePath("/dashboard/marketing");
+}
+
 export async function duplicateTemplateAction(formData: FormData): Promise<void> {
   const session = await requireAdmin();
   const templateId = String(formData.get("templateId") ?? "");
