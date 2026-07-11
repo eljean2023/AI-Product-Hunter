@@ -75,14 +75,15 @@ export function PricingSection({
               </ul>
 
               {(() => {
-                // Registration doesn't consume a currency param (checkout happens later, after
-                // login, where the currency is re-detected) — only append it for the logged-in
-                // checkout link, which uses it directly.
+                // Carried into both the logged-in checkout link and the registration link so
+                // the currency the visitor was quoted here (e.g. MXN) survives into
+                // register -> billing -> checkout instead of being re-detected from scratch at
+                // each step, which only coincidentally lands on the same currency.
                 const currencySuffix = checkoutCurrency ? `&currency=${checkoutCurrency}` : "";
                 const href = planCode
                   ? isLoggedIn
                     ? `/dashboard/billing/checkout?plan=${planCode}${currencySuffix}`
-                    : `/register?plan=${planCode}`
+                    : `/register?plan=${planCode}${currencySuffix}`
                   : "/register";
                 return (
                   <Link

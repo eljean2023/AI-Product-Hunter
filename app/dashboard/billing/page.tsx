@@ -42,9 +42,9 @@ const PLAN_LABELS: Record<string, string> = { FREE: "Free", STARTER: "Starter", 
 export default async function BillingPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string; session_id?: string; payment?: string; debug?: string }>;
+  searchParams: Promise<{ error?: string; session_id?: string; payment?: string; debug?: string; currency?: string }>;
 }) {
-  const { error, session_id, payment, debug } = await searchParams;
+  const { error, session_id, payment, debug, currency: currencyParam } = await searchParams;
   const session = await requireSession();
   const locale = await getLocale();
   const { billing } = getDictionary(locale);
@@ -76,8 +76,10 @@ export default async function BillingPage({
   // A paid company displays in whatever currency its live Stripe subscription actually bills in
   // (persisted by the webhook handlers onto Company.currency — see lib/stripe/webhookHandlers.ts).
   // Only a FREE/pre-checkout company has no subscription currency yet, so that case falls back to
-  // request-based geo/query detection instead.
-  const displayCurrency = planCode === "FREE" ? await resolveRequestCurrency(undefined) : company?.currency ?? "USD";
+  // request-based currency detection instead — preferring the `?currency=` the registration
+  // redirect carries forward (the currency the visitor was actually quoted earlier in the flow)
+  // over a from-scratch geo guess, so a landing-page MXN quote can't silently become USD here.
+  const displayCurrency = planCode === "FREE" ? await resolveRequestCurrency(currencyParam) : company?.currency ?? "USD";
   const plans: PlanPickerPlan[] = paidPlans.map((plan) => {
     const localized = findLocalizedPrice(plan.prices, displayCurrency);
     return {

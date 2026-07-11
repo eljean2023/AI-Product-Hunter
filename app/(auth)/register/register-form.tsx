@@ -22,10 +22,12 @@ export function RegisterForm({
   plans,
   initialLocale,
   wasExplicitLocale,
+  currency,
 }: {
   plans: PlanPickerPlan[];
   initialLocale: Locale;
   wasExplicitLocale: boolean;
+  currency: string;
 }) {
   const [locale, setLocale] = usePublicLocale(initialLocale, wasExplicitLocale);
   const dict = getDictionary(locale);
@@ -47,6 +49,7 @@ export function RegisterForm({
 
       <form action={formAction} className="space-y-4">
         {plan && <input type="hidden" name="plan" value={plan} />}
+        <input type="hidden" name="currency" value={currency} />
         <div>
           <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
             {dict.auth.register.nameLabel}

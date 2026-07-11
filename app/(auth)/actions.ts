@@ -22,6 +22,7 @@ import {
 } from "../../lib/leads/scoring";
 import { addDays, getDefaultTrialDays } from "../../lib/subscriptions/trial";
 import { emitPlatformEvent } from "../../lib/platform-events/emit";
+import { resolveRequestCurrency } from "../../lib/currency/detectCurrency";
 import type { AuthActionState } from "./auth-state";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -107,6 +108,10 @@ export async function registerAction(
   const { name, email, companyName, password } = parsed.data;
   const requestedPlan = String(formData.get("plan") ?? "");
   const validPlan = ["STARTER", "PROFESSIONAL"].includes(requestedPlan) ? requestedPlan : null;
+  // Carries the currency the visitor was quoted on the landing/register pages through to the
+  // billing page (see redirect below), so it survives to the "Choose Plan" link there instead
+  // of being re-detected (and potentially landing on a different currency) from scratch.
+  const currency = await resolveRequestCurrency(String(formData.get("currency") ?? ""));
 
   const existingUser = await prisma.user.findUnique({ where: { email } });
   if (existingUser) {
@@ -219,7 +224,7 @@ export async function registerAction(
     throw err;
   }
 
-  redirect("/dashboard/billing");
+  redirect(`/dashboard/billing?currency=${currency}`);
 }
 
 export async function loginAction(

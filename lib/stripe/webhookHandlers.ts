@@ -97,9 +97,14 @@ async function handleCheckoutSessionCompleted(
 
   const item = subscription.items.data[0];
   const currentPeriodEnd = item ? new Date(item.current_period_end * 1000) : addOneMonth(new Date());
-  // subscription.currency is the authoritative currency for the whole subscription; the item's
-  // price currency is a fallback for the rare case a Subscription object lacks it.
-  const currency = (subscription.currency ?? item?.price.currency ?? "usd").toUpperCase();
+  // session.currency is the currency actually charged on this Checkout Session — the same
+  // field subscriptionPayment.currency below is sourced from — so it takes priority over
+  // subscription.currency here too. Without this, the two rows could disagree (seen in
+  // production: a company billed in MXN per its SubscriptionPayment row ended up with
+  // Company.currency = USD) whenever subscription.currency/item.price.currency resolve
+  // differently than the session that was actually paid. Fallbacks stay for the rare case
+  // session.currency is unset.
+  const currency = (session.currency ?? subscription.currency ?? item?.price.currency ?? "usd").toUpperCase();
 
   await tx.company.update({
     where: { id: company.id },

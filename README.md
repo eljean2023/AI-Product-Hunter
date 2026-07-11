@@ -9,9 +9,28 @@
 | `RESEND_API_KEY` | Recommended | [Resend](https://resend.com) API key for real email delivery (password resets, hot-lead alerts, demo-booking alerts). Without it, emails are logged to the console instead — fine for local dev, not for production. |
 | `FROM_EMAIL` | Recommended | Verified sender address on your Resend account/domain. Falls back to `ADMIN_EMAIL` in code, which only works for low-volume/dev use. |
 | `ADMIN_EMAIL` | Recommended | Receives hot-lead and demo-booking alerts from the public marketing-site intake form. |
+| `RESEND_WEBHOOK_SECRET` | Recommended | Signing secret for the Resend webhook endpoint (`/api/webhooks/resend`), which advances `EmailLog.status` through Sent → Delivered → Opened → Clicked. Fails closed: every webhook event is rejected while this is unset, so Sent/Delivered/Opened/Clicked tracking silently stops updating (Marketing Center will show every send stuck at whatever status it last received). Get it from Resend Dashboard > Webhooks > \[your endpoint\] > Signing Secret. |
 
 Check `/api/health` on any running deployment for a live, categorized report of which of
 these are missing and what's actually broken as a result (see "Diagnosing issues" below).
+
+### Email open/click tracking (Resend)
+
+`EmailLog` status only ever reaches `OPENED`/`CLICKED` if Resend is actually told to track
+opens/clicks — this is not something the app's send request controls. Two things must be
+true on the **sending domain** in the Resend dashboard (Domains > your domain > Configuration):
+
+1. **Open tracking** (and **click tracking**, if you want `CLICKED` too) toggled on. Both are
+   **off by default** for every domain.
+2. A **tracking subdomain** (e.g. `links.yourdomain.com`) added and DNS-verified — tracking
+   silently does nothing until this CNAME is verified, even with the toggle on.
+
+Also confirm in Resend Dashboard > Webhooks > \[your endpoint\] that `email.opened` and
+`email.clicked` are included in the endpoint's subscribed event list (not just
+`email.sent`/`email.delivered`/`email.bounced`).
+
+The webhook handler (`lib/resend/webhookHandlers.ts`) already maps both events to
+`EmailLogStatus.OPENED`/`CLICKED` — no code change is needed once the above is configured.
 
 ## Production deployment (Vercel or similar)
 
