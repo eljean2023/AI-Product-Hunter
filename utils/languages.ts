@@ -2,6 +2,10 @@ import type { ClientIntentCode, RecommendedActionCode } from "../lib/leads/scori
 
 export type Locale = "en" | "es" | "fr";
 
+// Single source of truth for which locales are supported — reused by cookie/detection logic
+// in lib/locale/* instead of each redeclaring its own copy of this list.
+export const SUPPORTED_LOCALES: Locale[] = ["en", "es", "fr"];
+
 interface PricingPlan {
   name: string;
   price: string;
