@@ -8,7 +8,10 @@ export const metadata: Metadata = {
   description: "Bilingual lead intake and AI-driven sales operations dashboard.",
   manifest: "/manifest.json",
   icons: {
-    icon: "/favicon.png",
+    icon: [
+      { url: "/brand/logo-icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.png" },
+    ],
     apple: "/icons/apple-touch-icon.png",
   },
   appleWebApp: {

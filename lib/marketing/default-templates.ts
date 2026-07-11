@@ -1,7 +1,6 @@
 import type { EmailSenderLanguage } from "./email-sender.schemas";
 import type { TemplateCategory } from "../../generated/prisma/client";
-
-const APP_URL = "https://ai-sales-assistant-kappa.vercel.app/";
+import { APP_URL } from "../constants";
 
 export interface DefaultPlatformTemplate {
   name: string;
@@ -78,3 +77,7 @@ Empieza hoy y descubre cómo AI Sales Assistant puede ayudarte a ahorrar tiempo,
 ${APP_URL}`,
   },
 ];
+
+// Prefills the Marketing Center composer on open (see EmailSenderForm) instead of starting
+// blank — reuses the English platform template above rather than duplicating similar copy.
+export const DEFAULT_COMPOSER_TEMPLATE: DefaultPlatformTemplate = DEFAULT_PLATFORM_TEMPLATES[0];

@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { Bot } from "lucide-react";
 import type { Locale, LanguageDictionary } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { LocaleToggle } from "../../../components/locale-toggle";
 import { ThemeToggle } from "../../../components/theme-toggle";
+import { Logo } from "../../../components/brand/logo";
 
 export function MarketingHeader({
   locale,
@@ -21,10 +21,9 @@ export function MarketingHeader({
   return (
     <header className="sticky top-0 z-10 border-b border-slate-200/80 bg-slate-50/80 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-950/80">
       <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-        <div className="flex items-center gap-2">
-          <Bot className="h-6 w-6 text-emerald-500" />
-          <span className="text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.nav.appName}</span>
-        </div>
+        <Link href="/" className="flex items-center">
+          <Logo variant="full" />
+        </Link>
 
         <div className="flex items-center gap-2 sm:gap-3">
           <ThemeToggle theme={theme} />

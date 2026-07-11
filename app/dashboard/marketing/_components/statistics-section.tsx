@@ -1,5 +1,6 @@
 import { Card } from "../../../../components/ui/card";
 import type { TemplateWithAuthors } from "../../../../lib/marketing/templates";
+import { formatDateTime } from "../../../../lib/marketing/format-date";
 
 export function StatisticsSection({ templates }: { templates: TemplateWithAuthors[] }) {
   return (
@@ -31,8 +32,8 @@ export function StatisticsSection({ templates }: { templates: TemplateWithAuthor
                     <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{template.emailsSent + template.emailsFailed}</td>
                     <td className="py-2 pr-4 text-emerald-600 dark:text-emerald-400">{template.emailsSent}</td>
                     <td className="py-2 pr-4 text-red-600 dark:text-red-400">{template.emailsFailed}</td>
-                    <td className="py-2 pr-4 text-slate-500">{template.lastUsedAt ? template.lastUsedAt.toLocaleString() : "—"}</td>
-                    <td className="py-2 pr-4 text-slate-500">{template.updatedAt.toLocaleString()}</td>
+                    <td className="py-2 pr-4 text-slate-500">{template.lastUsedAt ? formatDateTime(template.lastUsedAt) : "—"}</td>
+                    <td className="py-2 pr-4 text-slate-500">{formatDateTime(template.updatedAt)}</td>
                     <td className="py-2 pr-0 text-slate-500">{template.createdBy?.name ?? "—"}</td>
                   </tr>
                 ))}

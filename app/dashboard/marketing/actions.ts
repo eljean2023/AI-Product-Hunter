@@ -6,6 +6,7 @@ import { prisma } from "../../../lib/prisma";
 import { isTrialActive } from "../../../lib/subscriptions/trial";
 import { getEmailDailyLimitForPlan, TRIAL_EMAIL_DAILY_LIMIT } from "../../../lib/subscriptions/email-limits";
 import { getEmailUsageToday, sendBulkEmail } from "../../../lib/marketing/send-bulk-email";
+import { wrapEmailBody } from "../../../lib/email/signature";
 import { bulkEmailSchema, parseRecipients, type EmailSenderLanguage } from "../../../lib/marketing/email-sender.schemas";
 import { generateEmailWithAI } from "../../../lib/marketing/ai-email-generator";
 import { createTemplateSchema, updateTemplateSchema, saveAsTemplateSchema } from "../../../lib/marketing/template.schemas";
@@ -58,7 +59,7 @@ export async function sendBulkEmailAction(_prevState: SendBulkEmailState, formDa
   }
 
   const { subject, message } = parsed.data;
-  const html = `<p>${message.replace(/\n/g, "<br />")}</p>`;
+  const html = wrapEmailBody(`<p>${message.replace(/\n/g, "<br />")}</p>`);
 
   let result: { sent: number; failed: number };
   try {

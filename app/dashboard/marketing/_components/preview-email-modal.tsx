@@ -3,9 +3,11 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { wrapEmailBody } from "../../../../lib/email/signature";
 
-// Renders the exact same \n -> <br/> transform sendBulkEmailAction uses to build the outbound
-// HTML (app/dashboard/marketing/actions.ts), so this preview always matches what's actually sent.
+// Renders the exact same \n -> <br/> transform + signature wrap that sendBulkEmailAction uses to
+// build the outbound HTML (app/dashboard/marketing/actions.ts), so this preview always matches
+// what's actually sent.
 export function PreviewEmailModal({
   open,
   onClose,
@@ -22,7 +24,7 @@ export function PreviewEmailModal({
 
   if (!open || !mounted) return null;
 
-  const html = `<p>${message.replace(/\n/g, "<br />")}</p>`;
+  const html = wrapEmailBody(`<p>${message.replace(/\n/g, "<br />")}</p>`);
 
   return createPortal(
     <div className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto p-4">

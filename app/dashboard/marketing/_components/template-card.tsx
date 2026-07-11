@@ -7,6 +7,7 @@ import { duplicateTemplateAction, toggleFavoriteTemplateAction } from "../action
 import { DeleteTemplateButton } from "./delete-template-button";
 import { CATEGORY_LABELS } from "./template-category-labels";
 import type { TemplateWithAuthors } from "../../../../lib/marketing/templates";
+import { formatDate } from "../../../../lib/marketing/format-date";
 
 const LANGUAGE_FLAGS: Record<string, string> = { en: "🇺🇸", es: "🇪🇸" };
 
@@ -49,10 +50,10 @@ export function TemplateCard({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500 dark:text-slate-500">
         <span>Used {template.timesUsed}×</span>
         <span>Sent {template.emailsSent}</span>
-        <span>Last used {template.lastUsedAt ? template.lastUsedAt.toLocaleDateString() : "Never"}</span>
+        <span>Last used {template.lastUsedAt ? formatDate(template.lastUsedAt) : "Never"}</span>
       </div>
       <p className="text-xs text-slate-400 dark:text-slate-600">
-        Created by {template.createdBy?.name ?? "—"} · Updated {template.updatedAt.toLocaleDateString()}
+        Created by {template.createdBy?.name ?? "—"} · Updated {formatDate(template.updatedAt)}
       </p>
 
       <div className="mt-1 flex items-center justify-between gap-2">

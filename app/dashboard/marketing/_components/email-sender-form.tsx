@@ -5,6 +5,7 @@ import { Eye, Save, Sparkles } from "lucide-react";
 import { sendBulkEmailAction, generateEmailDraftAction } from "../actions";
 import { INITIAL_SEND_BULK_EMAIL_STATE } from "../email-sender-state";
 import { parseRecipients, EMAIL_SENDER_LANGUAGES, type EmailSenderLanguage } from "../../../../lib/marketing/email-sender.schemas";
+import { DEFAULT_COMPOSER_TEMPLATE } from "../../../../lib/marketing/default-templates";
 import type { EmailUsageToday } from "../../../../lib/marketing/send-bulk-email";
 import type { TemplateWithAuthors } from "../../../../lib/marketing/templates";
 import { useToast } from "../../../../components/toast/toast-provider";
@@ -14,6 +15,11 @@ import { TemplateLibrary } from "./template-library";
 import { TemplateSelector } from "./template-selector";
 import { SaveAsTemplateModal } from "./save-as-template-modal";
 import { PreviewEmailModal } from "./preview-email-modal";
+import { ConfirmReplaceModal } from "./confirm-replace-modal";
+
+// Discriminates what a pending "replace current content?" confirmation would apply if the
+// user clicks Replace — either a picked template or a freshly generated AI draft.
+type PendingReplace = { kind: "template"; template: TemplateWithAuthors } | { kind: "ai"; message: string };
 
 const LANGUAGE_LABELS: Record<EmailSenderLanguage, string> = { en: "English", es: "Spanish" };
 
@@ -24,14 +30,15 @@ export function EmailSenderForm({
   usage: EmailUsageToday;
   templates: TemplateWithAuthors[];
 }) {
-  const [subject, setSubject] = useState("");
+  const [subject, setSubject] = useState(DEFAULT_COMPOSER_TEMPLATE.subject);
   const [language, setLanguage] = useState<EmailSenderLanguage>("en");
   const [recipientsRaw, setRecipientsRaw] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(DEFAULT_COMPOSER_TEMPLATE.message);
   const [templateId, setTemplateId] = useState<string | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [saveModalOpen, setSaveModalOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [pendingReplace, setPendingReplace] = useState<PendingReplace | null>(null);
   const [state, formAction, isPending] = useActionState(sendBulkEmailAction, INITIAL_SEND_BULK_EMAIL_STATE);
   const { toast } = useToast();
 
@@ -51,7 +58,8 @@ export function EmailSenderForm({
         toast({ title: "Emails sent successfully.", description: `${state.sent ?? 0} email(s) delivered.`, variant: "success" });
       }
       setRecipientsRaw("");
-      setMessage("");
+      setSubject(DEFAULT_COMPOSER_TEMPLATE.subject);
+      setMessage(DEFAULT_COMPOSER_TEMPLATE.message);
       setTemplateId(null);
     } else if (state.status === "error") {
       toast({ title: "Emails could not be sent.", description: state.errorMessage, variant: "error" });
@@ -59,11 +67,23 @@ export function EmailSenderForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
 
-  function applyTemplate(template: TemplateWithAuthors) {
+  function hasExistingContent(): boolean {
+    return subject.trim().length > 0 || message.trim().length > 0;
+  }
+
+  function applyTemplateNow(template: TemplateWithAuthors) {
     setSubject(template.subject);
     setMessage(template.message);
     setLanguage(template.language as EmailSenderLanguage);
     setTemplateId(template.id);
+  }
+
+  function applyTemplate(template: TemplateWithAuthors) {
+    if (hasExistingContent()) {
+      setPendingReplace({ kind: "template", template });
+    } else {
+      applyTemplateNow(template);
+    }
   }
 
   async function handleGenerateWithAI() {
@@ -71,13 +91,27 @@ export function EmailSenderForm({
     try {
       const result = await generateEmailDraftAction(subject, language);
       if (result.ok) {
-        setMessage(result.message);
+        if (message.trim().length > 0) {
+          setPendingReplace({ kind: "ai", message: result.message });
+        } else {
+          setMessage(result.message);
+        }
       } else {
         toast({ title: "AI generation unavailable", description: result.message, variant: "info" });
       }
     } finally {
       setAiLoading(false);
     }
+  }
+
+  function confirmReplace() {
+    if (!pendingReplace) return;
+    if (pendingReplace.kind === "template") {
+      applyTemplateNow(pendingReplace.template);
+    } else {
+      setMessage(pendingReplace.message);
+    }
+    setPendingReplace(null);
   }
 
   function guardSubmit(event: FormEvent<HTMLFormElement>): void {
@@ -103,6 +137,7 @@ export function EmailSenderForm({
         language={language}
       />
       <PreviewEmailModal open={previewOpen} onClose={() => setPreviewOpen(false)} subject={subject} message={message} />
+      <ConfirmReplaceModal open={pendingReplace !== null} onKeep={() => setPendingReplace(null)} onReplace={confirmReplace} />
 
       <form action={formAction} onSubmit={guardSubmit} className="space-y-6">
         <section>

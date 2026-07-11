@@ -4,6 +4,7 @@ import { ActivityType, NotificationChannel, NotificationStatus, type Prisma } fr
 import { broadcastUniversalPush } from "./universalPush";
 import { getCompanyFeatureFlags } from "../subscriptions/features";
 import { emitTenantNotification } from "../tenant-notifications/emit";
+import { wrapEmailBody } from "../email/signature";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
 
@@ -200,7 +201,7 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
 
   const subject = `Hot Lead: ${lead.name} scored ${lead.leadScore}`;
   const summary = `${lead.name} (${lead.email}) in ${lead.nicho} just scored ${lead.leadScore}/100 — respond fast.`;
-  const html = `<p>${summary}</p>`;
+  const html = wrapEmailBody(`<p>${summary}</p>`);
 
   const deliveries: Promise<void>[] = [];
 
@@ -319,7 +320,7 @@ export async function notifyDemoBooked(lead: DemoBookingInput): Promise<void> {
   const formattedDate = lead.scheduledDate.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
   const subject = `Demo booked: ${lead.name}`;
   const summary = `${lead.name} (${lead.email})${lead.companyName ? ` from ${lead.companyName}` : ""} booked a demo for ${formattedDate}.`;
-  const html = `<p>${summary}</p>`;
+  const html = wrapEmailBody(`<p>${summary}</p>`);
 
   const result = await sendEmailNotification(ADMIN_EMAIL, subject, html);
 
@@ -360,11 +361,11 @@ export async function notifyDemoBooked(lead: DemoBookingInput): Promise<void> {
 // requester (to avoid user-enumeration via error responses).
 export async function sendPasswordResetEmail(to: string, resetUrl: string): Promise<DeliveryResult> {
   const subject = "Reset your password";
-  const html = `
+  const html = wrapEmailBody(`
     <p>We received a request to reset your AI Sales Assistant password.</p>
     <p><a href="${resetUrl}">Click here to choose a new password</a>. This link expires in 1 hour.</p>
     <p>If you didn't request this, you can safely ignore this email.</p>
-  `;
+  `);
   return sendEmailNotification(to, subject, html);
 }
 
@@ -373,11 +374,11 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string): Prom
 // back the registration itself.
 export async function sendWelcomeEmail(to: string, name: string): Promise<DeliveryResult> {
   const subject = "Welcome to AI Sales Assistant";
-  const html = `
+  const html = wrapEmailBody(`
     <p>Hi ${name},</p>
     <p>Your AI Sales Assistant workspace is ready to go.</p>
     <p>Log in any time to start tracking leads and appointments.</p>
-  `;
+  `);
   return sendEmailNotification(to, subject, html);
 }
 
@@ -386,11 +387,11 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<Delive
 // caller's return value but never blocks the invite record itself from being created.
 export async function sendTeamInviteEmail(to: string, companyName: string, inviterName: string): Promise<DeliveryResult> {
   const subject = `${inviterName} invited you to join ${companyName} on AI Sales Assistant`;
-  const html = `
+  const html = wrapEmailBody(`
     <p>Hi,</p>
     <p>${inviterName} invited you to join <strong>${companyName}</strong>'s workspace on AI Sales Assistant.</p>
     <p>An administrator will finish setting up your account access.</p>
-  `;
+  `);
   return sendEmailNotification(to, subject, html);
 }
 

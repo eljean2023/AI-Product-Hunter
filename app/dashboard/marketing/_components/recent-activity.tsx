@@ -1,6 +1,7 @@
 import { Card } from "../../../../components/ui/card";
 import { Badge } from "../../../../components/ui/badge";
 import type { RecentActivityResult } from "../../../../lib/marketing/templates";
+import { formatDateTime } from "../../../../lib/marketing/format-date";
 
 export function RecentActivity({ activity }: { activity: RecentActivityResult }) {
   return (
@@ -61,7 +62,7 @@ export function RecentActivity({ activity }: { activity: RecentActivityResult })
                         {log.status}
                       </Badge>
                     </td>
-                    <td className="py-2 pr-0 text-slate-500">{log.sentAt ? log.sentAt.toLocaleString() : "—"}</td>
+                    <td className="py-2 pr-0 text-slate-500">{log.sentAt ? formatDateTime(log.sentAt) : "—"}</td>
                   </tr>
                 ))}
               </tbody>

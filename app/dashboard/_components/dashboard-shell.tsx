@@ -4,9 +4,10 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, Bot, CreditCard, LayoutDashboard, Lock, Mail, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, X } from "lucide-react";
+import { BarChart3, CreditCard, LayoutDashboard, Lock, Mail, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, X } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
+import { Logo } from "../../../components/brand/logo";
 import { DashboardLocaleToggle } from "./dashboard-locale-toggle";
 import { ThemeToggle } from "../../../components/theme-toggle";
 import { setThemeAction } from "../../../lib/theme/actions";
@@ -138,9 +139,8 @@ export function DashboardShell({
 
       {/* Desktop sidebar */}
       <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white p-6 lg:flex lg:flex-col dark:border-emerald-500/10 dark:bg-slate-950/80 dark:shadow-2xl dark:backdrop-blur-2xl">
-        <Link href="/" className="flex items-center gap-2">
-          <Bot className="h-6 w-6 text-emerald-500" />
-          <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.nav.appName}</span>
+        <Link href="/" className="flex items-center">
+          <Logo variant="full" />
         </Link>
 
         <NavLinks />
@@ -161,9 +161,8 @@ export function DashboardShell({
           <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setMobileNavOpen(false)} />
           <aside className="animate-fade-in-up absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white p-6 dark:border-emerald-500/10 dark:bg-slate-950/80 dark:shadow-2xl dark:backdrop-blur-2xl">
             <div className="flex items-center justify-between">
-              <Link href="/" className="flex items-center gap-2" onClick={() => setMobileNavOpen(false)}>
-                <Bot className="h-6 w-6 text-emerald-500" />
-                <span className="text-base font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.nav.appName}</span>
+              <Link href="/" className="flex items-center" onClick={() => setMobileNavOpen(false)}>
+                <Logo variant="full" />
               </Link>
               <button
                 type="button"
