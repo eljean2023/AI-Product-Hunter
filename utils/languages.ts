@@ -1093,6 +1093,30 @@ export const languages: Record<Locale, LanguageDictionary> = {
             question: "Can I cancel anytime?",
             answer: "Yes, every plan is month-to-month with no long-term contract required.",
           },
+          {
+            question: "What is SoftUnited AI?",
+            answer: "An AI-powered sales assistant that captures, qualifies, and follows up with your leads automatically, so no opportunity slips through the cracks.",
+          },
+          {
+            question: "How does AI follow up with my leads?",
+            answer: "The assistant messages new leads instantly on their preferred channel, answers common questions, and hands off hot leads to your team the moment they're ready to buy.",
+          },
+          {
+            question: "Can I import my existing leads?",
+            answer: "Yes — bring leads in through our API, a website embed form, or webhooks from tools like Zapier and your CRM.",
+          },
+          {
+            question: "What happens after my free trial ends?",
+            answer: "You keep your data and setup — just choose a paid plan to keep leads flowing in. No surprise charges, ever.",
+          },
+          {
+            question: "Can I change my plan later?",
+            answer: "Anytime. Upgrade, downgrade, or cancel directly from your billing settings with no penalties.",
+          },
+          {
+            question: "Do you offer integrations?",
+            answer: "Yes — connect Slack, webhooks, and your favorite automation tools, with more integrations added regularly.",
+          },
         ],
       },
       finalCta: {
@@ -2118,6 +2142,30 @@ export const languages: Record<Locale, LanguageDictionary> = {
           {
             question: "¿Puedo cancelar cuando quiera?",
             answer: "Sí, todos los planes son mes a mes sin contrato a largo plazo.",
+          },
+          {
+            question: "¿Qué es SoftUnited AI?",
+            answer: "Un asistente de ventas con IA que capta, califica y da seguimiento a tus clientes potenciales automáticamente, para que ninguna oportunidad se pierda.",
+          },
+          {
+            question: "¿Cómo da seguimiento la IA a mis clientes potenciales?",
+            answer: "El asistente contacta a los nuevos clientes potenciales al instante por su canal preferido, responde preguntas comunes y transfiere a tu equipo los que están listos para comprar.",
+          },
+          {
+            question: "¿Puedo importar mis clientes potenciales existentes?",
+            answer: "Sí — impórtalos mediante nuestra API, un formulario embebido en tu sitio o webhooks desde herramientas como Zapier y tu CRM.",
+          },
+          {
+            question: "¿Qué pasa cuando termina mi prueba gratuita?",
+            answer: "Conservas tus datos y configuración — solo elige un plan de pago para seguir recibiendo clientes potenciales. Sin cargos sorpresa.",
+          },
+          {
+            question: "¿Puedo cambiar mi plan más adelante?",
+            answer: "Cuando quieras. Sube, baja o cancela directamente desde la configuración de facturación, sin penalizaciones.",
+          },
+          {
+            question: "¿Ofrecen integraciones?",
+            answer: "Sí — conecta Slack, webhooks y tus herramientas de automatización favoritas; agregamos más integraciones continuamente.",
           },
         ],
       },
@@ -3147,6 +3195,30 @@ export const languages: Record<Locale, LanguageDictionary> = {
           {
             question: "Puis-je annuler à tout moment?",
             answer: "Oui, chaque forfait est mensuel, sans contrat à long terme requis.",
+          },
+          {
+            question: "Qu'est-ce que SoftUnited AI?",
+            answer: "Un assistant commercial propulsé par l'IA qui capte, qualifie et relance vos prospects automatiquement, pour qu'aucune opportunité ne vous échappe.",
+          },
+          {
+            question: "Comment l'IA relance-t-elle mes prospects?",
+            answer: "L'assistant contacte instantanément les nouveaux prospects sur leur canal préféré, répond aux questions courantes et transmet à votre équipe ceux prêts à acheter.",
+          },
+          {
+            question: "Puis-je importer mes prospects existants?",
+            answer: "Oui — importez-les via notre API, un formulaire intégré à votre site, ou des webhooks depuis des outils comme Zapier et votre CRM.",
+          },
+          {
+            question: "Que se passe-t-il après la fin de mon essai gratuit?",
+            answer: "Vous conservez vos données et votre configuration — choisissez simplement un forfait payant pour continuer à recevoir des prospects. Aucun frais surprise.",
+          },
+          {
+            question: "Puis-je changer de forfait plus tard?",
+            answer: "À tout moment. Mettez à niveau, rétrogradez ou annulez directement depuis les paramètres de facturation, sans pénalité.",
+          },
+          {
+            question: "Proposez-vous des intégrations?",
+            answer: "Oui — connectez Slack, des webhooks et vos outils d'automatisation préférés; de nouvelles intégrations sont ajoutées régulièrement.",
           },
         ],
       },

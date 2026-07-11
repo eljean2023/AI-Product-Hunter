@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { KeyRound } from "lucide-react";
 import { Card } from "../../../../components/ui/card";
+import { AccordionItem } from "../../../../components/ui/accordion";
 import { CopyButton } from "../../../../components/ui/copy-button";
 import { regenerateLeadChannelTokenAction } from "../lead-channel-actions";
 import type { LanguageDictionary } from "../../../../utils/languages";
@@ -121,74 +122,69 @@ export function LeadIngestionSettings({
         </div>
       </div>
 
-      <section className="space-y-2">
-        <h3 className="text-sm font-medium text-slate-800 dark:text-slate-200">{copy.apiSectionTitle}</h3>
-        <p className="text-sm text-slate-600 dark:text-slate-400">{copy.apiSectionDescription}</p>
-        <p className="text-xs text-slate-500">{copy.requiredFieldsLabel}</p>
+      <div className="space-y-3">
+        <AccordionItem title={copy.apiSectionTitle}>
+          <p className="text-sm text-slate-600 dark:text-slate-400">{copy.apiSectionDescription}</p>
+          <p className="text-xs text-slate-500">{copy.requiredFieldsLabel}</p>
 
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.curlLabel}</p>
-        <div className="relative">
-          <pre className={CODE_BLOCK_CLASS}>{curlExample}</pre>
-          <CopyButton value={curlExample} className="absolute right-2 top-2" />
-        </div>
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.curlLabel}</p>
+          <div className="relative">
+            <pre className={CODE_BLOCK_CLASS}>{curlExample}</pre>
+            <CopyButton value={curlExample} className="absolute right-2 top-2" />
+          </div>
 
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.jsLabel}</p>
-        <div className="relative">
-          <pre className={CODE_BLOCK_CLASS}>{jsExample}</pre>
-          <CopyButton value={jsExample} className="absolute right-2 top-2" />
-        </div>
-        <p className="text-xs text-slate-500">{copy.noApiKeyNotice}</p>
-      </section>
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.jsLabel}</p>
+          <div className="relative">
+            <pre className={CODE_BLOCK_CLASS}>{jsExample}</pre>
+            <CopyButton value={jsExample} className="absolute right-2 top-2" />
+          </div>
+          <p className="text-xs text-slate-500">{copy.noApiKeyNotice}</p>
+        </AccordionItem>
 
-      <section className="space-y-2 border-t border-slate-200 pt-4 dark:border-slate-800">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-medium text-slate-800 dark:text-slate-200">{copy.embedFormSectionTitle}</h3>
+        <AccordionItem title={copy.embedFormSectionTitle}>
+          <div className="flex items-center justify-between gap-4">
             <p className="text-sm text-slate-600 dark:text-slate-400">{copy.embedFormSectionDescription}</p>
+            <form action={regenerateLeadChannelTokenAction} onSubmit={guardSandbox}>
+              <input type="hidden" name="type" value="EMBED_FORM" />
+              <button
+                type="submit"
+                className="shrink-0 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
+              >
+                {copy.regenerateButton}
+              </button>
+            </form>
           </div>
-          <form action={regenerateLeadChannelTokenAction} onSubmit={guardSandbox}>
-            <input type="hidden" name="type" value="EMBED_FORM" />
-            <button
-              type="submit"
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
-            >
-              {copy.regenerateButton}
-            </button>
-          </form>
-        </div>
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.embedSnippetLabel}</p>
-        <div className="relative">
-          <pre className={CODE_BLOCK_CLASS}>{embedSnippet}</pre>
-          <CopyButton value={embedSnippet} className="absolute right-2 top-2" />
-        </div>
-      </section>
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.embedSnippetLabel}</p>
+          <div className="relative">
+            <pre className={CODE_BLOCK_CLASS}>{embedSnippet}</pre>
+            <CopyButton value={embedSnippet} className="absolute right-2 top-2" />
+          </div>
+        </AccordionItem>
 
-      <section className="space-y-2 border-t border-slate-200 pt-4 dark:border-slate-800">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="text-sm font-medium text-slate-800 dark:text-slate-200">{copy.webhookSectionTitle}</h3>
+        <AccordionItem title={copy.webhookSectionTitle}>
+          <div className="flex items-center justify-between gap-4">
             <p className="text-sm text-slate-600 dark:text-slate-400">{copy.webhookSectionDescription}</p>
+            <form action={regenerateLeadChannelTokenAction} onSubmit={guardSandbox}>
+              <input type="hidden" name="type" value="WEBHOOK" />
+              <button
+                type="submit"
+                className="shrink-0 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
+              >
+                {copy.regenerateButton}
+              </button>
+            </form>
           </div>
-          <form action={regenerateLeadChannelTokenAction} onSubmit={guardSandbox}>
-            <input type="hidden" name="type" value="WEBHOOK" />
-            <button
-              type="submit"
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
-            >
-              {copy.regenerateButton}
-            </button>
-          </form>
-        </div>
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.webhookUrlLabel}</p>
-        <div className="flex items-center gap-2">
-          <code className="flex-1 truncate rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-200">
-            {webhookUrl}
-          </code>
-          <CopyButton value={webhookUrl} />
-        </div>
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.examplePayloadLabel}</p>
-        <pre className={CODE_BLOCK_CLASS}>{webhookPayloadExample}</pre>
-      </section>
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.webhookUrlLabel}</p>
+          <div className="flex items-center gap-2">
+            <code className="flex-1 truncate rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-200">
+              {webhookUrl}
+            </code>
+            <CopyButton value={webhookUrl} />
+          </div>
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.examplePayloadLabel}</p>
+          <pre className={CODE_BLOCK_CLASS}>{webhookPayloadExample}</pre>
+        </AccordionItem>
+      </div>
     </Card>
   );
 }

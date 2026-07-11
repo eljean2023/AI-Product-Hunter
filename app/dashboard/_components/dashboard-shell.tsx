@@ -47,11 +47,15 @@ export function DashboardShell({
   const [commandMenuOpen, setCommandMenuOpen] = useState(false);
   const isAdmin = userRole === "ADMIN" || userRole === "SUPER_ADMIN";
   const isSuperAdmin = userRole === "SUPER_ADMIN";
+  // Analytics is enabled for admins/paid customers always, and for DEMO accounts for the
+  // duration of their active trial — mirrors canAccessQr in settings/page.tsx. It reverts to
+  // the "coming soon" placeholder automatically once the trial expires (isTrialLimited).
+  const canAccessAnalytics = isAdmin || (userRole === "DEMO" && !isTrialLimited);
 
   const navItems = [
     { href: "/dashboard", label: dict.nav.overview, icon: LayoutDashboard },
     { href: "/dashboard/leads", label: dict.nav.leads, icon: Users },
-    ...(isAdmin ? [{ href: "/dashboard/analytics", label: dict.nav.analytics, icon: BarChart3 }] : []),
+    ...(canAccessAnalytics ? [{ href: "/dashboard/analytics", label: dict.nav.analytics, icon: BarChart3 }] : []),
     ...(isSuperAdmin ? [{ href: "/dashboard/super-admin", label: dict.nav.superAdmin, icon: ShieldCheck }] : []),
     // Hardcoded label (not dict.nav.*) — Subscription Management is net-new and must not
     // require touching utils/languages.ts (the tri-language dictionary).
@@ -67,9 +71,7 @@ export function DashboardShell({
     isTrialLimited ? ["/dashboard", "/dashboard/leads", "/dashboard/analytics", "/dashboard/settings"] : [],
   );
 
-  // Analytics is ADMIN-only (Phase 2) — non-admin accounts see it as a disabled
-  // placeholder instead of a real link, matching the requireAdmin gate on the page itself.
-  const comingSoonItems = isAdmin ? [] : [{ label: dict.nav.analytics, icon: BarChart3 }];
+  const comingSoonItems = canAccessAnalytics ? [] : [{ label: dict.nav.analytics, icon: BarChart3 }];
 
   const commandMenuItems: CommandMenuItem[] = [
     ...navItems.map((item) => ({
