@@ -1,4 +1,5 @@
 import type { ClientIntentCode, RecommendedActionCode } from "../lib/leads/scoring";
+import type { SalesStatusCode, NextActionCode } from "../lib/leads/constants";
 import type { TemplateCategoryValue } from "../lib/marketing/template.schemas";
 import type { EmailSenderLanguage } from "../lib/marketing/email-sender.schemas";
 
@@ -385,6 +386,8 @@ export interface LanguageDictionary {
       industry: string;
       score: string;
       status: string;
+      salesStatus: string;
+      nextFollowUp: string;
       date: string;
       source: string;
     };
@@ -393,6 +396,8 @@ export interface LanguageDictionary {
       allStatuses: string;
       industryLabel: string;
       allIndustries: string;
+      salesStatusLabel: string;
+      allSalesStatuses: string;
     };
     emptyTitle: string;
     emptyDescription: string;
@@ -421,6 +426,19 @@ export interface LanguageDictionary {
     statusUpdateLabel: string;
     deleteLeadButton: string;
     deleteLeadConfirm: string;
+  };
+  followUp: {
+    cardTitle: string;
+    salesStatusLabel: string;
+    nextActionLabel: string;
+    followUpAtLabel: string;
+    nextActionNone: string;
+    saveButton: string;
+    saveButtonLoading: string;
+    salesStatusOptions: Record<SalesStatusCode, string>;
+    nextActionOptions: Record<NextActionCode, string>;
+    todaysFollowUpsTitle: string;
+    todaysFollowUpsEmpty: string;
   };
   billing: {
     title: string;
@@ -1472,6 +1490,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         industry: "Industry",
         score: "Score",
         status: "Status",
+        salesStatus: "Sales Status",
+        nextFollowUp: "Next Follow-up",
         date: "Date",
         source: "Source",
       },
@@ -1480,6 +1500,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         allStatuses: "All Statuses",
         industryLabel: "Industry",
         allIndustries: "All Industries",
+        salesStatusLabel: "Sales Status",
+        allSalesStatuses: "All Sales Statuses",
       },
       emptyTitle: "No leads yet",
       emptyDescription: "Leads submitted through your intake form will appear here.",
@@ -1517,6 +1539,35 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statusUpdateLabel: "Update status",
       deleteLeadButton: "Delete lead",
       deleteLeadConfirm: "Delete this lead? This cannot be undone.",
+    },
+    followUp: {
+      cardTitle: "Follow-up",
+      salesStatusLabel: "Sales Status",
+      nextActionLabel: "Next Action",
+      followUpAtLabel: "Follow-up Date & Time",
+      nextActionNone: "No action set",
+      saveButton: "Save",
+      saveButtonLoading: "Saving...",
+      salesStatusOptions: {
+        NEW: "New",
+        ATTEMPTED_CONTACT: "Attempted Contact",
+        CONTACTED: "Contacted",
+        FOLLOW_UP_SCHEDULED: "Follow-up Scheduled",
+        NEGOTIATING: "Negotiating",
+        WON: "Won",
+        LOST: "Lost",
+      },
+      nextActionOptions: {
+        CALL: "Call",
+        EMAIL: "Email",
+        WHATSAPP: "WhatsApp",
+        MEETING: "Meeting",
+        DEMO: "Demo",
+        PROPOSAL: "Proposal",
+        OTHER: "Other",
+      },
+      todaysFollowUpsTitle: "Today's Follow-ups",
+      todaysFollowUpsEmpty: "No follow-ups scheduled for today.",
     },
     billing: {
       title: "Billing",
@@ -2720,6 +2771,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         industry: "Industria",
         score: "Puntaje",
         status: "Estado",
+        salesStatus: "Estado de Venta",
+        nextFollowUp: "Próximo Seguimiento",
         date: "Fecha",
         source: "Origen",
       },
@@ -2728,6 +2781,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         allStatuses: "Todos los Estados",
         industryLabel: "Industria",
         allIndustries: "Todas las Industrias",
+        salesStatusLabel: "Estado de Venta",
+        allSalesStatuses: "Todos los Estados de Venta",
       },
       emptyTitle: "Aún no hay clientes potenciales",
       emptyDescription: "Los clientes potenciales enviados a través de tu formulario aparecerán aquí.",
@@ -2765,6 +2820,35 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statusUpdateLabel: "Actualizar estado",
       deleteLeadButton: "Eliminar cliente potencial",
       deleteLeadConfirm: "¿Eliminar este cliente potencial? Esta acción no se puede deshacer.",
+    },
+    followUp: {
+      cardTitle: "Seguimiento",
+      salesStatusLabel: "Estado de Venta",
+      nextActionLabel: "Próxima Acción",
+      followUpAtLabel: "Fecha y Hora de Seguimiento",
+      nextActionNone: "Sin acción definida",
+      saveButton: "Guardar",
+      saveButtonLoading: "Guardando...",
+      salesStatusOptions: {
+        NEW: "Nuevo",
+        ATTEMPTED_CONTACT: "Contacto Intentado",
+        CONTACTED: "Contactado",
+        FOLLOW_UP_SCHEDULED: "Seguimiento Agendado",
+        NEGOTIATING: "Negociando",
+        WON: "Ganado",
+        LOST: "Perdido",
+      },
+      nextActionOptions: {
+        CALL: "Llamada",
+        EMAIL: "Correo",
+        WHATSAPP: "WhatsApp",
+        MEETING: "Reunión",
+        DEMO: "Demostración",
+        PROPOSAL: "Propuesta",
+        OTHER: "Otro",
+      },
+      todaysFollowUpsTitle: "Seguimientos de Hoy",
+      todaysFollowUpsEmpty: "No hay seguimientos programados para hoy.",
     },
     billing: {
       title: "Facturación",
@@ -3971,6 +4055,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         industry: "Secteur",
         score: "Score",
         status: "Statut",
+        salesStatus: "Statut de Vente",
+        nextFollowUp: "Prochain Suivi",
         date: "Date",
         source: "Source",
       },
@@ -3979,6 +4065,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         allStatuses: "Tous les Statuts",
         industryLabel: "Secteur",
         allIndustries: "Tous les Secteurs",
+        salesStatusLabel: "Statut de Vente",
+        allSalesStatuses: "Tous les Statuts de Vente",
       },
       emptyTitle: "Aucun prospect pour le moment",
       emptyDescription: "Les prospects soumis via votre formulaire de saisie apparaîtront ici.",
@@ -4016,6 +4104,35 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statusUpdateLabel: "Mettre à jour le statut",
       deleteLeadButton: "Supprimer le prospect",
       deleteLeadConfirm: "Supprimer ce prospect? Cette action est irréversible.",
+    },
+    followUp: {
+      cardTitle: "Suivi",
+      salesStatusLabel: "Statut de Vente",
+      nextActionLabel: "Prochaine Action",
+      followUpAtLabel: "Date et Heure de Suivi",
+      nextActionNone: "Aucune action définie",
+      saveButton: "Enregistrer",
+      saveButtonLoading: "Enregistrement...",
+      salesStatusOptions: {
+        NEW: "Nouveau",
+        ATTEMPTED_CONTACT: "Contact Tenté",
+        CONTACTED: "Contacté",
+        FOLLOW_UP_SCHEDULED: "Suivi Planifié",
+        NEGOTIATING: "En Négociation",
+        WON: "Gagné",
+        LOST: "Perdu",
+      },
+      nextActionOptions: {
+        CALL: "Appel",
+        EMAIL: "Courriel",
+        WHATSAPP: "WhatsApp",
+        MEETING: "Réunion",
+        DEMO: "Démonstration",
+        PROPOSAL: "Proposition",
+        OTHER: "Autre",
+      },
+      todaysFollowUpsTitle: "Suivis du Jour",
+      todaysFollowUpsEmpty: "Aucun suivi prévu aujourd'hui.",
     },
     billing: {
       title: "Facturation",

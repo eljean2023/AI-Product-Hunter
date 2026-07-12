@@ -8,6 +8,7 @@ import { buildLeadsHref } from "../../../../lib/leads/url";
 import type { Lead } from "../../../../generated/prisma/client";
 import type { LanguageDictionary, Locale } from "../../../../utils/languages";
 import { HOT_LEAD_SCORE_THRESHOLD, type LeadSortField, type SortDirection } from "../../../../lib/leads/queries";
+import { SALES_STATUS_BADGE_VARIANT } from "../../../../lib/leads/constants";
 
 const STATUS_VARIANT: Record<string, "neutral" | "success" | "info"> = {
   PENDIENTE: "neutral",
@@ -17,6 +18,12 @@ const STATUS_VARIANT: Record<string, "neutral" | "success" | "info"> = {
 
 function formatDate(date: Date, locale: Locale): string {
   return new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", { dateStyle: "medium" }).format(date);
+}
+
+function formatDateTime(date: Date, locale: Locale): string {
+  return new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(
+    date,
+  );
 }
 
 export function LeadsTable({
@@ -67,7 +74,7 @@ export function LeadsTable({
 
   return (
     <Card className="overflow-x-auto p-0">
-      <table className="w-full min-w-[720px] text-left text-sm">
+      <table className="w-full min-w-[960px] text-left text-sm">
         <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500 dark:border-slate-800">
           <tr>
             <SortableHeader label={dict.leads.columns.name} href={sortHref("name")} icon={sortIcon("name")} />
@@ -76,6 +83,8 @@ export function LeadsTable({
             <th className="px-4 py-3 font-medium">{dict.leads.columns.industry}</th>
             <SortableHeader label={dict.leads.columns.score} href={sortHref("leadScore")} icon={sortIcon("leadScore")} />
             <th className="px-4 py-3 font-medium">{dict.leads.columns.status}</th>
+            <th className="px-4 py-3 font-medium">{dict.leads.columns.salesStatus}</th>
+            <th className="px-4 py-3 font-medium">{dict.leads.columns.nextFollowUp}</th>
             <SortableHeader label={dict.leads.columns.date} href={sortHref("createdAt")} icon={sortIcon("createdAt")} />
             <th className="px-4 py-3 font-medium">{dict.leads.columns.source}</th>
           </tr>
@@ -102,6 +111,14 @@ export function LeadsTable({
               </td>
               <td className="px-4 py-3">
                 <Badge variant={STATUS_VARIANT[lead.status] ?? "neutral"}>{statusLabel[lead.status] ?? lead.status}</Badge>
+              </td>
+              <td className="px-4 py-3">
+                <Badge variant={SALES_STATUS_BADGE_VARIANT[lead.salesStatus] ?? "neutral"}>
+                  {dict.followUp.salesStatusOptions[lead.salesStatus] ?? lead.salesStatus}
+                </Badge>
+              </td>
+              <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
+                {lead.followUpAt ? formatDateTime(lead.followUpAt, locale) : "—"}
               </td>
               <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{formatDate(lead.createdAt, locale)}</td>
               <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{lead.source ?? "—"}</td>

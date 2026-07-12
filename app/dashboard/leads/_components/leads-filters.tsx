@@ -5,6 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { useDebouncedValue } from "../../../../lib/hooks/use-debounced-value";
 import type { LanguageDictionary } from "../../../../utils/languages";
+import { SALES_STATUS_OPTIONS } from "../../../../lib/leads/constants";
 
 const STATUS_OPTIONS = ["PENDIENTE", "CALIFICADO", "CITA_AGENDADA"] as const;
 const SEARCH_DEBOUNCE_MS = 350;
@@ -87,6 +88,20 @@ export function LeadsFilters({ dict, industries }: { dict: LanguageDictionary; i
         {industries.map((industry) => (
           <option key={industry} value={industry}>
             {industry}
+          </option>
+        ))}
+      </select>
+
+      <select
+        aria-label={dict.leads.filters.salesStatusLabel}
+        defaultValue={searchParams.get("salesStatus") ?? ""}
+        onChange={(e) => updateParam("salesStatus", e.target.value)}
+        className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
+      >
+        <option value="">{dict.leads.filters.allSalesStatuses}</option>
+        {SALES_STATUS_OPTIONS.map((option) => (
+          <option key={option} value={option}>
+            {dict.followUp.salesStatusOptions[option]}
           </option>
         ))}
       </select>

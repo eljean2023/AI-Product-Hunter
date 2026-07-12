@@ -5,7 +5,7 @@ import { getDictionary } from "../../../utils/languages";
 import { getLeadIndustries, getLeadsPage, getLeadUsage, type LeadSortField, type SortDirection } from "../../../lib/leads/queries";
 import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
 import { isTrialActive } from "../../../lib/subscriptions/trial";
-import { LeadStatus } from "../../../generated/prisma/client";
+import { LeadStatus, SalesStatus } from "../../../generated/prisma/client";
 import { LeadsFilters } from "./_components/leads-filters";
 import { LeadsTable } from "./_components/leads-table";
 import { Pagination } from "./_components/pagination";
@@ -18,6 +18,7 @@ import { LeadsOnboarding } from "./_components/leads-onboarding";
 interface LeadsPageSearchParams {
   search?: string;
   status?: string;
+  salesStatus?: string;
   industry?: string;
   sort?: string;
   direction?: string;
@@ -26,6 +27,7 @@ interface LeadsPageSearchParams {
 }
 
 const VALID_STATUSES = new Set<string>(Object.values(LeadStatus));
+const VALID_SALES_STATUSES = new Set<string>(Object.values(SalesStatus));
 const VALID_SORT_FIELDS = new Set<string>(["createdAt", "leadScore", "name"]);
 
 export default async function LeadsPage({
@@ -40,6 +42,8 @@ export default async function LeadsPage({
   const companyId = session.user.companyId;
 
   const status = params.status && VALID_STATUSES.has(params.status) ? (params.status as LeadStatus) : undefined;
+  const salesStatus =
+    params.salesStatus && VALID_SALES_STATUSES.has(params.salesStatus) ? (params.salesStatus as SalesStatus) : undefined;
   const sortField: LeadSortField =
     params.sort && VALID_SORT_FIELDS.has(params.sort) ? (params.sort as LeadSortField) : "createdAt";
   const sortDirection: SortDirection = params.direction === "asc" ? "asc" : "desc";
@@ -49,6 +53,7 @@ export default async function LeadsPage({
     getLeadsPage(companyId, {
       search: params.search,
       status,
+      salesStatus,
       industry: params.industry || undefined,
       sortField,
       sortDirection,

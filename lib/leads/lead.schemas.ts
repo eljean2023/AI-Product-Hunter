@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { NEXT_ACTION_OPTIONS, SALES_STATUS_OPTIONS } from "./constants";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -32,6 +33,32 @@ export const addLeadNoteSchema = z.object({
 });
 
 export type AddLeadNotePayload = z.infer<typeof addLeadNoteSchema>;
+
+// Follow-up Assistant: the Sales Workflow card on the lead detail page. salesStatus is always
+// present (the <select> always has a value); nextAction/followUpAt are optional — an empty
+// string from an unselected <select>/cleared datetime-local input means "not set", not invalid.
+export const updateSalesWorkflowSchema = z.object({
+  salesStatus: z.enum(SALES_STATUS_OPTIONS),
+  nextAction: z
+    .string()
+    .trim()
+    .max(50)
+    .optional()
+    .transform((value) => (value ? value : undefined))
+    .refine((value) => value === undefined || (NEXT_ACTION_OPTIONS as readonly string[]).includes(value), {
+      message: "Invalid next action.",
+    }),
+  followUpAt: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value ? value : undefined))
+    .refine((value) => value === undefined || !Number.isNaN(Date.parse(value)), {
+      message: "Enter a valid follow-up date and time.",
+    }),
+});
+
+export type UpdateSalesWorkflowPayload = z.infer<typeof updateSalesWorkflowSchema>;
 
 // Public webhook/embed-form intake — same shape as leadIntakeSchema minus the honeypot, which
 // only makes sense for the wide-open anonymous marketing widget. These callers already

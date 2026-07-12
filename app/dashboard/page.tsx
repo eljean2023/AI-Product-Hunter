@@ -12,6 +12,7 @@ import {
   getLeadsByScoreChartData,
   getLeadUsage,
   getRecentActivity,
+  getTodaysFollowUps,
 } from "../../lib/leads/queries";
 import { getCompanyFeatureFlags } from "../../lib/subscriptions/features";
 import { isTrialActive } from "../../lib/subscriptions/trial";
@@ -22,6 +23,7 @@ import { LeadsByScoreChart } from "./_components/leads-by-score-chart";
 import { LeadsByIndustryChart } from "./_components/leads-by-industry-chart";
 import { ConversionTrendChart } from "./_components/conversion-trend-chart";
 import { RecentActivityTable } from "./_components/recent-activity-table";
+import { TodaysFollowUps } from "./_components/todays-followups";
 
 export default async function DashboardOverviewPage() {
   const session = await requireSession();
@@ -29,16 +31,18 @@ export default async function DashboardOverviewPage() {
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
 
-  const [stats, leadsByDay, leadsByScore, leadsByIndustry, conversionTrend, recentActivity, company, flags] = await Promise.all([
-    getDashboardStats(companyId),
-    getLeadsByDayChartData(companyId),
-    getLeadsByScoreChartData(companyId),
-    getLeadsByIndustryChartData(companyId),
-    getConversionTrend(companyId),
-    getRecentActivity(companyId),
-    prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true } }),
-    getCompanyFeatureFlags(companyId),
-  ]);
+  const [stats, leadsByDay, leadsByScore, leadsByIndustry, conversionTrend, recentActivity, todaysFollowUps, company, flags] =
+    await Promise.all([
+      getDashboardStats(companyId),
+      getLeadsByDayChartData(companyId),
+      getLeadsByScoreChartData(companyId),
+      getLeadsByIndustryChartData(companyId),
+      getConversionTrend(companyId),
+      getRecentActivity(companyId),
+      getTodaysFollowUps(companyId),
+      prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true } }),
+      getCompanyFeatureFlags(companyId),
+    ]);
   const isTrialLimited = !flags.leadManagement;
   const usage = await getLeadUsage(
     companyId,
@@ -68,6 +72,8 @@ export default async function DashboardOverviewPage() {
           Your trial has ended. Upgrade to Starter to keep using your real dashboard.
         </p>
       )}
+
+      <TodaysFollowUps items={todaysFollowUps} dict={dict} locale={locale} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={dict.dashboardHome.totalLeads} value={stats.totalLeads} icon={Users} />

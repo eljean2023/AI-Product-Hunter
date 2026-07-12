@@ -1,4 +1,4 @@
-import { ActivityType, LeadStatus, type Lead } from "../../generated/prisma/client";
+import { ActivityType, LeadStatus, SalesStatus, type Lead, type NextActionType } from "../../generated/prisma/client";
 import type {
   ConversionTrendPoint,
   DashboardStats,
@@ -9,6 +9,7 @@ import type {
   LeadsPageResult,
   RecentActivityItem,
   GlobalRecentActivityItem,
+  TodaysFollowUpItem,
 } from "../leads/queries";
 import type {
   GlobalAgentResponseSpeedMetrics,
@@ -30,6 +31,13 @@ function daysAgo(days: number, hour = 10): Date {
   return date;
 }
 
+function atTime(daysFromNow: number, hour: number, minute = 0): Date {
+  const date = new Date();
+  date.setHours(hour, minute, 0, 0);
+  date.setDate(date.getDate() + daysFromNow);
+  return date;
+}
+
 interface MockLeadSeed {
   id: string;
   name: string;
@@ -46,6 +54,10 @@ interface MockLeadSeed {
   status: LeadStatus;
   daysAgoCreated: number;
   scheduledInDays: number | null;
+  salesStatus: SalesStatus;
+  nextAction: NextActionType | null;
+  // Follow-up time as { daysFromNow, hour, minute } — null means no follow-up scheduled.
+  followUp: { daysFromNow: number; hour: number; minute?: number } | null;
 }
 
 const MOCK_LEAD_SEEDS: MockLeadSeed[] = [
@@ -66,6 +78,9 @@ const MOCK_LEAD_SEEDS: MockLeadSeed[] = [
     status: LeadStatus.CITA_AGENDADA,
     daysAgoCreated: 1,
     scheduledInDays: 2,
+    salesStatus: SalesStatus.NEGOTIATING,
+    nextAction: "MEETING",
+    followUp: { daysFromNow: 0, hour: 14 },
   },
   {
     id: "demo-lead-2",
@@ -83,6 +98,9 @@ const MOCK_LEAD_SEEDS: MockLeadSeed[] = [
     status: LeadStatus.CALIFICADO,
     daysAgoCreated: 2,
     scheduledInDays: null,
+    salesStatus: SalesStatus.CONTACTED,
+    nextAction: "CALL",
+    followUp: { daysFromNow: 0, hour: 10 },
   },
   {
     id: "demo-lead-3",
@@ -100,6 +118,9 @@ const MOCK_LEAD_SEEDS: MockLeadSeed[] = [
     status: LeadStatus.PENDIENTE,
     daysAgoCreated: 4,
     scheduledInDays: null,
+    salesStatus: SalesStatus.NEW,
+    nextAction: null,
+    followUp: null,
   },
   {
     id: "demo-lead-4",
@@ -117,6 +138,9 @@ const MOCK_LEAD_SEEDS: MockLeadSeed[] = [
     status: LeadStatus.CITA_AGENDADA,
     daysAgoCreated: 3,
     scheduledInDays: 5,
+    salesStatus: SalesStatus.FOLLOW_UP_SCHEDULED,
+    nextAction: "DEMO",
+    followUp: { daysFromNow: 0, hour: 16, minute: 30 },
   },
   {
     id: "demo-lead-5",
@@ -134,6 +158,9 @@ const MOCK_LEAD_SEEDS: MockLeadSeed[] = [
     status: LeadStatus.PENDIENTE,
     daysAgoCreated: 6,
     scheduledInDays: null,
+    salesStatus: SalesStatus.ATTEMPTED_CONTACT,
+    nextAction: "EMAIL",
+    followUp: { daysFromNow: 3, hour: 9 },
   },
   {
     id: "demo-lead-6",
@@ -151,6 +178,9 @@ const MOCK_LEAD_SEEDS: MockLeadSeed[] = [
     status: LeadStatus.PENDIENTE,
     daysAgoCreated: 8,
     scheduledInDays: null,
+    salesStatus: SalesStatus.LOST,
+    nextAction: null,
+    followUp: null,
   },
   {
     id: "demo-lead-7",
@@ -168,6 +198,11 @@ const MOCK_LEAD_SEEDS: MockLeadSeed[] = [
     status: LeadStatus.CITA_AGENDADA,
     daysAgoCreated: 0,
     scheduledInDays: 1,
+    salesStatus: SalesStatus.WON,
+    nextAction: null,
+    // Follow-up time set despite being Won, to demonstrate Today's Follow-ups correctly
+    // excludes closed deals even when a stale followUpAt is still on the record.
+    followUp: { daysFromNow: 0, hour: 11 },
   },
 ];
 
@@ -190,6 +225,9 @@ export const MOCK_LEADS: Lead[] = MOCK_LEAD_SEEDS.map((seed) => {
     confidenceScore: seed.confidenceScore,
     status: seed.status,
     scheduledDate: seed.scheduledInDays != null ? daysAgo(-seed.scheduledInDays) : null,
+    salesStatus: seed.salesStatus,
+    nextAction: seed.nextAction,
+    followUpAt: seed.followUp ? atTime(seed.followUp.daysFromNow, seed.followUp.hour, seed.followUp.minute ?? 0) : null,
     isDemo: true,
     createdAt,
     updatedAt: createdAt,
@@ -317,6 +355,23 @@ export function getMockGlobalRecentActivity(take = 20): GlobalRecentActivityItem
   return getMockRecentActivity(take).map((entry) => ({ ...entry, companyName: MOCK_COMPANY_NAME }));
 }
 
+export function getMockTodaysFollowUps(): TodaysFollowUpItem[] {
+  const start = startOfDay(new Date());
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+
+  return MOCK_LEADS.filter(
+    (lead) =>
+      lead.followUpAt != null &&
+      lead.followUpAt >= start &&
+      lead.followUpAt < end &&
+      lead.salesStatus !== SalesStatus.WON &&
+      lead.salesStatus !== SalesStatus.LOST,
+  )
+    .sort((a, b) => (a.followUpAt as Date).getTime() - (b.followUpAt as Date).getTime())
+    .map((lead) => ({ id: lead.id, name: lead.name, nextAction: lead.nextAction, followUpAt: lead.followUpAt as Date }));
+}
+
 export function getMockLeadIndustries(): string[] {
   return Array.from(new Set(MOCK_LEADS.map((lead) => lead.nicho))).sort();
 }
@@ -330,6 +385,7 @@ export function getMockLeadsPage(filters: LeadsPageFilters): LeadsPageResult {
   let filtered = MOCK_LEADS.slice();
 
   if (filters.status) filtered = filtered.filter((lead) => lead.status === filters.status);
+  if (filters.salesStatus) filtered = filtered.filter((lead) => lead.salesStatus === filters.salesStatus);
   if (filters.industry) filtered = filtered.filter((lead) => lead.nicho === filters.industry);
   if (filters.search) {
     const search = filters.search.toLowerCase();

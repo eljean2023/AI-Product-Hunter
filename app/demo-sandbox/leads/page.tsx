@@ -2,7 +2,7 @@ import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
 import { getMockLeadIndustries, getMockLeadsPage } from "../../../lib/demo-sandbox/mock-data";
 import type { LeadSortField, SortDirection } from "../../../lib/leads/queries";
-import { LeadStatus } from "../../../generated/prisma/client";
+import { LeadStatus, SalesStatus } from "../../../generated/prisma/client";
 import { LeadsFilters } from "../../dashboard/leads/_components/leads-filters";
 import { LeadsTable } from "../../dashboard/leads/_components/leads-table";
 import { Pagination } from "../../dashboard/leads/_components/pagination";
@@ -10,6 +10,7 @@ import { Pagination } from "../../dashboard/leads/_components/pagination";
 interface LeadsPageSearchParams {
   search?: string;
   status?: string;
+  salesStatus?: string;
   industry?: string;
   sort?: string;
   direction?: string;
@@ -18,6 +19,7 @@ interface LeadsPageSearchParams {
 }
 
 const VALID_STATUSES = new Set<string>(Object.values(LeadStatus));
+const VALID_SALES_STATUSES = new Set<string>(Object.values(SalesStatus));
 const VALID_SORT_FIELDS = new Set<string>(["createdAt", "leadScore", "name"]);
 
 export default async function DemoSandboxLeadsPage({
@@ -30,6 +32,8 @@ export default async function DemoSandboxLeadsPage({
   const dict = getDictionary(locale);
 
   const status = params.status && VALID_STATUSES.has(params.status) ? (params.status as LeadStatus) : undefined;
+  const salesStatus =
+    params.salesStatus && VALID_SALES_STATUSES.has(params.salesStatus) ? (params.salesStatus as SalesStatus) : undefined;
   const sortField: LeadSortField =
     params.sort && VALID_SORT_FIELDS.has(params.sort) ? (params.sort as LeadSortField) : "createdAt";
   const sortDirection: SortDirection = params.direction === "asc" ? "asc" : "desc";
@@ -38,6 +42,7 @@ export default async function DemoSandboxLeadsPage({
   const { leads, totalCount, totalPages } = getMockLeadsPage({
     search: params.search,
     status,
+    salesStatus,
     industry: params.industry || undefined,
     sortField,
     sortDirection,

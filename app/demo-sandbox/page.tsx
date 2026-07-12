@@ -9,6 +9,7 @@ import {
   getMockLeadsByIndustryChartData,
   getMockLeadsByScoreChartData,
   getMockRecentActivity,
+  getMockTodaysFollowUps,
 } from "../../lib/demo-sandbox/mock-data";
 import { StatCard } from "../dashboard/_components/stat-card";
 import { LeadsByDayChart } from "../dashboard/_components/leads-by-day-chart";
@@ -16,6 +17,7 @@ import { LeadsByScoreChart } from "../dashboard/_components/leads-by-score-chart
 import { LeadsByIndustryChart } from "../dashboard/_components/leads-by-industry-chart";
 import { ConversionTrendChart } from "../dashboard/_components/conversion-trend-chart";
 import { RecentActivityTable } from "../dashboard/_components/recent-activity-table";
+import { TodaysFollowUps } from "../dashboard/_components/todays-followups";
 
 export default async function DemoSandboxOverviewPage() {
   const locale = await getLocale();
@@ -27,6 +29,7 @@ export default async function DemoSandboxOverviewPage() {
   const leadsByIndustry = getMockLeadsByIndustryChartData();
   const conversionTrend = getMockConversionTrend();
   const recentActivity = getMockRecentActivity();
+  const todaysFollowUps = getMockTodaysFollowUps();
 
   const translatedIndustryData = leadsByIndustry.map((point) => {
     const labelKey = NICHE_LABEL_KEYS[point.industry];
@@ -39,6 +42,8 @@ export default async function DemoSandboxOverviewPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.dashboardHome.title}</h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.dashboardHome.subtitle}</p>
       </div>
+
+      <TodaysFollowUps items={todaysFollowUps} dict={dict} locale={locale} basePath="/demo-sandbox" />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={dict.dashboardHome.totalLeads} value={stats.totalLeads} icon={Users} />

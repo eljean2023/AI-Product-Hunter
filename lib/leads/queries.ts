@@ -1,5 +1,5 @@
 import { prisma } from "../prisma";
-import { LeadStatus, type Lead, type ActivityLog, type SubscriptionPlanCode } from "../../generated/prisma/client";
+import { LeadStatus, SalesStatus, type Lead, type ActivityLog, type SubscriptionPlanCode } from "../../generated/prisma/client";
 import { HOT_LEAD_SCORE_THRESHOLD } from "./scoring";
 import { getLeadLimitForPlan, TRIAL_LEAD_LIMIT } from "../subscriptions/limits";
 
@@ -206,6 +206,7 @@ export type SortDirection = "asc" | "desc";
 export interface LeadsPageFilters {
   search?: string;
   status?: LeadStatus;
+  salesStatus?: SalesStatus;
   industry?: string;
   sortField?: LeadSortField;
   sortDirection?: SortDirection;
@@ -232,6 +233,7 @@ export async function getLeadsPage(companyId: string, filters: LeadsPageFilters)
   const where = {
     companyId,
     ...(filters.status ? { status: filters.status } : {}),
+    ...(filters.salesStatus ? { salesStatus: filters.salesStatus } : {}),
     ...(filters.industry ? { nicho: filters.industry } : {}),
     ...(filters.search
       ? {
@@ -286,6 +288,33 @@ export async function getLeadUsage(
   const limit = trialActive ? TRIAL_LEAD_LIMIT : getLeadLimitForPlan(planCode);
   const count = await prisma.lead.count({ where: { companyId } });
   return { count, limit, isAtLimit: limit !== null && count >= limit };
+}
+
+export interface TodaysFollowUpItem {
+  id: string;
+  name: string;
+  nextAction: string | null;
+  followUpAt: Date;
+}
+
+// Powers the Dashboard's "Today's Follow-ups" reminder — a plain scan of leads due today, not a
+// calendar/task system. Won/Lost leads are excluded since a closed deal needs no reminding.
+export async function getTodaysFollowUps(companyId: string): Promise<TodaysFollowUpItem[]> {
+  const start = startOfDay(new Date());
+  const end = new Date(start);
+  end.setDate(end.getDate() + 1);
+
+  const leads = await prisma.lead.findMany({
+    where: {
+      companyId,
+      followUpAt: { gte: start, lt: end },
+      salesStatus: { notIn: [SalesStatus.WON, SalesStatus.LOST] },
+    },
+    orderBy: { followUpAt: "asc" },
+    select: { id: true, name: true, nextAction: true, followUpAt: true },
+  });
+
+  return leads.map((lead) => ({ id: lead.id, name: lead.name, nextAction: lead.nextAction, followUpAt: lead.followUpAt as Date }));
 }
 
 export async function getLeadById(companyId: string, id: string) {

@@ -13,6 +13,7 @@ import { LeadNotes } from "../../../dashboard/leads/[id]/_components/lead-notes"
 import { LeadTimeline, type TimelineEntry } from "../../../dashboard/leads/[id]/_components/lead-timeline";
 import { LeadStatusControl } from "../../../dashboard/leads/[id]/_components/lead-status-control";
 import { DeleteLeadButton } from "../../../dashboard/leads/[id]/_components/delete-lead-button";
+import { SalesWorkflowCard } from "../../../dashboard/leads/[id]/_components/sales-workflow-card";
 
 const STATUS_VARIANT: Record<string, "neutral" | "success" | "info"> = {
   PENDIENTE: "neutral",
@@ -165,7 +166,19 @@ export default async function DemoSandboxLeadDetailPage({ params }: { params: Pr
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card>
+          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.followUp.cardTitle}</h2>
+          <SalesWorkflowCard
+            leadId={lead.id}
+            currentSalesStatus={lead.salesStatus}
+            currentNextAction={lead.nextAction}
+            currentFollowUpAt={lead.followUpAt}
+            dict={dict}
+            sandboxMode
+          />
+        </Card>
+
         <Card>
           <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.leadDetail.notesTitle}</h2>
           <LeadNotes

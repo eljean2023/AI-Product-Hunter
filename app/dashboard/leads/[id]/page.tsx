@@ -14,6 +14,7 @@ import { LeadNotes } from "./_components/lead-notes";
 import { LeadTimeline, type TimelineEntry } from "./_components/lead-timeline";
 import { LeadStatusControl } from "./_components/lead-status-control";
 import { DeleteLeadButton } from "./_components/delete-lead-button";
+import { SalesWorkflowCard } from "./_components/sales-workflow-card";
 
 const STATUS_VARIANT: Record<string, "neutral" | "success" | "info"> = {
   PENDIENTE: "neutral",
@@ -172,7 +173,18 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-3">
+        <Card>
+          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.followUp.cardTitle}</h2>
+          <SalesWorkflowCard
+            leadId={lead.id}
+            currentSalesStatus={lead.salesStatus}
+            currentNextAction={lead.nextAction}
+            currentFollowUpAt={lead.followUpAt}
+            dict={dict}
+          />
+        </Card>
+
         <Card>
           <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.leadDetail.notesTitle}</h2>
           <LeadNotes
