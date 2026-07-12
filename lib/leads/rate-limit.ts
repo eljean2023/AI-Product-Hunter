@@ -1,5 +1,3 @@
-import { NextRequest } from "next/server";
-
 // In-memory fixed-window limiter. Good enough for a single-instance/warm-serverless
 // deployment; it does not share state across processes, so a multi-instance deployment
 // behind a load balancer only gets this limit applied per-instance. Swap for a shared
@@ -20,16 +18,19 @@ export interface RateLimitResult {
   retryAfterSeconds?: number;
 }
 
-export function checkRateLimit(ip: string, now = Date.now()): RateLimitResult {
+// `key` is an opaque bucket identifier, not necessarily a bare IP — callers guarding more
+// than one action (e.g. login vs. register vs. forgot-password) should namespace it, like
+// `login:${ip}`, so a burst on one action doesn't also lock the caller out of the others.
+export function checkRateLimit(key: string, now = Date.now()): RateLimitResult {
   if (buckets.size > MAX_TRACKED_IPS) {
-    for (const [key, bucket] of buckets) {
-      if (bucket.resetAt <= now) buckets.delete(key);
+    for (const [bucketKey, bucket] of buckets) {
+      if (bucket.resetAt <= now) buckets.delete(bucketKey);
     }
   }
 
-  const bucket = buckets.get(ip);
+  const bucket = buckets.get(key);
   if (!bucket || bucket.resetAt <= now) {
-    buckets.set(ip, { count: 1, resetAt: now + WINDOW_MS });
+    buckets.set(key, { count: 1, resetAt: now + WINDOW_MS });
     return { allowed: true };
   }
 
@@ -44,11 +45,14 @@ export function checkRateLimit(ip: string, now = Date.now()): RateLimitResult {
 // x-forwarded-for is attacker-controllable in general, but behind a real reverse proxy
 // (Vercel, nginx, etc.) the platform sets/overwrites it with the true client IP as the
 // first entry — good enough for "basic" abuse throttling, not for security-critical auth.
-export function getClientIp(request: NextRequest): string {
-  const forwardedFor = request.headers.get("x-forwarded-for");
+// Takes a plain Headers-like object (rather than NextRequest) so it works equally from a
+// route handler (`getClientIp(request.headers)`) and from a Server Action, which has no
+// NextRequest to read but can get the same headers via `getClientIp(await headers())`.
+export function getClientIp(headers: Pick<Headers, "get">): string {
+  const forwardedFor = headers.get("x-forwarded-for");
   if (forwardedFor) return forwardedFor.split(",")[0].trim();
 
-  const realIp = request.headers.get("x-real-ip");
+  const realIp = headers.get("x-real-ip");
   if (realIp) return realIp.trim();
 
   return "unknown";

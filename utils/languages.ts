@@ -1,4 +1,6 @@
 import type { ClientIntentCode, RecommendedActionCode } from "../lib/leads/scoring";
+import type { TemplateCategoryValue } from "../lib/marketing/template.schemas";
+import type { EmailSenderLanguage } from "../lib/marketing/email-sender.schemas";
 
 export type Locale = "en" | "es" | "fr";
 
@@ -65,6 +67,7 @@ export interface LanguageDictionary {
     leads: string;
     analytics: string;
     superAdmin: string;
+    marketingCenter: string;
     settings: string;
     signOut: string;
     signIn: string;
@@ -367,6 +370,9 @@ export interface LanguageDictionary {
       invalidTokenError: string;
       backToLoginLink: string;
     };
+    // Shared across login/register/forgot-password — all three are now rate-limited by IP
+    // (see lib/leads/rate-limit.ts) to prevent brute-force/spam abuse.
+    rateLimitedError: string;
   };
   leads: {
     title: string;
@@ -840,6 +846,182 @@ export interface LanguageDictionary {
     connectApi: { title: string; description: string; cta: string };
     embedForm: { title: string; description: string; cta: string };
   };
+  marketingCenter: {
+    pageTitle: string;
+    pageSubtitle: string;
+    shared: {
+      closeLabel: string;
+      cancelButton: string;
+      saveButton: string;
+      savingButton: string;
+      languageLabels: Record<EmailSenderLanguage, string>;
+      categoryLabels: Record<TemplateCategoryValue, string>;
+    };
+    overview: {
+      sectionTitle: string;
+      templatesCreated: string;
+      emailsSentToday: string;
+      emailsSentThisMonth: string;
+      successful: string;
+      failed: string;
+      successRate: string;
+      dailyRemaining: string;
+      unlimited: string;
+    };
+    templateLibrary: {
+      sectionTitle: string;
+      newTemplateButton: string;
+      searchPlaceholder: string;
+      allCategoriesOption: string;
+      emptyNoTemplates: string;
+      emptyNoMatches: string;
+    };
+    templateCard: {
+      editableBadge: string;
+      unpinFavoriteLabel: string;
+      pinFavoriteLabel: string;
+      usedLabel: string;
+      sentLabel: string;
+      lastUsedLabel: string;
+      neverLabel: string;
+      createdByLabel: string;
+      useButton: string;
+      editLabel: string;
+      duplicateLabel: string;
+      deleteLabel: string;
+      deleteConfirm: string;
+    };
+    templateSelector: {
+      noTemplates: string;
+      insertPlaceholder: string;
+      searchPlaceholder: string;
+      noMatches: string;
+    };
+    templateFormModal: {
+      editTitle: string;
+      newTitle: string;
+      updatedToast: string;
+      createdToast: string;
+      nameLabel: string;
+      namePlaceholder: string;
+      categoryLabel: string;
+      languageLabel: string;
+      subjectLabel: string;
+      messageLabel: string;
+    };
+    saveAsTemplateModal: {
+      title: string;
+      subtitle: string;
+      savedToast: string;
+      nameLabel: string;
+      namePlaceholder: string;
+      categoryLabel: string;
+      languageLabel: string;
+      saveButton: string;
+    };
+    confirmReplaceModal: {
+      title: string;
+      description: string;
+      keepButton: string;
+      replaceButton: string;
+    };
+    statisticsSection: {
+      sectionTitle: string;
+      empty: string;
+      columns: {
+        template: string;
+        timesUsed: string;
+        emailsSent: string;
+        successes: string;
+        failures: string;
+        lastUsed: string;
+        lastModified: string;
+        createdBy: string;
+      };
+    };
+    emailSenderForm: {
+      campaignSectionTitle: string;
+      templatesFieldLabel: string;
+      subjectFieldLabel: string;
+      subjectPlaceholder: string;
+      copySubjectLabel: string;
+      languageFieldLabel: string;
+      messageFieldLabel: string;
+      copyMessageLabel: string;
+      generateWithAiButton: string;
+      generatingButton: string;
+      messagePlaceholder: string;
+      previewButton: string;
+      saveAsTemplateButton: string;
+      recipientsSectionTitle: string;
+      recipientsFieldLabel: string;
+      recipientsPlaceholder: string;
+      recipientsHelperText: string;
+      dailyUsageText: string;
+      sendButton: string;
+      sendingButton: string;
+      confirmSendPrompt: string;
+      successToastTitle: string;
+      successToastDescription: string;
+      partialFailureToastTitle: string;
+      partialFailureToastDescription: string;
+      errorToastTitle: string;
+      aiUnavailableToastTitle: string;
+    };
+    recentActivity: {
+      sectionTitle: string;
+      sentLabel: string;
+      failedLabel: string;
+      recipientsLabel: string;
+    };
+    emailHistory: {
+      title: string;
+      totalCountLabel: string;
+      empty: string;
+      columns: {
+        recipient: string;
+        subject: string;
+        status: string;
+        sent: string;
+        delivered: string;
+        opened: string;
+        clicked: string;
+        actions: string;
+      };
+      statusLabels: {
+        pending: string;
+        sent: string;
+        delivered: string;
+        opened: string;
+        clicked: string;
+        bounced: string;
+        failed: string;
+      };
+      deleteRecordLabel: string;
+      pagination: { pageOf: string; previous: string; next: string };
+    };
+    confirmDeleteEmailModal: {
+      title: string;
+      description: string;
+      deleteButton: string;
+      deletingButton: string;
+    };
+    previewEmailModal: {
+      title: string;
+      subtitle: string;
+      subjectLabel: string;
+      noSubject: string;
+      noMessage: string;
+    };
+    errors: {
+      validationError: string;
+      noValidRecipients: string;
+      dailyLimitReached: string;
+      sendFailed: string;
+      templateNotFound: string;
+      aiGenerationUnavailable: string;
+    };
+  };
 }
 
 export const languages: Record<Locale, LanguageDictionary> = {
@@ -850,6 +1032,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       leads: "Leads",
       analytics: "Analytics",
       superAdmin: "Platform Admin",
+      marketingCenter: "Marketing Center",
       settings: "Settings",
       signOut: "Sign Out",
       signIn: "Sign In",
@@ -1075,7 +1258,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
           },
           {
             question: "Do I need to install anything?",
-            answer: "No. Add our intake form to your site or connect our API — no engineering lift required.",
+            answer: "No complex installation required. Just create your account, configure your workspace, and optionally connect your website or API. Install our mobile app if you want real-time notifications on the go — you'll be up and running in just a few minutes.",
           },
           {
             question: "Is my data secure?",
@@ -1116,6 +1299,18 @@ export const languages: Record<Locale, LanguageDictionary> = {
           {
             question: "Do you offer integrations?",
             answer: "Yes — connect Slack, webhooks, and your favorite automation tools, with more integrations added regularly.",
+          },
+          {
+            question: "How does SoftUnited AI work?",
+            answer: "It's simple: 1) create your account, 2) import or capture leads from your website, API, or integrations, 3) our AI automatically follows up with each one, 4) you get notified instantly by email or the mobile app, 5) you manage everything from your dashboard, and 6) you convert more leads into customers.",
+          },
+          {
+            question: "Why should I use SoftUnited AI?",
+            answer: "Because every lead you don't follow up on fast enough is a lost sale. SoftUnited AI responds instantly, works 24/7, and keeps every opportunity organized — so you save time, respond faster, increase conversions, and grow your business without lifting a finger.",
+          },
+          {
+            question: "How do notifications work?",
+            answer: "You'll never miss important lead activity. SoftUnited AI sends instant alerts by email and through the mobile app, so you get real-time updates the moment a lead engages, replies, or is ready to buy.",
           },
         ],
       },
@@ -1264,6 +1459,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         invalidTokenError: "This reset link is invalid or has expired.",
         backToLoginLink: "Back to Log In",
       },
+      rateLimitedError: "Too many attempts. Please wait a minute and try again.",
     },
     leads: {
       title: "Leads",
@@ -1891,6 +2087,190 @@ export const languages: Record<Locale, LanguageDictionary> = {
         cta: "Get Embed Code",
       },
     },
+    marketingCenter: {
+      pageTitle: "Marketing Center",
+      pageSubtitle: "Create campaigns, manage templates, send bulk emails, and monitor your marketing activity.",
+      shared: {
+        closeLabel: "Close",
+        cancelButton: "Cancel",
+        saveButton: "Save",
+        savingButton: "Saving…",
+        languageLabels: { en: "English", es: "Spanish" },
+        categoryLabels: {
+          AI_SALES_ASSISTANT: "AI Sales Assistant",
+          SALES: "Sales",
+          PROMOTION: "Promotion",
+          FOLLOW_UP: "Follow-up",
+          WELCOME: "Welcome",
+          CUSTOM: "Custom",
+        },
+      },
+      overview: {
+        sectionTitle: "Overview",
+        templatesCreated: "Templates Created",
+        emailsSentToday: "Emails Sent Today",
+        emailsSentThisMonth: "Emails Sent This Month",
+        successful: "Successful",
+        failed: "Failed",
+        successRate: "Success Rate",
+        dailyRemaining: "Daily Remaining",
+        unlimited: "Unlimited",
+      },
+      templateLibrary: {
+        sectionTitle: "Quick Outreach Templates",
+        newTemplateButton: "New Template",
+        searchPlaceholder: "Search templates…",
+        allCategoriesOption: "All categories",
+        emptyNoTemplates: "No templates yet — create your first one.",
+        emptyNoMatches: "No templates match your search.",
+      },
+      templateCard: {
+        editableBadge: "Editable",
+        unpinFavoriteLabel: "Unpin favorite",
+        pinFavoriteLabel: "Pin as favorite",
+        usedLabel: "Used {count}×",
+        sentLabel: "Sent {count}",
+        lastUsedLabel: "Last used {date}",
+        neverLabel: "Never",
+        createdByLabel: "Created by {name} · Updated {date}",
+        useButton: "Use",
+        editLabel: "Edit template",
+        duplicateLabel: "Duplicate template",
+        deleteLabel: "Delete template",
+        deleteConfirm: "Delete this template? This cannot be undone.",
+      },
+      templateSelector: {
+        noTemplates: "No templates yet",
+        insertPlaceholder: "Insert from template…",
+        searchPlaceholder: "Search…",
+        noMatches: "No matches.",
+      },
+      templateFormModal: {
+        editTitle: "Edit Template",
+        newTitle: "New Template",
+        updatedToast: "Template updated.",
+        createdToast: "Template created.",
+        nameLabel: "Name",
+        namePlaceholder: "Roofing Campaign",
+        categoryLabel: "Category",
+        languageLabel: "Language",
+        subjectLabel: "Subject",
+        messageLabel: "Message",
+      },
+      saveAsTemplateModal: {
+        title: "Save as Template",
+        subtitle: "Saves the current subject and message as a reusable template.",
+        savedToast: "Template saved.",
+        nameLabel: "Template Name",
+        namePlaceholder: "e.g. Roofing Campaign",
+        categoryLabel: "Category",
+        languageLabel: "Language",
+        saveButton: "Save Template",
+      },
+      confirmReplaceModal: {
+        title: "Replace current content?",
+        description:
+          "Your email already has a subject or message. Choose whether to keep it or replace it with the new content.",
+        keepButton: "Keep current content",
+        replaceButton: "Replace content",
+      },
+      statisticsSection: {
+        sectionTitle: "Statistics",
+        empty: "No templates yet — create one to start tracking usage.",
+        columns: {
+          template: "Template",
+          timesUsed: "Times Used",
+          emailsSent: "Emails Sent",
+          successes: "Successes",
+          failures: "Failures",
+          lastUsed: "Last Used",
+          lastModified: "Last Modified",
+          createdBy: "Created By",
+        },
+      },
+      emailSenderForm: {
+        campaignSectionTitle: "Campaign",
+        templatesFieldLabel: "Templates",
+        subjectFieldLabel: "Subject",
+        subjectPlaceholder: "Did you know AI can increase your sales?",
+        copySubjectLabel: "Copy subject",
+        languageFieldLabel: "Language",
+        messageFieldLabel: "Email Message",
+        copyMessageLabel: "Copy message",
+        generateWithAiButton: "Generate with AI",
+        generatingButton: "Generating…",
+        messagePlaceholder: "Write your message here…",
+        previewButton: "Preview Email",
+        saveAsTemplateButton: "Save as Template",
+        recipientsSectionTitle: "Recipients",
+        recipientsFieldLabel: "Recipients",
+        recipientsPlaceholder: "info@company1.com\ncontact@company2.com\nsales@company3.com",
+        recipientsHelperText: "One email per line, or comma separated. Valid emails: {valid} · Invalid emails: {invalid}",
+        dailyUsageText: "{count} / {limit} emails sent today.",
+        sendButton: "Send Emails",
+        sendingButton: "Sending…",
+        confirmSendPrompt: "You are about to send {count} emails.\nContinue?",
+        successToastTitle: "Emails sent successfully.",
+        successToastDescription: "{count} email(s) delivered.",
+        partialFailureToastTitle: "Some emails could not be sent.",
+        partialFailureToastDescription: "Check the email history.",
+        errorToastTitle: "Emails could not be sent.",
+        aiUnavailableToastTitle: "AI generation unavailable",
+      },
+      recentActivity: {
+        sectionTitle: "Recent Activity",
+        sentLabel: "{count} sent",
+        failedLabel: "{count} failed",
+        recipientsLabel: "{count} recipient(s)",
+      },
+      emailHistory: {
+        title: "Email History",
+        totalCountLabel: "{count} total",
+        empty: "No emails sent yet.",
+        columns: {
+          recipient: "Recipient",
+          subject: "Subject",
+          status: "Status",
+          sent: "Sent",
+          delivered: "Delivered",
+          opened: "Opened",
+          clicked: "Clicked",
+          actions: "Actions",
+        },
+        statusLabels: {
+          pending: "Pending",
+          sent: "Sent",
+          delivered: "Delivered ✅",
+          opened: "Opened 👁️",
+          clicked: "Clicked 🖱️",
+          bounced: "Bounced ⚠️",
+          failed: "Failed ❌",
+        },
+        deleteRecordLabel: "Delete email record",
+        pagination: { pageOf: "Page {current} of {total}", previous: "Previous", next: "Next" },
+      },
+      confirmDeleteEmailModal: {
+        title: "Delete this email record?",
+        description: "The send history for {recipient} will be permanently removed. This cannot be undone.",
+        deleteButton: "Delete",
+        deletingButton: "Deleting…",
+      },
+      previewEmailModal: {
+        title: "Preview Email",
+        subtitle: "Exactly what each recipient will receive.",
+        subjectLabel: "Subject",
+        noSubject: "(no subject)",
+        noMessage: "(no message)",
+      },
+      errors: {
+        validationError: "Please check the form and try again.",
+        noValidRecipients: "Add at least one valid recipient email.",
+        dailyLimitReached: "Daily email limit reached. Upgrade your plan to send more emails.",
+        sendFailed: "Some emails could not be sent. Check the email history.",
+        templateNotFound: "Template not found.",
+        aiGenerationUnavailable: "AI generation is coming soon. Please write your message manually for now.",
+      },
+    },
   },
   es: {
     nav: {
@@ -1899,6 +2279,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       leads: "Clientes Potenciales",
       analytics: "Analítica",
       superAdmin: "Administración de Plataforma",
+      marketingCenter: "Centro de Marketing",
       settings: "Configuración",
       signOut: "Cerrar Sesión",
       signIn: "Iniciar Sesión",
@@ -2125,7 +2506,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
           },
           {
             question: "¿Necesito instalar algo?",
-            answer: "No. Agrega nuestro formulario a tu sitio o conecta nuestra API — sin esfuerzo de ingeniería.",
+            answer: "No se requiere una instalación compleja. Solo crea tu cuenta, configura tu espacio de trabajo y, si quieres, conecta tu sitio web o API. Instala nuestra app móvil si deseas notificaciones en tiempo real — estarás operativo en solo unos minutos.",
           },
           {
             question: "¿Mis datos están seguros?",
@@ -2166,6 +2547,18 @@ export const languages: Record<Locale, LanguageDictionary> = {
           {
             question: "¿Ofrecen integraciones?",
             answer: "Sí — conecta Slack, webhooks y tus herramientas de automatización favoritas; agregamos más integraciones continuamente.",
+          },
+          {
+            question: "¿Cómo funciona SoftUnited AI?",
+            answer: "Es simple: 1) crea tu cuenta, 2) importa o capta clientes potenciales desde tu sitio web, API o integraciones, 3) nuestra IA da seguimiento automáticamente a cada uno, 4) recibes notificaciones al instante por correo o la app móvil, 5) gestionas todo desde tu panel de control, y 6) conviertes más clientes potenciales en clientes reales.",
+          },
+          {
+            question: "¿Por qué debería usar SoftUnited AI?",
+            answer: "Porque cada cliente potencial al que no das seguimiento a tiempo es una venta perdida. SoftUnited AI responde al instante, trabaja las 24 horas y mantiene cada oportunidad organizada — así ahorras tiempo, respondes más rápido, aumentas tus conversiones y haces crecer tu negocio sin esfuerzo adicional.",
+          },
+          {
+            question: "¿Cómo funcionan las notificaciones?",
+            answer: "Nunca te perderás actividad importante de tus clientes potenciales. SoftUnited AI envía alertas instantáneas por correo electrónico y por la app móvil, para que recibas actualizaciones en tiempo real en el momento en que un cliente potencial interactúa, responde o está listo para comprar.",
           },
         ],
       },
@@ -2314,6 +2707,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         invalidTokenError: "Este enlace de restablecimiento no es válido o ha expirado.",
         backToLoginLink: "Volver a Iniciar Sesión",
       },
+      rateLimitedError: "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
     },
     leads: {
       title: "Clientes Potenciales",
@@ -2945,6 +3339,190 @@ export const languages: Record<Locale, LanguageDictionary> = {
         cta: "Obtener Código",
       },
     },
+    marketingCenter: {
+      pageTitle: "Centro de Marketing",
+      pageSubtitle: "Crea campañas, gestiona plantillas, envía correos masivos y supervisa tu actividad de marketing.",
+      shared: {
+        closeLabel: "Cerrar",
+        cancelButton: "Cancelar",
+        saveButton: "Guardar",
+        savingButton: "Guardando…",
+        languageLabels: { en: "Inglés", es: "Español" },
+        categoryLabels: {
+          AI_SALES_ASSISTANT: "Asistente de Ventas IA",
+          SALES: "Ventas",
+          PROMOTION: "Promoción",
+          FOLLOW_UP: "Seguimiento",
+          WELCOME: "Bienvenida",
+          CUSTOM: "Personalizado",
+        },
+      },
+      overview: {
+        sectionTitle: "Resumen",
+        templatesCreated: "Plantillas Creadas",
+        emailsSentToday: "Correos Enviados Hoy",
+        emailsSentThisMonth: "Correos Enviados Este Mes",
+        successful: "Exitosos",
+        failed: "Fallidos",
+        successRate: "Tasa de Éxito",
+        dailyRemaining: "Restante Diario",
+        unlimited: "Ilimitado",
+      },
+      templateLibrary: {
+        sectionTitle: "Plantillas Rápidas de Contacto",
+        newTemplateButton: "Nueva Plantilla",
+        searchPlaceholder: "Buscar plantillas…",
+        allCategoriesOption: "Todas las categorías",
+        emptyNoTemplates: "Aún no hay plantillas — crea la primera.",
+        emptyNoMatches: "Ninguna plantilla coincide con tu búsqueda.",
+      },
+      templateCard: {
+        editableBadge: "Editable",
+        unpinFavoriteLabel: "Quitar de favoritos",
+        pinFavoriteLabel: "Marcar como favorito",
+        usedLabel: "Usada {count} veces",
+        sentLabel: "Enviados {count}",
+        lastUsedLabel: "Último uso {date}",
+        neverLabel: "Nunca",
+        createdByLabel: "Creada por {name} · Actualizada {date}",
+        useButton: "Usar",
+        editLabel: "Editar plantilla",
+        duplicateLabel: "Duplicar plantilla",
+        deleteLabel: "Eliminar plantilla",
+        deleteConfirm: "¿Eliminar esta plantilla? Esta acción no se puede deshacer.",
+      },
+      templateSelector: {
+        noTemplates: "Aún no hay plantillas",
+        insertPlaceholder: "Insertar desde plantilla…",
+        searchPlaceholder: "Buscar…",
+        noMatches: "Sin resultados.",
+      },
+      templateFormModal: {
+        editTitle: "Editar Plantilla",
+        newTitle: "Nueva Plantilla",
+        updatedToast: "Plantilla actualizada.",
+        createdToast: "Plantilla creada.",
+        nameLabel: "Nombre",
+        namePlaceholder: "Campaña de Techado",
+        categoryLabel: "Categoría",
+        languageLabel: "Idioma",
+        subjectLabel: "Asunto",
+        messageLabel: "Mensaje",
+      },
+      saveAsTemplateModal: {
+        title: "Guardar como Plantilla",
+        subtitle: "Guarda el asunto y mensaje actuales como una plantilla reutilizable.",
+        savedToast: "Plantilla guardada.",
+        nameLabel: "Nombre de la Plantilla",
+        namePlaceholder: "ej. Campaña de Techado",
+        categoryLabel: "Categoría",
+        languageLabel: "Idioma",
+        saveButton: "Guardar Plantilla",
+      },
+      confirmReplaceModal: {
+        title: "¿Reemplazar el contenido actual?",
+        description:
+          "Tu correo ya tiene un asunto o mensaje. Elige si deseas conservarlo o reemplazarlo con el nuevo contenido.",
+        keepButton: "Conservar contenido actual",
+        replaceButton: "Reemplazar contenido",
+      },
+      statisticsSection: {
+        sectionTitle: "Estadísticas",
+        empty: "Aún no hay plantillas — crea una para empezar a rastrear su uso.",
+        columns: {
+          template: "Plantilla",
+          timesUsed: "Veces Usada",
+          emailsSent: "Correos Enviados",
+          successes: "Éxitos",
+          failures: "Fallos",
+          lastUsed: "Último Uso",
+          lastModified: "Última Modificación",
+          createdBy: "Creada Por",
+        },
+      },
+      emailSenderForm: {
+        campaignSectionTitle: "Campaña",
+        templatesFieldLabel: "Plantillas",
+        subjectFieldLabel: "Asunto",
+        subjectPlaceholder: "¿Sabías que la IA puede aumentar tus ventas?",
+        copySubjectLabel: "Copiar asunto",
+        languageFieldLabel: "Idioma",
+        messageFieldLabel: "Mensaje del Correo",
+        copyMessageLabel: "Copiar mensaje",
+        generateWithAiButton: "Generar con IA",
+        generatingButton: "Generando…",
+        messagePlaceholder: "Escribe tu mensaje aquí…",
+        previewButton: "Vista Previa del Correo",
+        saveAsTemplateButton: "Guardar como Plantilla",
+        recipientsSectionTitle: "Destinatarios",
+        recipientsFieldLabel: "Destinatarios",
+        recipientsPlaceholder: "info@empresa1.com\ncontacto@empresa2.com\nventas@empresa3.com",
+        recipientsHelperText: "Un correo por línea, o separados por comas. Correos válidos: {valid} · Correos inválidos: {invalid}",
+        dailyUsageText: "{count} / {limit} correos enviados hoy.",
+        sendButton: "Enviar Correos",
+        sendingButton: "Enviando…",
+        confirmSendPrompt: "Estás a punto de enviar {count} correos.\n¿Continuar?",
+        successToastTitle: "Correos enviados con éxito.",
+        successToastDescription: "{count} correo(s) entregado(s).",
+        partialFailureToastTitle: "Algunos correos no se pudieron enviar.",
+        partialFailureToastDescription: "Revisa el historial de correos.",
+        errorToastTitle: "Los correos no se pudieron enviar.",
+        aiUnavailableToastTitle: "Generación con IA no disponible",
+      },
+      recentActivity: {
+        sectionTitle: "Actividad Reciente",
+        sentLabel: "{count} enviados",
+        failedLabel: "{count} fallidos",
+        recipientsLabel: "{count} destinatario(s)",
+      },
+      emailHistory: {
+        title: "Historial de Correos",
+        totalCountLabel: "{count} en total",
+        empty: "Aún no se han enviado correos.",
+        columns: {
+          recipient: "Destinatario",
+          subject: "Asunto",
+          status: "Estado",
+          sent: "Enviado",
+          delivered: "Entregado",
+          opened: "Abierto",
+          clicked: "Clic",
+          actions: "Acciones",
+        },
+        statusLabels: {
+          pending: "Pendiente",
+          sent: "Enviado",
+          delivered: "Entregado ✅",
+          opened: "Abierto 👁️",
+          clicked: "Clic 🖱️",
+          bounced: "Rebotado ⚠️",
+          failed: "Fallido ❌",
+        },
+        deleteRecordLabel: "Eliminar registro de correo",
+        pagination: { pageOf: "Página {current} de {total}", previous: "Anterior", next: "Siguiente" },
+      },
+      confirmDeleteEmailModal: {
+        title: "¿Eliminar este registro de correo?",
+        description: "El historial de envío para {recipient} se eliminará permanentemente. Esta acción no se puede deshacer.",
+        deleteButton: "Eliminar",
+        deletingButton: "Eliminando…",
+      },
+      previewEmailModal: {
+        title: "Vista Previa del Correo",
+        subtitle: "Exactamente lo que recibirá cada destinatario.",
+        subjectLabel: "Asunto",
+        noSubject: "(sin asunto)",
+        noMessage: "(sin mensaje)",
+      },
+      errors: {
+        validationError: "Revisa el formulario e inténtalo de nuevo.",
+        noValidRecipients: "Agrega al menos un correo de destinatario válido.",
+        dailyLimitReached: "Se alcanzó el límite diario de correos. Actualiza tu plan para enviar más correos.",
+        sendFailed: "Algunos correos no se pudieron enviar. Revisa el historial de correos.",
+        templateNotFound: "Plantilla no encontrada.",
+        aiGenerationUnavailable: "La generación con IA estará disponible pronto. Por ahora, escribe tu mensaje manualmente.",
+      },
+    },
   },
   fr: {
     nav: {
@@ -2953,6 +3531,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       leads: "Prospects",
       analytics: "Analytique",
       superAdmin: "Administration de la Plateforme",
+      marketingCenter: "Centre Marketing",
       settings: "Paramètres",
       signOut: "Se Déconnecter",
       signIn: "Se Connecter",
@@ -3178,7 +3757,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
           },
           {
             question: "Dois-je installer quelque chose?",
-            answer: "Non. Ajoutez notre formulaire de saisie à votre site ou connectez notre API — aucun effort d'ingénierie requis.",
+            answer: "Aucune installation complexe n'est requise. Créez simplement votre compte, configurez votre espace de travail et connectez, si vous le souhaitez, votre site web ou votre API. Installez notre application mobile pour recevoir des notifications en temps réel — vous serez opérationnel en quelques minutes seulement.",
           },
           {
             question: "Mes données sont-elles sécurisées?",
@@ -3219,6 +3798,18 @@ export const languages: Record<Locale, LanguageDictionary> = {
           {
             question: "Proposez-vous des intégrations?",
             answer: "Oui — connectez Slack, des webhooks et vos outils d'automatisation préférés; de nouvelles intégrations sont ajoutées régulièrement.",
+          },
+          {
+            question: "Comment fonctionne SoftUnited AI?",
+            answer: "C'est simple : 1) créez votre compte, 2) importez ou captez des prospects depuis votre site web, votre API ou vos intégrations, 3) notre IA relance automatiquement chacun d'eux, 4) vous êtes averti instantanément par courriel ou via l'application mobile, 5) vous gérez tout depuis votre tableau de bord, et 6) vous convertissez davantage de prospects en clients.",
+          },
+          {
+            question: "Pourquoi utiliser SoftUnited AI?",
+            answer: "Parce que chaque prospect relancé trop tard est une vente perdue. SoftUnited AI répond instantanément, fonctionne 24 h/24 et 7 j/7, et garde chaque opportunité organisée — vous gagnez du temps, répondez plus vite, augmentez vos conversions et faites croître votre entreprise sans effort supplémentaire.",
+          },
+          {
+            question: "Comment fonctionnent les notifications?",
+            answer: "Vous ne manquerez jamais une activité importante de vos prospects. SoftUnited AI envoie des alertes instantanées par courriel et via l'application mobile, afin que vous receviez des mises à jour en temps réel dès qu'un prospect interagit, répond ou est prêt à acheter.",
           },
         ],
       },
@@ -3367,6 +3958,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         invalidTokenError: "Ce lien de réinitialisation est invalide ou a expiré.",
         backToLoginLink: "Retour à la Connexion",
       },
+      rateLimitedError: "Trop de tentatives. Veuillez patienter une minute puis réessayer.",
     },
     leads: {
       title: "Prospects",
@@ -3996,6 +4588,190 @@ export const languages: Record<Locale, LanguageDictionary> = {
         title: "Intégrez un formulaire sur votre site",
         description: "Placez un extrait sur votre site pour capturer les visiteurs comme prospects.",
         cta: "Obtenir le Code",
+      },
+    },
+    marketingCenter: {
+      pageTitle: "Centre Marketing",
+      pageSubtitle: "Créez des campagnes, gérez des modèles, envoyez des e-mails groupés et suivez votre activité marketing.",
+      shared: {
+        closeLabel: "Fermer",
+        cancelButton: "Annuler",
+        saveButton: "Enregistrer",
+        savingButton: "Enregistrement…",
+        languageLabels: { en: "Anglais", es: "Espagnol" },
+        categoryLabels: {
+          AI_SALES_ASSISTANT: "Assistant de Ventes IA",
+          SALES: "Ventes",
+          PROMOTION: "Promotion",
+          FOLLOW_UP: "Suivi",
+          WELCOME: "Bienvenue",
+          CUSTOM: "Personnalisé",
+        },
+      },
+      overview: {
+        sectionTitle: "Aperçu",
+        templatesCreated: "Modèles Créés",
+        emailsSentToday: "E-mails Envoyés Aujourd'hui",
+        emailsSentThisMonth: "E-mails Envoyés Ce Mois-ci",
+        successful: "Réussis",
+        failed: "Échoués",
+        successRate: "Taux de Réussite",
+        dailyRemaining: "Restant Quotidien",
+        unlimited: "Illimité",
+      },
+      templateLibrary: {
+        sectionTitle: "Modèles de Prospection Rapide",
+        newTemplateButton: "Nouveau Modèle",
+        searchPlaceholder: "Rechercher des modèles…",
+        allCategoriesOption: "Toutes les catégories",
+        emptyNoTemplates: "Aucun modèle pour l'instant — créez le premier.",
+        emptyNoMatches: "Aucun modèle ne correspond à votre recherche.",
+      },
+      templateCard: {
+        editableBadge: "Modifiable",
+        unpinFavoriteLabel: "Retirer des favoris",
+        pinFavoriteLabel: "Épingler comme favori",
+        usedLabel: "Utilisé {count} fois",
+        sentLabel: "Envoyés {count}",
+        lastUsedLabel: "Dernière utilisation {date}",
+        neverLabel: "Jamais",
+        createdByLabel: "Créé par {name} · Mis à jour {date}",
+        useButton: "Utiliser",
+        editLabel: "Modifier le modèle",
+        duplicateLabel: "Dupliquer le modèle",
+        deleteLabel: "Supprimer le modèle",
+        deleteConfirm: "Supprimer ce modèle ? Cette action est irréversible.",
+      },
+      templateSelector: {
+        noTemplates: "Aucun modèle pour l'instant",
+        insertPlaceholder: "Insérer depuis un modèle…",
+        searchPlaceholder: "Rechercher…",
+        noMatches: "Aucun résultat.",
+      },
+      templateFormModal: {
+        editTitle: "Modifier le Modèle",
+        newTitle: "Nouveau Modèle",
+        updatedToast: "Modèle mis à jour.",
+        createdToast: "Modèle créé.",
+        nameLabel: "Nom",
+        namePlaceholder: "Campagne de Toiture",
+        categoryLabel: "Catégorie",
+        languageLabel: "Langue",
+        subjectLabel: "Objet",
+        messageLabel: "Message",
+      },
+      saveAsTemplateModal: {
+        title: "Enregistrer comme Modèle",
+        subtitle: "Enregistre l'objet et le message actuels comme modèle réutilisable.",
+        savedToast: "Modèle enregistré.",
+        nameLabel: "Nom du Modèle",
+        namePlaceholder: "p. ex. Campagne de Toiture",
+        categoryLabel: "Catégorie",
+        languageLabel: "Langue",
+        saveButton: "Enregistrer le Modèle",
+      },
+      confirmReplaceModal: {
+        title: "Remplacer le contenu actuel ?",
+        description:
+          "Votre e-mail contient déjà un objet ou un message. Choisissez de le conserver ou de le remplacer par le nouveau contenu.",
+        keepButton: "Conserver le contenu actuel",
+        replaceButton: "Remplacer le contenu",
+      },
+      statisticsSection: {
+        sectionTitle: "Statistiques",
+        empty: "Aucun modèle pour l'instant — créez-en un pour commencer à suivre son utilisation.",
+        columns: {
+          template: "Modèle",
+          timesUsed: "Nombre d'Utilisations",
+          emailsSent: "E-mails Envoyés",
+          successes: "Réussites",
+          failures: "Échecs",
+          lastUsed: "Dernière Utilisation",
+          lastModified: "Dernière Modification",
+          createdBy: "Créé Par",
+        },
+      },
+      emailSenderForm: {
+        campaignSectionTitle: "Campagne",
+        templatesFieldLabel: "Modèles",
+        subjectFieldLabel: "Objet",
+        subjectPlaceholder: "Saviez-vous que l'IA peut augmenter vos ventes ?",
+        copySubjectLabel: "Copier l'objet",
+        languageFieldLabel: "Langue",
+        messageFieldLabel: "Message de l'E-mail",
+        copyMessageLabel: "Copier le message",
+        generateWithAiButton: "Générer avec l'IA",
+        generatingButton: "Génération…",
+        messagePlaceholder: "Écrivez votre message ici…",
+        previewButton: "Aperçu de l'E-mail",
+        saveAsTemplateButton: "Enregistrer comme Modèle",
+        recipientsSectionTitle: "Destinataires",
+        recipientsFieldLabel: "Destinataires",
+        recipientsPlaceholder: "info@entreprise1.com\ncontact@entreprise2.com\nventes@entreprise3.com",
+        recipientsHelperText: "Un e-mail par ligne, ou séparés par des virgules. E-mails valides : {valid} · E-mails invalides : {invalid}",
+        dailyUsageText: "{count} / {limit} e-mails envoyés aujourd'hui.",
+        sendButton: "Envoyer les E-mails",
+        sendingButton: "Envoi en cours…",
+        confirmSendPrompt: "Vous êtes sur le point d'envoyer {count} e-mails.\nContinuer ?",
+        successToastTitle: "E-mails envoyés avec succès.",
+        successToastDescription: "{count} e-mail(s) livré(s).",
+        partialFailureToastTitle: "Certains e-mails n'ont pas pu être envoyés.",
+        partialFailureToastDescription: "Consultez l'historique des e-mails.",
+        errorToastTitle: "Les e-mails n'ont pas pu être envoyés.",
+        aiUnavailableToastTitle: "Génération IA indisponible",
+      },
+      recentActivity: {
+        sectionTitle: "Activité Récente",
+        sentLabel: "{count} envoyés",
+        failedLabel: "{count} échoués",
+        recipientsLabel: "{count} destinataire(s)",
+      },
+      emailHistory: {
+        title: "Historique des E-mails",
+        totalCountLabel: "{count} au total",
+        empty: "Aucun e-mail envoyé pour l'instant.",
+        columns: {
+          recipient: "Destinataire",
+          subject: "Objet",
+          status: "Statut",
+          sent: "Envoyé",
+          delivered: "Livré",
+          opened: "Ouvert",
+          clicked: "Cliqué",
+          actions: "Actions",
+        },
+        statusLabels: {
+          pending: "En attente",
+          sent: "Envoyé",
+          delivered: "Livré ✅",
+          opened: "Ouvert 👁️",
+          clicked: "Cliqué 🖱️",
+          bounced: "Rejeté ⚠️",
+          failed: "Échoué ❌",
+        },
+        deleteRecordLabel: "Supprimer l'enregistrement de l'e-mail",
+        pagination: { pageOf: "Page {current} sur {total}", previous: "Précédent", next: "Suivant" },
+      },
+      confirmDeleteEmailModal: {
+        title: "Supprimer cet enregistrement d'e-mail ?",
+        description: "L'historique d'envoi de {recipient} sera définitivement supprimé. Cette action est irréversible.",
+        deleteButton: "Supprimer",
+        deletingButton: "Suppression…",
+      },
+      previewEmailModal: {
+        title: "Aperçu de l'E-mail",
+        subtitle: "Exactement ce que chaque destinataire recevra.",
+        subjectLabel: "Objet",
+        noSubject: "(sans objet)",
+        noMessage: "(sans message)",
+      },
+      errors: {
+        validationError: "Veuillez vérifier le formulaire et réessayer.",
+        noValidRecipients: "Ajoutez au moins une adresse e-mail de destinataire valide.",
+        dailyLimitReached: "Limite quotidienne d'e-mails atteinte. Mettez à niveau votre forfait pour envoyer plus d'e-mails.",
+        sendFailed: "Certains e-mails n'ont pas pu être envoyés. Consultez l'historique des e-mails.",
+        templateNotFound: "Modèle introuvable.",
+        aiGenerationUnavailable: "La génération par IA arrive bientôt. Veuillez rédiger votre message manuellement pour l'instant.",
       },
     },
   },

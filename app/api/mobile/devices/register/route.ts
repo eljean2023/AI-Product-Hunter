@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 
   const { deviceId, fcmToken, platform, appVersion, deviceName } = parsed.data;
   const platformType = platform === "ios" ? PushPlatformType.IOS : PushPlatformType.ANDROID;
-  const lastIp = getClientIp(request);
+  const lastIp = getClientIp(request.headers);
 
   await prisma.mobileDevice.upsert({
     where: { deviceId },

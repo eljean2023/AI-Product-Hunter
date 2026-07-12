@@ -53,7 +53,7 @@ export function ForgotPasswordForm({
           {state.status === "error" && (
             <div className="flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-700 dark:text-red-300">
               <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
-              <span>{dict.status.logValidationError}</span>
+              <span>{state.errorCode === "RATE_LIMITED" ? dict.auth.rateLimitedError : dict.status.logValidationError}</span>
             </div>
           )}
 

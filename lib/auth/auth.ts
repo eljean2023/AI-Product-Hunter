@@ -1,9 +1,10 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { authConfig } from "./auth.config";
-import { verifyCredentials } from "./credentials";
+import { verifyCredentials, RateLimitedSignInError } from "./credentials";
 import { loginSchema } from "../validation/auth.schemas";
 import { prisma } from "../prisma";
+import { checkRateLimit, getClientIp } from "../leads/rate-limit";
 
 export const { auth, signIn, signOut, handlers } = NextAuth({
   ...authConfig,
@@ -13,7 +14,19 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
         email: {},
         password: {},
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
+        // Covers every path into this provider — the loginAction/registerAction server
+        // actions (app/(auth)/actions.ts) and a direct POST to
+        // /api/auth/callback/credentials both funnel through here, so this one check is
+        // enough to brute-force-protect sign-in regardless of entry point. Counts every
+        // attempt (not just failures), matching the same abuse-prevention pattern already
+        // used for the public lead-intake API.
+        const ip = getClientIp(request.headers);
+        const rateLimit = checkRateLimit(`login:${ip}`);
+        if (!rateLimit.allowed) {
+          throw new RateLimitedSignInError();
+        }
+
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
 

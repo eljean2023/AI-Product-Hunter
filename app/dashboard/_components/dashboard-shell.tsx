@@ -62,9 +62,8 @@ export function DashboardShell({
     ...(isSuperAdmin ? [{ href: "/dashboard/super-admin/subscriptions", label: "Subscriptions", icon: CreditCard }] : []),
     // Hardcoded label, same reasoning — Billing had no sidebar entry before this.
     { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
-    // Hardcoded label, same reasoning — Marketing Center is net-new, admin-only to match the
-    // requireAdmin() gate on the page itself.
-    ...(isAdmin ? [{ href: "/dashboard/marketing", label: "Marketing Center", icon: Mail }] : []),
+    // Admin-only to match the requireAdmin() gate on the page itself.
+    ...(isAdmin ? [{ href: "/dashboard/marketing", label: dict.nav.marketingCenter, icon: Mail }] : []),
     { href: "/dashboard/settings", label: dict.nav.settings, icon: Settings },
   ];
   const lockedNavHrefs = new Set(

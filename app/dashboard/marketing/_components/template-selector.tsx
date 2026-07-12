@@ -2,18 +2,23 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Search, Star } from "lucide-react";
-import { CATEGORY_LABELS } from "./template-category-labels";
+import { getCategoryLabels } from "./template-category-labels";
 import type { TemplateWithAuthors } from "../../../../lib/marketing/templates";
+import type { LanguageDictionary } from "../../../../utils/languages";
 
 const LANGUAGE_FLAGS: Record<string, string> = { en: "🇺🇸", es: "🇪🇸" };
 
 export function TemplateSelector({
   templates,
   onSelect,
+  dict,
 }: {
   templates: TemplateWithAuthors[];
   onSelect: (template: TemplateWithAuthors) => void;
+  dict: LanguageDictionary;
 }) {
+  const t = dict.marketingCenter.templateSelector;
+  const categoryLabels = getCategoryLabels(dict);
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const containerRef = useRef<HTMLDivElement>(null);
@@ -39,7 +44,7 @@ export function TemplateSelector({
         onClick={() => setOpen((value) => !value)}
         className="flex w-full items-center justify-between rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 outline-none transition-colors duration-200 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-300 dark:hover:bg-slate-900"
       >
-        <span>{templates.length === 0 ? "No templates yet" : "Insert from template…"}</span>
+        <span>{templates.length === 0 ? t.noTemplates : t.insertPlaceholder}</span>
         <ChevronDown className="h-4 w-4 text-slate-400" />
       </button>
 
@@ -51,13 +56,13 @@ export function TemplateSelector({
               autoFocus
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search…"
+              placeholder={t.searchPlaceholder}
               className="w-full rounded-md border-none bg-slate-50 py-1.5 pl-7 pr-2 text-xs text-slate-900 outline-none dark:bg-slate-900 dark:text-slate-100"
             />
           </div>
           <div className="max-h-64 overflow-y-auto py-1">
             {filtered.length === 0 ? (
-              <p className="px-3 py-2 text-xs text-slate-500">No matches.</p>
+              <p className="px-3 py-2 text-xs text-slate-500">{t.noMatches}</p>
             ) : (
               filtered.map((template) => (
                 <button
@@ -74,7 +79,7 @@ export function TemplateSelector({
                   <span>{LANGUAGE_FLAGS[template.language] ?? "🌐"}</span>
                   <span className="flex-1 truncate font-medium">{template.name}</span>
                   <span className="shrink-0 text-[10px] uppercase text-slate-400">
-                    {CATEGORY_LABELS[template.category as keyof typeof CATEGORY_LABELS]}
+                    {categoryLabels[template.category as keyof typeof categoryLabels]}
                   </span>
                 </button>
               ))

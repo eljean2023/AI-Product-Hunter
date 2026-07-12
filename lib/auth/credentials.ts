@@ -1,7 +1,15 @@
+import { CredentialsSignin } from "next-auth";
 import { prisma } from "../prisma";
 import { verifyPassword } from "./password";
 import type { LoginPayload } from "../validation/auth.schemas";
 import type { User } from "../../generated/prisma/client";
+
+// Thrown by auth.ts's authorize() when the per-IP rate limit is hit, instead of the plain
+// null/generic-failure path — lets loginAction/registerAction (app/(auth)/actions.ts) tell
+// "too many attempts" apart from "wrong password" so the UI can show the right message.
+export class RateLimitedSignInError extends CredentialsSignin {
+  code = "rate_limited";
+}
 
 // The one place email+password is actually checked against the database — used by both the
 // web Credentials provider (auth.ts's authorize()) and the mobile login route

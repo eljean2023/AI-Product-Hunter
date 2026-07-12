@@ -1,5 +1,7 @@
 import { requireAdmin } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
+import { getLocale } from "../../../lib/locale/cookie";
+import { getDictionary } from "../../../utils/languages";
 import { isTrialActive } from "../../../lib/subscriptions/trial";
 import { getEmailDailyLimitForPlan, TRIAL_EMAIL_DAILY_LIMIT } from "../../../lib/subscriptions/email-limits";
 import { getEmailUsageToday } from "../../../lib/marketing/send-bulk-email";
@@ -29,6 +31,8 @@ export default async function MarketingCenterPage({
   const { page: pageParam } = await searchParams;
   const page = Math.max(1, Number(pageParam) || 1);
   const session = await requireAdmin();
+  const locale = await getLocale();
+  const dict = getDictionary(locale);
   const companyId = session.user.companyId;
   const isSuperAdmin = session.user.role === "SUPER_ADMIN";
 
@@ -66,21 +70,19 @@ export default async function MarketingCenterPage({
   return (
     <div className="max-w-5xl space-y-8">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">Marketing Center</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          Create campaigns, manage templates, send bulk emails, and monitor your marketing activity.
-        </p>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.marketingCenter.pageTitle}</h1>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.marketingCenter.pageSubtitle}</p>
       </div>
 
-      <StatsOverview stats={stats} />
+      <StatsOverview stats={stats} dict={dict} />
 
-      <EmailSenderForm usage={usage} templates={templates} />
+      <EmailSenderForm usage={usage} templates={templates} dict={dict} />
 
-      <RecentActivity activity={recentActivity} />
+      <RecentActivity activity={recentActivity} dict={dict} />
 
-      <EmailHistory result={emailLogsPage} searchParams={{ page: pageParam }} />
+      <EmailHistory result={emailLogsPage} searchParams={{ page: pageParam }} dict={dict} />
 
-      <StatisticsSection templates={templates} />
+      <StatisticsSection templates={templates} dict={dict} />
     </div>
   );
 }

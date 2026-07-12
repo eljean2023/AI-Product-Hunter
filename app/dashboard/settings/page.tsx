@@ -20,6 +20,12 @@ export default async function SettingsPage() {
   // meant to stay available through the whole demo period, subscribed or not, so prospects
   // can experience the full product before paying.
   const canAccessQr = isAdminRole || session.user.role === "DEMO";
+  // Unfinished ("Coming Soon") integration providers are still under construction — only
+  // Super Admins should see them in Settings. ADMIN and DEMO get a clean, production-ready
+  // list showing only providers with a working connection path.
+  // Team Members / invites is not part of v1 (no accept/join flow exists yet — see
+  // team-actions.ts) — same gate hides it from customers until it's finished.
+  const isSuperAdmin = session.user.role === "SUPER_ADMIN";
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
@@ -83,9 +89,11 @@ export default async function SettingsPage() {
         />
       </div>
 
-      <div data-tour-id="tour-team-management">
-        <TeamMembersSettings dict={dict} members={teamMemberRows} locked={isTrialLimited} />
-      </div>
+      {isSuperAdmin && (
+        <div data-tour-id="tour-team-management">
+          <TeamMembersSettings dict={dict} members={teamMemberRows} locked={isTrialLimited} />
+        </div>
+      )}
 
       <div data-tour-id="tour-api-integrations">
         <ApiKeysSettings dict={dict} keys={apiKeyRows} locked={isTrialLimited} />
@@ -100,7 +108,7 @@ export default async function SettingsPage() {
         locked={isTrialLimited}
       />
 
-      <IntegrationsSettings dict={dict} />
+      <IntegrationsSettings dict={dict} showComingSoon={isSuperAdmin} />
 
       {canAccessQr && (
         <div data-tour-id="tour-mobile-app">

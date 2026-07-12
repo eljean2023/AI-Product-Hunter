@@ -10,7 +10,7 @@ import { checkRateLimit, getClientIp } from "../../../../../lib/leads/rate-limit
 // short-lived access token + rotating refresh token in the JSON body instead of setting a
 // Set-Cookie session cookie, since a mobile client has no cookie jar.
 export async function POST(request: NextRequest) {
-  const ip = getClientIp(request);
+  const ip = getClientIp(request.headers);
   const rateLimit = checkRateLimit(ip);
   if (!rateLimit.allowed) {
     return NextResponse.json(

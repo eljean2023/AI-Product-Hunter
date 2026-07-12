@@ -17,7 +17,7 @@ import { checkRateLimit, getClientIp } from "../../../../../lib/leads/rate-limit
 export async function POST(request: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
 
-  const ip = getClientIp(request);
+  const ip = getClientIp(request.headers);
   const rateLimit = checkRateLimit(ip);
   if (!rateLimit.allowed) {
     return NextResponse.json(

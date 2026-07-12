@@ -6,13 +6,13 @@ import { prisma } from "../../../lib/prisma";
 import { isTrialActive } from "../../../lib/subscriptions/trial";
 import { getEmailDailyLimitForPlan, TRIAL_EMAIL_DAILY_LIMIT } from "../../../lib/subscriptions/email-limits";
 import { getEmailUsageToday, sendBulkEmail } from "../../../lib/marketing/send-bulk-email";
-import { wrapEmailBody } from "../../../lib/email/signature";
+import { wrapEmailBody, escapeHtml } from "../../../lib/email/signature";
 import { bulkEmailSchema, parseRecipients, type EmailSenderLanguage } from "../../../lib/marketing/email-sender.schemas";
 import { generateEmailWithAI } from "../../../lib/marketing/ai-email-generator";
 import { createTemplateSchema, updateTemplateSchema, saveAsTemplateSchema } from "../../../lib/marketing/template.schemas";
 import { templateOwnershipWhere } from "../../../lib/marketing/templates";
 import { TemplateScope } from "../../../generated/prisma/client";
-import type { SendBulkEmailState } from "./email-sender-state";
+import type { SendBulkEmailState, GenerateEmailDraftErrorCode } from "./email-sender-state";
 import type { TemplateFormState } from "./template-state";
 
 export async function sendBulkEmailAction(_prevState: SendBulkEmailState, formData: FormData): Promise<SendBulkEmailState> {
@@ -25,12 +25,12 @@ export async function sendBulkEmailAction(_prevState: SendBulkEmailState, formDa
     message: formData.get("message"),
   });
   if (!parsed.success) {
-    return { status: "error", errorMessage: parsed.error.issues[0]?.message ?? "Please check the form and try again." };
+    return { status: "error", errorCode: "VALIDATION_ERROR" };
   }
 
   const { valid: recipients } = parseRecipients(String(formData.get("recipients") ?? ""));
   if (recipients.length === 0) {
-    return { status: "error", errorMessage: "Add at least one valid recipient email." };
+    return { status: "error", errorCode: "NO_VALID_RECIPIENTS" };
   }
 
   const company = await prisma.company.findUnique({
@@ -42,7 +42,7 @@ export async function sendBulkEmailAction(_prevState: SendBulkEmailState, formDa
   const usage = await getEmailUsageToday(companyId, limit);
 
   if (usage.limit !== null && usage.count + recipients.length > usage.limit) {
-    return { status: "error", errorMessage: "Daily email limit reached. Upgrade your plan to send more emails." };
+    return { status: "error", errorCode: "DAILY_LIMIT_REACHED" };
   }
 
   // Optional — only trusted once verified to belong to this viewer (SUPER_ADMIN -> a PLATFORM
@@ -59,14 +59,17 @@ export async function sendBulkEmailAction(_prevState: SendBulkEmailState, formDa
   }
 
   const { subject, message } = parsed.data;
-  const html = wrapEmailBody(`<p>${message.replace(/\n/g, "<br />")}</p>`);
+  // message is the admin's own free-text textarea input — escape first so any literal
+  // "<"/">"/"&" the admin typed is displayed as-is instead of parsed as markup, then apply
+  // the line-break transform (escaping leaves literal "\n" untouched, so order is safe).
+  const html = wrapEmailBody(`<p>${escapeHtml(message).replace(/\n/g, "<br />")}</p>`);
 
   let result: { sent: number; failed: number };
   try {
     result = await sendBulkEmail({ companyId, userId: session.user.id, subject, recipients, html, templateId });
   } catch (err) {
     console.error("[marketing] Bulk email send failed:", err);
-    return { status: "error", errorMessage: "Some emails could not be sent. Check the email history." };
+    return { status: "error", errorCode: "SEND_FAILED" };
   }
 
   if (templateId) {
@@ -84,16 +87,15 @@ export async function sendBulkEmailAction(_prevState: SendBulkEmailState, formDa
   revalidatePath("/dashboard/marketing");
 
   if (result.sent === 0) {
-    return { status: "error", errorMessage: "Some emails could not be sent. Check the email history." };
+    return { status: "error", errorCode: "SEND_FAILED" };
   }
 
   return { status: "success", sent: result.sent, failed: result.failed };
 }
 
-export interface GenerateEmailDraftResult {
-  ok: boolean;
-  message: string;
-}
+export type GenerateEmailDraftResult =
+  | { ok: true; message: string }
+  | { ok: false; errorCode: GenerateEmailDraftErrorCode };
 
 // Wires the "Generate with AI" button to the placeholder service in
 // lib/marketing/ai-email-generator.ts. The placeholder always throws today — this action just
@@ -106,7 +108,7 @@ export async function generateEmailDraftAction(subject: string, language: EmailS
     return { ok: true, message: draft };
   } catch (err) {
     console.error("[marketing] AI email generation failed:", err);
-    return { ok: false, message: "AI generation is coming soon. Please write your message manually for now." };
+    return { ok: false, errorCode: "AI_GENERATION_UNAVAILABLE" };
   }
 }
 
@@ -123,7 +125,7 @@ export async function createTemplateAction(_prevState: TemplateFormState, formDa
     category: formData.get("category"),
   });
   if (!parsed.success) {
-    return { status: "error", errorMessage: parsed.error.issues[0]?.message ?? "Please check the form and try again." };
+    return { status: "error", errorCode: "VALIDATION_ERROR" };
   }
 
   const isSuperAdmin = session.user.role === "SUPER_ADMIN";
@@ -153,7 +155,7 @@ export async function updateTemplateAction(_prevState: TemplateFormState, formDa
     category: formData.get("category"),
   });
   if (!parsed.success) {
-    return { status: "error", errorMessage: parsed.error.issues[0]?.message ?? "Please check the form and try again." };
+    return { status: "error", errorCode: "VALIDATION_ERROR" };
   }
 
   const { id, ...fields } = parsed.data;
@@ -162,7 +164,7 @@ export async function updateTemplateAction(_prevState: TemplateFormState, formDa
     data: { ...fields, updatedById: session.user.id },
   });
   if (result.count === 0) {
-    return { status: "error", errorMessage: "Template not found." };
+    return { status: "error", errorCode: "TEMPLATE_NOT_FOUND" };
   }
 
   revalidatePath("/dashboard/marketing");
@@ -243,7 +245,7 @@ export async function saveCurrentAsTemplateAction(_prevState: TemplateFormState,
     message: formData.get("message"),
   });
   if (!parsed.success) {
-    return { status: "error", errorMessage: parsed.error.issues[0]?.message ?? "Please check the form and try again." };
+    return { status: "error", errorCode: "VALIDATION_ERROR" };
   }
 
   const isSuperAdmin = session.user.role === "SUPER_ADMIN";

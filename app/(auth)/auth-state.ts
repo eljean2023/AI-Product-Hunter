@@ -3,6 +3,7 @@ export type AuthErrorCode =
   | "EMAIL_TAKEN"
   | "INVALID_CREDENTIALS"
   | "INVALID_TOKEN"
+  | "RATE_LIMITED"
   | "GENERIC_ERROR";
 
 // Populated only by registerAction so register-form.tsx can render a message next to each

@@ -5,8 +5,20 @@ import { Badge } from "../../../../components/ui/badge";
 import { INTEGRATION_PROVIDERS } from "../../../../lib/integrations/providers";
 import type { LanguageDictionary } from "../../../../utils/languages";
 
-export function IntegrationsSettings({ dict }: { dict: LanguageDictionary }) {
+export function IntegrationsSettings({
+  dict,
+  showComingSoon,
+}: {
+  dict: LanguageDictionary;
+  showComingSoon: boolean;
+}) {
   const copy = dict.integrations;
+  // ADMIN and DEMO only see providers with a working connection path — unfinished ("Coming
+  // Soon") providers stay visible to Super Admins only, so Settings looks production-ready
+  // for customers instead of advertising unbuilt features.
+  const visibleProviders = showComingSoon
+    ? INTEGRATION_PROVIDERS
+    : INTEGRATION_PROVIDERS.filter((provider) => provider.hasWorkingPath);
 
   return (
     <Card className="space-y-4">
@@ -21,7 +33,7 @@ export function IntegrationsSettings({ dict }: { dict: LanguageDictionary }) {
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        {INTEGRATION_PROVIDERS.map((provider) => {
+        {visibleProviders.map((provider) => {
           const providerCopy = copy[provider.id];
           return (
             <div

@@ -4,13 +4,18 @@ import { useActionState, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { saveCurrentAsTemplateAction } from "../actions";
-import { INITIAL_TEMPLATE_FORM_STATE } from "../template-state";
+import { INITIAL_TEMPLATE_FORM_STATE, type TemplateFormErrorCode } from "../template-state";
 import { EMAIL_SENDER_LANGUAGES, type EmailSenderLanguage } from "../../../../lib/marketing/email-sender.schemas";
 import { TEMPLATE_CATEGORIES } from "../../../../lib/marketing/template.schemas";
-import { CATEGORY_LABELS } from "./template-category-labels";
+import { getCategoryLabels } from "./template-category-labels";
 import { useToast } from "../../../../components/toast/toast-provider";
+import type { LanguageDictionary } from "../../../../utils/languages";
 
-const LANGUAGE_LABELS: Record<EmailSenderLanguage, string> = { en: "English", es: "Spanish" };
+function errorMessage(errorCode: TemplateFormErrorCode | undefined, dict: LanguageDictionary): string | null {
+  if (!errorCode) return null;
+  if (errorCode === "TEMPLATE_NOT_FOUND") return dict.marketingCenter.errors.templateNotFound;
+  return dict.marketingCenter.errors.validationError;
+}
 
 export function SaveAsTemplateModal({
   open,
@@ -18,13 +23,18 @@ export function SaveAsTemplateModal({
   subject,
   message,
   language,
+  dict,
 }: {
   open: boolean;
   onClose: () => void;
   subject: string;
   message: string;
   language: EmailSenderLanguage;
+  dict: LanguageDictionary;
 }) {
+  const t = dict.marketingCenter.saveAsTemplateModal;
+  const shared = dict.marketingCenter.shared;
+  const categoryLabels = getCategoryLabels(dict);
   const [mounted, setMounted] = useState(false);
   const [state, formAction, isPending] = useActionState(saveCurrentAsTemplateAction, INITIAL_TEMPLATE_FORM_STATE);
   const { toast } = useToast();
@@ -33,7 +43,7 @@ export function SaveAsTemplateModal({
 
   useEffect(() => {
     if (state.status === "success") {
-      toast({ title: "Template saved.", variant: "success" });
+      toast({ title: t.savedToast, variant: "success" });
       onClose();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -48,20 +58,18 @@ export function SaveAsTemplateModal({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={shared.closeLabel}
           className="absolute right-4 top-4 rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
         >
           <X className="h-4 w-4" />
         </button>
 
-        <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">Save as Template</p>
-        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-          Saves the current subject and message as a reusable template.
-        </p>
+        <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{t.title}</p>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{t.subtitle}</p>
 
         {state.status === "error" && (
           <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
-            {state.errorMessage}
+            {errorMessage(state.errorCode, dict)}
           </div>
         )}
 
@@ -70,27 +78,27 @@ export function SaveAsTemplateModal({
           <input type="hidden" name="message" value={message} />
 
           <label className="block">
-            <span className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">Template Name</span>
-            <input name="name" required autoFocus placeholder="e.g. Roofing Campaign" className={inputClass} />
+            <span className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">{t.nameLabel}</span>
+            <input name="name" required autoFocus placeholder={t.namePlaceholder} className={inputClass} />
           </label>
 
           <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">Category</span>
+              <span className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">{t.categoryLabel}</span>
               <select name="category" defaultValue="CUSTOM" className={inputClass}>
                 {TEMPLATE_CATEGORIES.map((category) => (
                   <option key={category} value={category}>
-                    {CATEGORY_LABELS[category]}
+                    {categoryLabels[category]}
                   </option>
                 ))}
               </select>
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">Language</span>
+              <span className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">{t.languageLabel}</span>
               <select name="language" defaultValue={language} className={inputClass}>
                 {EMAIL_SENDER_LANGUAGES.map((code) => (
                   <option key={code} value={code}>
-                    {LANGUAGE_LABELS[code]}
+                    {shared.languageLabels[code]}
                   </option>
                 ))}
               </select>
@@ -103,14 +111,14 @@ export function SaveAsTemplateModal({
               onClick={onClose}
               className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
             >
-              Cancel
+              {shared.cancelButton}
             </button>
             <button
               type="submit"
               disabled={isPending}
               className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {isPending ? "Saving…" : "Save Template"}
+              {isPending ? shared.savingButton : t.saveButton}
             </button>
           </div>
         </form>

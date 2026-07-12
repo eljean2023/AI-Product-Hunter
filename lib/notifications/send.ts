@@ -4,7 +4,7 @@ import { ActivityType, NotificationChannel, NotificationStatus, type Prisma } fr
 import { broadcastUniversalPush } from "./universalPush";
 import { getCompanyFeatureFlags } from "../subscriptions/features";
 import { emitTenantNotification } from "../tenant-notifications/emit";
-import { wrapEmailBody } from "../email/signature";
+import { wrapEmailBody, escapeHtml } from "../email/signature";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
 
@@ -207,8 +207,13 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
   ]);
 
   const subject = `Hot Lead: ${lead.name} scored ${lead.leadScore}`;
+  // Kept raw for the plain-text channels below (Slack/WhatsApp/SMS/webhook) — only the HTML
+  // email body needs an escaped copy, since that's the one place this can be interpreted as
+  // markup instead of displayed as text. lead.name/email/nicho are attacker-controlled: the
+  // public, unauthenticated lead-intake API is exactly how this function gets called.
   const summary = `${lead.name} (${lead.email}) in ${lead.nicho} just scored ${lead.leadScore}/100 — respond fast.`;
-  const html = wrapEmailBody(`<p>${summary}</p>`);
+  const emailSummary = `${escapeHtml(lead.name)} (${escapeHtml(lead.email)}) in ${escapeHtml(lead.nicho)} just scored ${lead.leadScore}/100 — respond fast.`;
+  const html = wrapEmailBody(`<p>${emailSummary}</p>`);
 
   const deliveries: Promise<void>[] = [];
 
@@ -326,7 +331,10 @@ export interface DemoBookingInput {
 export async function notifyDemoBooked(lead: DemoBookingInput): Promise<void> {
   const formattedDate = lead.scheduledDate.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
   const subject = `Demo booked: ${lead.name}`;
-  const summary = `${lead.name} (${lead.email})${lead.companyName ? ` from ${lead.companyName}` : ""} booked a demo for ${formattedDate}.`;
+  // lead.name/email/companyName are attacker-controlled — reachable via the public,
+  // unauthenticated lead-intake API — so they're escaped before landing in the HTML body.
+  const safeCompanyName = lead.companyName ? ` from ${escapeHtml(lead.companyName)}` : "";
+  const summary = `${escapeHtml(lead.name)} (${escapeHtml(lead.email)})${safeCompanyName} booked a demo for ${formattedDate}.`;
   const html = wrapEmailBody(`<p>${summary}</p>`);
 
   const result = await sendEmailNotification(ADMIN_EMAIL, subject, html);
@@ -381,8 +389,10 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string): Prom
 // back the registration itself.
 export async function sendWelcomeEmail(to: string, name: string): Promise<DeliveryResult> {
   const subject = "Welcome to AI Sales Assistant";
+  // name is the registrant's own free-text input from the register form — escape before
+  // it lands in the HTML body.
   const html = wrapEmailBody(`
-    <p>Hi ${name},</p>
+    <p>Hi ${escapeHtml(name)},</p>
     <p>Your AI Sales Assistant workspace is ready to go.</p>
     <p>Log in any time to start tracking leads and appointments.</p>
   `);
@@ -394,9 +404,11 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<Delive
 // caller's return value but never blocks the invite record itself from being created.
 export async function sendTeamInviteEmail(to: string, companyName: string, inviterName: string): Promise<DeliveryResult> {
   const subject = `${inviterName} invited you to join ${companyName} on AI Sales Assistant`;
+  // companyName/inviterName are free-text fields set at registration by the inviting
+  // admin — escape before they land in the HTML body.
   const html = wrapEmailBody(`
     <p>Hi,</p>
-    <p>${inviterName} invited you to join <strong>${companyName}</strong>'s workspace on AI Sales Assistant.</p>
+    <p>${escapeHtml(inviterName)} invited you to join <strong>${escapeHtml(companyName)}</strong>'s workspace on AI Sales Assistant.</p>
     <p>An administrator will finish setting up your account access.</p>
   `);
   return sendEmailNotification(to, subject, html);

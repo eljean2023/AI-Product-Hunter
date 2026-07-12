@@ -1,27 +1,30 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { buildLeadsHref } from "../../../../lib/leads/url";
+import type { LanguageDictionary } from "../../../../utils/languages";
 
 // Reuses buildLeadsHref (it takes a basePath param, so it's not actually lead-specific) rather
 // than duplicating the query-string-preserving Prev/Next logic from
-// app/dashboard/leads/_components/pagination.tsx. Kept dict-free/English, matching the rest of
-// the Marketing Center page, which isn't localized today.
+// app/dashboard/leads/_components/pagination.tsx.
 export function EmailHistoryPagination({
   page,
   totalPages,
   searchParams,
+  dict,
 }: {
   page: number;
   totalPages: number;
   searchParams: Record<string, string | undefined>;
+  dict: LanguageDictionary;
 }) {
+  const t = dict.marketingCenter.emailHistory.pagination;
   const hasPrevious = page > 1;
   const hasNext = page < totalPages;
 
   return (
     <div className="flex items-center justify-between">
       <p className="text-sm text-slate-500">
-        Page {page} of {totalPages}
+        {t.pageOf.replace("{current}", String(page)).replace("{total}", String(totalPages))}
       </p>
       <div className="flex items-center gap-2">
         <Link
@@ -34,7 +37,7 @@ export function EmailHistoryPagination({
           }`}
         >
           <ChevronLeft className="h-4 w-4" />
-          Previous
+          {t.previous}
         </Link>
         <Link
           href={buildLeadsHref(searchParams, { page: String(page + 1) }, "/dashboard/marketing")}
@@ -45,7 +48,7 @@ export function EmailHistoryPagination({
               : "pointer-events-none opacity-40"
           }`}
         >
-          Next
+          {t.next}
           <ChevronRight className="h-4 w-4" />
         </Link>
       </div>

@@ -1,6 +1,8 @@
+export type TemplateFormErrorCode = "VALIDATION_ERROR" | "TEMPLATE_NOT_FOUND";
+
 export interface TemplateFormState {
   status: "idle" | "error" | "success";
-  errorMessage?: string;
+  errorCode?: TemplateFormErrorCode;
   templateId?: string;
 }
 

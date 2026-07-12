@@ -43,6 +43,7 @@ function errorMessage(errorCode: AuthErrorCode | undefined, dict: ReturnType<typ
   if (!errorCode) return null;
   if (errorCode === "EMAIL_TAKEN") return dict.auth.register.emailTakenError;
   if (errorCode === "VALIDATION_ERROR") return dict.auth.register.formErrorSummary;
+  if (errorCode === "RATE_LIMITED") return dict.auth.rateLimitedError;
   return dict.auth.register.genericError;
 }
 

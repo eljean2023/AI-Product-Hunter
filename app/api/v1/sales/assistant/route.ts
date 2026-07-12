@@ -16,7 +16,7 @@ import { checkRateLimit, getClientIp } from "../../../../../lib/leads/rate-limit
 import { resolveCompanyIdFromApiKey } from "../../../../../lib/auth/api-key";
 
 export async function POST(request: NextRequest) {
-  const ip = getClientIp(request);
+  const ip = getClientIp(request.headers);
   const rateLimit = checkRateLimit(ip);
   if (!rateLimit.allowed) {
     return NextResponse.json(

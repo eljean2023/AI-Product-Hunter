@@ -1,27 +1,29 @@
 import { Card } from "../../../../components/ui/card";
 import type { TemplateWithAuthors } from "../../../../lib/marketing/templates";
 import { formatDateTime } from "../../../../lib/marketing/format-date";
+import type { LanguageDictionary } from "../../../../utils/languages";
 
-export function StatisticsSection({ templates }: { templates: TemplateWithAuthors[] }) {
+export function StatisticsSection({ templates, dict }: { templates: TemplateWithAuthors[]; dict: LanguageDictionary }) {
+  const t = dict.marketingCenter.statisticsSection;
   return (
     <section>
-      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">Statistics</h2>
+      <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t.sectionTitle}</h2>
       <Card>
         {templates.length === 0 ? (
-          <p className="text-sm text-slate-600 dark:text-slate-400">No templates yet — create one to start tracking usage.</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">{t.empty}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-800 dark:text-slate-500">
-                  <th className="py-2 pr-4 font-medium">Template</th>
-                  <th className="py-2 pr-4 font-medium">Times Used</th>
-                  <th className="py-2 pr-4 font-medium">Emails Sent</th>
-                  <th className="py-2 pr-4 font-medium">Successes</th>
-                  <th className="py-2 pr-4 font-medium">Failures</th>
-                  <th className="py-2 pr-4 font-medium">Last Used</th>
-                  <th className="py-2 pr-4 font-medium">Last Modified</th>
-                  <th className="py-2 pr-0 font-medium">Created By</th>
+                  <th className="py-2 pr-4 font-medium">{t.columns.template}</th>
+                  <th className="py-2 pr-4 font-medium">{t.columns.timesUsed}</th>
+                  <th className="py-2 pr-4 font-medium">{t.columns.emailsSent}</th>
+                  <th className="py-2 pr-4 font-medium">{t.columns.successes}</th>
+                  <th className="py-2 pr-4 font-medium">{t.columns.failures}</th>
+                  <th className="py-2 pr-4 font-medium">{t.columns.lastUsed}</th>
+                  <th className="py-2 pr-4 font-medium">{t.columns.lastModified}</th>
+                  <th className="py-2 pr-0 font-medium">{t.columns.createdBy}</th>
                 </tr>
               </thead>
               <tbody>

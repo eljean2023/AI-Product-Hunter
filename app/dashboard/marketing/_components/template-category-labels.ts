@@ -1,10 +1,6 @@
 import type { TemplateCategoryValue } from "../../../../lib/marketing/template.schemas";
+import type { LanguageDictionary } from "../../../../utils/languages";
 
-export const CATEGORY_LABELS: Record<TemplateCategoryValue, string> = {
-  AI_SALES_ASSISTANT: "AI Sales Assistant",
-  SALES: "Sales",
-  PROMOTION: "Promotion",
-  FOLLOW_UP: "Follow-up",
-  WELCOME: "Welcome",
-  CUSTOM: "Custom",
-};
+export function getCategoryLabels(dict: LanguageDictionary): Record<TemplateCategoryValue, string> {
+  return dict.marketingCenter.shared.categoryLabels;
+}

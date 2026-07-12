@@ -1,11 +1,14 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { AuthError } from "next-auth";
 import { prisma } from "../../lib/prisma";
 import { signIn } from "../../lib/auth/auth";
+import { RateLimitedSignInError } from "../../lib/auth/credentials";
 import { hashPassword, generateResetToken, hashResetToken } from "../../lib/auth/password";
 import { sendPasswordResetEmail, sendWelcomeEmail } from "../../lib/notifications/send";
+import { checkRateLimit, getClientIp } from "../../lib/leads/rate-limit";
 import {
   registerSchema,
   loginSchema,
@@ -93,6 +96,12 @@ export async function registerAction(
   _prevState: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
+  const ip = getClientIp(await headers());
+  const rateLimit = checkRateLimit(`register:${ip}`);
+  if (!rateLimit.allowed) {
+    return { status: "error", errorCode: "RATE_LIMITED" };
+  }
+
   const parsed = registerSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
@@ -232,6 +241,9 @@ export async function registerAction(
   try {
     await signIn("credentials", { email, password, redirect: false });
   } catch (err) {
+    if (err instanceof RateLimitedSignInError) {
+      return { status: "error", errorCode: "RATE_LIMITED" };
+    }
     if (err instanceof AuthError) {
       return { status: "error", errorCode: "GENERIC_ERROR" };
     }
@@ -257,6 +269,12 @@ export async function loginAction(
   try {
     await signIn("credentials", { ...parsed.data, redirect: false });
   } catch (err) {
+    // Rate limiting itself lives in authorize() (lib/auth/auth.ts) so it also covers a
+    // direct POST to /api/auth/callback/credentials, not just this action — checked first
+    // since RateLimitedSignInError is a subclass of AuthError.
+    if (err instanceof RateLimitedSignInError) {
+      return { status: "error", errorCode: "RATE_LIMITED" };
+    }
     if (err instanceof AuthError) {
       return { status: "error", errorCode: "INVALID_CREDENTIALS" };
     }
@@ -270,6 +288,12 @@ export async function requestPasswordResetAction(
   _prevState: AuthActionState,
   formData: FormData,
 ): Promise<AuthActionState> {
+  const ip = getClientIp(await headers());
+  const rateLimit = checkRateLimit(`forgot-password:${ip}`);
+  if (!rateLimit.allowed) {
+    return { status: "error", errorCode: "RATE_LIMITED" };
+  }
+
   const parsed = forgotPasswordSchema.safeParse({ email: formData.get("email") });
   if (!parsed.success) {
     return { status: "error", errorCode: "VALIDATION_ERROR" };

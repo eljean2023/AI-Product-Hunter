@@ -33,3 +33,16 @@ export const EMAIL_SIGNATURE_HTML = `
 export function wrapEmailBody(bodyHtml: string): string {
   return `<div style="max-width:600px;margin:0 auto;padding:24px;font-family:Arial,Helvetica,sans-serif;color:#1e293b;font-size:15px;line-height:1.6;">${bodyHtml}${EMAIL_SIGNATURE_HTML}</div>`;
 }
+
+// Every caller that interpolates a user-supplied value (lead name/email/niche, company name,
+// an admin's own broadcast message, ...) into one of the HTML strings above must escape it
+// with this first — none of that content is trusted, and some of it (public lead-intake
+// fields) is reachable by anyone on the internet with no login at all.
+export function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}

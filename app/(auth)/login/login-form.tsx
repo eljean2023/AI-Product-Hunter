@@ -14,6 +14,7 @@ function errorMessage(errorCode: AuthErrorCode | undefined, dict: ReturnType<typ
   if (!errorCode) return null;
   if (errorCode === "INVALID_CREDENTIALS") return dict.auth.login.invalidCredentials;
   if (errorCode === "VALIDATION_ERROR") return dict.status.logValidationError;
+  if (errorCode === "RATE_LIMITED") return dict.auth.rateLimitedError;
   return dict.auth.register.genericError;
 }
 
