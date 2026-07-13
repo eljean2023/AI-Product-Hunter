@@ -18,6 +18,15 @@ const RESEND_FROM = process.env.FROM_EMAIL ?? "eliacejeanultidev@gmail.com";
 // public marketing site, where there's no real per-tenant admin to notify).
 export const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "eliacejeanultidev@gmail.com";
 
+// Destination inbox for the dashboard's "Contact Support" form
+// (app/dashboard/_components/contact-support-modal.tsx). Deliberately has NO hardcoded
+// fallback address here (unlike ADMIN_EMAIL above) — the whole point of this env var is that
+// the underlying address (currently a temporary Gmail inbox, later support@softunitedai.com)
+// never appears in source. If unset, sendSupportRequestNotification falls back to ADMIN_EMAIL
+// at send time instead, so the feature degrades gracefully rather than hardcoding a second
+// address here.
+export const SUPPORT_EMAIL = process.env.SUPPORT_EMAIL;
+
 interface DeliveryResult {
   ok: boolean;
   error?: string;
@@ -33,11 +42,16 @@ interface EmailDeliveryResult extends DeliveryResult {
 // project has no email dependency yet, and the API surface needed here (one POST) isn't
 // worth adding one for. Falls back to a console log when no key is configured so local
 // dev / demos don't require a real Resend account.
-export async function sendEmailNotification(to: string, subject: string, html: string): Promise<EmailDeliveryResult> {
+export async function sendEmailNotification(
+  to: string,
+  subject: string,
+  html: string,
+  replyTo?: string,
+): Promise<EmailDeliveryResult> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.log(
-      `[notifications] (simulated email — set RESEND_API_KEY to send for real) to=${to} subject="${subject}"\n${html}`,
+      `[notifications] (simulated email — set RESEND_API_KEY to send for real) to=${to}${replyTo ? ` replyTo=${replyTo}` : ""} subject="${subject}"\n${html}`,
     );
     return { ok: true };
   }
@@ -49,7 +63,7 @@ export async function sendEmailNotification(to: string, subject: string, html: s
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify({ from: RESEND_FROM, to: [to], subject, html }),
+      body: JSON.stringify({ from: RESEND_FROM, to: [to], subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
     });
 
     if (!response.ok) {
@@ -493,6 +507,45 @@ export async function sendWelcomeTeamMemberEmail(
     <p>Email: ${escapeHtml(to)}<br/>Temporary password: ${escapeHtml(tempPassword)}</p>
   `);
   return sendEmailNotification(to, subject, html);
+}
+
+// Internal notification for a "Contact Support" submission (see lib/support/actions.ts) —
+// goes to SUPPORT_EMAIL (falling back to ADMIN_EMAIL if unset, never a hardcoded second
+// address). replyTo is set to the customer's own email so hitting Reply in the support
+// inbox — currently a plain Gmail account checked by hand — goes straight back to them
+// instead of to RESEND_FROM.
+export async function sendSupportRequestNotification(
+  fromName: string,
+  fromEmail: string,
+  companyName: string,
+  subject: string,
+  message: string,
+): Promise<DeliveryResult> {
+  const html = wrapEmailBody(`
+    <p>New support request from <strong>${escapeHtml(fromName)}</strong> (${escapeHtml(fromEmail)}) at <strong>${escapeHtml(companyName)}</strong>.</p>
+    <p><strong>Subject:</strong> ${escapeHtml(subject)}</p>
+    <p><strong>Message:</strong></p>
+    <p>${escapeHtml(message).replace(/\n/g, "<br/>")}</p>
+  `);
+  return sendEmailNotification(SUPPORT_EMAIL ?? ADMIN_EMAIL, `[Support] ${subject}`, html, fromEmail);
+}
+
+// Confirmation sent back to the customer right after they submit a support request — never
+// reveals the destination inbox, just confirms receipt.
+export async function sendSupportRequestConfirmation(
+  toEmail: string,
+  toName: string,
+  subject: string,
+  message: string,
+): Promise<DeliveryResult> {
+  const html = wrapEmailBody(`
+    <p>Hi ${escapeHtml(toName)},</p>
+    <p>Your support request has been received successfully. Our team will review it and get back to you as soon as possible.</p>
+    <p><strong>Subject:</strong> ${escapeHtml(subject)}</p>
+    <p><strong>Your message:</strong></p>
+    <p>${escapeHtml(message).replace(/\n/g, "<br/>")}</p>
+  `);
+  return sendEmailNotification(toEmail, `We received your support request: ${subject}`, html);
 }
 
 async function deliverAndRecord(

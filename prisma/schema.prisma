@@ -82,6 +82,9 @@ enum ActivityType {
   TRIAL_ENDED
   TRIAL_RESET
   TRIAL_LENGTH_CHANGED
+  LEAD_WON
+  LEAD_LOST
+  LEAD_REASSIGNED
 }
 
 enum SubscriptionStatus {

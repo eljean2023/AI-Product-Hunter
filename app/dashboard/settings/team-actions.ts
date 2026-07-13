@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { hashPassword } from "../../../lib/auth/password";
+import { generateTempPassword } from "../../../lib/auth/generate-password";
 import { sendWelcomeTeamMemberEmail } from "../../../lib/notifications/send";
 import { emitTenantNotification } from "../../../lib/tenant-notifications/emit";
 import { getTeamSeatUsage } from "../../../lib/subscriptions/team";
@@ -22,12 +23,12 @@ export async function createTeamMemberAction(
   const parsed = createTeamMemberSchema.safeParse({
     name: formData.get("name"),
     email: formData.get("email"),
-    password: formData.get("password"),
   });
   if (!parsed.success) {
     return { status: "error", errorMessage: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
-  const { name, email, password } = parsed.data;
+  const { name, email } = parsed.data;
+  const password = generateTempPassword();
 
   // User.email is globally unique (not just per-company) — an active account anywhere
   // blocks creation here the same way the old invite flow's EMAIL_TAKEN check did.
@@ -77,9 +78,9 @@ export async function createTeamMemberAction(
   });
 
   revalidatePath("/dashboard/team");
-  // Returned once so the UI can show a "save this password" panel — the admin's fallback if
+  // Returned once so the UI can show a "save this password" dialog — the admin's fallback if
   // the welcome email never arrives (see sendWelcomeTeamMemberEmail's delivery-failure note).
-  return { status: "success", tempPassword: password, memberEmail: email };
+  return { status: "success", tempPassword: password, memberEmail: email, memberName: name };
 }
 
 export async function removeTeamMemberAction(formData: FormData): Promise<void> {

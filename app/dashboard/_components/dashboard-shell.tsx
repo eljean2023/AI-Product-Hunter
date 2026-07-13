@@ -15,6 +15,7 @@ import { signOutAction } from "../../../lib/auth/actions";
 import { cn } from "../../../lib/cn";
 import { CommandMenu, type CommandMenuItem } from "../../../components/command-menu";
 import { PushRegistration } from "../../../components/push/push-registration";
+import { ContactSupportModal } from "./contact-support-modal";
 import { WatchProductDemoButton } from "./watch-product-demo-button";
 import { TrialUpgradeBanner } from "./trial-upgrade-banner";
 
@@ -150,14 +151,17 @@ export function DashboardShell({
 
         <NavLinks />
 
-        <form action={signOutAction}>
-          <button
-            type="submit"
-            className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200"
-          >
-            {dict.nav.signOut}
-          </button>
-        </form>
+        <div className="mt-auto space-y-1 pt-4">
+          <ContactSupportModal dict={dict} />
+          <form action={signOutAction}>
+            <button
+              type="submit"
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200"
+            >
+              {dict.nav.signOut}
+            </button>
+          </form>
+        </div>
       </aside>
 
       {/* Mobile nav drawer */}
@@ -181,14 +185,17 @@ export function DashboardShell({
 
             <NavLinks onNavigate={() => setMobileNavOpen(false)} />
 
-            <form action={signOutAction}>
-              <button
-                type="submit"
-                className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200"
-              >
-                {dict.nav.signOut}
-              </button>
-            </form>
+            <div className="mt-auto space-y-1 pt-4">
+              <ContactSupportModal dict={dict} onNavigate={() => setMobileNavOpen(false)} />
+              <form action={signOutAction}>
+                <button
+                  type="submit"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200"
+                >
+                  {dict.nav.signOut}
+                </button>
+              </form>
+            </div>
           </aside>
         </div>
       )}

@@ -13,6 +13,7 @@ import {
   getEmailUsageForRange,
   getEmailLogsPage,
 } from "../../../lib/marketing/templates";
+import { AIGuide } from "../../../components/ai-guide/ai-guide";
 import { EmailSenderForm } from "./_components/email-sender-form";
 import { StatsOverview, type MarketingOverviewStats } from "./_components/stats-overview";
 import { RecentActivity } from "./_components/recent-activity";
@@ -73,6 +74,8 @@ export default async function MarketingCenterPage({
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.marketingCenter.pageTitle}</h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.marketingCenter.pageSubtitle}</p>
       </div>
+
+      <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.marketingCenter} />
 
       <StatsOverview stats={stats} dict={dict} />
 

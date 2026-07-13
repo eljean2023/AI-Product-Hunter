@@ -78,7 +78,6 @@ export type ChangePasswordPayload = z.infer<typeof changePasswordSchema>;
 export const createTeamMemberSchema = z.object({
   name: z.string().trim().min(1, "name_required").max(200),
   email: emailField,
-  password: passwordField,
 });
 
 export type CreateTeamMemberPayload = z.infer<typeof createTeamMemberSchema>;

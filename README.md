@@ -9,6 +9,7 @@
 | `RESEND_API_KEY` | Recommended | [Resend](https://resend.com) API key for real email delivery (password resets, hot-lead alerts, demo-booking alerts). Without it, emails are logged to the console instead — fine for local dev, not for production. |
 | `FROM_EMAIL` | Recommended | Verified sender address on your Resend account/domain. Falls back to `ADMIN_EMAIL` in code, which only works for low-volume/dev use. |
 | `ADMIN_EMAIL` | Recommended | Receives hot-lead and demo-booking alerts from the public marketing-site intake form. |
+| `SUPPORT_EMAIL` | Recommended | Destination inbox for the dashboard's "Contact Support" form. Never shown in the UI. Falls back to `ADMIN_EMAIL` in code if unset — no hardcoded address. Currently a temporary Gmail inbox; switch to the real `support@softunitedai.com` mailbox later by changing only this value. |
 | `RESEND_WEBHOOK_SECRET` | Recommended | Signing secret for the Resend webhook endpoint (`/api/webhooks/resend`), which advances `EmailLog.status` through Sent → Delivered → Opened → Clicked. Fails closed: every webhook event is rejected while this is unset, so Sent/Delivered/Opened/Clicked tracking silently stops updating (Marketing Center will show every send stuck at whatever status it last received). Get it from Resend Dashboard > Webhooks > \[your endpoint\] > Signing Secret. |
 
 Check `/api/health` on any running deployment for a live, categorized report of which of

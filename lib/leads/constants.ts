@@ -22,6 +22,22 @@ export const NEXT_ACTION_OPTIONS = ["CALL", "EMAIL", "WHATSAPP", "MEETING", "DEM
 export type SalesStatusCode = (typeof SALES_STATUS_OPTIONS)[number];
 export type NextActionCode = (typeof NEXT_ACTION_OPTIONS)[number];
 
+// The activity types that represent an actual sales-team action worth showing on the Team
+// Performance timeline (see lib/leads/queries.ts's getTeamActivityFeed) — deliberately
+// excludes system/billing/auth-adjacent ActivityLog types. Kept here (not queries.ts, same
+// reason as above) so the client-side Activity Type filter can use these values without
+// pulling the Prisma runtime into the browser bundle.
+export const TEAM_ACTIVITY_TYPES = [
+  "LEAD_ASSIGNED",
+  "LEAD_REASSIGNED",
+  "NOTE_ADDED",
+  "SALES_STATUS_CHANGED",
+  "LEAD_WON",
+  "LEAD_LOST",
+  "FOLLOWUP_SCHEDULED",
+] as const;
+export type TeamActivityType = (typeof TEAM_ACTIVITY_TYPES)[number];
+
 export const SALES_STATUS_BADGE_VARIANT: Record<(typeof SALES_STATUS_OPTIONS)[number], "neutral" | "success" | "warning" | "info"> = {
   NEW: "neutral",
   ATTEMPTED_CONTACT: "neutral",

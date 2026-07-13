@@ -6,6 +6,7 @@ import { getLeadIndustries, getLeadsPage, getLeadUsage, type LeadSortField, type
 import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
 import { isTrialActive } from "../../../lib/subscriptions/trial";
 import { LeadStatus, SalesStatus } from "../../../generated/prisma/client";
+import { AIGuide } from "../../../components/ai-guide/ai-guide";
 import { LeadsFilters } from "./_components/leads-filters";
 import { LeadsTable } from "./_components/leads-table";
 import { Pagination } from "./_components/pagination";
@@ -102,6 +103,8 @@ export default async function LeadsPage({
           <AddLeadModal dict={dict} locked={isTrialLimited} />
         </div>
       </div>
+
+      <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.leads} />
 
       {isTrialLimited && (
         <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-400">

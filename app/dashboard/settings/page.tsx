@@ -3,6 +3,7 @@ import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
 import { prisma } from "../../../lib/prisma";
 import { NotificationChannel } from "../../../generated/prisma/client";
+import { AIGuide } from "../../../components/ai-guide/ai-guide";
 import { NotificationSettingsForm } from "./_components/notification-settings-form";
 import { ApiKeysSettings, type ApiKeyRow } from "./_components/api-keys-settings";
 import { LeadIngestionSettings } from "./_components/lead-ingestion-settings";
@@ -65,6 +66,8 @@ export default async function SettingsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.settingsPage.title}</h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.settingsPage.subtitle}</p>
       </div>
+
+      <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.settings} />
 
       <div data-tour-id="tour-omnichannel-notifications">
         <NotificationSettingsForm

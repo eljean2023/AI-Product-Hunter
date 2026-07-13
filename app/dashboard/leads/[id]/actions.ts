@@ -138,8 +138,16 @@ export async function updateSalesWorkflowAction(
   // existing pattern where updateLeadStatusAction/addLeadNoteAction each write their own entry.
   const activityEntries: { type: ActivityType; message: string }[] = [];
   if (salesStatusChanged) {
+    // Won/Lost get their own ActivityType (same message template) so the Team Performance
+    // timeline/filter can show/count them distinctly instead of a generic "changed sales status".
+    const statusChangeType =
+      salesStatus === "WON"
+        ? ActivityType.LEAD_WON
+        : salesStatus === "LOST"
+          ? ActivityType.LEAD_LOST
+          : ActivityType.SALES_STATUS_CHANGED;
     activityEntries.push({
-      type: ActivityType.SALES_STATUS_CHANGED,
+      type: statusChangeType,
       message: `${session.user.name} changed sales status to ${salesStatus}.`,
     });
   }
@@ -213,6 +221,16 @@ export async function assignLeadAction(
     return { status: "success" };
   }
 
+  // A real assignment (not an unassign) onto a lead that already had someone else assigned
+  // is a reassignment — its own ActivityType so the Team Performance timeline/filter can
+  // show/count it distinctly from a lead's first assignment.
+  const wasAlreadyAssigned = lead.assignedToId !== null;
+  const assignmentType = assignee
+    ? wasAlreadyAssigned
+      ? ActivityType.LEAD_REASSIGNED
+      : ActivityType.LEAD_ASSIGNED
+    : ActivityType.LEAD_ASSIGNED;
+
   await prisma.$transaction([
     prisma.lead.update({ where: { id: leadId }, data: { assignedToId } }),
     prisma.activityLog.create({
@@ -220,7 +238,7 @@ export async function assignLeadAction(
         companyId: session.user.companyId,
         leadId,
         userId: session.user.id,
-        type: ActivityType.LEAD_ASSIGNED,
+        type: assignmentType,
         message: assignee
           ? `${session.user.name} assigned lead to ${assignee.name}.`
           : `${session.user.name} unassigned the lead.`,

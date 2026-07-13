@@ -55,6 +55,29 @@ export function startOfDayInTimeZone(date: Date, timeZone: string): Date {
   return new Date(localMidnightAsUtcDigits - offsetMinutes * 60000);
 }
 
+// Monday of `date`'s calendar week as observed IN `timeZone`, at local midnight — same
+// "local wall-clock digits, shifted by the day's own UTC offset" building block as
+// startOfDayInTimeZone, then walked back to Monday via plain UTC-date arithmetic (the same
+// whole-day-stepping approach getLeadsByDayChartData already uses for its 14-day window).
+export function startOfWeekInTimeZone(date: Date, timeZone: string): Date {
+  const dayStart = startOfDayInTimeZone(date, timeZone);
+  const weekday = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "short" }).format(date);
+  const weekdayIndex = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(weekday);
+  const result = new Date(dayStart);
+  result.setUTCDate(result.getUTCDate() - weekdayIndex);
+  return result;
+}
+
+// The 1st of `date`'s calendar month as observed IN `timeZone`, at local midnight — same
+// technique as startOfDayInTimeZone with the day-of-month digit fixed to 1.
+export function startOfMonthInTimeZone(date: Date, timeZone: string): Date {
+  const dtf = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit" });
+  const parts = Object.fromEntries(dtf.formatToParts(date).map((p) => [p.type, p.value]));
+  const offsetMinutes = getTimeZoneOffsetMinutes(date, timeZone);
+  const localMonthStartAsUtcDigits = Date.UTC(Number(parts.year), Number(parts.month) - 1, 1, 0, 0, 0);
+  return new Date(localMonthStartAsUtcDigits - offsetMinutes * 60000);
+}
+
 const BUSINESS_HOUR_START = 9;
 const BUSINESS_HOUR_END = 17;
 

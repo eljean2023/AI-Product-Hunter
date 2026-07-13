@@ -61,7 +61,34 @@ interface FaqItem {
   answer: string;
 }
 
+// Content for one page's AI Guide panel — mirrors components/ai-guide/types.ts's
+// AIGuideContent so the dictionary shape and the component's props stay in lockstep.
+interface AIGuidePageContent {
+  explanation: string;
+  bestPractices?: string[];
+  important?: string[];
+  workflow?: string[];
+}
+
 export interface LanguageDictionary {
+  aiGuide: {
+    common: {
+      title: string;
+      collapsedHint: string;
+      explanationLabel: string;
+      bestPracticeLabel: string;
+      importantLabel: string;
+      workflowLabel: string;
+    };
+    dashboard: AIGuidePageContent;
+    leads: AIGuidePageContent;
+    analytics: AIGuidePageContent;
+    billing: AIGuidePageContent;
+    marketingCenter: AIGuidePageContent;
+    teamMembers: AIGuidePageContent;
+    teamPerformance: AIGuidePageContent;
+    settings: AIGuidePageContent;
+  };
   nav: {
     appName: string;
     overview: string;
@@ -72,6 +99,21 @@ export interface LanguageDictionary {
     settings: string;
     signOut: string;
     signIn: string;
+  };
+  contactSupport: {
+    navLink: string;
+    modalTitle: string;
+    modalSubtitle: string;
+    subjectLabel: string;
+    subjectPlaceholder: string;
+    messageLabel: string;
+    messagePlaceholder: string;
+    cancelButton: string;
+    submitButton: string;
+    submitButtonLoading: string;
+    successMessage: string;
+    closeButton: string;
+    errorGeneric: string;
   };
   common: {
     hotLeadLabel: string;
@@ -584,16 +626,17 @@ export interface LanguageDictionary {
     namePlaceholder: string;
     emailLabel: string;
     emailPlaceholder: string;
-    tempPasswordLabel: string;
-    tempPasswordPlaceholder: string;
-    generatePasswordButton: string;
     roleUser: string;
     roleAdmin: string;
     roleOwner: string;
     createButton: string;
     createButtonLoading: string;
     savePasswordTitle: string;
-    savePasswordNotice: string;
+    savePasswordOnceNotice: string;
+    modalNameLabel: string;
+    modalEmailLabel: string;
+    modalPasswordLabel: string;
+    modalCloseButton: string;
     copyPasswordButton: string;
     tableEmail: string;
     tableRole: string;
@@ -638,6 +681,57 @@ export interface LanguageDictionary {
     statsConversionRate: string;
     activityTitle: string;
     activityEmptyState: string;
+  };
+  teamPerformance: {
+    navLink: string;
+    backLink: string;
+    title: string;
+    subtitle: string;
+    overviewTotalMembers: string;
+    overviewActiveMembers: string;
+    overviewAssignedLeads: string;
+    overviewHotLeads: string;
+    overviewNegotiating: string;
+    overviewWon: string;
+    overviewLost: string;
+    overviewFollowUpsToday: string;
+    overviewFollowUpsOverdue: string;
+    tableTitle: string;
+    tableEmptyState: string;
+    tableMember: string;
+    tableAssignedLeads: string;
+    tableHot: string;
+    tableNegotiating: string;
+    tableWon: string;
+    tableLost: string;
+    tableFollowUpsDue: string;
+    tableNotesAdded: string;
+    tableStatusChanges: string;
+    tableLastActivity: string;
+    tableLastLogin: string;
+    tableConversionRate: string;
+    never: string;
+    timelineTitle: string;
+    timelineEmptyState: string;
+    filterRangeLabel: string;
+    filterRangeToday: string;
+    filterRangeYesterday: string;
+    filterRangeWeek: string;
+    filterRangeMonth: string;
+    filterRangeCustom: string;
+    filterFromLabel: string;
+    filterToLabel: string;
+    filterMemberLabel: string;
+    filterMemberAll: string;
+    filterTypeLabel: string;
+    filterTypeAll: string;
+    activityTypeLeadAssigned: string;
+    activityTypeLeadReassigned: string;
+    activityTypeNoteAdded: string;
+    activityTypeSalesStatusChanged: string;
+    activityTypeLeadWon: string;
+    activityTypeLeadLost: string;
+    activityTypeFollowupScheduled: string;
   };
   changePassword: {
     title: string;
@@ -1124,6 +1218,137 @@ export interface LanguageDictionary {
 
 export const languages: Record<Locale, LanguageDictionary> = {
   en: {
+    aiGuide: {
+      common: {
+        title: "AI Guide",
+        collapsedHint: "Learn how this page works",
+        explanationLabel: "How It Works",
+        bestPracticeLabel: "Best Practice",
+        importantLabel: "Important",
+        workflowLabel: "Recommended Workflow",
+      },
+      dashboard: {
+        explanation:
+          "This is your daily command center. Every card and chart here reflects your pipeline in real time, scoped to the leads you can see.",
+        bestPractices: [
+          "Start each day by checking Today's Follow-ups before anything else.",
+          "Review Hot Leads first — they're the most likely to convert.",
+          "Scan Recent Activity to see what your team did while you were away.",
+        ],
+        important: [
+          "Assigned Leads, Unassigned Leads, and Leads per Member are only visible to Admins.",
+          "Every number here updates instantly — there's nothing to refresh or recalculate.",
+        ],
+        workflow: ["Check Today's Follow-ups", "Review Hot Leads", "Scan Recent Activity", "Act on anything overdue"],
+      },
+      leads: {
+        explanation:
+          "Every lead is scored automatically by AI the moment it arrives, then tracked through two independent stages: AI Qualification (how good the lead looks) and Sales Status (where you are in actually closing it).",
+        bestPractices: [
+          "Contact Hot leads within the first hour whenever possible.",
+          "Keep Sales Status up to date — it powers Today's Follow-ups and Team Performance.",
+          "Assign every lead to a specific salesperson so nothing falls through the cracks.",
+        ],
+        important: [
+          "Lead Score and Status (Pending / Qualified / Appointment Scheduled) are set automatically by AI and never touched by Sales Status.",
+          "Sales Status (New → Attempted Contact → ... → Won/Lost) is entirely manual — the AI never changes it for you.",
+          "Only Admins can assign or reassign leads.",
+        ],
+        workflow: [
+          "Receive Lead",
+          "AI Qualification",
+          "Assign Salesperson",
+          "Contact Lead",
+          "Schedule Follow-up",
+          "Negotiation",
+          "Won / Lost",
+        ],
+      },
+      analytics: {
+        explanation:
+          "Analytics shows how your pipeline is trending over time — lead volume, which industries are performing best, and how fast your team responds to new leads.",
+        bestPractices: [
+          "Use the Industry Dominance Matrix to see which niches deserve more of your attention.",
+          "Watch Agent Response Speed — faster notification delivery means faster follow-up.",
+        ],
+        important: [
+          "Lead Volume Forecast shows historical accumulation over time, not a predictive projection.",
+          "Pipeline Value is a proxy based on lead scores, not actual deal revenue.",
+        ],
+      },
+      billing: {
+        explanation:
+          "This is where you manage your subscription — see your current plan, usage, and billing history, and upgrade or downgrade whenever your team's needs change.",
+        bestPractices: [
+          "Watch your lead and team member usage bars — they show exactly how close you are to your plan's limit.",
+          "Upgrade before you hit a limit to avoid interrupting your team's workflow.",
+        ],
+        important: [
+          "Starter caps you at 100 leads and 5 team members; Professional is unlimited on both.",
+          "Switching between paid plans is prorated automatically — you're only charged the difference.",
+          "Your trial includes full features and up to 100 leads, no credit card required.",
+        ],
+        workflow: ["Compare Plans", "Choose a Plan", "Complete Checkout", "Manage or Change Plan Anytime"],
+      },
+      marketingCenter: {
+        explanation:
+          "Marketing Center is your email campaign tool — build templates, send bulk emails to your leads, and track delivery performance.",
+        bestPractices: [
+          "Save your best-performing emails as templates so you can reuse them.",
+          "Check your Success Rate and Failed count after every send.",
+        ],
+        important: [
+          "This page only sends email campaigns. Connecting forms, webhooks, and API keys to capture new leads is done on the Settings page under Lead Ingestion.",
+        ],
+        workflow: ["Create a Template", "Send a Campaign", "Review Delivery Stats", "Refine and Reuse"],
+      },
+      teamMembers: {
+        explanation:
+          "Add collaborators to your workspace and control what they can do. Admins manage the whole team and every lead; Members only see and work leads assigned to them.",
+        bestPractices: [
+          "Assign every new collaborator their first lead right away so they can get started.",
+          "Review this page regularly to keep roles and access up to date.",
+        ],
+        important: [
+          "Temporary passwords are generated automatically and shown only once.",
+          "If the password is lost before the collaborator's first login, delete the collaborator and create a new one — there's no way to view or resend it.",
+          "New collaborators must set their own password the first time they sign in.",
+          "Only Admins can assign leads or add and remove team members.",
+        ],
+        workflow: [
+          "Add Collaborator (Name + Email)",
+          "Share the Temporary Password",
+          "Collaborator Signs In and Sets a New Password",
+          "Assign Their First Lead",
+        ],
+      },
+      teamPerformance: {
+        explanation:
+          "Team Performance turns your Activity Log into a clear picture of what your sales team has actually done — assignments, notes, status changes, and results — all in one place.",
+        bestPractices: [
+          "Review Team Performance weekly to spot trends before they become problems.",
+          "Use the Activity Timeline filters to focus on one salesperson or one type of action.",
+        ],
+        important: [
+          "Every statistic here is calculated live from real activity — assigned leads, notes, status changes, and follow-ups.",
+          "The purpose is to improve teamwork and spot coaching opportunities, not to monitor employees unnecessarily.",
+          "Only Admins and the workspace Owner can see this page.",
+        ],
+        workflow: ["Check the Overview Cards", "Scan the Performance Table", "Filter the Activity Timeline", "Identify Coaching Opportunities"],
+      },
+      settings: {
+        explanation:
+          "Settings is where you configure how your workspace runs — hot lead alerts, API keys for capturing real leads, integrations, and mobile app access.",
+        bestPractices: [
+          "Turn on Email and Slack alerts together so hot leads never go unnoticed.",
+          "Use the Lead Ingestion section to connect your website form, webhook, or API and start capturing real leads.",
+        ],
+        important: [
+          "Your workspace timezone controls when follow-ups count as due today, when reminder emails are sent, and how dashboard reports are bucketed by day.",
+          "Regenerating a webhook URL immediately invalidates the old one.",
+        ],
+      },
+    },
     nav: {
       appName: "AI Sales Assistant",
       overview: "Overview",
@@ -1134,6 +1359,21 @@ export const languages: Record<Locale, LanguageDictionary> = {
       settings: "Settings",
       signOut: "Sign Out",
       signIn: "Sign In",
+    },
+    contactSupport: {
+      navLink: "Contact Support",
+      modalTitle: "Support Request",
+      modalSubtitle: "Need Help? Send us a message and we'll get back to you as soon as possible.",
+      subjectLabel: "Subject",
+      subjectPlaceholder: "What do you need help with?",
+      messageLabel: "Message",
+      messagePlaceholder: "Describe your issue or question in detail...",
+      cancelButton: "Cancel",
+      submitButton: "Send Request",
+      submitButtonLoading: "Sending...",
+      successMessage: "Your support request has been received successfully. Our team will review it and get back to you as soon as possible.",
+      closeButton: "Close",
+      errorGeneric: "We couldn't send your request. Please try again in a moment.",
     },
     common: {
       hotLeadLabel: "Hot Lead",
@@ -1795,16 +2035,17 @@ export const languages: Record<Locale, LanguageDictionary> = {
       namePlaceholder: "John Smith",
       emailLabel: "Email address",
       emailPlaceholder: "teammate@company.com",
-      tempPasswordLabel: "Temporary password",
-      tempPasswordPlaceholder: "TempPassword2026!",
-      generatePasswordButton: "Generate",
       roleUser: "Member",
       roleAdmin: "Admin",
       roleOwner: "Owner",
       createButton: "Add Member",
       createButtonLoading: "Adding...",
-      savePasswordTitle: "Save this password",
-      savePasswordNotice: "If the welcome email doesn't arrive, you can give this password to {name} yourself. It won't be shown again.",
+      savePasswordTitle: "Member created successfully",
+      savePasswordOnceNotice: "This password will only be shown once. Please save it now.",
+      modalNameLabel: "Name",
+      modalEmailLabel: "Email",
+      modalPasswordLabel: "Temporary Password",
+      modalCloseButton: "Done",
       copyPasswordButton: "Copy password",
       tableEmail: "Email",
       tableRole: "Role",
@@ -1849,6 +2090,57 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statsConversionRate: "Conversion Rate",
       activityTitle: "Recent Activity",
       activityEmptyState: "No activity yet.",
+    },
+    teamPerformance: {
+      navLink: "Team Performance",
+      backLink: "Back to Team",
+      title: "Team Performance",
+      subtitle: "See what your sales team has done, at a glance.",
+      overviewTotalMembers: "Total Members",
+      overviewActiveMembers: "Active Members",
+      overviewAssignedLeads: "Assigned Leads",
+      overviewHotLeads: "Hot Leads",
+      overviewNegotiating: "Negotiating",
+      overviewWon: "Won",
+      overviewLost: "Lost",
+      overviewFollowUpsToday: "Today's Follow-ups",
+      overviewFollowUpsOverdue: "Overdue Follow-ups",
+      tableTitle: "Team Performance",
+      tableEmptyState: "No team members yet.",
+      tableMember: "Member",
+      tableAssignedLeads: "Assigned Leads",
+      tableHot: "Hot",
+      tableNegotiating: "Negotiating",
+      tableWon: "Won",
+      tableLost: "Lost",
+      tableFollowUpsDue: "Follow-ups Due",
+      tableNotesAdded: "Notes Added",
+      tableStatusChanges: "Status Changes",
+      tableLastActivity: "Last Activity",
+      tableLastLogin: "Last Login",
+      tableConversionRate: "Conversion Rate",
+      never: "Never",
+      timelineTitle: "Activity Timeline",
+      timelineEmptyState: "No activity in this range.",
+      filterRangeLabel: "Date range",
+      filterRangeToday: "Today",
+      filterRangeYesterday: "Yesterday",
+      filterRangeWeek: "This Week",
+      filterRangeMonth: "This Month",
+      filterRangeCustom: "Custom Range",
+      filterFromLabel: "From",
+      filterToLabel: "To",
+      filterMemberLabel: "Member",
+      filterMemberAll: "All Members",
+      filterTypeLabel: "Activity Type",
+      filterTypeAll: "All Activity",
+      activityTypeLeadAssigned: "Assigned Lead",
+      activityTypeLeadReassigned: "Reassigned Lead",
+      activityTypeNoteAdded: "Added Note",
+      activityTypeSalesStatusChanged: "Changed Sales Status",
+      activityTypeLeadWon: "Lead Won",
+      activityTypeLeadLost: "Lead Lost",
+      activityTypeFollowupScheduled: "Scheduled Follow-up",
     },
     changePassword: {
       title: "Set a new password",
@@ -2484,6 +2776,147 @@ export const languages: Record<Locale, LanguageDictionary> = {
     },
   },
   es: {
+    aiGuide: {
+      common: {
+        title: "Guía IA",
+        collapsedHint: "Aprende cómo funciona esta página",
+        explanationLabel: "Cómo Funciona",
+        bestPracticeLabel: "Buena Práctica",
+        importantLabel: "Importante",
+        workflowLabel: "Flujo Recomendado",
+      },
+      dashboard: {
+        explanation:
+          "Este es tu centro de control diario. Cada tarjeta y gráfico refleja tu embudo de ventas en tiempo real, según los clientes potenciales que puedes ver.",
+        bestPractices: [
+          "Empieza cada día revisando los Seguimientos de Hoy antes que nada.",
+          "Revisa primero los Clientes Potenciales Calientes — son los más propensos a convertir.",
+          "Consulta la Actividad Reciente para ver qué hizo tu equipo mientras no estabas.",
+        ],
+        important: [
+          "Clientes Asignados, Sin Asignar y Clientes por Miembro solo son visibles para Administradores.",
+          "Cada número aquí se actualiza al instante — no hay nada que refrescar ni recalcular.",
+        ],
+        workflow: [
+          "Revisar Seguimientos de Hoy",
+          "Revisar Clientes Calientes",
+          "Consultar Actividad Reciente",
+          "Actuar sobre lo que esté atrasado",
+        ],
+      },
+      leads: {
+        explanation:
+          "Cada cliente potencial recibe una puntuación automática de la IA en el momento en que llega, y luego se sigue en dos etapas independientes: Calificación IA (qué tan bueno se ve el cliente) y Estado de Venta (en qué punto estás para cerrarlo).",
+        bestPractices: [
+          "Contacta a los clientes Calientes dentro de la primera hora siempre que sea posible.",
+          "Mantén el Estado de Venta actualizado — impulsa los Seguimientos de Hoy y el Rendimiento del Equipo.",
+          "Asigna cada cliente potencial a un vendedor específico para que nada se pierda.",
+        ],
+        important: [
+          "La Puntuación y el Estado (Pendiente / Calificado / Cita Agendada) los establece la IA automáticamente y nunca los modifica el Estado de Venta.",
+          "El Estado de Venta (Nuevo → Contacto Intentado → ... → Ganado/Perdido) es totalmente manual — la IA nunca lo cambia por ti.",
+          "Solo los Administradores pueden asignar o reasignar clientes potenciales.",
+        ],
+        workflow: [
+          "Recibir Cliente Potencial",
+          "Calificación IA",
+          "Asignar Vendedor",
+          "Contactar Cliente",
+          "Programar Seguimiento",
+          "Negociación",
+          "Ganado / Perdido",
+        ],
+      },
+      analytics: {
+        explanation:
+          "Analytics muestra cómo evoluciona tu embudo de ventas con el tiempo — volumen de clientes potenciales, qué industrias rinden mejor y qué tan rápido responde tu equipo a nuevos clientes.",
+        bestPractices: [
+          "Usa la Matriz de Dominancia por Industria para ver qué nichos merecen más atención.",
+          "Vigila la Velocidad de Respuesta del Agente — una notificación más rápida significa un seguimiento más rápido.",
+        ],
+        important: [
+          "El Pronóstico de Volumen de Clientes muestra acumulación histórica en el tiempo, no una proyección predictiva.",
+          "El Valor del Embudo es una aproximación basada en las puntuaciones de los clientes, no en ingresos reales del trato.",
+        ],
+      },
+      billing: {
+        explanation:
+          "Aquí administras tu suscripción — consulta tu plan actual, tu uso y tu historial de facturación, y sube o baja de plan cuando cambien las necesidades de tu equipo.",
+        bestPractices: [
+          "Vigila tus barras de uso de clientes potenciales y miembros del equipo — muestran exactamente qué tan cerca estás del límite de tu plan.",
+          "Mejora tu plan antes de alcanzar un límite para no interrumpir el trabajo de tu equipo.",
+        ],
+        important: [
+          "Starter limita a 100 clientes potenciales y 5 miembros del equipo; Professional es ilimitado en ambos.",
+          "Cambiar entre planes pagos se prorratea automáticamente — solo se te cobra la diferencia.",
+          "Tu prueba gratuita incluye todas las funciones y hasta 100 clientes potenciales, sin tarjeta de crédito.",
+        ],
+        workflow: ["Comparar Planes", "Elegir un Plan", "Completar el Pago", "Administrar o Cambiar de Plan en Cualquier Momento"],
+      },
+      marketingCenter: {
+        explanation:
+          "Marketing Center es tu herramienta de campañas de correo — crea plantillas, envía correos masivos a tus clientes potenciales y da seguimiento al rendimiento de entrega.",
+        bestPractices: [
+          "Guarda tus correos de mejor rendimiento como plantillas para reutilizarlos.",
+          "Revisa tu Tasa de Éxito y el número de Fallidos después de cada envío.",
+        ],
+        important: [
+          "Esta página solo envía campañas de correo. Conectar formularios, webhooks y claves API para captar nuevos clientes potenciales se hace en la página de Configuración, en Ingesta de Clientes Potenciales.",
+        ],
+        workflow: ["Crear una Plantilla", "Enviar una Campaña", "Revisar Estadísticas de Entrega", "Ajustar y Reutilizar"],
+      },
+      teamMembers: {
+        explanation:
+          "Agrega colaboradores a tu espacio de trabajo y controla lo que pueden hacer. Los Administradores gestionan todo el equipo y cada cliente potencial; los Miembros solo ven y trabajan los clientes que se les asignan.",
+        bestPractices: [
+          "Asigna a cada nuevo colaborador su primer cliente potencial de inmediato para que pueda empezar.",
+          "Revisa esta página con regularidad para mantener actualizados los roles y accesos.",
+        ],
+        important: [
+          "Las contraseñas temporales se generan automáticamente y se muestran solo una vez.",
+          "Si se pierde la contraseña antes del primer inicio de sesión del colaborador, elimínalo y crea uno nuevo — no hay forma de verla o reenviarla.",
+          "Los nuevos colaboradores deben establecer su propia contraseña la primera vez que inician sesión.",
+          "Solo los Administradores pueden asignar clientes potenciales o agregar y quitar miembros del equipo.",
+        ],
+        workflow: [
+          "Agregar Colaborador (Nombre + Correo)",
+          "Compartir la Contraseña Temporal",
+          "El Colaborador Inicia Sesión y Establece una Nueva Contraseña",
+          "Asignarle su Primer Cliente Potencial",
+        ],
+      },
+      teamPerformance: {
+        explanation:
+          "Rendimiento del Equipo convierte tu Registro de Actividad en una imagen clara de lo que tu equipo de ventas ha hecho realmente — asignaciones, notas, cambios de estado y resultados — todo en un solo lugar.",
+        bestPractices: [
+          "Revisa el Rendimiento del Equipo semanalmente para detectar tendencias antes de que se conviertan en problemas.",
+          "Usa los filtros de la Línea de Tiempo de Actividad para enfocarte en un vendedor o un tipo de acción.",
+        ],
+        important: [
+          "Cada estadística aquí se calcula en vivo a partir de actividad real — clientes asignados, notas, cambios de estado y seguimientos.",
+          "El propósito es mejorar el trabajo en equipo y detectar oportunidades de coaching, no vigilar innecesariamente a los empleados.",
+          "Solo los Administradores y el Propietario del espacio de trabajo pueden ver esta página.",
+        ],
+        workflow: [
+          "Revisar las Tarjetas de Resumen",
+          "Consultar la Tabla de Rendimiento",
+          "Filtrar la Línea de Tiempo de Actividad",
+          "Identificar Oportunidades de Coaching",
+        ],
+      },
+      settings: {
+        explanation:
+          "Configuración es donde ajustas cómo funciona tu espacio de trabajo — alertas de clientes potenciales calientes, claves API para captar clientes reales, integraciones y acceso a la app móvil.",
+        bestPractices: [
+          "Activa las alertas por Correo y Slack juntas para que ningún cliente caliente pase desapercibido.",
+          "Usa la sección de Ingesta de Clientes Potenciales para conectar tu formulario web, webhook o API y empezar a captar clientes reales.",
+        ],
+        important: [
+          "La zona horaria de tu espacio de trabajo controla cuándo un seguimiento cuenta como vencido hoy, cuándo se envían los recordatorios por correo y cómo se agrupan los reportes del panel por día.",
+          "Regenerar una URL de webhook invalida la anterior de inmediato.",
+        ],
+      },
+    },
     nav: {
       appName: "Asistente de Ventas IA",
       overview: "Resumen",
@@ -2494,6 +2927,21 @@ export const languages: Record<Locale, LanguageDictionary> = {
       settings: "Configuración",
       signOut: "Cerrar Sesión",
       signIn: "Iniciar Sesión",
+    },
+    contactSupport: {
+      navLink: "Contactar Soporte",
+      modalTitle: "Solicitud de Soporte",
+      modalSubtitle: "¿Necesitas Ayuda? Envíanos un mensaje y te responderemos lo antes posible.",
+      subjectLabel: "Asunto",
+      subjectPlaceholder: "¿En qué necesitas ayuda?",
+      messageLabel: "Mensaje",
+      messagePlaceholder: "Describe tu problema o pregunta con detalle...",
+      cancelButton: "Cancelar",
+      submitButton: "Enviar Solicitud",
+      submitButtonLoading: "Enviando...",
+      successMessage: "Tu solicitud de soporte se ha recibido correctamente. Nuestro equipo la revisará y te responderá lo antes posible.",
+      closeButton: "Cerrar",
+      errorGeneric: "No pudimos enviar tu solicitud. Inténtalo de nuevo en un momento.",
     },
     common: {
       hotLeadLabel: "Cliente Potencial Caliente",
@@ -3156,16 +3604,17 @@ export const languages: Record<Locale, LanguageDictionary> = {
       namePlaceholder: "John Smith",
       emailLabel: "Correo electrónico",
       emailPlaceholder: "compañero@empresa.com",
-      tempPasswordLabel: "Contraseña temporal",
-      tempPasswordPlaceholder: "TempPassword2026!",
-      generatePasswordButton: "Generar",
       roleUser: "Miembro",
       roleAdmin: "Administrador",
       roleOwner: "Propietario",
       createButton: "Agregar Miembro",
       createButtonLoading: "Agregando...",
-      savePasswordTitle: "Guarda esta contraseña",
-      savePasswordNotice: "Si el correo de bienvenida no llega, puedes darle esta contraseña a {name} tú mismo. No se mostrará de nuevo.",
+      savePasswordTitle: "Miembro creado con éxito",
+      savePasswordOnceNotice: "Esta contraseña solo se mostrará una vez. Guárdala ahora.",
+      modalNameLabel: "Nombre",
+      modalEmailLabel: "Correo electrónico",
+      modalPasswordLabel: "Contraseña Temporal",
+      modalCloseButton: "Listo",
       copyPasswordButton: "Copiar contraseña",
       tableEmail: "Correo Electrónico",
       tableRole: "Rol",
@@ -3210,6 +3659,57 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statsConversionRate: "Tasa de Conversión",
       activityTitle: "Actividad Reciente",
       activityEmptyState: "Aún no hay actividad.",
+    },
+    teamPerformance: {
+      navLink: "Rendimiento del Equipo",
+      backLink: "Volver al Equipo",
+      title: "Rendimiento del Equipo",
+      subtitle: "Observa de un vistazo lo que ha hecho tu equipo de ventas.",
+      overviewTotalMembers: "Miembros Totales",
+      overviewActiveMembers: "Miembros Activos",
+      overviewAssignedLeads: "Clientes Potenciales Asignados",
+      overviewHotLeads: "Clientes Potenciales Calientes",
+      overviewNegotiating: "En Negociación",
+      overviewWon: "Ganados",
+      overviewLost: "Perdidos",
+      overviewFollowUpsToday: "Seguimientos de Hoy",
+      overviewFollowUpsOverdue: "Seguimientos Atrasados",
+      tableTitle: "Rendimiento del Equipo",
+      tableEmptyState: "Aún no hay miembros del equipo.",
+      tableMember: "Miembro",
+      tableAssignedLeads: "Clientes Potenciales Asignados",
+      tableHot: "Calientes",
+      tableNegotiating: "En Negociación",
+      tableWon: "Ganados",
+      tableLost: "Perdidos",
+      tableFollowUpsDue: "Seguimientos Pendientes",
+      tableNotesAdded: "Notas Agregadas",
+      tableStatusChanges: "Cambios de Estado",
+      tableLastActivity: "Última Actividad",
+      tableLastLogin: "Último Inicio de Sesión",
+      tableConversionRate: "Tasa de Conversión",
+      never: "Nunca",
+      timelineTitle: "Línea de Tiempo de Actividad",
+      timelineEmptyState: "No hay actividad en este rango.",
+      filterRangeLabel: "Rango de fechas",
+      filterRangeToday: "Hoy",
+      filterRangeYesterday: "Ayer",
+      filterRangeWeek: "Esta Semana",
+      filterRangeMonth: "Este Mes",
+      filterRangeCustom: "Rango Personalizado",
+      filterFromLabel: "Desde",
+      filterToLabel: "Hasta",
+      filterMemberLabel: "Miembro",
+      filterMemberAll: "Todos los Miembros",
+      filterTypeLabel: "Tipo de Actividad",
+      filterTypeAll: "Toda la Actividad",
+      activityTypeLeadAssigned: "Asignó Cliente Potencial",
+      activityTypeLeadReassigned: "Reasignó Cliente Potencial",
+      activityTypeNoteAdded: "Agregó Nota",
+      activityTypeSalesStatusChanged: "Cambió Estado de Venta",
+      activityTypeLeadWon: "Cliente Potencial Ganado",
+      activityTypeLeadLost: "Cliente Potencial Perdido",
+      activityTypeFollowupScheduled: "Programó Seguimiento",
     },
     changePassword: {
       title: "Establece una nueva contraseña",
@@ -3849,6 +4349,142 @@ export const languages: Record<Locale, LanguageDictionary> = {
     },
   },
   fr: {
+    aiGuide: {
+      common: {
+        title: "Guide IA",
+        collapsedHint: "Découvrez comment fonctionne cette page",
+        explanationLabel: "Comment ça Marche",
+        bestPracticeLabel: "Bonne Pratique",
+        importantLabel: "Important",
+        workflowLabel: "Flux Recommandé",
+      },
+      dashboard: {
+        explanation:
+          "Ceci est votre centre de contrôle quotidien. Chaque carte et chaque graphique reflète votre pipeline en temps réel, selon les prospects que vous pouvez voir.",
+        bestPractices: [
+          "Commencez chaque journée en consultant les Suivis du Jour avant toute chose.",
+          "Examinez d'abord les Prospects Chauds — ce sont les plus susceptibles de convertir.",
+          "Consultez l'Activité Récente pour voir ce que votre équipe a fait en votre absence.",
+        ],
+        important: [
+          "Prospects Attribués, Non Attribués et Prospects par Membre ne sont visibles que par les Administrateurs.",
+          "Chaque chiffre ici se met à jour instantanément — rien à actualiser ni à recalculer.",
+        ],
+        workflow: ["Vérifier les Suivis du Jour", "Examiner les Prospects Chauds", "Consulter l'Activité Récente", "Agir sur tout retard"],
+      },
+      leads: {
+        explanation:
+          "Chaque prospect reçoit automatiquement une note de l'IA dès son arrivée, puis est suivi à travers deux étapes indépendantes : la Qualification IA (à quel point le prospect semble prometteur) et le Statut de Vente (où vous en êtes réellement pour conclure).",
+        bestPractices: [
+          "Contactez les prospects Chauds dans l'heure qui suit chaque fois que possible.",
+          "Gardez le Statut de Vente à jour — il alimente les Suivis du Jour et la Performance de l'Équipe.",
+          "Attribuez chaque prospect à un vendeur précis pour que rien ne passe entre les mailles du filet.",
+        ],
+        important: [
+          "La Note et le Statut (En Attente / Qualifié / Rendez-vous Planifié) sont définis automatiquement par l'IA et ne sont jamais modifiés par le Statut de Vente.",
+          "Le Statut de Vente (Nouveau → Contact Tenté → ... → Gagné/Perdu) est entièrement manuel — l'IA ne le change jamais à votre place.",
+          "Seuls les Administrateurs peuvent attribuer ou réattribuer des prospects.",
+        ],
+        workflow: [
+          "Réception du Prospect",
+          "Qualification IA",
+          "Attribution au Vendeur",
+          "Contact du Prospect",
+          "Planification du Suivi",
+          "Négociation",
+          "Gagné / Perdu",
+        ],
+      },
+      analytics: {
+        explanation:
+          "Analytics montre l'évolution de votre pipeline dans le temps — volume de prospects, quelles industries performent le mieux, et la rapidité de réponse de votre équipe aux nouveaux prospects.",
+        bestPractices: [
+          "Utilisez la Matrice de Dominance par Industrie pour voir quels secteurs méritent plus d'attention.",
+          "Surveillez la Vitesse de Réponse de l'Agent — une notification plus rapide signifie un suivi plus rapide.",
+        ],
+        important: [
+          "Les Prévisions de Volume de Prospects montrent une accumulation historique dans le temps, pas une projection prédictive.",
+          "La Valeur du Pipeline est une approximation basée sur les notes des prospects, pas sur le revenu réel des transactions.",
+        ],
+      },
+      billing: {
+        explanation:
+          "C'est ici que vous gérez votre abonnement — consultez votre forfait actuel, votre utilisation et votre historique de facturation, et changez de forfait selon les besoins de votre équipe.",
+        bestPractices: [
+          "Surveillez vos barres d'utilisation de prospects et de membres d'équipe — elles montrent exactement à quel point vous approchez de la limite de votre forfait.",
+          "Passez à un forfait supérieur avant d'atteindre une limite pour ne pas interrompre le travail de votre équipe.",
+        ],
+        important: [
+          "Starter limite à 100 prospects et 5 membres d'équipe ; Professional est illimité sur les deux.",
+          "Le changement entre forfaits payants est automatiquement proratisé — vous ne payez que la différence.",
+          "Votre essai gratuit inclut toutes les fonctionnalités et jusqu'à 100 prospects, sans carte de crédit.",
+        ],
+        workflow: ["Comparer les Forfaits", "Choisir un Forfait", "Finaliser le Paiement", "Gérer ou Changer de Forfait à Tout Moment"],
+      },
+      marketingCenter: {
+        explanation:
+          "Marketing Center est votre outil de campagnes courriel — créez des modèles, envoyez des courriels groupés à vos prospects et suivez la performance de livraison.",
+        bestPractices: [
+          "Enregistrez vos courriels les plus performants comme modèles pour les réutiliser.",
+          "Vérifiez votre Taux de Réussite et le nombre d'Échecs après chaque envoi.",
+        ],
+        important: [
+          "Cette page ne fait qu'envoyer des campagnes courriel. La connexion des formulaires, webhooks et clés API pour capter de nouveaux prospects se fait dans la page Paramètres, sous Ingestion de Prospects.",
+        ],
+        workflow: ["Créer un Modèle", "Envoyer une Campagne", "Consulter les Statistiques de Livraison", "Ajuster et Réutiliser"],
+      },
+      teamMembers: {
+        explanation:
+          "Ajoutez des collaborateurs à votre espace de travail et contrôlez ce qu'ils peuvent faire. Les Administrateurs gèrent toute l'équipe et chaque prospect ; les Membres ne voient et ne travaillent que les prospects qui leur sont attribués.",
+        bestPractices: [
+          "Attribuez immédiatement un premier prospect à chaque nouveau collaborateur pour qu'il puisse commencer.",
+          "Consultez cette page régulièrement pour garder les rôles et accès à jour.",
+        ],
+        important: [
+          "Les mots de passe temporaires sont générés automatiquement et affichés une seule fois.",
+          "Si le mot de passe est perdu avant la première connexion du collaborateur, supprimez-le et créez-en un nouveau — il n'y a aucun moyen de le revoir ou de le renvoyer.",
+          "Les nouveaux collaborateurs doivent définir leur propre mot de passe dès leur première connexion.",
+          "Seuls les Administrateurs peuvent attribuer des prospects ou ajouter et retirer des membres de l'équipe.",
+        ],
+        workflow: [
+          "Ajouter un Collaborateur (Nom + Courriel)",
+          "Partager le Mot de Passe Temporaire",
+          "Le Collaborateur se Connecte et Définit un Nouveau Mot de Passe",
+          "Lui Attribuer son Premier Prospect",
+        ],
+      },
+      teamPerformance: {
+        explanation:
+          "Performance de l'Équipe transforme votre Journal d'Activité en une image claire de ce que votre équipe de vente a réellement accompli — attributions, notes, changements de statut et résultats — le tout au même endroit.",
+        bestPractices: [
+          "Consultez la Performance de l'Équipe chaque semaine pour repérer les tendances avant qu'elles ne deviennent des problèmes.",
+          "Utilisez les filtres de la Chronologie d'Activité pour vous concentrer sur un vendeur ou un type d'action.",
+        ],
+        important: [
+          "Chaque statistique ici est calculée en direct à partir de l'activité réelle — prospects attribués, notes, changements de statut et suivis.",
+          "L'objectif est d'améliorer le travail d'équipe et de repérer des opportunités de coaching, pas de surveiller inutilement les employés.",
+          "Seuls les Administrateurs et le Propriétaire de l'espace de travail peuvent voir cette page.",
+        ],
+        workflow: [
+          "Consulter les Cartes de Résumé",
+          "Examiner le Tableau de Performance",
+          "Filtrer la Chronologie d'Activité",
+          "Identifier des Opportunités de Coaching",
+        ],
+      },
+      settings: {
+        explanation:
+          "Paramètres est l'endroit où vous configurez le fonctionnement de votre espace de travail — alertes de prospects chauds, clés API pour capter de vrais prospects, intégrations et accès à l'application mobile.",
+        bestPractices: [
+          "Activez les alertes Courriel et Slack ensemble pour qu'aucun prospect chaud ne passe inaperçu.",
+          "Utilisez la section Ingestion de Prospects pour connecter votre formulaire web, webhook ou API et commencer à capter de vrais prospects.",
+        ],
+        important: [
+          "Le fuseau horaire de votre espace de travail détermine quand un suivi est considéré comme dû aujourd'hui, quand les courriels de rappel sont envoyés, et comment les rapports du tableau de bord sont regroupés par jour.",
+          "Régénérer une URL de webhook invalide immédiatement l'ancienne.",
+        ],
+      },
+    },
     nav: {
       appName: "Assistant de Ventes IA",
       overview: "Aperçu",
@@ -3859,6 +4495,21 @@ export const languages: Record<Locale, LanguageDictionary> = {
       settings: "Paramètres",
       signOut: "Se Déconnecter",
       signIn: "Se Connecter",
+    },
+    contactSupport: {
+      navLink: "Contacter le Support",
+      modalTitle: "Demande de Support",
+      modalSubtitle: "Besoin d'Aide ? Envoyez-nous un message et nous vous répondrons dès que possible.",
+      subjectLabel: "Objet",
+      subjectPlaceholder: "En quoi pouvons-nous vous aider ?",
+      messageLabel: "Message",
+      messagePlaceholder: "Décrivez votre problème ou question en détail...",
+      cancelButton: "Annuler",
+      submitButton: "Envoyer la Demande",
+      submitButtonLoading: "Envoi en cours...",
+      successMessage: "Votre demande de support a été reçue avec succès. Notre équipe l'examinera et vous répondra dès que possible.",
+      closeButton: "Fermer",
+      errorGeneric: "Nous n'avons pas pu envoyer votre demande. Veuillez réessayer dans un instant.",
     },
     common: {
       hotLeadLabel: "Prospect Chaud",
@@ -4520,16 +5171,17 @@ export const languages: Record<Locale, LanguageDictionary> = {
       namePlaceholder: "John Smith",
       emailLabel: "Adresse courriel",
       emailPlaceholder: "coequipier@entreprise.com",
-      tempPasswordLabel: "Mot de passe temporaire",
-      tempPasswordPlaceholder: "TempPassword2026!",
-      generatePasswordButton: "Générer",
       roleUser: "Membre",
       roleAdmin: "Administrateur",
       roleOwner: "Propriétaire",
       createButton: "Ajouter un Membre",
       createButtonLoading: "Ajout en cours...",
-      savePasswordTitle: "Enregistrez ce mot de passe",
-      savePasswordNotice: "Si le courriel de bienvenue n'arrive pas, vous pouvez donner ce mot de passe à {name} vous-même. Il ne sera plus affiché.",
+      savePasswordTitle: "Membre créé avec succès",
+      savePasswordOnceNotice: "Ce mot de passe ne sera affiché qu'une seule fois. Enregistrez-le maintenant.",
+      modalNameLabel: "Nom",
+      modalEmailLabel: "Courriel",
+      modalPasswordLabel: "Mot de Passe Temporaire",
+      modalCloseButton: "Terminé",
       copyPasswordButton: "Copier le mot de passe",
       tableEmail: "Courriel",
       tableRole: "Rôle",
@@ -4574,6 +5226,57 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statsConversionRate: "Taux de Conversion",
       activityTitle: "Activité Récente",
       activityEmptyState: "Aucune activité pour le moment.",
+    },
+    teamPerformance: {
+      navLink: "Performance de l'Équipe",
+      backLink: "Retour à l'Équipe",
+      title: "Performance de l'Équipe",
+      subtitle: "Voyez d'un coup d'œil ce que votre équipe de vente a accompli.",
+      overviewTotalMembers: "Membres Totaux",
+      overviewActiveMembers: "Membres Actifs",
+      overviewAssignedLeads: "Prospects Attribués",
+      overviewHotLeads: "Prospects Chauds",
+      overviewNegotiating: "En Négociation",
+      overviewWon: "Gagnés",
+      overviewLost: "Perdus",
+      overviewFollowUpsToday: "Suivis du Jour",
+      overviewFollowUpsOverdue: "Suivis en Retard",
+      tableTitle: "Performance de l'Équipe",
+      tableEmptyState: "Aucun membre d'équipe pour le moment.",
+      tableMember: "Membre",
+      tableAssignedLeads: "Prospects Attribués",
+      tableHot: "Chauds",
+      tableNegotiating: "En Négociation",
+      tableWon: "Gagnés",
+      tableLost: "Perdus",
+      tableFollowUpsDue: "Suivis en Attente",
+      tableNotesAdded: "Notes Ajoutées",
+      tableStatusChanges: "Changements de Statut",
+      tableLastActivity: "Dernière Activité",
+      tableLastLogin: "Dernière Connexion",
+      tableConversionRate: "Taux de Conversion",
+      never: "Jamais",
+      timelineTitle: "Chronologie d'Activité",
+      timelineEmptyState: "Aucune activité dans cette période.",
+      filterRangeLabel: "Période",
+      filterRangeToday: "Aujourd'hui",
+      filterRangeYesterday: "Hier",
+      filterRangeWeek: "Cette Semaine",
+      filterRangeMonth: "Ce Mois-ci",
+      filterRangeCustom: "Période Personnalisée",
+      filterFromLabel: "Du",
+      filterToLabel: "Au",
+      filterMemberLabel: "Membre",
+      filterMemberAll: "Tous les Membres",
+      filterTypeLabel: "Type d'Activité",
+      filterTypeAll: "Toute l'Activité",
+      activityTypeLeadAssigned: "Prospect Attribué",
+      activityTypeLeadReassigned: "Prospect Réattribué",
+      activityTypeNoteAdded: "Note Ajoutée",
+      activityTypeSalesStatusChanged: "Statut de Vente Modifié",
+      activityTypeLeadWon: "Prospect Gagné",
+      activityTypeLeadLost: "Prospect Perdu",
+      activityTypeFollowupScheduled: "Suivi Planifié",
     },
     changePassword: {
       title: "Définissez un nouveau mot de passe",

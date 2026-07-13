@@ -1,6 +1,14 @@
 import { prisma } from "../prisma";
-import { LeadStatus, SalesStatus, type Lead, type ActivityLog, type SubscriptionPlanCode } from "../../generated/prisma/client";
+import {
+  ActivityType,
+  LeadStatus,
+  SalesStatus,
+  type Lead,
+  type ActivityLog,
+  type SubscriptionPlanCode,
+} from "../../generated/prisma/client";
 import { HOT_LEAD_SCORE_THRESHOLD } from "./scoring";
+import { TEAM_ACTIVITY_TYPES } from "./constants";
 import { getLeadLimitForPlan, TRIAL_LEAD_LIMIT } from "../subscriptions/limits";
 import { startOfDayInTimeZone } from "../datetime/timezone";
 
@@ -433,6 +441,237 @@ export async function getTodaysFollowUps(companyId: string, timeZone: string, vi
   });
 
   return leads.map((lead) => ({ id: lead.id, name: lead.name, nextAction: lead.nextAction, followUpAt: lead.followUpAt as Date }));
+}
+
+export interface TeamPerformanceOverview {
+  assignedLeads: number;
+  hotLeads: number;
+  negotiating: number;
+  won: number;
+  lost: number;
+  followUpsToday: number;
+  followUpsOverdue: number;
+}
+
+// Powers the Team Performance page's overview cards — company-wide, admin-only (see
+// app/dashboard/team/performance/page.tsx). A handful of independent counts/groupBys
+// batched in one Promise.all, not a per-member loop.
+export async function getTeamPerformanceOverview(companyId: string, timeZone: string): Promise<TeamPerformanceOverview> {
+  const todayStart = startOfDayInTimeZone(new Date(), timeZone);
+
+  const [salesStatusGroups, hotLeads, assignedLeads, todaysFollowUps, followUpsOverdue] = await Promise.all([
+    prisma.lead.groupBy({ by: ["salesStatus"], where: { companyId }, _count: true }),
+    prisma.lead.count({ where: { companyId, leadScore: { gte: HOT_LEAD_SCORE_THRESHOLD } } }),
+    prisma.lead.count({ where: { companyId, assignedToId: { not: null } } }),
+    getTodaysFollowUps(companyId, timeZone),
+    prisma.lead.count({
+      where: { companyId, followUpAt: { lt: todayStart }, salesStatus: { notIn: [SalesStatus.WON, SalesStatus.LOST] } },
+    }),
+  ]);
+
+  const countBySalesStatus = Object.fromEntries(salesStatusGroups.map((entry) => [entry.salesStatus, entry._count])) as Partial<
+    Record<SalesStatus, number>
+  >;
+
+  return {
+    assignedLeads,
+    hotLeads,
+    negotiating: countBySalesStatus[SalesStatus.NEGOTIATING] ?? 0,
+    won: countBySalesStatus[SalesStatus.WON] ?? 0,
+    lost: countBySalesStatus[SalesStatus.LOST] ?? 0,
+    followUpsToday: todaysFollowUps.length,
+    followUpsOverdue,
+  };
+}
+
+export interface TeamPerformanceMemberRow {
+  teamMemberId: string;
+  userId: string;
+  name: string;
+  assignedLeads: number;
+  hotLeads: number;
+  negotiating: number;
+  won: number;
+  lost: number;
+  followUpsDue: number;
+  notesAdded: number;
+  statusChanges: number;
+  lastActivityAt: Date | null;
+  lastLoginAt: Date | null;
+  conversionRate: number;
+}
+
+const STATUS_CHANGE_ACTIVITY_TYPES = [ActivityType.SALES_STATUS_CHANGED, ActivityType.LEAD_WON, ActivityType.LEAD_LOST];
+
+// Powers the Team Performance table — one row per active member, batched across the whole
+// team in a fixed number of grouped queries (not one query per member) to avoid N+1 as the
+// team grows. Mirrors app/dashboard/team/[id]/page.tsx's per-member query shape.
+export async function getTeamPerformanceByMember(companyId: string): Promise<TeamPerformanceMemberRow[]> {
+  const teamMembers = await prisma.teamMember.findMany({
+    where: { companyId, status: "ACTIVE", userId: { not: null } },
+    include: { user: { select: { id: true, name: true } } },
+  });
+  const activeMembers = teamMembers.filter(
+    (member): member is typeof member & { userId: string; user: { id: string; name: string } } =>
+      member.userId !== null && member.user !== null,
+  );
+  if (activeMembers.length === 0) return [];
+
+  const userIds = activeMembers.map((member) => member.userId);
+  const now = new Date();
+
+  const [salesStatusGroups, hotGroups, followUpGroups, activityGroups, lastActivity, lastLoginGroups] = await Promise.all([
+    prisma.lead.groupBy({ by: ["assignedToId", "salesStatus"], where: { companyId, assignedToId: { in: userIds } }, _count: true }),
+    prisma.lead.groupBy({
+      by: ["assignedToId"],
+      where: { companyId, assignedToId: { in: userIds }, leadScore: { gte: HOT_LEAD_SCORE_THRESHOLD } },
+      _count: true,
+    }),
+    prisma.lead.groupBy({
+      by: ["assignedToId"],
+      where: {
+        companyId,
+        assignedToId: { in: userIds },
+        followUpAt: { lte: now },
+        salesStatus: { notIn: [SalesStatus.WON, SalesStatus.LOST] },
+      },
+      _count: true,
+    }),
+    prisma.activityLog.groupBy({
+      by: ["userId", "type"],
+      where: { companyId, userId: { in: userIds }, type: { in: [ActivityType.NOTE_ADDED, ...STATUS_CHANGE_ACTIVITY_TYPES] } },
+      _count: true,
+    }),
+    getTeamMemberLastActivity(companyId),
+    prisma.activityLog.groupBy({
+      by: ["userId"],
+      where: { companyId, userId: { in: userIds }, type: ActivityType.USER_LOGIN },
+      _max: { createdAt: true },
+    }),
+  ]);
+
+  const lastActivityByUserId = new Map(lastActivity.map((entry) => [entry.userId, entry.lastActiveAt]));
+  const lastLoginByUserId = new Map(
+    lastLoginGroups
+      .filter((entry): entry is typeof entry & { userId: string } => entry.userId !== null && entry._max.createdAt !== null)
+      .map((entry) => [entry.userId, entry._max.createdAt as Date]),
+  );
+
+  return activeMembers.map((member) => {
+    const userId = member.userId;
+    const statusCounts = salesStatusGroups.filter((entry) => entry.assignedToId === userId);
+    const negotiating = statusCounts.find((entry) => entry.salesStatus === SalesStatus.NEGOTIATING)?._count ?? 0;
+    const won = statusCounts.find((entry) => entry.salesStatus === SalesStatus.WON)?._count ?? 0;
+    const lost = statusCounts.find((entry) => entry.salesStatus === SalesStatus.LOST)?._count ?? 0;
+    const assignedLeads = statusCounts.reduce((sum, entry) => sum + entry._count, 0);
+    const hotLeads = hotGroups.find((entry) => entry.assignedToId === userId)?._count ?? 0;
+    const followUpsDue = followUpGroups.find((entry) => entry.assignedToId === userId)?._count ?? 0;
+    const memberActivity = activityGroups.filter((entry) => entry.userId === userId);
+    const notesAdded = memberActivity.find((entry) => entry.type === ActivityType.NOTE_ADDED)?._count ?? 0;
+    const statusChanges = memberActivity
+      .filter((entry) => (STATUS_CHANGE_ACTIVITY_TYPES as ActivityType[]).includes(entry.type))
+      .reduce((sum, entry) => sum + entry._count, 0);
+
+    return {
+      teamMemberId: member.id,
+      userId,
+      name: member.user.name,
+      assignedLeads,
+      hotLeads,
+      negotiating,
+      won,
+      lost,
+      followUpsDue,
+      notesAdded,
+      statusChanges,
+      lastActivityAt: lastActivityByUserId.get(userId) ?? null,
+      lastLoginAt: lastLoginByUserId.get(userId) ?? null,
+      conversionRate: assignedLeads > 0 ? Math.round((won / assignedLeads) * 100) : 0,
+    };
+  });
+}
+
+export interface TeamActivityFeedFilters {
+  from?: Date;
+  to?: Date;
+  memberId?: string;
+  activityType?: ActivityType;
+}
+
+export interface TeamActivityFeedItem {
+  id: string;
+  type: ActivityType;
+  message: string;
+  createdAt: Date;
+  leadId: string | null;
+  leadName: string | null;
+  userId: string | null;
+  userName: string | null;
+}
+
+export interface TeamActivityFeedResult {
+  items: TeamActivityFeedItem[];
+  totalCount: number;
+  page: number;
+  pageSize: number;
+  totalPages: number;
+}
+
+const TEAM_ACTIVITY_PAGE_SIZE = 20;
+
+// Powers the Team Performance timeline — DB-paginated (skip/take, same shape as
+// getLeadsPage) so a long activity history is never loaded in full. Defaults to
+// TEAM_ACTIVITY_TYPES when no specific activityType filter is chosen.
+export async function getTeamActivityFeed(
+  companyId: string,
+  filters: TeamActivityFeedFilters,
+  page = 1,
+  pageSize = TEAM_ACTIVITY_PAGE_SIZE,
+): Promise<TeamActivityFeedResult> {
+  const where = {
+    companyId,
+    type: { in: filters.activityType ? [filters.activityType] : [...TEAM_ACTIVITY_TYPES] },
+    ...(filters.memberId ? { userId: filters.memberId } : {}),
+    ...(filters.from || filters.to
+      ? {
+          createdAt: {
+            ...(filters.from ? { gte: filters.from } : {}),
+            ...(filters.to ? { lt: filters.to } : {}),
+          },
+        }
+      : {}),
+  };
+
+  const [activity, totalCount] = await Promise.all([
+    prisma.activityLog.findMany({
+      where,
+      orderBy: { createdAt: "desc" },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+      include: {
+        lead: { select: { id: true, name: true } },
+        user: { select: { id: true, name: true } },
+      },
+    }),
+    prisma.activityLog.count({ where }),
+  ]);
+
+  return {
+    items: activity.map((entry) => ({
+      id: entry.id,
+      type: entry.type,
+      message: entry.message,
+      createdAt: entry.createdAt,
+      leadId: entry.lead?.id ?? null,
+      leadName: entry.lead?.name ?? null,
+      userId: entry.user?.id ?? null,
+      userName: entry.user?.name ?? null,
+    })),
+    totalCount,
+    page,
+    pageSize,
+    totalPages: Math.max(1, Math.ceil(totalCount / pageSize)),
+  };
 }
 
 export async function getLeadById(companyId: string, id: string) {

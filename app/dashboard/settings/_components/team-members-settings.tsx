@@ -4,13 +4,12 @@ import Link from "next/link";
 import { useActionState, useEffect, useState, type FormEvent } from "react";
 import { Loader2, TriangleAlert, UsersRound } from "lucide-react";
 import { Card } from "../../../../components/ui/card";
-import { PasswordInput } from "../../../../components/ui/password-input";
-import { CopyButton } from "../../../../components/ui/copy-button";
 import { createTeamMemberAction, removeTeamMemberAction } from "../team-actions";
 import { INITIAL_TEAM_MEMBER_SETTINGS_STATE } from "../team-member-settings-state";
 import type { LanguageDictionary } from "../../../../utils/languages";
 import { useToast } from "../../../../components/toast/toast-provider";
 import { LockedFeatureModal } from "../../_components/locked-feature-modal";
+import { MemberCreatedModal } from "./member-created-modal";
 
 export interface TeamMemberRow {
   id: string;
@@ -27,19 +26,6 @@ function statusLabelKey(member: Pick<TeamMemberRow, "status" | "mustChangePasswo
   if (member.status === "REMOVED") return "statusDeactivated";
   if (member.mustChangePassword) return "statusPendingPasswordChange";
   return "statusActive";
-}
-
-// Policy-compliant (matches lib/validation/auth.schemas.ts's passwordField) random password —
-// a convenience prefill the admin can still edit before submitting.
-function generateTempPassword(): string {
-  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
-  const lower = "abcdefghijkmnpqrstuvwxyz";
-  const digits = "23456789";
-  const special = "!@#$%";
-  const pick = (chars: string) => chars[Math.floor(Math.random() * chars.length)];
-  const required = [pick(upper), pick(lower), pick(digits), pick(special)];
-  const rest = Array.from({ length: 6 }, () => pick(upper + lower + digits));
-  return [...required, ...rest].sort(() => Math.random() - 0.5).join("");
 }
 
 export function TeamMembersSettings({
@@ -71,11 +57,11 @@ export function TeamMembersSettings({
 }) {
   const [state, formAction, isPending] = useActionState(createTeamMemberAction, INITIAL_TEAM_MEMBER_SETTINGS_STATE);
   const [lockedModalOpen, setLockedModalOpen] = useState(false);
-  const [password, setPassword] = useState("");
+  const [createdModalOpen, setCreatedModalOpen] = useState(false);
   const { toast } = useToast();
 
   useEffect(() => {
-    if (state.status === "success") setPassword("");
+    if (state.status === "success") setCreatedModalOpen(true);
   }, [state]);
 
   function guardSandbox(event: FormEvent<HTMLFormElement>): boolean {
@@ -93,6 +79,16 @@ export function TeamMembersSettings({
   return (
     <Card className="space-y-4">
       <LockedFeatureModal open={lockedModalOpen} onClose={() => setLockedModalOpen(false)} />
+      {state.status === "success" && state.tempPassword && state.memberEmail && state.memberName && (
+        <MemberCreatedModal
+          open={createdModalOpen}
+          onClose={() => setCreatedModalOpen(false)}
+          dict={dict}
+          name={state.memberName}
+          email={state.memberEmail}
+          tempPassword={state.tempPassword}
+        />
+      )}
       <div className="flex items-start gap-4">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40">
           <UsersRound className="h-5 w-5 text-slate-500 dark:text-slate-400" />
@@ -107,19 +103,6 @@ export function TeamMembersSettings({
         <div className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
           <TriangleAlert className="h-4 w-4 shrink-0" />
           {state.errorMessage}
-        </div>
-      )}
-
-      {state.status === "success" && state.tempPassword && state.memberEmail && (
-        <div className="space-y-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200">
-          <p className="font-medium">{dict.teamSettings.savePasswordTitle}</p>
-          <p className="text-emerald-700 dark:text-emerald-300">
-            {dict.teamSettings.savePasswordNotice.replace("{name}", state.memberEmail)}
-          </p>
-          <div className="flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-white px-3 py-2 dark:bg-slate-950/60">
-            <code className="flex-1 text-sm text-slate-900 dark:text-slate-100">{state.tempPassword}</code>
-            <CopyButton value={state.tempPassword} label={dict.teamSettings.copyPasswordButton} />
-          </div>
         </div>
       )}
 
@@ -154,29 +137,6 @@ export function TeamMembersSettings({
             placeholder={dict.teamSettings.emailPlaceholder}
             className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
           />
-        </div>
-        <div className="flex-1">
-          <label htmlFor="teamMemberPassword" className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">
-            {dict.teamSettings.tempPasswordLabel}
-          </label>
-          <div className="flex items-center gap-1.5">
-            <PasswordInput
-              id="teamMemberPassword"
-              name="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder={dict.teamSettings.tempPasswordPlaceholder}
-              className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500"
-            />
-            <button
-              type="button"
-              onClick={() => setPassword(generateTempPassword())}
-              className="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-xs font-medium text-slate-600 transition-colors duration-200 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800/60"
-            >
-              {dict.teamSettings.generatePasswordButton}
-            </button>
-          </div>
         </div>
         <button
           type="submit"

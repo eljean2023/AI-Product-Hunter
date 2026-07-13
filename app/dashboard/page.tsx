@@ -18,6 +18,7 @@ import {
 import { getCompanyFeatureFlags } from "../../lib/subscriptions/features";
 import { isTrialActive } from "../../lib/subscriptions/trial";
 import { Card } from "../../components/ui/card";
+import { AIGuide } from "../../components/ai-guide/ai-guide";
 import { StatCard } from "./_components/stat-card";
 import { LeadUsageMeter } from "./_components/lead-usage-meter";
 import { LeadsByDayChart } from "./_components/leads-by-day-chart";
@@ -79,6 +80,8 @@ export default async function DashboardOverviewPage() {
           <LeadUsageMeter usage={usage} />
         </div>
       </div>
+
+      <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.dashboard} />
 
       {isTrialLimited && (
         <p className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-400">

@@ -14,6 +14,7 @@ import { findLocalizedPrice } from "../../../lib/pricing/findLocalizedPrice";
 import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
 import { Badge } from "../../../components/ui/badge";
+import { AIGuide } from "../../../components/ai-guide/ai-guide";
 import { PlanPicker, type PlanPickerPlan } from "../../../components/billing/plan-picker";
 import { ManageSubscriptionModalTrigger } from "./_components/manage-subscription-modal";
 import { UpgradePlanPicker } from "./_components/upgrade-plan-picker";
@@ -47,7 +48,7 @@ export default async function BillingPage({
   const { error, session_id, payment, debug, currency: currencyParam } = await searchParams;
   const session = await requireSession();
   const locale = await getLocale();
-  const { billing } = getDictionary(locale);
+  const { billing, aiGuide } = getDictionary(locale);
 
   if (session_id) {
     await refreshFromReturnedSession(session_id);
@@ -108,6 +109,8 @@ export default async function BillingPage({
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{billing.title}</h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{billing.subtitle}</p>
       </div>
+
+      <AIGuide labels={aiGuide.common} content={aiGuide.billing} />
 
       {error === "checkout_failed" && (
         <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">

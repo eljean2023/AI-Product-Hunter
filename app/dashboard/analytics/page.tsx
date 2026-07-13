@@ -10,6 +10,7 @@ import {
   getLeadVolumeForecast,
   getPushSubscriptionStats,
 } from "../../../lib/leads/analytics-queries";
+import { AIGuide } from "../../../components/ai-guide/ai-guide";
 import { StatCard } from "../_components/stat-card";
 import { LeadVolumeForecastChart } from "../_components/lead-volume-forecast-chart";
 import { IndustryDominanceMatrixChart } from "../_components/industry-dominance-matrix-chart";
@@ -27,6 +28,8 @@ export default async function AnalyticsPage() {
         <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.analyticsPage.title}</h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.analyticsPage.subtitle}</p>
       </div>
+
+      <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.analytics} />
 
       {isTrialLimited ? (
         <AnalyticsLockedState />
