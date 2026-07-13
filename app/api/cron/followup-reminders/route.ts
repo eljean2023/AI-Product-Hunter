@@ -18,7 +18,10 @@ function isAuthorizedCronRequest(authHeader: string | null): boolean {
   return timingSafeEqual(expected, actual);
 }
 
-// Vercel-Cron-triggered (see vercel.json). Emails ONLY the lead's assigned member — never
+// Vercel-Cron-triggered (see vercel.json). Schedule is currently "0 6 * * *" (once daily) to
+// stay within the Vercel Hobby plan's 1-run/day cron limit; switch back to "*/15 * * * *" in
+// vercel.json once on Vercel Pro for near-real-time delivery — this route's logic is unchanged
+// either way, it just processes whatever's due on each invocation. Emails ONLY the lead's assigned member — never
 // company-wide/admin, who already gets company-wide visibility via the dashboard's "Today's
 // Follow-ups" widget (app/dashboard/_components/todays-followups.tsx). Exactly-once delivery
 // per scheduled follow-up is enforced by Lead.followUpReminderSentAt: set right after a
