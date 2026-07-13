@@ -10,7 +10,24 @@ import { SALES_STATUS_OPTIONS } from "../../../../lib/leads/constants";
 const STATUS_OPTIONS = ["PENDIENTE", "CALIFICADO", "CITA_AGENDADA"] as const;
 const SEARCH_DEBOUNCE_MS = 350;
 
-export function LeadsFilters({ dict, industries }: { dict: LanguageDictionary; industries: string[] }) {
+export interface AssignableMemberOption {
+  id: string;
+  name: string;
+}
+
+export function LeadsFilters({
+  dict,
+  industries,
+  members,
+  currentUserId,
+}: {
+  dict: LanguageDictionary;
+  industries: string[];
+  // Omitted entirely for a non-admin caller — their view is always "my leads," so a filter
+  // with only one meaningful state would just be confusing chrome.
+  members?: AssignableMemberOption[];
+  currentUserId?: string;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -105,6 +122,24 @@ export function LeadsFilters({ dict, industries }: { dict: LanguageDictionary; i
           </option>
         ))}
       </select>
+
+      {members && (
+        <select
+          aria-label={dict.leads.filters.assigneeLabel}
+          defaultValue={searchParams.get("assignee") ?? ""}
+          onChange={(e) => updateParam("assignee", e.target.value)}
+          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
+        >
+          <option value="">{dict.leads.filters.assigneeAllLeads}</option>
+          {currentUserId && <option value={currentUserId}>{dict.leads.filters.assigneeMyLeads}</option>}
+          <option value="unassigned">{dict.leads.filters.assigneeUnassigned}</option>
+          {members.map((member) => (
+            <option key={member.id} value={member.id}>
+              {member.name}
+            </option>
+          ))}
+        </select>
+      )}
     </div>
   );
 }

@@ -94,7 +94,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
     setFormData((prev) => ({ ...prev, [field]: value }));
   }
 
-  async function submitLead(data: FormState) {
+  async function submitLead(data: FormState, endpoint: string) {
     setSubmissionState("loading");
     setResult(null);
     setErrorMessage(null);
@@ -108,7 +108,7 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
     }
 
     try {
-      const response = await fetch("/api/v1/sales/assistant", {
+      const response = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...data, website }),
@@ -154,14 +154,16 @@ export function LeadIntakeSection({ locale, dict }: { locale: Locale; dict: Lang
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setIsDemo(false);
-    await submitLead(formData);
+    await submitLead(formData, "/api/v1/sales/assistant");
   }
 
   async function handleTryDemo() {
     if (submissionState === "loading") return;
     setIsDemo(true);
     setFormData(DEMO_FORM_STATE);
-    await submitLead(DEMO_FORM_STATE);
+    // Preview-only endpoint: shows a realistic AI result without creating a Lead, sending a
+    // notification email, or touching production data (see app/api/v1/sales/demo-preview).
+    await submitLead(DEMO_FORM_STATE, "/api/v1/sales/demo-preview");
   }
 
   return (

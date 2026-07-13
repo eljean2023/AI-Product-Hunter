@@ -4,6 +4,7 @@ declare module "next-auth" {
   interface User {
     role: UserRole;
     companyId: string;
+    mustChangePassword: boolean;
   }
 
   interface Session {
@@ -16,6 +17,10 @@ declare module "next-auth" {
       // True once an Admin removes this collaborator (User.deactivatedAt set) — checked by
       // requireSession() to end their access promptly instead of waiting for the JWT to expire.
       deactivated?: boolean;
+      // True right after an Admin creates this account with a temporary password — the
+      // authorized() gate in lib/auth/auth.config.ts redirects to /dashboard/change-password
+      // until it's cleared.
+      mustChangePassword?: boolean;
     };
   }
 }
@@ -26,6 +31,7 @@ declare module "@auth/core/types" {
   interface User {
     role: UserRole;
     companyId: string;
+    mustChangePassword: boolean;
   }
 
   interface Session {
@@ -38,6 +44,10 @@ declare module "@auth/core/types" {
       // True once an Admin removes this collaborator (User.deactivatedAt set) — checked by
       // requireSession() to end their access promptly instead of waiting for the JWT to expire.
       deactivated?: boolean;
+      // True right after an Admin creates this account with a temporary password — the
+      // authorized() gate in lib/auth/auth.config.ts redirects to /dashboard/change-password
+      // until it's cleared.
+      mustChangePassword?: boolean;
     };
   }
 }
@@ -47,6 +57,7 @@ declare module "next-auth/jwt" {
     role?: UserRole;
     companyId?: string;
     deactivated?: boolean;
+    mustChangePassword?: boolean;
   }
 }
 
@@ -57,5 +68,6 @@ declare module "@auth/core/jwt" {
     role?: UserRole;
     companyId?: string;
     deactivated?: boolean;
+    mustChangePassword?: boolean;
   }
 }

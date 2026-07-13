@@ -54,7 +54,6 @@ enum UserRole {
 }
 
 enum TeamMemberStatus {
-  INVITED
   ACTIVE
   REMOVED
 }
@@ -64,13 +63,14 @@ enum ActivityType {
   LEAD_STATUS_CHANGED
   LEAD_SCORED
   APPOINTMENT_SCHEDULED
+  LEAD_ASSIGNED
   NOTE_ADDED
   SALES_STATUS_CHANGED
   FOLLOWUP_SCHEDULED
   NOTIFICATION_SENT
   USER_REGISTERED
   USER_LOGIN
-  TEAM_MEMBER_INVITED
+  TEAM_MEMBER_ADDED
   TEAM_MEMBER_REMOVED
   SUBSCRIPTION_PROVISIONED
   SUBSCRIPTION_ACTIVATED
@@ -193,7 +193,9 @@ enum TenantNotificationType {
   LEAD_HOT
   LEAD_STATUS_CHANGED
   APPOINTMENT_SCHEDULED
-  TEAM_MEMBER_INVITED
+  LEAD_ASSIGNED
+  FOLLOWUP_DUE
+  TEAM_MEMBER_ADDED
   TEAM_MEMBER_REMOVED
 }
 
@@ -203,6 +205,13 @@ model Company {
   industry  String?
   website   String?
   phone     String?
+  // IANA zone (e.g. "America/Mexico_City") — auto-detected from the registering admin's
+  // browser at signup (see app/(auth)/actions.ts::registerAction), editable later in
+  // Settings. All Lead/ActivityLog timestamps are stored in UTC; every display site and
+  // outbound email formats using THIS field via lib/datetime/timezone.ts, so every team
+  // member and every email shows the identical local time regardless of who's viewing or
+  // where the server process happens to be running.
+  timezone  String   @default("UTC")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -253,6 +262,12 @@ model User {
   // instead of deleting the row because LeadNote.authorId and ActivityLog.userId reference it —
   // historical attribution ("Carlos added this note") must survive removal from the team.
   deactivatedAt          DateTime?
+  // True right after an Admin creates this account with a temporary password (see
+  // createTeamMemberAction) — blocks all /dashboard access until the member sets their own
+  // password (see the authorized() gate in lib/auth/auth.config.ts and
+  // app/dashboard/change-password). Also drives the "Pending Password Change" status label on
+  // the Team page.
+  mustChangePassword     Boolean   @default(false)
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
@@ -267,25 +282,24 @@ model User {
   createdEmailTemplates  EmailTemplate[]             @relation("EmailTemplateCreatedBy")
   updatedEmailTemplates  EmailTemplate[]             @relation("EmailTemplateUpdatedBy")
   teamMemberInvite       TeamMember?                 @relation("TeamMemberUser")
+  assignedLeads          Lead[]                      @relation("LeadAssignedTo")
 
   @@index([companyId])
 }
 
 model TeamMember {
-  id                   String           @id @default(cuid())
-  companyId            String
-  company              Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  email                String
-  role                 UserRole         @default(USER)
-  status               TeamMemberStatus @default(INVITED)
-  userId               String?          @unique
-  user                 User?            @relation("TeamMemberUser", fields: [userId], references: [id], onDelete: SetNull)
-  // Accept-invite link auth (see app/(auth)/invite/[token]/page.tsx) — same random-token +
-  // SHA-256-hash pattern as User.passwordResetTokenHash, generated via lib/auth/tokens.ts.
-  inviteTokenHash      String?          @unique
-  inviteTokenExpiresAt DateTime?
-  invitedAt            DateTime         @default(now())
-  joinedAt             DateTime?
+  id        String           @id @default(cuid())
+  companyId String
+  company   Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  email     String
+  role      UserRole         @default(USER)
+  status    TeamMemberStatus @default(ACTIVE)
+  userId    String?          @unique
+  user      User?            @relation("TeamMemberUser", fields: [userId], references: [id], onDelete: SetNull)
+  // Record-created timestamp — named invitedAt for historical reasons (this model used to be
+  // invite-only) but now just marks when the Admin created the member. Still used for ordering.
+  invitedAt DateTime         @default(now())
+  joinedAt  DateTime?
 
   @@unique([companyId, email])
   @@index([companyId])
@@ -333,6 +347,17 @@ model Lead {
   salesStatus SalesStatus     @default(NEW)
   nextAction  NextActionType?
   followUpAt  DateTime?
+  // Set by the follow-up reminder cron (app/api/cron/followup-reminders) the moment it emails
+  // the assignee, guaranteeing exactly-once delivery per scheduled follow-up. Reset to null by
+  // updateSalesWorkflowAction whenever followUpAt actually changes, so rescheduling re-arms
+  // exactly one future reminder instead of silently going quiet forever.
+  followUpReminderSentAt DateTime?
+
+  // Admin/Owner-assignable via the Lead Assignment dropdown on the lead detail page (admin-only
+  // — see assignLeadAction). Drives per-member scoping on the leads list/dashboard/Team Member
+  // Details page for the assignee's own view.
+  assignedToId String?
+  assignedTo   User?   @relation("LeadAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
 
   // True for the 5 sample leads seeded at registration so a new workspace's dashboard
   // isn't empty on day one. Purged automatically the moment the company's first live lead
@@ -353,6 +378,7 @@ model Lead {
   @@index([companyId])
   @@index([companyId, isDemo])
   @@index([salesStatus])
+  @@index([companyId, assignedToId])
   @@index([companyId, followUpAt])
 }
 

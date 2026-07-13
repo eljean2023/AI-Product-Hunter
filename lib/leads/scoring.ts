@@ -100,25 +100,3 @@ export function deriveAiAnalysis(status: LeadStatus, matchedKeywords: string[]):
 
   return { clientIntent, recommendedAction, confidenceScore };
 }
-
-// Mock scheduler: rolls forward to the next top-of-the-hour slot within business hours.
-const BUSINESS_HOUR_START = 9;
-const BUSINESS_HOUR_END = 17;
-
-export function getNextAvailableHour(from: Date = new Date()): Date {
-  const next = new Date(from);
-  next.setMinutes(0, 0, 0);
-  next.setHours(next.getHours() + 1);
-
-  const isWeekend = next.getDay() === 0 || next.getDay() === 6;
-  const isAfterHours = next.getHours() >= BUSINESS_HOUR_END || next.getHours() < BUSINESS_HOUR_START;
-
-  if (isWeekend || isAfterHours) {
-    do {
-      next.setDate(next.getDate() + 1);
-    } while (next.getDay() === 0 || next.getDay() === 6);
-    next.setHours(BUSINESS_HOUR_START, 0, 0, 0);
-  }
-
-  return next;
-}

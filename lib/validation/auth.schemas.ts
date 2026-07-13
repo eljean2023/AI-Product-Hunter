@@ -63,10 +63,8 @@ export const resetPasswordSchema = z
 
 export type ResetPasswordPayload = z.infer<typeof resetPasswordSchema>;
 
-export const acceptInviteSchema = z
+export const changePasswordSchema = z
   .object({
-    token: z.string().min(1, "Invite token is missing."),
-    name: z.string().trim().min(1, "name_required").max(200),
     password: passwordField,
     confirmPassword: z.string(),
   })
@@ -75,4 +73,12 @@ export const acceptInviteSchema = z
     path: ["confirmPassword"],
   });
 
-export type AcceptInvitePayload = z.infer<typeof acceptInviteSchema>;
+export type ChangePasswordPayload = z.infer<typeof changePasswordSchema>;
+
+export const createTeamMemberSchema = z.object({
+  name: z.string().trim().min(1, "name_required").max(200),
+  email: emailField,
+  password: passwordField,
+});
+
+export type CreateTeamMemberPayload = z.infer<typeof createTeamMemberSchema>;

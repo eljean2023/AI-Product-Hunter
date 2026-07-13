@@ -18,6 +18,7 @@ import { LeadsByIndustryChart } from "../dashboard/_components/leads-by-industry
 import { ConversionTrendChart } from "../dashboard/_components/conversion-trend-chart";
 import { RecentActivityTable } from "../dashboard/_components/recent-activity-table";
 import { TodaysFollowUps } from "../dashboard/_components/todays-followups";
+import { MOCK_COMPANY_TIMEZONE } from "../../lib/demo-sandbox/constants";
 
 export default async function DemoSandboxOverviewPage() {
   const locale = await getLocale();
@@ -43,7 +44,13 @@ export default async function DemoSandboxOverviewPage() {
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.dashboardHome.subtitle}</p>
       </div>
 
-      <TodaysFollowUps items={todaysFollowUps} dict={dict} locale={locale} basePath="/demo-sandbox" />
+      <TodaysFollowUps
+        items={todaysFollowUps}
+        dict={dict}
+        locale={locale}
+        timeZone={MOCK_COMPANY_TIMEZONE}
+        basePath="/demo-sandbox"
+      />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={dict.dashboardHome.totalLeads} value={stats.totalLeads} icon={Users} />
@@ -84,6 +91,7 @@ export default async function DemoSandboxOverviewPage() {
           title={dict.dashboardHome.recentActivityTitle}
           emptyLabel={dict.dashboardHome.noActivity}
           locale={locale}
+          timeZone={MOCK_COMPANY_TIMEZONE}
         />
       </div>
     </div>

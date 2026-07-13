@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { Loader2, MessageSquarePlus, TriangleAlert } from "lucide-react";
 import { addLeadNoteAction } from "../actions";
 import { INITIAL_ADD_NOTE_STATE } from "../lead-note-state";
+import { formatInTimeZone } from "../../../../../lib/datetime/timezone";
 import type { LanguageDictionary, Locale } from "../../../../../utils/languages";
 import { useToast } from "../../../../../components/toast/toast-provider";
 
@@ -19,12 +20,14 @@ export function LeadNotes({
   notes,
   dict,
   locale,
+  timeZone,
   sandboxMode = false,
 }: {
   leadId: string;
   notes: NoteItem[];
   dict: LanguageDictionary;
   locale: Locale;
+  timeZone: string;
   sandboxMode?: boolean;
 }) {
   const boundAction = addLeadNoteAction.bind(null, leadId);
@@ -35,11 +38,6 @@ export function LeadNotes({
   useEffect(() => {
     if (state.status === "success") formRef.current?.reset();
   }, [state]);
-
-  const dateFormatter = new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
 
   return (
     <div className="space-y-4">
@@ -84,7 +82,7 @@ export function LeadNotes({
             <li key={note.id} className="rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950/50">
               <p className="text-sm text-slate-800 dark:text-slate-200">{note.body}</p>
               <p className="mt-2 text-xs text-slate-500">
-                {note.authorName} · {dateFormatter.format(note.createdAt)}
+                {note.authorName} · {formatInTimeZone(note.createdAt, timeZone, locale, { dateStyle: "medium", timeStyle: "short" })}
               </p>
             </li>
           ))}

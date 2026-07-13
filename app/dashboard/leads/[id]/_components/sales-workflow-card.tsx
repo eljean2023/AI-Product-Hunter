@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { Loader2, Save } from "lucide-react";
 import { updateSalesWorkflowAction } from "../actions";
 import { INITIAL_SALES_WORKFLOW_STATE } from "../sales-workflow-state";
@@ -35,6 +35,12 @@ export function SalesWorkflowCard({
   const boundAction = updateSalesWorkflowAction.bind(null, leadId);
   const [state, formAction, isPending] = useActionState(boundAction, INITIAL_SALES_WORKFLOW_STATE);
   const { toast } = useToast();
+  // Naive "YYYY-MM-DDTHH:mm" straight out of the datetime-local input — never sent to the
+  // server as-is. Converted to a real UTC instant below, in the browser, where `new Date(...)`
+  // correctly resolves against the user's actual timezone (unlike the server, which has no way
+  // to know it and would silently parse in its own runtime timezone instead).
+  const [followUpAtLocal, setFollowUpAtLocal] = useState(toDatetimeLocalValue(currentFollowUpAt));
+  const followUpAtUtcIso = followUpAtLocal ? new Date(followUpAtLocal).toISOString() : "";
 
   return (
     <form
@@ -79,10 +85,11 @@ export function SalesWorkflowCard({
         </span>
         <input
           type="datetime-local"
-          name="followUpAt"
-          defaultValue={toDatetimeLocalValue(currentFollowUpAt)}
+          value={followUpAtLocal}
+          onChange={(event) => setFollowUpAtLocal(event.target.value)}
           className={inputClass}
         />
+        <input type="hidden" name="followUpAt" value={followUpAtUtcIso} />
       </label>
 
       {state.status === "error" && (

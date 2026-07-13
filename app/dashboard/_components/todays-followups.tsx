@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Phone, Mail, MessageCircle, Users, MonitorPlay, FileText, MoreHorizontal, type LucideIcon } from "lucide-react";
 import { Card } from "../../../components/ui/card";
+import { formatInTimeZone } from "../../../lib/datetime/timezone";
 import type { TodaysFollowUpItem } from "../../../lib/leads/queries";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 
@@ -14,19 +15,19 @@ const NEXT_ACTION_ICON: Record<string, LucideIcon> = {
   OTHER: MoreHorizontal,
 };
 
-function formatTime(date: Date, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", { timeStyle: "short" }).format(date);
-}
-
 export function TodaysFollowUps({
   items,
   dict,
   locale,
+  timeZone,
   basePath = "/dashboard",
 }: {
   items: TodaysFollowUpItem[];
   dict: LanguageDictionary;
   locale: Locale;
+  // Company.timezone — every timestamp on this card renders in the company's zone, not
+  // whichever zone the server process happens to be running in.
+  timeZone: string;
   basePath?: string;
 }) {
   return (
@@ -50,7 +51,9 @@ export function TodaysFollowUps({
                   <Icon className="h-4 w-4 shrink-0 text-slate-400" />
                   {actionLabel ? `${actionLabel} ${item.name}` : item.name}
                 </Link>
-                <span className="shrink-0 text-xs text-slate-500">{formatTime(item.followUpAt, locale)}</span>
+                <span className="shrink-0 text-xs text-slate-500">
+                  {formatInTimeZone(item.followUpAt, timeZone, locale, { timeStyle: "short" })}
+                </span>
               </li>
             );
           })}

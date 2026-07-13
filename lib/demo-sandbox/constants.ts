@@ -4,3 +4,4 @@ export const MOCK_COMPANY_ID = "demo-company";
 export const MOCK_COMPANY_NAME = "Brightfield Group (Demo)";
 export const MOCK_USER_NAME = "Jordan Reyes (Demo)";
 export const MOCK_FIRST_LEAD_ID = "demo-lead-1";
+export const MOCK_COMPANY_TIMEZONE = "America/Mexico_City";

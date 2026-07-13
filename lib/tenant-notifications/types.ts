@@ -3,10 +3,10 @@ import type { TenantNotificationType } from "../../generated/prisma/client";
 export interface TenantNotificationInput {
   type: TenantNotificationType;
   companyId: string;
-  // Left undefined for a company-wide broadcast (every active user in the company) — the only
-  // mode implemented today, since Lead has no assignee field yet to target a specific user's
-  // notifications off of. Accepted here (not just company-wide by construction) so a future
-  // "assigned to me" call site is a new caller, not a schema/type change.
+  // Left undefined for a company-wide broadcast (every active user in the company). Set to
+  // target one specific user instead — e.g. LEAD_ASSIGNED (the newly-assigned member only) and
+  // FOLLOWUP_DUE (the lead's assignee only), see app/dashboard/leads/[id]/actions.ts and
+  // app/api/cron/followup-reminders.
   userId?: string;
   leadId?: string;
   metadata?: Record<string, unknown>;

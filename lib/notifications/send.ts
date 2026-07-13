@@ -5,6 +5,7 @@ import { broadcastUniversalPush } from "./universalPush";
 import { getCompanyFeatureFlags } from "../subscriptions/features";
 import { emitTenantNotification } from "../tenant-notifications/emit";
 import { wrapEmailBody, escapeHtml } from "../email/signature";
+import { formatInTimeZone } from "../datetime/timezone";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
 
@@ -329,7 +330,16 @@ export interface DemoBookingInput {
 // notable even at a score below the hot-lead threshold, and the operator needs to know
 // a specific time slot was promised to a prospect.
 export async function notifyDemoBooked(lead: DemoBookingInput): Promise<void> {
-  const formattedDate = lead.scheduledDate.toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" });
+  const company = lead.companyId
+    ? await prisma.company.findUnique({ where: { id: lead.companyId }, select: { timezone: true } })
+    : null;
+  // Formats in the lead's own company's timezone (not the server's, not the platform
+  // operator's) — this is the same instant that'll show up in that company's Lead Timeline,
+  // so the admin-alert email and the in-app view always agree.
+  const formattedDate = formatInTimeZone(lead.scheduledDate, company?.timezone ?? "UTC", "en", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
   const subject = `Demo booked: ${lead.name}`;
   // lead.name/email/companyName are attacker-controlled — reachable via the public,
   // unauthenticated lead-intake API — so they're escaped before landing in the HTML body.
@@ -370,6 +380,67 @@ export async function notifyDemoBooked(lead: DemoBookingInput): Promise<void> {
   });
 }
 
+export interface FollowUpDueInput {
+  id: string;
+  name: string;
+  nextAction: string | null;
+  followUpAt: Date;
+  companyId: string;
+  assignedTo: { id: string; name: string; email: string };
+  companyTimezone: string;
+}
+
+// Fires from the follow-up reminder cron (app/api/cron/followup-reminders) for a lead whose
+// follow-up time has passed — emails ONLY the assigned member (never company-wide/admin; admins
+// already get company-wide visibility via the dashboard's "Today's Follow-ups" widget, see
+// getTodaysFollowUps). Caller guarantees exactly-once delivery per scheduled event via
+// Lead.followUpReminderSentAt — this function just sends and logs, it never touches that field.
+export async function notifyFollowUpDue(lead: FollowUpDueInput): Promise<void> {
+  // Same instant, same company timezone as the Lead Timeline and the dashboard widget already
+  // show for this lead — the whole point of this function existing is that the email can never
+  // disagree with what's on screen.
+  const formattedDate = formatInTimeZone(lead.followUpAt, lead.companyTimezone, "en", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+  const subject = `Follow-up due: ${lead.name}`;
+  const actionText = lead.nextAction ? ` (${escapeHtml(lead.nextAction)})` : "";
+  const summary = `Your follow-up${actionText} with ${escapeHtml(lead.name)} was due ${formattedDate}.`;
+  const html = wrapEmailBody(`<p>Hi ${escapeHtml(lead.assignedTo.name)},</p><p>${summary}</p>`);
+
+  const result = await sendEmailNotification(lead.assignedTo.email, subject, html);
+
+  await prisma.notification.create({
+    data: {
+      companyId: lead.companyId,
+      leadId: lead.id,
+      channel: NotificationChannel.EMAIL,
+      status: result.ok ? NotificationStatus.SENT : NotificationStatus.FAILED,
+      payload: { to: lead.assignedTo.email, subject } as Prisma.InputJsonValue,
+      error: result.error ?? null,
+      sentAt: result.ok ? new Date() : null,
+    },
+  });
+
+  await prisma.activityLog.create({
+    data: {
+      companyId: lead.companyId,
+      leadId: lead.id,
+      userId: lead.assignedTo.id,
+      type: ActivityType.NOTIFICATION_SENT,
+      message: `Follow-up reminder sent to ${lead.assignedTo.name} for "${lead.name}" (${formattedDate}).`,
+    },
+  });
+
+  await emitTenantNotification({
+    type: "FOLLOWUP_DUE",
+    companyId: lead.companyId,
+    leadId: lead.id,
+    userId: lead.assignedTo.id,
+    metadata: { leadName: lead.name, followUpAt: formattedDate },
+  });
+}
+
 // Password reset is account-security-critical and not tied to a lead/notification-channel
 // config, so it bypasses the per-tenant Notification bookkeeping used above and just
 // delivers directly. Caller is responsible for not leaking delivery failures to the
@@ -399,22 +470,27 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<Delive
   return sendEmailNotification(to, subject, html);
 }
 
-// Fires when an admin invites a teammate to their workspace (Dashboard > Team).
-// Same fire-and-log pattern as sendWelcomeEmail — a delivery failure is surfaced by the
-// caller's return value but never blocks the invite record itself from being created.
-export async function sendTeamInviteEmail(
+// Fires when an admin creates a teammate's account directly (Dashboard > Team) with a
+// temporary password. Same fire-and-log pattern as sendWelcomeEmail — a delivery failure is
+// surfaced by the caller's return value but never blocks the account from being created; the
+// admin already has the temp password on screen (see createTeamMemberAction) and can hand it
+// over manually if this email never arrives.
+export async function sendWelcomeTeamMemberEmail(
   to: string,
+  name: string,
   companyName: string,
-  inviterName: string,
-  inviteUrl: string,
+  loginUrl: string,
+  tempPassword: string,
 ): Promise<DeliveryResult> {
-  const subject = `${inviterName} invited you to join ${companyName} on AI Sales Assistant`;
-  // companyName/inviterName are free-text fields set at registration by the inviting
-  // admin — escape before they land in the HTML body.
+  const subject = `Your ${companyName} workspace account on AI Sales Assistant is ready`;
+  // name/companyName are free-text fields set by the inviting admin — escape before they
+  // land in the HTML body. tempPassword is system-generated/typed by the admin, not
+  // attacker-controlled HTML, but escape it too for consistency.
   const html = wrapEmailBody(`
-    <p>Hi,</p>
-    <p>${escapeHtml(inviterName)} invited you to join <strong>${escapeHtml(companyName)}</strong>'s workspace on AI Sales Assistant.</p>
-    <p><a href="${inviteUrl}">Click here to accept the invite</a> and set up your account. This link expires in 7 days.</p>
+    <p>Hi ${escapeHtml(name)},</p>
+    <p>An admin created your account on <strong>${escapeHtml(companyName)}</strong>'s AI Sales Assistant workspace.</p>
+    <p><a href="${loginUrl}">Log in here</a> with the credentials below. You'll be asked to set your own password the first time you sign in.</p>
+    <p>Email: ${escapeHtml(to)}<br/>Temporary password: ${escapeHtml(tempPassword)}</p>
   `);
   return sendEmailNotification(to, subject, html);
 }

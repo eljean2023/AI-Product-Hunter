@@ -5,6 +5,7 @@ import { Card } from "../../../../components/ui/card";
 import { Badge } from "../../../../components/ui/badge";
 import { HotLeadBadge } from "../../../../components/ui/hot-lead-badge";
 import { buildLeadsHref } from "../../../../lib/leads/url";
+import { formatInTimeZone } from "../../../../lib/datetime/timezone";
 import type { Lead } from "../../../../generated/prisma/client";
 import type { LanguageDictionary, Locale } from "../../../../utils/languages";
 import { HOT_LEAD_SCORE_THRESHOLD, type LeadSortField, type SortDirection } from "../../../../lib/leads/queries";
@@ -16,28 +17,23 @@ const STATUS_VARIANT: Record<string, "neutral" | "success" | "info"> = {
   CITA_AGENDADA: "success",
 };
 
-function formatDate(date: Date, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", { dateStyle: "medium" }).format(date);
-}
-
-function formatDateTime(date: Date, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", { dateStyle: "medium", timeStyle: "short" }).format(
-    date,
-  );
-}
+type LeadRow = Lead & { assignedTo: { id: string; name: string } | null };
 
 export function LeadsTable({
   leads,
   dict,
   locale,
+  timeZone,
   sortField,
   sortDirection,
   searchParams,
   basePath = "/dashboard",
 }: {
-  leads: Lead[];
+  leads: LeadRow[];
   dict: LanguageDictionary;
   locale: Locale;
+  // Company.timezone — every date column in this table.
+  timeZone: string;
   sortField: LeadSortField;
   sortDirection: SortDirection;
   searchParams: Record<string, string | undefined>;
@@ -87,6 +83,7 @@ export function LeadsTable({
             <th className="px-4 py-3 font-medium">{dict.leads.columns.nextFollowUp}</th>
             <SortableHeader label={dict.leads.columns.date} href={sortHref("createdAt")} icon={sortIcon("createdAt")} />
             <th className="px-4 py-3 font-medium">{dict.leads.columns.source}</th>
+            <th className="px-4 py-3 font-medium">{dict.leads.columns.assignedTo}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -118,10 +115,19 @@ export function LeadsTable({
                 </Badge>
               </td>
               <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
-                {lead.followUpAt ? formatDateTime(lead.followUpAt, locale) : "—"}
+                {lead.followUpAt ? formatInTimeZone(lead.followUpAt, timeZone, locale, { dateStyle: "medium", timeStyle: "short" }) : "—"}
               </td>
-              <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{formatDate(lead.createdAt, locale)}</td>
+              <td className="px-4 py-3 text-slate-600 dark:text-slate-400">
+                {formatInTimeZone(lead.createdAt, timeZone, locale, { dateStyle: "medium" })}
+              </td>
               <td className="px-4 py-3 text-slate-600 dark:text-slate-400">{lead.source ?? "—"}</td>
+              <td className="px-4 py-3">
+                {lead.assignedTo ? (
+                  <span className="text-slate-800 dark:text-slate-200">{lead.assignedTo.name}</span>
+                ) : (
+                  <Badge variant="neutral">{dict.leads.columns.unassigned}</Badge>
+                )}
+              </td>
             </tr>
           ))}
         </tbody>

@@ -4,6 +4,8 @@ import { ArrowLeft } from "lucide-react";
 import { getLocale } from "../../../../lib/locale/cookie";
 import { getDictionary } from "../../../../utils/languages";
 import { getMockLeadById } from "../../../../lib/demo-sandbox/mock-data";
+import { MOCK_COMPANY_TIMEZONE } from "../../../../lib/demo-sandbox/constants";
+import { formatInTimeZone } from "../../../../lib/datetime/timezone";
 import { HOT_LEAD_SCORE_THRESHOLD, QUALIFIED_THRESHOLD, APPOINTMENT_THRESHOLD } from "../../../../lib/leads/scoring";
 import { Card } from "../../../../components/ui/card";
 import { Badge, type BadgeVariant } from "../../../../components/ui/badge";
@@ -54,11 +56,6 @@ export default async function DemoSandboxLeadDetailPage({ params }: { params: Pr
     })),
   ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
-  const dateFormatter = new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-
   const intentLabel = lead.clientIntent
     ? (dict.leadDetail.intentLabels[lead.clientIntent as keyof typeof dict.leadDetail.intentLabels] ?? lead.clientIntent)
     : "—";
@@ -96,6 +93,7 @@ export default async function DemoSandboxLeadDetailPage({ params }: { params: Pr
         <div className="flex items-center gap-2">
           {lead.leadScore >= HOT_LEAD_SCORE_THRESHOLD && <HotLeadBadge label={dict.common.hotLeadLabel} />}
           <LeadStatusControl leadId={lead.id} currentStatus={lead.status} dict={dict} sandboxMode />
+          <Badge variant="neutral">{dict.leadDetail.assignedToUnassignedBadge}</Badge>
           <DeleteLeadButton leadId={lead.id} dict={dict} sandboxMode />
         </div>
       </div>
@@ -108,7 +106,10 @@ export default async function DemoSandboxLeadDetailPage({ params }: { params: Pr
             <InfoRow label={dict.form.emailLabel} value={lead.email} />
             <InfoRow label={dict.form.phoneLabel} value={lead.phone} />
             <InfoRow label={dict.form.nicheLabel} value={lead.nicho} />
-            <InfoRow label={dict.leads.columns.date} value={dateFormatter.format(lead.createdAt)} />
+            <InfoRow
+              label={dict.leads.columns.date}
+              value={formatInTimeZone(lead.createdAt, MOCK_COMPANY_TIMEZONE, locale, { dateStyle: "medium", timeStyle: "short" })}
+            />
           </dl>
         </Card>
 
@@ -191,13 +192,14 @@ export default async function DemoSandboxLeadDetailPage({ params }: { params: Pr
             }))}
             dict={dict}
             locale={locale}
+            timeZone={MOCK_COMPANY_TIMEZONE}
             sandboxMode
           />
         </Card>
 
         <Card>
           <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.leadDetail.timelineTitle}</h2>
-          <LeadTimeline entries={timelineEntries} dict={dict} locale={locale} />
+          <LeadTimeline entries={timelineEntries} dict={dict} locale={locale} timeZone={MOCK_COMPANY_TIMEZONE} />
         </Card>
       </div>
     </div>

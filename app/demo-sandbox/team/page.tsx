@@ -11,6 +11,7 @@ import { TeamMembersSettings } from "../../dashboard/settings/_components/team-m
 import { TeamUsageMeter } from "../../dashboard/team/_components/team-usage-meter";
 import { RecentActivityTable } from "../../dashboard/_components/recent-activity-table";
 import { Card } from "../../../components/ui/card";
+import { MOCK_COMPANY_TIMEZONE } from "../../../lib/demo-sandbox/constants";
 
 export default async function DemoSandboxTeamPage() {
   const locale = await getLocale();
@@ -34,6 +35,7 @@ export default async function DemoSandboxTeamPage() {
           ownerUserId={MOCK_TEAM_OWNER_USER_ID}
           currentUserId={MOCK_TEAM_OWNER_USER_ID}
           lastActiveByUserId={MOCK_LAST_ACTIVE_BY_USER_ID}
+          detailsBasePath="/demo-sandbox/team"
           sandboxMode
         />
       </div>
@@ -45,6 +47,7 @@ export default async function DemoSandboxTeamPage() {
           title={dict.teamSettings.activityTitle}
           emptyLabel={dict.teamSettings.activityEmptyState}
           locale={locale}
+          timeZone={MOCK_COMPANY_TIMEZONE}
         />
       </div>
     </div>

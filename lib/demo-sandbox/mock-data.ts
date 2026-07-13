@@ -229,6 +229,8 @@ export const MOCK_LEADS: Lead[] = MOCK_LEAD_SEEDS.map((seed) => {
     salesStatus: seed.salesStatus,
     nextAction: seed.nextAction,
     followUpAt: seed.followUp ? atTime(seed.followUp.daysFromNow, seed.followUp.hour, seed.followUp.minute ?? 0) : null,
+    followUpReminderSentAt: null,
+    assignedToId: null,
     isDemo: true,
     createdAt,
     updatedAt: createdAt,
@@ -244,7 +246,9 @@ export function getMockDashboardStats(): DashboardStats {
   const newLeadsToday = MOCK_LEADS.filter((lead) => lead.createdAt >= today).length;
   const averageLeadScore = Math.round(MOCK_LEADS.reduce((sum, lead) => sum + lead.leadScore, 0) / totalLeads);
 
-  return { totalLeads, hotLeads, averageLeadScore, newLeadsToday };
+  // Mock leads are never assigned (see MOCK_LEADS) — the sandbox always renders the admin's
+  // "Leads per Member"/assigned-vs-unassigned cards with everything unassigned.
+  return { totalLeads, hotLeads, averageLeadScore, newLeadsToday, assignedLeads: 0, unassignedLeads: totalLeads };
 }
 
 const RECENT_DAYS_WINDOW = 14;
@@ -336,9 +340,12 @@ const MOCK_ACTIVITY_LOG: { id: string; type: ActivityType; message: string; days
   { id: "activity-5", type: ActivityType.LEAD_STATUS_CHANGED, message: "Status changed to Qualified.", daysAgoCreated: 2, leadName: "Marcus Chen", userName: "Jordan Reyes" },
   { id: "activity-6", type: ActivityType.NOTE_ADDED, message: "Internal note added: \"Follow up after site visit.\"", daysAgoCreated: 2, leadName: "Marcus Chen", userName: "Jordan Reyes" },
   { id: "activity-7", type: ActivityType.LEAD_CREATED, message: "New lead captured from inbound intake form.", daysAgoCreated: 3, leadName: "David Thompson", userName: null },
-  { id: "activity-8", type: ActivityType.TEAM_MEMBER_INVITED, message: "Invited a new team member to the workspace.", daysAgoCreated: 5, leadName: null, userName: "Jordan Reyes" },
+  { id: "activity-8", type: ActivityType.TEAM_MEMBER_ADDED, message: "Added a new team member to the workspace.", daysAgoCreated: 5, leadName: null, userName: "Jordan Reyes" },
   { id: "activity-9", type: ActivityType.LEAD_CREATED, message: "New lead captured from inbound intake form.", daysAgoCreated: 6, leadName: "Priya Natarajan", userName: null },
   { id: "activity-10", type: ActivityType.USER_LOGIN, message: "Signed in to the dashboard.", daysAgoCreated: 8, leadName: null, userName: "Jordan Reyes" },
+  { id: "activity-11", type: ActivityType.SALES_STATUS_CHANGED, message: "Changed sales status to Negotiating.", daysAgoCreated: 1, leadName: "David Thompson", userName: "Alex Kim" },
+  { id: "activity-12", type: ActivityType.NOTE_ADDED, message: "Internal note added: \"Sent updated pricing sheet.\"", daysAgoCreated: 3, leadName: "Priya Natarajan", userName: "Alex Kim" },
+  { id: "activity-13", type: ActivityType.FOLLOWUP_SCHEDULED, message: "Scheduled a follow-up call.", daysAgoCreated: 4, leadName: "Sarah Whitfield", userName: "Morgan Diaz" },
 ];
 
 export function getMockRecentActivity(take = 10): RecentActivityItem[] {
@@ -350,6 +357,51 @@ export function getMockRecentActivity(take = 10): RecentActivityItem[] {
     leadName: entry.leadName,
     userName: entry.userName,
   }));
+}
+
+export interface MockTeamMemberDetail {
+  activity: RecentActivityItem[];
+  leadsUpdated: number;
+  notesAdded: number;
+  salesStatusChanges: number;
+  followUpsScheduled: number;
+  lastLogin: Date | null;
+  // Mock leads are never assigned (see MOCK_LEADS) — always 0, mirroring the real Team Member
+  // Details page for a member with no assigned leads yet.
+  assignedLeads: number;
+  wonLeads: number;
+  lostLeads: number;
+  followUpsDue: number;
+  hotLeads: number;
+  negotiating: number;
+  conversionRate: number;
+}
+
+const MOCK_TEAM_MEMBER_NAMES: Record<string, string> = {
+  "team-1": "Jordan Reyes",
+  "team-2": "Alex Kim",
+  "team-3": "Morgan Diaz",
+};
+
+export function getMockTeamMemberDetail(memberId: string): MockTeamMemberDetail {
+  const name = MOCK_TEAM_MEMBER_NAMES[memberId] ?? null;
+  const activity = getMockRecentActivity(MOCK_ACTIVITY_LOG.length).filter((entry) => entry.userName === name);
+
+  return {
+    activity,
+    leadsUpdated: activity.filter((a) => a.type === ActivityType.LEAD_STATUS_CHANGED).length,
+    notesAdded: activity.filter((a) => a.type === ActivityType.NOTE_ADDED).length,
+    salesStatusChanges: activity.filter((a) => a.type === ActivityType.SALES_STATUS_CHANGED).length,
+    followUpsScheduled: activity.filter((a) => a.type === ActivityType.FOLLOWUP_SCHEDULED).length,
+    lastLogin: activity.find((a) => a.type === ActivityType.USER_LOGIN)?.createdAt ?? null,
+    assignedLeads: 0,
+    wonLeads: 0,
+    lostLeads: 0,
+    followUpsDue: 0,
+    hotLeads: 0,
+    negotiating: 0,
+    conversionRate: 0,
+  };
 }
 
 export function getMockGlobalRecentActivity(take = 20): GlobalRecentActivityItem[] {
@@ -410,7 +462,9 @@ export function getMockLeadsPage(filters: LeadsPageFilters): LeadsPageResult {
 
   const totalCount = filtered.length;
   const start = (page - 1) * pageSize;
-  const leads = filtered.slice(start, start + pageSize);
+  // Mock leads are never assigned (see MOCK_LEADS) — mirrors the real getLeadsPage's
+  // `assignedTo` include shape so LeadsTable renders both without a type split.
+  const leads = filtered.slice(start, start + pageSize).map((lead) => ({ ...lead, assignedTo: null }));
 
   return { leads, totalCount, page, pageSize, totalPages: Math.max(1, Math.ceil(totalCount / pageSize)) };
 }
@@ -453,13 +507,13 @@ export function getMockLeadById(id: string): MockLeadDetail | null {
 export const MOCK_TEAM_OWNER_USER_ID = "mock-user-jordan";
 
 export const MOCK_TEAM_MEMBERS: TeamMemberRow[] = [
-  { id: "team-1", email: "jordan.reyes@brightfieldgroup.com", role: "ADMIN", status: "ACTIVE", userId: MOCK_TEAM_OWNER_USER_ID },
-  { id: "team-2", email: "alex.kim@brightfieldgroup.com", role: "USER", status: "ACTIVE", userId: "mock-user-alex" },
-  { id: "team-3", email: "morgan.diaz@brightfieldgroup.com", role: "USER", status: "INVITED", userId: null },
+  { id: "team-1", email: "jordan.reyes@brightfieldgroup.com", role: "ADMIN", status: "ACTIVE", userId: MOCK_TEAM_OWNER_USER_ID, mustChangePassword: false },
+  { id: "team-2", email: "alex.kim@brightfieldgroup.com", role: "USER", status: "ACTIVE", userId: "mock-user-alex", mustChangePassword: false },
+  { id: "team-3", email: "morgan.diaz@brightfieldgroup.com", role: "USER", status: "ACTIVE", userId: "mock-user-morgan", mustChangePassword: true },
 ];
 
-// 2 active users + 1 pending invite against a STARTER-sized plan, matching MOCK_TEAM_MEMBERS.
-export const MOCK_TEAM_SEAT_USAGE: TeamSeatUsage = { used: 2, invited: 1, limit: 5, atLimit: false };
+// 3 active members (one still pending its first password change) against a STARTER-sized plan.
+export const MOCK_TEAM_SEAT_USAGE: TeamSeatUsage = { used: 3, limit: 5, atLimit: false };
 
 export const MOCK_LAST_ACTIVE_BY_USER_ID: Record<string, string> = {
   [MOCK_TEAM_OWNER_USER_ID]: "Today",

@@ -5,7 +5,7 @@ import type { LanguageDictionary } from "../../../../utils/languages";
 // Modeled directly on LeadUsageMeter (app/dashboard/_components/lead-usage-meter.tsx) so
 // Billing and Team render usage counters with the same shape/thresholds.
 export function TeamUsageMeter({ dict, usage }: { dict: LanguageDictionary; usage: TeamSeatUsage }) {
-  const count = usage.used + usage.invited;
+  const count = usage.used;
 
   if (usage.limit === null) {
     return (

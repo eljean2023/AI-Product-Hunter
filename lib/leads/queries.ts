@@ -2,6 +2,7 @@ import { prisma } from "../prisma";
 import { LeadStatus, SalesStatus, type Lead, type ActivityLog, type SubscriptionPlanCode } from "../../generated/prisma/client";
 import { HOT_LEAD_SCORE_THRESHOLD } from "./scoring";
 import { getLeadLimitForPlan, TRIAL_LEAD_LIMIT } from "../subscriptions/limits";
+import { startOfDayInTimeZone } from "../datetime/timezone";
 
 export { HOT_LEAD_SCORE_THRESHOLD };
 const RECENT_DAYS_WINDOW = 14;
@@ -12,14 +13,10 @@ const SCORE_BUCKETS = [
   { label: "85-100", min: 85, max: 100 },
 ] as const;
 
-function startOfDay(date: Date): Date {
-  const copy = new Date(date);
-  copy.setHours(0, 0, 0, 0);
-  return copy;
-}
-
-function dateKey(date: Date): string {
-  return startOfDay(date).toISOString().slice(0, 10);
+// "Today"/"which calendar day" always means the COMPANY's local day, not the server process's —
+// every day-bucketing query in this file goes through this one function.
+function dateKey(date: Date, timeZone: string): string {
+  return startOfDayInTimeZone(date, timeZone).toISOString().slice(0, 10);
 }
 
 export interface DashboardStats {
@@ -27,16 +24,26 @@ export interface DashboardStats {
   hotLeads: number;
   averageLeadScore: number;
   newLeadsToday: number;
+  // Company-wide only — omitted (both 0) when scoped to a single member's own leads, since
+  // "assigned vs unassigned" is meaningless from a single assignee's point of view.
+  assignedLeads: number;
+  unassignedLeads: number;
 }
 
-export async function getDashboardStats(companyId: string): Promise<DashboardStats> {
-  const today = startOfDay(new Date());
+// `viewerUserId`, when passed, scopes every count to that user's own assigned leads — same
+// hard-boundary pattern as getLeadsPage/getRecentActivity's viewerUserId. Admins call this
+// without it and see the whole company's numbers, unchanged.
+export async function getDashboardStats(companyId: string, timeZone: string, viewerUserId?: string): Promise<DashboardStats> {
+  const today = startOfDayInTimeZone(new Date(), timeZone);
+  const scopeWhere = viewerUserId ? { assignedToId: viewerUserId } : {};
 
-  const [totalLeads, hotLeads, newLeadsToday, scoreAggregate] = await Promise.all([
-    prisma.lead.count({ where: { companyId } }),
-    prisma.lead.count({ where: { companyId, leadScore: { gte: HOT_LEAD_SCORE_THRESHOLD } } }),
-    prisma.lead.count({ where: { companyId, createdAt: { gte: today } } }),
-    prisma.lead.aggregate({ where: { companyId }, _avg: { leadScore: true } }),
+  const [totalLeads, hotLeads, newLeadsToday, scoreAggregate, assignedLeads, unassignedLeads] = await Promise.all([
+    prisma.lead.count({ where: { companyId, ...scopeWhere } }),
+    prisma.lead.count({ where: { companyId, ...scopeWhere, leadScore: { gte: HOT_LEAD_SCORE_THRESHOLD } } }),
+    prisma.lead.count({ where: { companyId, ...scopeWhere, createdAt: { gte: today } } }),
+    prisma.lead.aggregate({ where: { companyId, ...scopeWhere }, _avg: { leadScore: true } }),
+    viewerUserId ? Promise.resolve(0) : prisma.lead.count({ where: { companyId, assignedToId: { not: null } } }),
+    viewerUserId ? Promise.resolve(0) : prisma.lead.count({ where: { companyId, assignedToId: null } }),
   ]);
 
   return {
@@ -44,7 +51,35 @@ export async function getDashboardStats(companyId: string): Promise<DashboardSta
     hotLeads,
     newLeadsToday,
     averageLeadScore: Math.round(scoreAggregate._avg.leadScore ?? 0),
+    assignedLeads,
+    unassignedLeads,
   };
+}
+
+export interface LeadsPerMemberPoint {
+  userId: string;
+  name: string;
+  count: number;
+}
+
+// Powers the Admin dashboard's "Leads per Member" card — admin-only (see app/dashboard/page.tsx),
+// so this is never viewer-scoped the way the other dashboard queries are.
+export async function getLeadsPerMember(companyId: string): Promise<LeadsPerMemberPoint[]> {
+  const grouped = await prisma.lead.groupBy({
+    by: ["assignedToId"],
+    where: { companyId, assignedToId: { not: null } },
+    _count: true,
+  });
+  if (grouped.length === 0) return [];
+
+  const memberIds = grouped.map((entry) => entry.assignedToId).filter((id): id is string => id !== null);
+  const members = await prisma.user.findMany({ where: { id: { in: memberIds } }, select: { id: true, name: true } });
+  const nameById = new Map(members.map((member) => [member.id, member.name]));
+
+  return grouped
+    .filter((entry): entry is typeof entry & { assignedToId: string } => entry.assignedToId !== null)
+    .map((entry) => ({ userId: entry.assignedToId, name: nameById.get(entry.assignedToId) ?? "—", count: entry._count }))
+    .sort((a, b) => b.count - a.count);
 }
 
 export interface LeadsByDayPoint {
@@ -52,24 +87,24 @@ export interface LeadsByDayPoint {
   count: number;
 }
 
-export async function getLeadsByDayChartData(companyId: string): Promise<LeadsByDayPoint[]> {
-  const since = startOfDay(new Date());
-  since.setDate(since.getDate() - (RECENT_DAYS_WINDOW - 1));
+export async function getLeadsByDayChartData(companyId: string, timeZone: string, viewerUserId?: string): Promise<LeadsByDayPoint[]> {
+  const since = startOfDayInTimeZone(new Date(), timeZone);
+  since.setUTCDate(since.getUTCDate() - (RECENT_DAYS_WINDOW - 1));
 
   const leads = await prisma.lead.findMany({
-    where: { companyId, createdAt: { gte: since } },
+    where: { companyId, ...(viewerUserId ? { assignedToId: viewerUserId } : {}), createdAt: { gte: since } },
     select: { createdAt: true },
   });
 
   const counts = new Map<string, number>();
   for (let i = 0; i < RECENT_DAYS_WINDOW; i += 1) {
     const day = new Date(since);
-    day.setDate(day.getDate() + i);
-    counts.set(dateKey(day), 0);
+    day.setUTCDate(day.getUTCDate() + i);
+    counts.set(dateKey(day, timeZone), 0);
   }
 
   for (const lead of leads) {
-    const key = dateKey(lead.createdAt);
+    const key = dateKey(lead.createdAt, timeZone);
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
 
@@ -81,8 +116,11 @@ export interface LeadsByScorePoint {
   count: number;
 }
 
-export async function getLeadsByScoreChartData(companyId: string): Promise<LeadsByScorePoint[]> {
-  const leads = await prisma.lead.findMany({ where: { companyId }, select: { leadScore: true } });
+export async function getLeadsByScoreChartData(companyId: string, viewerUserId?: string): Promise<LeadsByScorePoint[]> {
+  const leads = await prisma.lead.findMany({
+    where: { companyId, ...(viewerUserId ? { assignedToId: viewerUserId } : {}) },
+    select: { leadScore: true },
+  });
 
   return SCORE_BUCKETS.map((bucket) => ({
     range: bucket.label,
@@ -96,24 +134,24 @@ export interface ConversionTrendPoint {
   conversionRate: number;
 }
 
-export async function getConversionTrend(companyId: string): Promise<ConversionTrendPoint[]> {
-  const since = startOfDay(new Date());
-  since.setDate(since.getDate() - (RECENT_DAYS_WINDOW - 1));
+export async function getConversionTrend(companyId: string, timeZone: string, viewerUserId?: string): Promise<ConversionTrendPoint[]> {
+  const since = startOfDayInTimeZone(new Date(), timeZone);
+  since.setUTCDate(since.getUTCDate() - (RECENT_DAYS_WINDOW - 1));
 
   const leads = await prisma.lead.findMany({
-    where: { companyId, createdAt: { gte: since } },
+    where: { companyId, ...(viewerUserId ? { assignedToId: viewerUserId } : {}), createdAt: { gte: since } },
     select: { createdAt: true, status: true },
   });
 
   const totals = new Map<string, { total: number; converted: number }>();
   for (let i = 0; i < RECENT_DAYS_WINDOW; i += 1) {
     const day = new Date(since);
-    day.setDate(day.getDate() + i);
-    totals.set(dateKey(day), { total: 0, converted: 0 });
+    day.setUTCDate(day.getUTCDate() + i);
+    totals.set(dateKey(day, timeZone), { total: 0, converted: 0 });
   }
 
   for (const lead of leads) {
-    const key = dateKey(lead.createdAt);
+    const key = dateKey(lead.createdAt, timeZone);
     const bucket = totals.get(key);
     if (!bucket) continue;
     bucket.total += 1;
@@ -132,10 +170,10 @@ export interface LeadsByIndustryPoint {
   count: number;
 }
 
-export async function getLeadsByIndustryChartData(companyId: string): Promise<LeadsByIndustryPoint[]> {
+export async function getLeadsByIndustryChartData(companyId: string, viewerUserId?: string): Promise<LeadsByIndustryPoint[]> {
   const grouped = await prisma.lead.groupBy({
     by: ["nicho"],
-    where: { companyId },
+    where: { companyId, ...(viewerUserId ? { assignedToId: viewerUserId } : {}) },
     _count: { _all: true },
   });
 
@@ -202,6 +240,30 @@ export async function getTeamMemberLastActivity(companyId: string): Promise<Team
     .map((entry) => ({ userId: entry.userId, lastActiveAt: entry._max.createdAt as Date }));
 }
 
+// Powers the Team Member Details page's "Recent activity" list — a single member's own
+// actions only (unlike getRecentActivity's company-wide/viewer-scoped feed), same
+// RecentActivityItem shape so RecentActivityTable renders it without changes.
+export async function getMemberActivity(companyId: string, userId: string, take = 20): Promise<RecentActivityItem[]> {
+  const activity = await prisma.activityLog.findMany({
+    where: { companyId, userId },
+    orderBy: { createdAt: "desc" },
+    take,
+    include: {
+      lead: { select: { name: true } },
+      user: { select: { name: true } },
+    },
+  });
+
+  return activity.map((entry) => ({
+    id: entry.id,
+    type: entry.type,
+    message: entry.message,
+    createdAt: entry.createdAt,
+    leadName: entry.lead?.name ?? null,
+    userName: entry.user?.name ?? null,
+  }));
+}
+
 export interface GlobalRecentActivityItem extends RecentActivityItem {
   companyName: string | null;
 }
@@ -236,6 +298,11 @@ export interface LeadsPageFilters {
   status?: LeadStatus;
   salesStatus?: SalesStatus;
   industry?: string;
+  // Admin-only choice from the "Assigned To" filter dropdown — ignored entirely (see
+  // viewerUserId below) for a non-admin caller, whose visibility is enforced server-side
+  // regardless of what this value claims. "unassigned" -> assignedToId: null; anything else is
+  // treated as a specific userId.
+  assignee?: "unassigned" | (string & {});
   sortField?: LeadSortField;
   sortDirection?: SortDirection;
   page?: number;
@@ -243,7 +310,7 @@ export interface LeadsPageFilters {
 }
 
 export interface LeadsPageResult {
-  leads: Lead[];
+  leads: (Lead & { assignedTo: { id: string; name: string } | null })[];
   totalCount: number;
   page: number;
   pageSize: number;
@@ -252,14 +319,32 @@ export interface LeadsPageResult {
 
 const DEFAULT_PAGE_SIZE = 10;
 
-export async function getLeadsPage(companyId: string, filters: LeadsPageFilters): Promise<LeadsPageResult> {
+// `viewerUserId`, when passed, hard-scopes results to that user's own assigned leads — this is
+// the actual security boundary (see app/dashboard/leads/page.tsx), not just a UI filter choice;
+// it always wins over `filters.assignee` since a plain Member's view must never be overridable
+// by a manipulated query-string param. Admins call this without it and can additionally narrow
+// via `filters.assignee` (mirrors getRecentActivity's viewerUserId pattern).
+export async function getLeadsPage(
+  companyId: string,
+  filters: LeadsPageFilters,
+  viewerUserId?: string,
+): Promise<LeadsPageResult> {
   const page = Math.max(1, filters.page ?? 1);
   const pageSize = filters.pageSize ?? DEFAULT_PAGE_SIZE;
   const sortField = filters.sortField ?? "createdAt";
   const sortDirection = filters.sortDirection ?? "desc";
 
+  const assigneeFilter = viewerUserId
+    ? { assignedToId: viewerUserId }
+    : filters.assignee === "unassigned"
+      ? { assignedToId: null }
+      : filters.assignee
+        ? { assignedToId: filters.assignee }
+        : {};
+
   const where = {
     companyId,
+    ...assigneeFilter,
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.salesStatus ? { salesStatus: filters.salesStatus } : {}),
     ...(filters.industry ? { nicho: filters.industry } : {}),
@@ -280,6 +365,7 @@ export async function getLeadsPage(companyId: string, filters: LeadsPageFilters)
       orderBy: { [sortField]: sortDirection },
       skip: (page - 1) * pageSize,
       take: pageSize,
+      include: { assignedTo: { select: { id: true, name: true } } },
     }),
     prisma.lead.count({ where }),
   ]);
@@ -325,16 +411,20 @@ export interface TodaysFollowUpItem {
   followUpAt: Date;
 }
 
-// Powers the Dashboard's "Today's Follow-ups" reminder — a plain scan of leads due today, not a
-// calendar/task system. Won/Lost leads are excluded since a closed deal needs no reminding.
-export async function getTodaysFollowUps(companyId: string): Promise<TodaysFollowUpItem[]> {
-  const start = startOfDay(new Date());
+// Powers the Dashboard's "Today's Follow-ups" reminder — a plain scan of leads due today (in
+// the COMPANY's local day, not the server process's), not a calendar/task system. Won/Lost
+// leads are excluded since a closed deal needs no reminding. `viewerUserId`, when passed, scopes
+// to that member's own assigned leads only — admins call this without it and see every
+// company-wide follow-up, unchanged.
+export async function getTodaysFollowUps(companyId: string, timeZone: string, viewerUserId?: string): Promise<TodaysFollowUpItem[]> {
+  const start = startOfDayInTimeZone(new Date(), timeZone);
   const end = new Date(start);
-  end.setDate(end.getDate() + 1);
+  end.setUTCDate(end.getUTCDate() + 1);
 
   const leads = await prisma.lead.findMany({
     where: {
       companyId,
+      ...(viewerUserId ? { assignedToId: viewerUserId } : {}),
       followUpAt: { gte: start, lt: end },
       salesStatus: { notIn: [SalesStatus.WON, SalesStatus.LOST] },
     },
@@ -352,6 +442,30 @@ export async function getLeadById(companyId: string, id: string) {
       notes: { orderBy: { createdAt: "desc" }, include: { author: { select: { name: true } } } },
       scoreHistory: { orderBy: { createdAt: "desc" } },
       activityLogs: { orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
+      company: { select: { timezone: true } },
+      assignedTo: { select: { id: true, name: true } },
+    },
+  });
+}
+
+// Cross-company scan powering the follow-up reminder cron (app/api/cron/followup-reminders) —
+// every assigned lead whose follow-up time has passed and hasn't been reminded about yet.
+// `followUpReminderSentAt: null` is the exactly-once-per-scheduled-event guard: the cron sets
+// it right after sending, and updateSalesWorkflowAction resets it to null whenever followUpAt
+// itself changes, so rescheduling re-arms exactly one future reminder. Unassigned leads are
+// never included — admins already see those company-wide via the dashboard's "Today's
+// Follow-ups" widget, no email needed.
+export async function getDueFollowUpReminders() {
+  return prisma.lead.findMany({
+    where: {
+      assignedToId: { not: null },
+      followUpAt: { lte: new Date() },
+      followUpReminderSentAt: null,
+      salesStatus: { notIn: [SalesStatus.WON, SalesStatus.LOST] },
+    },
+    include: {
+      assignedTo: { select: { id: true, name: true, email: true } },
+      company: { select: { id: true, name: true, timezone: true } },
     },
   });
 }

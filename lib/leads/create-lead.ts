@@ -1,11 +1,6 @@
 import { ActivityType, LeadStatus, Prisma, type Lead } from "../../generated/prisma/client";
-import {
-  buildIntentAnalysis,
-  calculateLeadScore,
-  deriveAiAnalysis,
-  deriveLeadStatus,
-  getNextAvailableHour,
-} from "./scoring";
+import { buildIntentAnalysis, calculateLeadScore, deriveAiAnalysis, deriveLeadStatus } from "./scoring";
+import { getNextAvailableHourInTimeZone } from "../datetime/timezone";
 
 // Every authenticated ingestion path (manual entry, CSV import, public webhook/embed-form)
 // should purge a company's onboarding sample leads the moment its first real lead lands,
@@ -43,7 +38,12 @@ export async function createLeadRecord(tx: Prisma.TransactionClient, input: Crea
   const { score, matchedKeywords } = calculateLeadScore(input.nicho, input.message);
   const status = input.statusOverride ?? deriveLeadStatus(score);
   const { clientIntent, recommendedAction, confidenceScore } = deriveAiAnalysis(status, matchedKeywords);
-  const scheduledDate = status === LeadStatus.CITA_AGENDADA ? getNextAvailableHour() : null;
+
+  let scheduledDate: Date | null = null;
+  if (status === LeadStatus.CITA_AGENDADA) {
+    const company = await tx.company.findUnique({ where: { id: input.companyId }, select: { timezone: true } });
+    scheduledDate = getNextAvailableHourInTimeZone(new Date(), company?.timezone ?? "UTC");
+  }
   const intentAnalysis = buildIntentAnalysis(input.nicho, score, matchedKeywords);
 
   const createdLead = await tx.lead.create({

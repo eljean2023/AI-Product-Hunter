@@ -16,13 +16,8 @@ import {
   resetPasswordSchema,
 } from "../../lib/validation/auth.schemas";
 import { ActivityType } from "../../generated/prisma/client";
-import {
-  buildIntentAnalysis,
-  calculateLeadScore,
-  deriveAiAnalysis,
-  deriveLeadStatus,
-  getNextAvailableHour,
-} from "../../lib/leads/scoring";
+import { buildIntentAnalysis, calculateLeadScore, deriveAiAnalysis, deriveLeadStatus } from "../../lib/leads/scoring";
+import { getNextAvailableHourInTimeZone, isValidTimeZone } from "../../lib/datetime/timezone";
 import { addDays, getDefaultTrialDays } from "../../lib/subscriptions/trial";
 import { emitPlatformEvent } from "../../lib/platform-events/emit";
 import { resolveRequestCurrency } from "../../lib/currency/detectCurrency";
@@ -135,6 +130,12 @@ export async function registerAction(
   // billing page (see redirect below), so it survives to the "Choose Plan" link there instead
   // of being re-detected (and potentially landing on a different currency) from scratch.
   const currency = await resolveRequestCurrency(String(formData.get("currency") ?? ""));
+  // Browser-detected via Intl.DateTimeFormat().resolvedOptions().timeZone (see the hidden
+  // field in register-form.tsx) — always correct since it's read client-side, unlike anything
+  // the server could infer. Falls back to UTC for a bogus/spoofed/missing value rather than
+  // persisting garbage; editable later in Settings if the detected zone is wrong.
+  const requestedTimezone = String(formData.get("timezone") ?? "");
+  const timezone = isValidTimeZone(requestedTimezone) ? requestedTimezone : "UTC";
 
   const existingUser = await prisma.user.findUnique({ where: { email } });
   if (existingUser) {
@@ -148,7 +149,7 @@ export async function registerAction(
 
   try {
     await prisma.$transaction(async (tx) => {
-      const company = await tx.company.create({ data: { name: companyName, trialEndsAt } });
+      const company = await tx.company.create({ data: { name: companyName, trialEndsAt, timezone } });
       registeredCompany = company;
       const user = await tx.user.create({
         data: { name, email, passwordHash, role: "DEMO", companyId: company.id },
@@ -170,7 +171,7 @@ export async function registerAction(
         const { clientIntent, recommendedAction, confidenceScore } = deriveAiAnalysis(status, matchedKeywords);
         const intentAnalysis = buildIntentAnalysis(seed.nicho, score, matchedKeywords);
         const createdAt = new Date(now - seed.daysAgo * DAY_MS);
-        const scheduledDate = status === "CITA_AGENDADA" ? getNextAvailableHour(createdAt) : null;
+        const scheduledDate = status === "CITA_AGENDADA" ? getNextAvailableHourInTimeZone(createdAt, timezone) : null;
 
         const demoLead = await tx.lead.create({
           data: {

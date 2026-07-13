@@ -1,24 +1,22 @@
 import { Card } from "../../../components/ui/card";
+import { formatInTimeZone } from "../../../lib/datetime/timezone";
 import type { RecentActivityItem } from "../../../lib/leads/queries";
 import type { Locale } from "../../../utils/languages";
-
-function formatActivityDate(date: Date, locale: Locale): string {
-  return new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
-}
 
 export function RecentActivityTable({
   items,
   title,
   emptyLabel,
   locale,
+  timeZone,
 }: {
   items: RecentActivityItem[];
   title: string;
   emptyLabel: string;
   locale: Locale;
+  // Company.timezone — defaults to UTC for the one caller (super-admin's cross-tenant feed)
+  // that spans multiple companies at once and has no single timezone to anchor to.
+  timeZone?: string;
 }) {
   return (
     <Card>
@@ -32,7 +30,7 @@ export function RecentActivityTable({
               {items.map((item) => (
                 <tr key={item.id}>
                   <td className="whitespace-nowrap py-3 pr-4 text-slate-500">
-                    {formatActivityDate(item.createdAt, locale)}
+                    {formatInTimeZone(item.createdAt, timeZone ?? "UTC", locale, { dateStyle: "medium", timeStyle: "short" })}
                   </td>
                   <td className="py-3 pr-4 text-slate-800 dark:text-slate-200">{item.message}</td>
                   <td className="whitespace-nowrap py-3 text-right text-slate-500">

@@ -4,12 +4,15 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, requireSession } from "../../../../lib/auth/session";
 import { prisma } from "../../../../lib/prisma";
+import { getLocale } from "../../../../lib/locale/cookie";
 import { addLeadNoteSchema, updateSalesWorkflowSchema } from "../../../../lib/leads/lead.schemas";
 import { emitTenantNotification } from "../../../../lib/tenant-notifications/emit";
+import { formatInTimeZone } from "../../../../lib/datetime/timezone";
 import { ActivityType, LeadStatus, type NextActionType } from "../../../../generated/prisma/client";
 import type { AddLeadNoteState } from "./lead-note-state";
 import type { UpdateLeadStatusState } from "./lead-status-state";
 import type { UpdateSalesWorkflowState } from "./sales-workflow-state";
+import type { AssignLeadState } from "./assign-lead-state";
 
 export async function addLeadNoteAction(
   leadId: string,
@@ -97,8 +100,13 @@ export async function updateSalesWorkflowAction(
 ): Promise<UpdateSalesWorkflowState> {
   const session = await requireSession();
 
-  // Tenant check: confirm this lead belongs to the caller's company before writing.
-  const lead = await prisma.lead.findFirst({ where: { id: leadId, companyId: session.user.companyId } });
+  // Tenant check: confirm this lead belongs to the caller's company before writing. Company
+  // timezone comes along for the ride — needed to render the follow-up time correctly in the
+  // ActivityLog message below (never bake in a server-local/no-timezone-arg formatted string).
+  const lead = await prisma.lead.findFirst({
+    where: { id: leadId, companyId: session.user.companyId },
+    include: { company: { select: { timezone: true } } },
+  });
   if (!lead) {
     return { status: "error", errorMessage: "Lead not found." };
   }
@@ -114,10 +122,16 @@ export async function updateSalesWorkflowAction(
 
   const { salesStatus, followUpAt } = parsed.data;
   const nextAction = (parsed.data.nextAction ?? null) as NextActionType | null;
+  // `followUpAt` arrives as a UTC ISO string (converted client-side in sales-workflow-card.tsx
+  // from the browser's own local time) — never a naive datetime-local string, so this always
+  // resolves to the correct instant regardless of which timezone this server process is running in.
   const nextFollowUpAt = followUpAt ? new Date(followUpAt) : null;
 
   const salesStatusChanged = salesStatus !== lead.salesStatus;
-  const followUpChanged = nextAction !== lead.nextAction || nextFollowUpAt?.getTime() !== lead.followUpAt?.getTime();
+  const followUpAtChanged = nextFollowUpAt?.getTime() !== lead.followUpAt?.getTime();
+  const followUpChanged = nextAction !== lead.nextAction || followUpAtChanged;
+
+  const locale = await getLocale();
 
   // Every change here is logged separately so the Lead Timeline reads as a clear progression
   // (e.g. "Attempted Contact" -> "Follow-up Scheduled" -> "Negotiating" -> "Won"), matching the
@@ -133,7 +147,7 @@ export async function updateSalesWorkflowAction(
     activityEntries.push({
       type: ActivityType.FOLLOWUP_SCHEDULED,
       message: nextFollowUpAt
-        ? `${session.user.name} scheduled a follow-up${nextAction ? ` (${nextAction})` : ""} for ${nextFollowUpAt.toLocaleString()}.`
+        ? `${session.user.name} scheduled a follow-up${nextAction ? ` (${nextAction})` : ""} for ${formatInTimeZone(nextFollowUpAt, lead.company?.timezone ?? "UTC", locale, { dateStyle: "medium", timeStyle: "short" })}.`
         : `${session.user.name} updated the next action to ${nextAction ?? "none"}.`,
     });
   }
@@ -141,7 +155,14 @@ export async function updateSalesWorkflowAction(
   await prisma.$transaction([
     prisma.lead.update({
       where: { id: leadId },
-      data: { salesStatus, nextAction, followUpAt: nextFollowUpAt },
+      data: {
+        salesStatus,
+        nextAction,
+        followUpAt: nextFollowUpAt,
+        // Rescheduling re-arms exactly one future reminder email; leaving the time untouched
+        // leaves any already-sent reminder's dedup marker alone (see the followup-reminders cron).
+        followUpReminderSentAt: followUpAtChanged ? null : undefined,
+      },
     }),
     ...activityEntries.map((entry) =>
       prisma.activityLog.create({
@@ -155,6 +176,69 @@ export async function updateSalesWorkflowAction(
       }),
     ),
   ]);
+
+  revalidatePath(`/dashboard/leads/${leadId}`);
+  revalidatePath("/dashboard/leads");
+  revalidatePath("/dashboard");
+  return { status: "success" };
+}
+
+export async function assignLeadAction(
+  leadId: string,
+  _prevState: AssignLeadState,
+  formData: FormData,
+): Promise<AssignLeadState> {
+  const session = await requireAdmin();
+
+  const lead = await prisma.lead.findFirst({ where: { id: leadId, companyId: session.user.companyId } });
+  if (!lead) {
+    return { status: "error", errorMessage: "Lead not found." };
+  }
+
+  // Empty string ("Unassigned" option) unassigns the lead.
+  const assignedToId = String(formData.get("assignedToId") ?? "") || null;
+
+  let assignee: { id: string; name: string } | null = null;
+  if (assignedToId) {
+    assignee = await prisma.user.findFirst({
+      where: { id: assignedToId, companyId: session.user.companyId, deactivatedAt: null },
+      select: { id: true, name: true },
+    });
+    if (!assignee) {
+      return { status: "error", errorMessage: "That team member is no longer active." };
+    }
+  }
+
+  if (assignedToId === lead.assignedToId) {
+    return { status: "success" };
+  }
+
+  await prisma.$transaction([
+    prisma.lead.update({ where: { id: leadId }, data: { assignedToId } }),
+    prisma.activityLog.create({
+      data: {
+        companyId: session.user.companyId,
+        leadId,
+        userId: session.user.id,
+        type: ActivityType.LEAD_ASSIGNED,
+        message: assignee
+          ? `${session.user.name} assigned lead to ${assignee.name}.`
+          : `${session.user.name} unassigned the lead.`,
+      },
+    }),
+  ]);
+
+  // Only fires (and only targets the assignee) on a real assignment — unassigning notifies
+  // no one, matching how admins already see unassigned leads company-wide on the dashboard.
+  if (assignee) {
+    await emitTenantNotification({
+      type: "LEAD_ASSIGNED",
+      companyId: session.user.companyId,
+      leadId,
+      userId: assignee.id,
+      metadata: { leadName: lead.name, assignedBy: session.user.name },
+    });
+  }
 
   revalidatePath(`/dashboard/leads/${leadId}`);
   revalidatePath("/dashboard/leads");

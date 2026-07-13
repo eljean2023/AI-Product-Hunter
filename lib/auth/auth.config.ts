@@ -1,4 +1,5 @@
 import type { NextAuthConfig } from "next-auth";
+import { NextResponse } from "next/server";
 
 // Edge-safe config: consumed directly by middleware.ts, so it must never import
 // Node-only code (bcrypt, Prisma). The Credentials provider itself is only
@@ -18,14 +19,27 @@ export const authConfig: NextAuthConfig = {
   providers: [],
   callbacks: {
     authorized({ auth, request }) {
-      const isProtected = request.nextUrl.pathname.startsWith("/dashboard");
-      if (!isProtected) return true;
-      return Boolean(auth?.user);
+      const { pathname } = request.nextUrl;
+      if (!pathname.startsWith("/dashboard")) return true;
+      if (!auth?.user) return false;
+
+      // Blocks dashboard/leads/settings access for an account still on its admin-issued
+      // temporary password (see createTeamMemberAction) until it visits change-password —
+      // the single chokepoint for every /dashboard/* route, so no per-page gate is needed.
+      const onChangePasswordPage = pathname === "/dashboard/change-password";
+      if (auth.user.mustChangePassword && !onChangePasswordPage) {
+        return NextResponse.redirect(new URL("/dashboard/change-password", request.nextUrl));
+      }
+      if (!auth.user.mustChangePassword && onChangePasswordPage) {
+        return NextResponse.redirect(new URL("/dashboard", request.nextUrl));
+      }
+      return true;
     },
     jwt({ token, user }) {
       if (user) {
         token.role = user.role;
         token.companyId = user.companyId;
+        token.mustChangePassword = user.mustChangePassword;
       }
       return token;
     },
@@ -34,6 +48,7 @@ export const authConfig: NextAuthConfig = {
       session.user.role = token.role ?? "USER";
       session.user.companyId = token.companyId ?? "";
       session.user.deactivated = token.deactivated ?? false;
+      session.user.mustChangePassword = token.mustChangePassword ?? false;
       return session;
     },
   },

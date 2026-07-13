@@ -1,4 +1,4 @@
-import { Flame, Gauge, Sparkles, Users } from "lucide-react";
+import { Flame, Gauge, Sparkles, UserCheck, UserX, Users } from "lucide-react";
 import { requireSession } from "../../lib/auth/session";
 import { prisma } from "../../lib/prisma";
 import { getLocale } from "../../lib/locale/cookie";
@@ -10,12 +10,14 @@ import {
   getLeadsByDayChartData,
   getLeadsByIndustryChartData,
   getLeadsByScoreChartData,
+  getLeadsPerMember,
   getLeadUsage,
   getRecentActivity,
   getTodaysFollowUps,
 } from "../../lib/leads/queries";
 import { getCompanyFeatureFlags } from "../../lib/subscriptions/features";
 import { isTrialActive } from "../../lib/subscriptions/trial";
+import { Card } from "../../components/ui/card";
 import { StatCard } from "./_components/stat-card";
 import { LeadUsageMeter } from "./_components/lead-usage-meter";
 import { LeadsByDayChart } from "./_components/leads-by-day-chart";
@@ -34,23 +36,31 @@ export default async function DashboardOverviewPage() {
   // an admin-only view on the Team page (app/dashboard/team/page.tsx).
   const isAdminRole = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN" || session.user.role === "DEMO";
 
-  const [stats, leadsByDay, leadsByScore, leadsByIndustry, conversionTrend, recentActivity, todaysFollowUps, company, flags] =
+  const companyRecord = await prisma.company.findUnique({
+    where: { id: companyId },
+    select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true, timezone: true },
+  });
+  const companyTimezone = companyRecord?.timezone ?? "UTC";
+
+  const viewerUserId = isAdminRole ? undefined : session.user.id;
+
+  const [stats, leadsByDay, leadsByScore, leadsByIndustry, conversionTrend, recentActivity, todaysFollowUps, flags, leadsPerMember] =
     await Promise.all([
-      getDashboardStats(companyId),
-      getLeadsByDayChartData(companyId),
-      getLeadsByScoreChartData(companyId),
-      getLeadsByIndustryChartData(companyId),
-      getConversionTrend(companyId),
-      getRecentActivity(companyId, 10, isAdminRole ? undefined : session.user.id),
-      getTodaysFollowUps(companyId),
-      prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true } }),
+      getDashboardStats(companyId, companyTimezone, viewerUserId),
+      getLeadsByDayChartData(companyId, companyTimezone, viewerUserId),
+      getLeadsByScoreChartData(companyId, viewerUserId),
+      getLeadsByIndustryChartData(companyId, viewerUserId),
+      getConversionTrend(companyId, companyTimezone, viewerUserId),
+      getRecentActivity(companyId, 10, viewerUserId),
+      getTodaysFollowUps(companyId, companyTimezone, viewerUserId),
       getCompanyFeatureFlags(companyId),
+      isAdminRole ? getLeadsPerMember(companyId) : Promise.resolve([]),
     ]);
   const isTrialLimited = !flags.leadManagement;
   const usage = await getLeadUsage(
     companyId,
-    company?.subscriptionPlanCode ?? "FREE",
-    company ? isTrialActive(company) : false,
+    companyRecord?.subscriptionPlanCode ?? "FREE",
+    companyRecord ? isTrialActive(companyRecord) : false,
   );
 
   const translatedIndustryData = leadsByIndustry.map((point) => {
@@ -76,7 +86,7 @@ export default async function DashboardOverviewPage() {
         </p>
       )}
 
-      <TodaysFollowUps items={todaysFollowUps} dict={dict} locale={locale} />
+      <TodaysFollowUps items={todaysFollowUps} dict={dict} locale={locale} timeZone={companyTimezone} />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard label={dict.dashboardHome.totalLeads} value={stats.totalLeads} icon={Users} />
@@ -86,6 +96,31 @@ export default async function DashboardOverviewPage() {
         </div>
         <StatCard label={dict.dashboardHome.newLeadsToday} value={stats.newLeadsToday} icon={Sparkles} />
       </div>
+
+      {isAdminRole && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          <StatCard label={dict.dashboardHome.assignedLeads} value={stats.assignedLeads} icon={UserCheck} />
+          <StatCard label={dict.dashboardHome.unassignedLeads} value={stats.unassignedLeads} icon={UserX} />
+        </div>
+      )}
+
+      {isAdminRole && (
+        <Card>
+          <h3 className="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.dashboardHome.leadsPerMemberTitle}</h3>
+          {leadsPerMember.length === 0 ? (
+            <p className="py-8 text-center text-sm text-slate-400 dark:text-slate-600">{dict.dashboardHome.leadsPerMemberEmpty}</p>
+          ) : (
+            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+              {leadsPerMember.map((entry) => (
+                <li key={entry.userId} className="flex items-center justify-between py-2.5 text-sm">
+                  <span className="text-slate-800 dark:text-slate-200">{entry.name}</span>
+                  <span className="font-medium text-slate-600 dark:text-slate-400">{entry.count}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <LeadsByDayChart
@@ -117,6 +152,7 @@ export default async function DashboardOverviewPage() {
           title={dict.dashboardHome.recentActivityTitle}
           emptyLabel={dict.dashboardHome.noActivity}
           locale={locale}
+          timeZone={companyTimezone}
         />
       </div>
     </div>

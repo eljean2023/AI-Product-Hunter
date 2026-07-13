@@ -22,8 +22,14 @@ const registry: Record<TenantNotificationType, TenantNotificationDefinition> = {
   APPOINTMENT_SCHEDULED: {
     render: (m) => ({ title: `Demo booked: ${m.leadName}`, body: m.scheduledDate }),
   },
-  TEAM_MEMBER_INVITED: {
-    render: (m) => ({ title: `${m.invitedBy} invited ${m.email} to the team` }),
+  LEAD_ASSIGNED: {
+    render: (m) => ({ title: `${m.assignedBy} assigned ${m.leadName} to you`, body: m.leadName }),
+  },
+  FOLLOWUP_DUE: {
+    render: (m) => ({ title: `Follow-up due: ${m.leadName}`, body: m.followUpAt }),
+  },
+  TEAM_MEMBER_ADDED: {
+    render: (m) => ({ title: `${m.addedBy} added ${m.email} to the team` }),
   },
   TEAM_MEMBER_REMOVED: {
     render: (m) => ({ title: `${m.removedBy} removed ${m.email} from the team` }),

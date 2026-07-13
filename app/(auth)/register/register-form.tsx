@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Loader2, TriangleAlert, UserPlus } from "lucide-react";
@@ -81,6 +81,14 @@ export function RegisterForm({
   const searchParams = useSearchParams();
   const plan = searchParams.get("plan");
   const selectedPlan = plans.find((p) => p.code === plan);
+  // Set via useEffect (never during the initial/SSR render) so the value is always read on the
+  // real browser, not the server process — Intl.DateTimeFormat().resolvedOptions().timeZone
+  // would otherwise report the SERVER's timezone during server-side rendering. Empty string
+  // (falls back to UTC server-side in registerAction) covers the sliver of time before mount.
+  const [timezone, setTimezone] = useState("");
+  useEffect(() => {
+    setTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  }, []);
 
   const fieldRefs = {
     name: useRef<HTMLInputElement>(null),
@@ -120,6 +128,10 @@ export function RegisterForm({
       <form action={formAction} className="space-y-4" noValidate>
         {plan && <input type="hidden" name="plan" value={plan} />}
         <input type="hidden" name="currency" value={currency} />
+        {/* Read once, client-side, where Intl always knows the real timezone — the server has
+            no way to infer this on its own. Sets Company.timezone at registration; the admin
+            can correct it later in Settings if the browser's detection is ever wrong. */}
+        <input type="hidden" name="timezone" value={timezone} />
         <div>
           <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
             {dict.auth.register.nameLabel}

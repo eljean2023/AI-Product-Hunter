@@ -1,6 +1,7 @@
 import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
 import { getMockLeadIndustries, getMockLeadsPage } from "../../../lib/demo-sandbox/mock-data";
+import { MOCK_COMPANY_TIMEZONE } from "../../../lib/demo-sandbox/constants";
 import type { LeadSortField, SortDirection } from "../../../lib/leads/queries";
 import { LeadStatus, SalesStatus } from "../../../generated/prisma/client";
 import { LeadsFilters } from "../../dashboard/leads/_components/leads-filters";
@@ -65,6 +66,7 @@ export default async function DemoSandboxLeadsPage({
         leads={leads}
         dict={dict}
         locale={locale}
+        timeZone={MOCK_COMPANY_TIMEZONE}
         sortField={sortField}
         sortDirection={sortDirection}
         searchParams={params}

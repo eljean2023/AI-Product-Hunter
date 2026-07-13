@@ -3,100 +3,83 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
-import { sendTeamInviteEmail } from "../../../lib/notifications/send";
+import { hashPassword } from "../../../lib/auth/password";
+import { sendWelcomeTeamMemberEmail } from "../../../lib/notifications/send";
 import { emitTenantNotification } from "../../../lib/tenant-notifications/emit";
-import { generateToken } from "../../../lib/auth/tokens";
 import { getTeamSeatUsage } from "../../../lib/subscriptions/team";
-import { ActivityType, UserRole } from "../../../generated/prisma/client";
+import { createTeamMemberSchema } from "../../../lib/validation/auth.schemas";
+import { getAppUrl } from "../../../lib/url";
+import { ActivityType } from "../../../generated/prisma/client";
 import type { TeamMemberSettingsState } from "./team-member-settings-state";
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const INVITABLE_ROLES = new Set<string>([UserRole.USER, UserRole.ADMIN]);
-const INVITE_TOKEN_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
-
-export async function inviteTeamMemberAction(
+export async function createTeamMemberAction(
   _prevState: TeamMemberSettingsState,
   formData: FormData,
 ): Promise<TeamMemberSettingsState> {
   const session = await requireAdmin();
   const companyId = session.user.companyId;
 
-  const email = String(formData.get("email") ?? "").trim().toLowerCase();
-  const role = String(formData.get("role") ?? "USER");
-
-  if (!EMAIL_REGEX.test(email)) {
-    return { status: "error", errorMessage: "Enter a valid email address." };
-  }
-  // Never allow granting SUPER_ADMIN through this form — it's a platform-operator role,
-  // provisioned manually, not something a tenant admin can hand out.
-  if (!INVITABLE_ROLES.has(role)) {
-    return { status: "error", errorMessage: "Invalid role." };
-  }
-
-  const existingActiveUser = await prisma.user.findFirst({
-    where: { companyId, email, deactivatedAt: null },
-    select: { id: true },
+  const parsed = createTeamMemberSchema.safeParse({
+    name: formData.get("name"),
+    email: formData.get("email"),
+    password: formData.get("password"),
   });
-  if (existingActiveUser) {
+  if (!parsed.success) {
+    return { status: "error", errorMessage: parsed.error.issues[0]?.message ?? "Invalid input." };
+  }
+  const { name, email, password } = parsed.data;
+
+  // User.email is globally unique (not just per-company) — an active account anywhere
+  // blocks creation here the same way the old invite flow's EMAIL_TAKEN check did.
+  const existingUser = await prisma.user.findUnique({ where: { email }, select: { id: true, deactivatedAt: true } });
+  if (existingUser && existingUser.deactivatedAt === null) {
     return { status: "error", errorMessage: "This person is already on your team." };
   }
 
-  // Re-check on every invite (not just once) since a company can hit its seat cap between
-  // invites — the same DB-column-driven plan limit (SubscriptionPlan.maxUsers) the Team page
+  // Re-check on every creation (not just once) since a company can hit its seat cap between
+  // requests — the same DB-column-driven plan limit (SubscriptionPlan.maxUsers) the Team page
   // usage meter reads from, see lib/subscriptions/team.ts.
   const seats = await getTeamSeatUsage(companyId);
   if (seats.atLimit) {
     return {
       status: "error",
-      errorMessage: `Your plan allows ${seats.limit} team member${seats.limit === 1 ? "" : "s"}. Upgrade your plan to invite more.`,
+      errorMessage: `Your plan allows ${seats.limit} team member${seats.limit === 1 ? "" : "s"}. Upgrade your plan to add more.`,
     };
   }
 
   const company = await prisma.company.findUnique({ where: { id: companyId }, select: { name: true } });
+  const passwordHash = await hashPassword(password);
 
-  const { token, tokenHash, expiresAt } = generateToken(INVITE_TOKEN_TTL_MS);
-
-  await prisma.teamMember.upsert({
-    where: { companyId_email: { companyId, email } },
-    create: {
-      companyId,
-      email,
-      role: role as UserRole,
-      status: "INVITED",
-      inviteTokenHash: tokenHash,
-      inviteTokenExpiresAt: expiresAt,
-    },
-    update: {
-      role: role as UserRole,
-      status: "INVITED",
-      invitedAt: new Date(),
-      inviteTokenHash: tokenHash,
-      inviteTokenExpiresAt: expiresAt,
-    },
+  await prisma.$transaction(async (tx) => {
+    const user = await tx.user.create({
+      data: { name, email, passwordHash, role: "USER", companyId, mustChangePassword: true },
+    });
+    await tx.teamMember.create({
+      data: { companyId, email, role: "USER", status: "ACTIVE", userId: user.id, joinedAt: new Date() },
+    });
+    await tx.activityLog.create({
+      data: {
+        companyId,
+        userId: session.user.id,
+        type: ActivityType.TEAM_MEMBER_ADDED,
+        message: `${session.user.name} added ${name} to the team.`,
+      },
+    });
   });
 
-  const baseUrl = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
-  const inviteUrl = `${baseUrl}/invite/${token}`;
-
-  await sendTeamInviteEmail(email, company?.name ?? "your team", session.user.name ?? "An admin", inviteUrl);
-
-  await prisma.activityLog.create({
-    data: {
-      companyId,
-      userId: session.user.id,
-      type: ActivityType.TEAM_MEMBER_INVITED,
-      message: `${session.user.name} invited ${email} to join the team.`,
-    },
-  });
+  const loginUrl = `${getAppUrl()}/login`;
+  await sendWelcomeTeamMemberEmail(email, name, company?.name ?? "your team", loginUrl, password);
 
   await emitTenantNotification({
-    type: "TEAM_MEMBER_INVITED",
+    type: "TEAM_MEMBER_ADDED",
     companyId,
-    metadata: { email, invitedBy: session.user.name },
+    metadata: { email, addedBy: session.user.name },
   });
 
   revalidatePath("/dashboard/team");
-  return { status: "success" };
+  // Returned once so the UI can show a "save this password" panel — the admin's fallback if
+  // the welcome email never arrives (see sendWelcomeTeamMemberEmail's delivery-failure note).
+  return { status: "success", tempPassword: password, memberEmail: email };
 }
 
 export async function removeTeamMemberAction(formData: FormData): Promise<void> {

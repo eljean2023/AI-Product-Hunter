@@ -20,6 +20,7 @@ interface LeadsPageSearchParams {
   status?: string;
   salesStatus?: string;
   industry?: string;
+  assignee?: string;
   sort?: string;
   direction?: string;
   page?: string;
@@ -40,6 +41,11 @@ export default async function LeadsPage({
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
+  const isAdmin = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN";
+  // Hard security boundary, not just a UI default — a Member's leads list is always scoped to
+  // their own assigned leads server-side (see getLeadsPage), regardless of any `assignee`
+  // query-string param they might set by hand.
+  const viewerUserId = isAdmin ? undefined : session.user.id;
 
   const status = params.status && VALID_STATUSES.has(params.status) ? (params.status as LeadStatus) : undefined;
   const salesStatus =
@@ -49,22 +55,31 @@ export default async function LeadsPage({
   const sortDirection: SortDirection = params.direction === "asc" ? "asc" : "desc";
   const page = params.page ? Math.max(1, Number.parseInt(params.page, 10) || 1) : 1;
 
-  const [{ leads, totalCount, totalPages }, industries, company, totalLeadsForCompany, flags] = await Promise.all([
-    getLeadsPage(companyId, {
-      search: params.search,
-      status,
-      salesStatus,
-      industry: params.industry || undefined,
-      sortField,
-      sortDirection,
-      page,
-    }),
+  const [{ leads, totalCount, totalPages }, industries, company, totalLeadsForCompany, flags, activeMembers] = await Promise.all([
+    getLeadsPage(
+      companyId,
+      {
+        search: params.search,
+        status,
+        salesStatus,
+        industry: params.industry || undefined,
+        assignee: params.assignee || undefined,
+        sortField,
+        sortDirection,
+        page,
+      },
+      viewerUserId,
+    ),
     getLeadIndustries(companyId),
-    prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true } }),
+    prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true, timezone: true } }),
     prisma.lead.count({ where: { companyId } }),
     getCompanyFeatureFlags(companyId),
+    isAdmin
+      ? prisma.user.findMany({ where: { companyId, deactivatedAt: null }, orderBy: { name: "asc" }, select: { id: true, name: true } })
+      : Promise.resolve([]),
   ]);
   const isTrialLimited = !flags.leadManagement;
+  const companyTimezone = company?.timezone ?? "UTC";
   const usage = await getLeadUsage(
     companyId,
     company?.subscriptionPlanCode ?? "FREE",
@@ -99,13 +114,19 @@ export default async function LeadsPage({
       ) : (
         <>
           <div data-tour-id="tour-lead-inbound-capture">
-            <LeadsFilters dict={dict} industries={industries} />
+            <LeadsFilters
+              dict={dict}
+              industries={industries}
+              members={isAdmin ? activeMembers : undefined}
+              currentUserId={isAdmin ? session.user.id : undefined}
+            />
           </div>
 
           <LeadsTable
             leads={leads}
             dict={dict}
             locale={locale}
+            timeZone={companyTimezone}
             sortField={sortField}
             sortDirection={sortDirection}
             searchParams={params}

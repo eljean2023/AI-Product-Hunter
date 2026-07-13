@@ -2,10 +2,12 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { requireSession } from "../../../../lib/auth/session";
+import { prisma } from "../../../../lib/prisma";
 import { getLocale } from "../../../../lib/locale/cookie";
 import { getDictionary } from "../../../../utils/languages";
 import { getLeadById, HOT_LEAD_SCORE_THRESHOLD } from "../../../../lib/leads/queries";
 import { QUALIFIED_THRESHOLD, APPOINTMENT_THRESHOLD } from "../../../../lib/leads/scoring";
+import { formatInTimeZone } from "../../../../lib/datetime/timezone";
 import { Card } from "../../../../components/ui/card";
 import { Badge, type BadgeVariant } from "../../../../components/ui/badge";
 import { HotLeadBadge } from "../../../../components/ui/hot-lead-badge";
@@ -13,6 +15,7 @@ import { CopyButton } from "../../../../components/ui/copy-button";
 import { LeadNotes } from "./_components/lead-notes";
 import { LeadTimeline, type TimelineEntry } from "./_components/lead-timeline";
 import { LeadStatusControl } from "./_components/lead-status-control";
+import { LeadAssignmentControl } from "./_components/lead-assignment-control";
 import { DeleteLeadButton } from "./_components/delete-lead-button";
 import { SalesWorkflowCard } from "./_components/sales-workflow-card";
 
@@ -34,7 +37,19 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
   const locale = await getLocale();
   const dict = getDictionary(locale);
 
-  const lead = await getLeadById(session.user.companyId, id);
+  const isAdmin = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN";
+
+  const [lead, activeMembers] = await Promise.all([
+    getLeadById(session.user.companyId, id),
+    // Only the assignment dropdown (admin-only) needs this — a small, company-sized list.
+    isAdmin
+      ? prisma.user.findMany({
+          where: { companyId: session.user.companyId, deactivatedAt: null },
+          orderBy: { name: "asc" },
+          select: { id: true, name: true },
+        })
+      : Promise.resolve([]),
+  ]);
   if (!lead) notFound();
 
   const statusLabel: Record<string, string> = {
@@ -56,10 +71,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
     })),
   ].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 
-  const dateFormatter = new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
+  const companyTimezone = lead.company?.timezone ?? "UTC";
 
   const intentLabel = lead.clientIntent
     ? (dict.leadDetail.intentLabels[lead.clientIntent as keyof typeof dict.leadDetail.intentLabels] ?? lead.clientIntent)
@@ -69,7 +81,6 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
       lead.recommendedAction)
     : "—";
   const risk = riskLevelForScore(lead.leadScore);
-  const isAdmin = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN";
 
   return (
     <div className="space-y-6">
@@ -103,6 +114,11 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
           ) : (
             <Badge variant={STATUS_VARIANT[lead.status] ?? "neutral"}>{statusLabel[lead.status] ?? lead.status}</Badge>
           )}
+          {isAdmin ? (
+            <LeadAssignmentControl leadId={lead.id} currentAssignedToId={lead.assignedToId} members={activeMembers} dict={dict} />
+          ) : (
+            <Badge variant="neutral">{lead.assignedTo?.name ?? dict.leadDetail.assignedToUnassignedBadge}</Badge>
+          )}
           {isAdmin && <DeleteLeadButton leadId={lead.id} dict={dict} />}
         </div>
       </div>
@@ -115,7 +131,10 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             <InfoRow label={dict.form.emailLabel} value={lead.email} />
             <InfoRow label={dict.form.phoneLabel} value={lead.phone} />
             <InfoRow label={dict.form.nicheLabel} value={lead.nicho} />
-            <InfoRow label={dict.leads.columns.date} value={dateFormatter.format(lead.createdAt)} />
+            <InfoRow
+              label={dict.leads.columns.date}
+              value={formatInTimeZone(lead.createdAt, companyTimezone, locale, { dateStyle: "medium", timeStyle: "short" })}
+            />
           </dl>
         </Card>
 
@@ -197,12 +216,13 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             }))}
             dict={dict}
             locale={locale}
+            timeZone={companyTimezone}
           />
         </Card>
 
         <Card>
           <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.leadDetail.timelineTitle}</h2>
-          <LeadTimeline entries={timelineEntries} dict={dict} locale={locale} />
+          <LeadTimeline entries={timelineEntries} dict={dict} locale={locale} timeZone={companyTimezone} />
         </Card>
       </div>
     </div>

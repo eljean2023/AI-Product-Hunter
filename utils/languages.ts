@@ -405,6 +405,8 @@ export interface LanguageDictionary {
       nextFollowUp: string;
       date: string;
       source: string;
+      assignedTo: string;
+      unassigned: string;
     };
     filters: {
       statusLabel: string;
@@ -413,6 +415,10 @@ export interface LanguageDictionary {
       allIndustries: string;
       salesStatusLabel: string;
       allSalesStatuses: string;
+      assigneeLabel: string;
+      assigneeAllLeads: string;
+      assigneeMyLeads: string;
+      assigneeUnassigned: string;
     };
     emptyTitle: string;
     emptyDescription: string;
@@ -441,6 +447,10 @@ export interface LanguageDictionary {
     statusUpdateLabel: string;
     deleteLeadButton: string;
     deleteLeadConfirm: string;
+    assignedToLabel: string;
+    assignedToUpdateLabel: string;
+    assignedToUnassignedOption: string;
+    assignedToUnassignedBadge: string;
   };
   followUp: {
     cardTitle: string;
@@ -521,6 +531,10 @@ export interface LanguageDictionary {
     hotLeads: string;
     averageLeadScore: string;
     newLeadsToday: string;
+    assignedLeads: string;
+    unassignedLeads: string;
+    leadsPerMemberTitle: string;
+    leadsPerMemberEmpty: string;
     leadsByDayChartTitle: string;
     leadsByScoreChartTitle: string;
     leadsByIndustryChartTitle: string;
@@ -566,24 +580,30 @@ export interface LanguageDictionary {
   teamSettings: {
     title: string;
     subtitle: string;
-    inviteEmailLabel: string;
-    inviteEmailPlaceholder: string;
-    inviteRoleLabel: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    tempPasswordLabel: string;
+    tempPasswordPlaceholder: string;
+    generatePasswordButton: string;
     roleUser: string;
     roleAdmin: string;
     roleOwner: string;
-    inviteButton: string;
-    inviteButtonLoading: string;
+    createButton: string;
+    createButtonLoading: string;
+    savePasswordTitle: string;
+    savePasswordNotice: string;
+    copyPasswordButton: string;
     tableEmail: string;
     tableRole: string;
     tableStatus: string;
     tableActions: string;
     removeButton: string;
-    statusInvited: string;
+    statusPendingPasswordChange: string;
     statusActive: string;
-    statusRemoved: string;
+    statusDeactivated: string;
     emptyState: string;
-    errorInvalidEmail: string;
     usageLabel: string;
     usageUnlimited: string;
     activityTitle: string;
@@ -591,6 +611,43 @@ export interface LanguageDictionary {
     activityEmptyState: string;
     lastActiveLabel: string;
     lastActiveNever: string;
+    summaryTotalMembers: string;
+    summaryActiveMembers: string;
+    summaryPendingPasswordChange: string;
+    summaryDeactivatedMembers: string;
+  };
+  teamMemberDetail: {
+    backLink: string;
+    roleLabel: string;
+    statusLabel: string;
+    statsLeadsUpdated: string;
+    statsNotesAdded: string;
+    statsSalesStatusChanges: string;
+    statsFollowUpsScheduled: string;
+    statsLastLogin: string;
+    statsLastActivity: string;
+    never: string;
+    futureReadyTitle: string;
+    futureReadyNotice: string;
+    statsAssignedLeads: string;
+    statsWonLeads: string;
+    statsLostLeads: string;
+    statsFollowUpsDue: string;
+    statsHotLeads: string;
+    statsNegotiating: string;
+    statsConversionRate: string;
+    activityTitle: string;
+    activityEmptyState: string;
+  };
+  changePassword: {
+    title: string;
+    subtitle: string;
+    newPasswordLabel: string;
+    confirmPasswordLabel: string;
+    submitButton: string;
+    submitButtonLoading: string;
+    formErrorSummary: string;
+    genericError: string;
   };
   demoTour: {
     startButton: string;
@@ -1532,6 +1589,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         nextFollowUp: "Next Follow-up",
         date: "Date",
         source: "Source",
+        assignedTo: "Assigned To",
+        unassigned: "Unassigned",
       },
       filters: {
         statusLabel: "Status",
@@ -1540,6 +1599,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
         allIndustries: "All Industries",
         salesStatusLabel: "Sales Status",
         allSalesStatuses: "All Sales Statuses",
+        assigneeLabel: "Assigned To",
+        assigneeAllLeads: "All Leads",
+        assigneeMyLeads: "My Leads",
+        assigneeUnassigned: "Unassigned",
       },
       emptyTitle: "No leads yet",
       emptyDescription: "Leads submitted through your intake form will appear here.",
@@ -1577,6 +1640,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statusUpdateLabel: "Update status",
       deleteLeadButton: "Delete lead",
       deleteLeadConfirm: "Delete this lead? This cannot be undone.",
+      assignedToLabel: "Assigned To",
+      assignedToUpdateLabel: "Reassign lead",
+      assignedToUnassignedOption: "Unassigned",
+      assignedToUnassignedBadge: "Unassigned",
     },
     followUp: {
       cardTitle: "Follow-up",
@@ -1675,6 +1742,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
       hotLeads: "Hot Leads",
       averageLeadScore: "Average Lead Score",
       newLeadsToday: "New Leads Today",
+      assignedLeads: "Assigned Leads",
+      unassignedLeads: "Unassigned Leads",
+      leadsPerMemberTitle: "Leads per Member",
+      leadsPerMemberEmpty: "No leads assigned yet.",
       leadsByDayChartTitle: "Leads by Day",
       leadsByScoreChartTitle: "Leads by Score",
       leadsByIndustryChartTitle: "Leads by Industry",
@@ -1719,25 +1790,31 @@ export const languages: Record<Locale, LanguageDictionary> = {
     },
     teamSettings: {
       title: "Team Members",
-      subtitle: "Invite teammates and manage their access to this workspace.",
-      inviteEmailLabel: "Email address",
-      inviteEmailPlaceholder: "teammate@company.com",
-      inviteRoleLabel: "Role",
+      subtitle: "Add teammates and manage their access to this workspace.",
+      nameLabel: "Name",
+      namePlaceholder: "John Smith",
+      emailLabel: "Email address",
+      emailPlaceholder: "teammate@company.com",
+      tempPasswordLabel: "Temporary password",
+      tempPasswordPlaceholder: "TempPassword2026!",
+      generatePasswordButton: "Generate",
       roleUser: "Member",
       roleAdmin: "Admin",
       roleOwner: "Owner",
-      inviteButton: "Send Invite",
-      inviteButtonLoading: "Sending...",
+      createButton: "Add Member",
+      createButtonLoading: "Adding...",
+      savePasswordTitle: "Save this password",
+      savePasswordNotice: "If the welcome email doesn't arrive, you can give this password to {name} yourself. It won't be shown again.",
+      copyPasswordButton: "Copy password",
       tableEmail: "Email",
       tableRole: "Role",
       tableStatus: "Status",
       tableActions: "Actions",
       removeButton: "Remove",
-      statusInvited: "Invited",
+      statusPendingPasswordChange: "Pending Password Change",
       statusActive: "Active",
-      statusRemoved: "Removed",
+      statusDeactivated: "Deactivated",
       emptyState: "No team members yet.",
-      errorInvalidEmail: "Enter a valid email address.",
       usageLabel: "{count} / {limit} team members used",
       usageUnlimited: "{count} team members — unlimited on your plan",
       activityTitle: "Team Activity",
@@ -1745,6 +1822,43 @@ export const languages: Record<Locale, LanguageDictionary> = {
       activityEmptyState: "No team activity yet.",
       lastActiveLabel: "Last active",
       lastActiveNever: "Never",
+      summaryTotalMembers: "Total Members",
+      summaryActiveMembers: "Active Members",
+      summaryPendingPasswordChange: "Pending Password Change",
+      summaryDeactivatedMembers: "Deactivated Members",
+    },
+    teamMemberDetail: {
+      backLink: "Back to Team",
+      roleLabel: "Role",
+      statusLabel: "Status",
+      statsLeadsUpdated: "Leads Updated",
+      statsNotesAdded: "Notes Added",
+      statsSalesStatusChanges: "Sales Status Changes",
+      statsFollowUpsScheduled: "Follow-ups Scheduled",
+      statsLastLogin: "Last Login",
+      statsLastActivity: "Last Activity",
+      never: "Never",
+      futureReadyTitle: "Lead Performance",
+      futureReadyNotice: "Performance across leads assigned to this member.",
+      statsAssignedLeads: "Assigned Leads",
+      statsWonLeads: "Won Leads",
+      statsLostLeads: "Lost Leads",
+      statsFollowUpsDue: "Follow-ups Due",
+      statsHotLeads: "Hot Leads",
+      statsNegotiating: "Negotiating",
+      statsConversionRate: "Conversion Rate",
+      activityTitle: "Recent Activity",
+      activityEmptyState: "No activity yet.",
+    },
+    changePassword: {
+      title: "Set a new password",
+      subtitle: "For security, set your own password before continuing to your workspace.",
+      newPasswordLabel: "New password",
+      confirmPasswordLabel: "Confirm new password",
+      submitButton: "Set password & continue",
+      submitButtonLoading: "Saving...",
+      formErrorSummary: "Please fix the errors below.",
+      genericError: "Something went wrong. Please try again.",
     },
     demoTour: {
       startButton: "Start Product Demo",
@@ -2836,6 +2950,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         nextFollowUp: "Próximo Seguimiento",
         date: "Fecha",
         source: "Origen",
+        assignedTo: "Asignado A",
+        unassigned: "Sin Asignar",
       },
       filters: {
         statusLabel: "Estado",
@@ -2844,6 +2960,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
         allIndustries: "Todas las Industrias",
         salesStatusLabel: "Estado de Venta",
         allSalesStatuses: "Todos los Estados de Venta",
+        assigneeLabel: "Asignado A",
+        assigneeAllLeads: "Todos los Clientes Potenciales",
+        assigneeMyLeads: "Mis Clientes Potenciales",
+        assigneeUnassigned: "Sin Asignar",
       },
       emptyTitle: "Aún no hay clientes potenciales",
       emptyDescription: "Los clientes potenciales enviados a través de tu formulario aparecerán aquí.",
@@ -2881,6 +3001,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statusUpdateLabel: "Actualizar estado",
       deleteLeadButton: "Eliminar cliente potencial",
       deleteLeadConfirm: "¿Eliminar este cliente potencial? Esta acción no se puede deshacer.",
+      assignedToLabel: "Asignado A",
+      assignedToUpdateLabel: "Reasignar cliente potencial",
+      assignedToUnassignedOption: "Sin Asignar",
+      assignedToUnassignedBadge: "Sin Asignar",
     },
     followUp: {
       cardTitle: "Seguimiento",
@@ -2979,6 +3103,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
       hotLeads: "Clientes Potenciales Calientes",
       averageLeadScore: "Puntaje Promedio",
       newLeadsToday: "Nuevos Hoy",
+      assignedLeads: "Clientes Potenciales Asignados",
+      unassignedLeads: "Clientes Potenciales Sin Asignar",
+      leadsPerMemberTitle: "Clientes Potenciales por Miembro",
+      leadsPerMemberEmpty: "Aún no hay clientes potenciales asignados.",
       leadsByDayChartTitle: "Clientes Potenciales por Día",
       leadsByScoreChartTitle: "Clientes Potenciales por Puntaje",
       leadsByIndustryChartTitle: "Clientes Potenciales por Industria",
@@ -3023,25 +3151,31 @@ export const languages: Record<Locale, LanguageDictionary> = {
     },
     teamSettings: {
       title: "Miembros del Equipo",
-      subtitle: "Invita a tus compañeros y administra su acceso a este espacio de trabajo.",
-      inviteEmailLabel: "Correo electrónico",
-      inviteEmailPlaceholder: "compañero@empresa.com",
-      inviteRoleLabel: "Rol",
+      subtitle: "Agrega compañeros y administra su acceso a este espacio de trabajo.",
+      nameLabel: "Nombre",
+      namePlaceholder: "John Smith",
+      emailLabel: "Correo electrónico",
+      emailPlaceholder: "compañero@empresa.com",
+      tempPasswordLabel: "Contraseña temporal",
+      tempPasswordPlaceholder: "TempPassword2026!",
+      generatePasswordButton: "Generar",
       roleUser: "Miembro",
       roleAdmin: "Administrador",
       roleOwner: "Propietario",
-      inviteButton: "Enviar Invitación",
-      inviteButtonLoading: "Enviando...",
+      createButton: "Agregar Miembro",
+      createButtonLoading: "Agregando...",
+      savePasswordTitle: "Guarda esta contraseña",
+      savePasswordNotice: "Si el correo de bienvenida no llega, puedes darle esta contraseña a {name} tú mismo. No se mostrará de nuevo.",
+      copyPasswordButton: "Copiar contraseña",
       tableEmail: "Correo Electrónico",
       tableRole: "Rol",
       tableStatus: "Estado",
       tableActions: "Acciones",
       removeButton: "Eliminar",
-      statusInvited: "Invitado",
+      statusPendingPasswordChange: "Cambio de Contraseña Pendiente",
       statusActive: "Activo",
-      statusRemoved: "Eliminado",
+      statusDeactivated: "Desactivado",
       emptyState: "Aún no hay miembros del equipo.",
-      errorInvalidEmail: "Introduce una dirección de correo electrónico válida.",
       usageLabel: "{count} / {limit} miembros del equipo usados",
       usageUnlimited: "{count} miembros del equipo — ilimitado en tu plan",
       activityTitle: "Actividad del Equipo",
@@ -3049,6 +3183,43 @@ export const languages: Record<Locale, LanguageDictionary> = {
       activityEmptyState: "Aún no hay actividad del equipo.",
       lastActiveLabel: "Última actividad",
       lastActiveNever: "Nunca",
+      summaryTotalMembers: "Miembros Totales",
+      summaryActiveMembers: "Miembros Activos",
+      summaryPendingPasswordChange: "Cambio de Contraseña Pendiente",
+      summaryDeactivatedMembers: "Miembros Desactivados",
+    },
+    teamMemberDetail: {
+      backLink: "Volver al Equipo",
+      roleLabel: "Rol",
+      statusLabel: "Estado",
+      statsLeadsUpdated: "Clientes Potenciales Actualizados",
+      statsNotesAdded: "Notas Agregadas",
+      statsSalesStatusChanges: "Cambios de Estado de Venta",
+      statsFollowUpsScheduled: "Seguimientos Programados",
+      statsLastLogin: "Último Inicio de Sesión",
+      statsLastActivity: "Última Actividad",
+      never: "Nunca",
+      futureReadyTitle: "Rendimiento de Clientes Potenciales",
+      futureReadyNotice: "Rendimiento en los clientes potenciales asignados a este miembro.",
+      statsAssignedLeads: "Clientes Potenciales Asignados",
+      statsWonLeads: "Clientes Potenciales Ganados",
+      statsLostLeads: "Clientes Potenciales Perdidos",
+      statsFollowUpsDue: "Seguimientos Pendientes",
+      statsHotLeads: "Clientes Potenciales Calientes",
+      statsNegotiating: "En Negociación",
+      statsConversionRate: "Tasa de Conversión",
+      activityTitle: "Actividad Reciente",
+      activityEmptyState: "Aún no hay actividad.",
+    },
+    changePassword: {
+      title: "Establece una nueva contraseña",
+      subtitle: "Por seguridad, establece tu propia contraseña antes de continuar a tu espacio de trabajo.",
+      newPasswordLabel: "Nueva contraseña",
+      confirmPasswordLabel: "Confirmar nueva contraseña",
+      submitButton: "Establecer contraseña y continuar",
+      submitButtonLoading: "Guardando...",
+      formErrorSummary: "Corrige los errores a continuación.",
+      genericError: "Algo salió mal. Inténtalo de nuevo.",
     },
     demoTour: {
       startButton: "Iniciar Demo del Producto",
@@ -4143,6 +4314,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         nextFollowUp: "Prochain Suivi",
         date: "Date",
         source: "Source",
+        assignedTo: "Attribué À",
+        unassigned: "Non Attribué",
       },
       filters: {
         statusLabel: "Statut",
@@ -4151,6 +4324,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
         allIndustries: "Tous les Secteurs",
         salesStatusLabel: "Statut de Vente",
         allSalesStatuses: "Tous les Statuts de Vente",
+        assigneeLabel: "Attribué À",
+        assigneeAllLeads: "Tous les Prospects",
+        assigneeMyLeads: "Mes Prospects",
+        assigneeUnassigned: "Non Attribué",
       },
       emptyTitle: "Aucun prospect pour le moment",
       emptyDescription: "Les prospects soumis via votre formulaire de saisie apparaîtront ici.",
@@ -4188,6 +4365,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statusUpdateLabel: "Mettre à jour le statut",
       deleteLeadButton: "Supprimer le prospect",
       deleteLeadConfirm: "Supprimer ce prospect? Cette action est irréversible.",
+      assignedToLabel: "Attribué À",
+      assignedToUpdateLabel: "Réattribuer le prospect",
+      assignedToUnassignedOption: "Non Attribué",
+      assignedToUnassignedBadge: "Non Attribué",
     },
     followUp: {
       cardTitle: "Suivi",
@@ -4286,6 +4467,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
       hotLeads: "Prospects Chauds",
       averageLeadScore: "Score Moyen des Prospects",
       newLeadsToday: "Nouveaux Prospects Aujourd'hui",
+      assignedLeads: "Prospects Attribués",
+      unassignedLeads: "Prospects Non Attribués",
+      leadsPerMemberTitle: "Prospects par Membre",
+      leadsPerMemberEmpty: "Aucun prospect attribué pour le moment.",
       leadsByDayChartTitle: "Prospects par Jour",
       leadsByScoreChartTitle: "Prospects par Score",
       leadsByIndustryChartTitle: "Prospects par Secteur",
@@ -4330,25 +4515,31 @@ export const languages: Record<Locale, LanguageDictionary> = {
     },
     teamSettings: {
       title: "Membres de l'Équipe",
-      subtitle: "Invitez des coéquipiers et gérez leur accès à cet espace de travail.",
-      inviteEmailLabel: "Adresse courriel",
-      inviteEmailPlaceholder: "coequipier@entreprise.com",
-      inviteRoleLabel: "Rôle",
+      subtitle: "Ajoutez des coéquipiers et gérez leur accès à cet espace de travail.",
+      nameLabel: "Nom",
+      namePlaceholder: "John Smith",
+      emailLabel: "Adresse courriel",
+      emailPlaceholder: "coequipier@entreprise.com",
+      tempPasswordLabel: "Mot de passe temporaire",
+      tempPasswordPlaceholder: "TempPassword2026!",
+      generatePasswordButton: "Générer",
       roleUser: "Membre",
       roleAdmin: "Administrateur",
       roleOwner: "Propriétaire",
-      inviteButton: "Envoyer l'Invitation",
-      inviteButtonLoading: "Envoi en cours...",
+      createButton: "Ajouter un Membre",
+      createButtonLoading: "Ajout en cours...",
+      savePasswordTitle: "Enregistrez ce mot de passe",
+      savePasswordNotice: "Si le courriel de bienvenue n'arrive pas, vous pouvez donner ce mot de passe à {name} vous-même. Il ne sera plus affiché.",
+      copyPasswordButton: "Copier le mot de passe",
       tableEmail: "Courriel",
       tableRole: "Rôle",
       tableStatus: "Statut",
       tableActions: "Actions",
       removeButton: "Retirer",
-      statusInvited: "Invité",
+      statusPendingPasswordChange: "Changement de Mot de Passe en Attente",
       statusActive: "Actif",
-      statusRemoved: "Retiré",
+      statusDeactivated: "Désactivé",
       emptyState: "Aucun membre d'équipe pour le moment.",
-      errorInvalidEmail: "Entrez une adresse courriel valide.",
       usageLabel: "{count} / {limit} membres d'équipe utilisés",
       usageUnlimited: "{count} membres d'équipe — illimité sur votre forfait",
       activityTitle: "Activité de l'Équipe",
@@ -4356,6 +4547,43 @@ export const languages: Record<Locale, LanguageDictionary> = {
       activityEmptyState: "Aucune activité d'équipe pour le moment.",
       lastActiveLabel: "Dernière activité",
       lastActiveNever: "Jamais",
+      summaryTotalMembers: "Membres Totaux",
+      summaryActiveMembers: "Membres Actifs",
+      summaryPendingPasswordChange: "Changement de Mot de Passe en Attente",
+      summaryDeactivatedMembers: "Membres Désactivés",
+    },
+    teamMemberDetail: {
+      backLink: "Retour à l'Équipe",
+      roleLabel: "Rôle",
+      statusLabel: "Statut",
+      statsLeadsUpdated: "Prospects Mis à Jour",
+      statsNotesAdded: "Notes Ajoutées",
+      statsSalesStatusChanges: "Changements de Statut de Vente",
+      statsFollowUpsScheduled: "Suivis Planifiés",
+      statsLastLogin: "Dernière Connexion",
+      statsLastActivity: "Dernière Activité",
+      never: "Jamais",
+      futureReadyTitle: "Performance des Prospects",
+      futureReadyNotice: "Performance sur les prospects attribués à ce membre.",
+      statsAssignedLeads: "Prospects Attribués",
+      statsWonLeads: "Prospects Gagnés",
+      statsLostLeads: "Prospects Perdus",
+      statsFollowUpsDue: "Suivis en Attente",
+      statsHotLeads: "Prospects Chauds",
+      statsNegotiating: "En Négociation",
+      statsConversionRate: "Taux de Conversion",
+      activityTitle: "Activité Récente",
+      activityEmptyState: "Aucune activité pour le moment.",
+    },
+    changePassword: {
+      title: "Définissez un nouveau mot de passe",
+      subtitle: "Pour votre sécurité, définissez votre propre mot de passe avant de continuer vers votre espace de travail.",
+      newPasswordLabel: "Nouveau mot de passe",
+      confirmPasswordLabel: "Confirmer le nouveau mot de passe",
+      submitButton: "Définir le mot de passe et continuer",
+      submitButtonLoading: "Enregistrement...",
+      formErrorSummary: "Veuillez corriger les erreurs ci-dessous.",
+      genericError: "Une erreur s'est produite. Veuillez réessayer.",
     },
     demoTour: {
       startButton: "Démarrer la Démo du Produit",

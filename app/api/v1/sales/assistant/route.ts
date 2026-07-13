@@ -2,13 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "../../../../../lib/prisma";
 import { ActivityType, Prisma } from "../../../../../generated/prisma/client";
 import { leadIntakeSchema } from "../../../../../lib/leads/lead.schemas";
-import {
-  buildIntentAnalysis,
-  calculateLeadScore,
-  deriveAiAnalysis,
-  deriveLeadStatus,
-  getNextAvailableHour,
-} from "../../../../../lib/leads/scoring";
+import { buildIntentAnalysis, calculateLeadScore, deriveAiAnalysis, deriveLeadStatus } from "../../../../../lib/leads/scoring";
+import { getNextAvailableHourInTimeZone } from "../../../../../lib/datetime/timezone";
 import { getOrCreateDemoCompany } from "../../../../../lib/leads/demo-company";
 import { HOT_LEAD_SCORE_THRESHOLD, getLeadUsage } from "../../../../../lib/leads/queries";
 import { notifyHotLead, notifyDemoBooked } from "../../../../../lib/notifications/send";
@@ -65,6 +60,7 @@ export async function POST(request: NextRequest) {
   // authenticated tenant to attach to and falls back to the shared demo company.
   const apiKey = request.headers.get("x-api-key");
   let companyId: string;
+  let companyTimezone = "UTC";
   let isLiveTenantSubmission = false;
   if (apiKey) {
     const resolvedCompanyId = await resolveCompanyIdFromApiKey(apiKey);
@@ -76,10 +72,15 @@ export async function POST(request: NextRequest) {
   } else {
     const demoCompany = await getOrCreateDemoCompany();
     companyId = demoCompany.id;
+    companyTimezone = demoCompany.timezone;
   }
 
   if (isLiveTenantSubmission) {
-    const company = await prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true } });
+    const company = await prisma.company.findUnique({
+      where: { id: companyId },
+      select: { subscriptionPlanCode: true, timezone: true },
+    });
+    companyTimezone = company?.timezone ?? "UTC";
     const usage = await getLeadUsage(companyId, company?.subscriptionPlanCode ?? "FREE");
     if (usage.isAtLimit) {
       return NextResponse.json(
@@ -94,7 +95,7 @@ export async function POST(request: NextRequest) {
   const { score, matchedKeywords } = calculateLeadScore(data.nicho, data.message);
   const status = deriveLeadStatus(score);
   const { clientIntent, recommendedAction, confidenceScore } = deriveAiAnalysis(status, matchedKeywords);
-  const scheduledDate = status === "CITA_AGENDADA" ? getNextAvailableHour() : null;
+  const scheduledDate = status === "CITA_AGENDADA" ? getNextAvailableHourInTimeZone(new Date(), companyTimezone) : null;
   const intentAnalysis = buildIntentAnalysis(data.nicho, score, matchedKeywords);
 
   try {
