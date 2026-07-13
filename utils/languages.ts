@@ -371,6 +371,21 @@ export interface LanguageDictionary {
       invalidTokenError: string;
       backToLoginLink: string;
     };
+    acceptInvite: {
+      title: string;
+      subtitle: string;
+      emailLabel: string;
+      nameLabel: string;
+      passwordLabel: string;
+      confirmPasswordLabel: string;
+      submitButton: string;
+      submitButtonLoading: string;
+      invalidTokenError: string;
+      seatLimitError: string;
+      emailTakenError: string;
+      genericError: string;
+      backToLoginLink: string;
+    };
     // Shared across login/register/forgot-password — all three are now rate-limited by IP
     // (see lib/leads/rate-limit.ts) to prevent brute-force/spam abuse.
     rateLimitedError: string;
@@ -556,6 +571,7 @@ export interface LanguageDictionary {
     inviteRoleLabel: string;
     roleUser: string;
     roleAdmin: string;
+    roleOwner: string;
     inviteButton: string;
     inviteButtonLoading: string;
     tableEmail: string;
@@ -568,6 +584,13 @@ export interface LanguageDictionary {
     statusRemoved: string;
     emptyState: string;
     errorInvalidEmail: string;
+    usageLabel: string;
+    usageUnlimited: string;
+    activityTitle: string;
+    activitySubtitle: string;
+    activityEmptyState: string;
+    lastActiveLabel: string;
+    lastActiveNever: string;
   };
   demoTour: {
     startButton: string;
@@ -1477,6 +1500,21 @@ export const languages: Record<Locale, LanguageDictionary> = {
         invalidTokenError: "This reset link is invalid or has expired.",
         backToLoginLink: "Back to Log In",
       },
+      acceptInvite: {
+        title: "Join Your Team",
+        subtitle: "Set up your account to start collaborating on leads.",
+        emailLabel: "Email Address",
+        nameLabel: "Full Name",
+        passwordLabel: "Password",
+        confirmPasswordLabel: "Confirm Password",
+        submitButton: "Join Workspace",
+        submitButtonLoading: "Joining...",
+        invalidTokenError: "This invite link is invalid or has expired. Ask your admin to send a new one.",
+        seatLimitError: "This workspace has reached its team member limit. Ask your admin to upgrade the plan.",
+        emailTakenError: "An account with this email already exists.",
+        genericError: "Something went wrong. Please try again.",
+        backToLoginLink: "Back to Log In",
+      },
       rateLimitedError: "Too many attempts. Please wait a minute and try again.",
     },
     leads: {
@@ -1685,8 +1723,9 @@ export const languages: Record<Locale, LanguageDictionary> = {
       inviteEmailLabel: "Email address",
       inviteEmailPlaceholder: "teammate@company.com",
       inviteRoleLabel: "Role",
-      roleUser: "User",
+      roleUser: "Member",
       roleAdmin: "Admin",
+      roleOwner: "Owner",
       inviteButton: "Send Invite",
       inviteButtonLoading: "Sending...",
       tableEmail: "Email",
@@ -1699,6 +1738,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statusRemoved: "Removed",
       emptyState: "No team members yet.",
       errorInvalidEmail: "Enter a valid email address.",
+      usageLabel: "{count} / {limit} team members used",
+      usageUnlimited: "{count} team members — unlimited on your plan",
+      activityTitle: "Team Activity",
+      activitySubtitle: "See what your team has been doing across your leads.",
+      activityEmptyState: "No team activity yet.",
+      lastActiveLabel: "Last active",
+      lastActiveNever: "Never",
     },
     demoTour: {
       startButton: "Start Product Demo",
@@ -2758,6 +2804,21 @@ export const languages: Record<Locale, LanguageDictionary> = {
         invalidTokenError: "Este enlace de restablecimiento no es válido o ha expirado.",
         backToLoginLink: "Volver a Iniciar Sesión",
       },
+      acceptInvite: {
+        title: "Únete a tu Equipo",
+        subtitle: "Configura tu cuenta para empezar a colaborar en los clientes potenciales.",
+        emailLabel: "Correo Electrónico",
+        nameLabel: "Nombre Completo",
+        passwordLabel: "Contraseña",
+        confirmPasswordLabel: "Confirmar Contraseña",
+        submitButton: "Unirse al Espacio de Trabajo",
+        submitButtonLoading: "Uniéndose...",
+        invalidTokenError: "Este enlace de invitación no es válido o ha expirado. Pide a tu administrador que envíe uno nuevo.",
+        seatLimitError: "Este espacio de trabajo alcanzó su límite de miembros. Pide a tu administrador que mejore el plan.",
+        emailTakenError: "Ya existe una cuenta con este correo electrónico.",
+        genericError: "Algo salió mal. Por favor, inténtalo de nuevo.",
+        backToLoginLink: "Volver a Iniciar Sesión",
+      },
       rateLimitedError: "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
     },
     leads: {
@@ -2966,8 +3027,9 @@ export const languages: Record<Locale, LanguageDictionary> = {
       inviteEmailLabel: "Correo electrónico",
       inviteEmailPlaceholder: "compañero@empresa.com",
       inviteRoleLabel: "Rol",
-      roleUser: "Usuario",
+      roleUser: "Miembro",
       roleAdmin: "Administrador",
+      roleOwner: "Propietario",
       inviteButton: "Enviar Invitación",
       inviteButtonLoading: "Enviando...",
       tableEmail: "Correo Electrónico",
@@ -2980,6 +3042,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statusRemoved: "Eliminado",
       emptyState: "Aún no hay miembros del equipo.",
       errorInvalidEmail: "Introduce una dirección de correo electrónico válida.",
+      usageLabel: "{count} / {limit} miembros del equipo usados",
+      usageUnlimited: "{count} miembros del equipo — ilimitado en tu plan",
+      activityTitle: "Actividad del Equipo",
+      activitySubtitle: "Consulta lo que tu equipo ha estado haciendo en tus clientes potenciales.",
+      activityEmptyState: "Aún no hay actividad del equipo.",
+      lastActiveLabel: "Última actividad",
+      lastActiveNever: "Nunca",
     },
     demoTour: {
       startButton: "Iniciar Demo del Producto",
@@ -4042,6 +4111,21 @@ export const languages: Record<Locale, LanguageDictionary> = {
         invalidTokenError: "Ce lien de réinitialisation est invalide ou a expiré.",
         backToLoginLink: "Retour à la Connexion",
       },
+      acceptInvite: {
+        title: "Rejoignez Votre Équipe",
+        subtitle: "Configurez votre compte pour commencer à collaborer sur les prospects.",
+        emailLabel: "Adresse E-mail",
+        nameLabel: "Nom Complet",
+        passwordLabel: "Mot de Passe",
+        confirmPasswordLabel: "Confirmer le Mot de Passe",
+        submitButton: "Rejoindre l'Espace de Travail",
+        submitButtonLoading: "Connexion en cours...",
+        invalidTokenError: "Ce lien d'invitation est invalide ou a expiré. Demandez à votre administrateur d'en envoyer un nouveau.",
+        seatLimitError: "Cet espace de travail a atteint sa limite de membres. Demandez à votre administrateur de mettre à niveau le forfait.",
+        emailTakenError: "Un compte avec cette adresse e-mail existe déjà.",
+        genericError: "Une erreur s'est produite. Veuillez réessayer.",
+        backToLoginLink: "Retour à la Connexion",
+      },
       rateLimitedError: "Trop de tentatives. Veuillez patienter une minute puis réessayer.",
     },
     leads: {
@@ -4250,8 +4334,9 @@ export const languages: Record<Locale, LanguageDictionary> = {
       inviteEmailLabel: "Adresse courriel",
       inviteEmailPlaceholder: "coequipier@entreprise.com",
       inviteRoleLabel: "Rôle",
-      roleUser: "Utilisateur",
+      roleUser: "Membre",
       roleAdmin: "Administrateur",
+      roleOwner: "Propriétaire",
       inviteButton: "Envoyer l'Invitation",
       inviteButtonLoading: "Envoi en cours...",
       tableEmail: "Courriel",
@@ -4264,6 +4349,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
       statusRemoved: "Retiré",
       emptyState: "Aucun membre d'équipe pour le moment.",
       errorInvalidEmail: "Entrez une adresse courriel valide.",
+      usageLabel: "{count} / {limit} membres d'équipe utilisés",
+      usageUnlimited: "{count} membres d'équipe — illimité sur votre forfait",
+      activityTitle: "Activité de l'Équipe",
+      activitySubtitle: "Consultez ce que votre équipe a fait sur vos prospects.",
+      activityEmptyState: "Aucune activité d'équipe pour le moment.",
+      lastActiveLabel: "Dernière activité",
+      lastActiveNever: "Jamais",
     },
     demoTour: {
       startButton: "Démarrer la Démo du Produit",

@@ -53,7 +53,7 @@ function buildSteps(
     {
       title: t.steps.teamManagement.title,
       body: t.steps.teamManagement.body,
-      route: isAdmin ? `${basePath}/settings` : null,
+      route: isAdmin ? `${basePath}/team` : null,
       targetId: isAdmin ? "tour-team-management" : null,
     },
     {

@@ -13,6 +13,9 @@ declare module "next-auth" {
       email: string;
       role: UserRole;
       companyId: string;
+      // True once an Admin removes this collaborator (User.deactivatedAt set) — checked by
+      // requireSession() to end their access promptly instead of waiting for the JWT to expire.
+      deactivated?: boolean;
     };
   }
 }
@@ -32,6 +35,9 @@ declare module "@auth/core/types" {
       email: string;
       role: UserRole;
       companyId: string;
+      // True once an Admin removes this collaborator (User.deactivatedAt set) — checked by
+      // requireSession() to end their access promptly instead of waiting for the JWT to expire.
+      deactivated?: boolean;
     };
   }
 }
@@ -40,6 +46,7 @@ declare module "next-auth/jwt" {
   interface JWT {
     role?: UserRole;
     companyId?: string;
+    deactivated?: boolean;
   }
 }
 
@@ -49,5 +56,6 @@ declare module "@auth/core/jwt" {
   interface JWT {
     role?: UserRole;
     companyId?: string;
+    deactivated?: boolean;
   }
 }

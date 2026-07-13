@@ -153,9 +153,18 @@ export interface RecentActivityItem {
   userName: string | null;
 }
 
-export async function getRecentActivity(companyId: string, take = 10): Promise<RecentActivityItem[]> {
+// `viewerUserId`, when passed, restricts the feed to that user's own actions plus
+// system-generated entries (userId null, e.g. public lead intake) — used for a Member/USER
+// role on the dashboard overview, who shouldn't see other teammates' activity. Admins call
+// this without it and see the whole company's feed, unchanged (see the Team page for the
+// admin-only cross-team view).
+export async function getRecentActivity(
+  companyId: string,
+  take = 10,
+  viewerUserId?: string,
+): Promise<RecentActivityItem[]> {
   const activity = await prisma.activityLog.findMany({
-    where: { companyId },
+    where: viewerUserId ? { companyId, OR: [{ userId: viewerUserId }, { userId: null }] } : { companyId },
     orderBy: { createdAt: "desc" },
     take,
     include: {
@@ -172,6 +181,25 @@ export async function getRecentActivity(companyId: string, take = 10): Promise<R
     leadName: entry.lead?.name ?? null,
     userName: entry.user?.name ?? null,
   }));
+}
+
+export interface TeamMemberActivity {
+  userId: string;
+  lastActiveAt: Date;
+}
+
+// Powers the "Last active" column on the Team page (admin-only) — one grouped query instead
+// of scanning every ActivityLog row per member.
+export async function getTeamMemberLastActivity(companyId: string): Promise<TeamMemberActivity[]> {
+  const grouped = await prisma.activityLog.groupBy({
+    by: ["userId"],
+    where: { companyId, userId: { not: null } },
+    _max: { createdAt: true },
+  });
+
+  return grouped
+    .filter((entry): entry is typeof entry & { userId: string } => entry.userId !== null && entry._max.createdAt !== null)
+    .map((entry) => ({ userId: entry.userId, lastActiveAt: entry._max.createdAt as Date }));
 }
 
 export interface GlobalRecentActivityItem extends RecentActivityItem {

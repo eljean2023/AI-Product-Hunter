@@ -399,17 +399,22 @@ export async function sendWelcomeEmail(to: string, name: string): Promise<Delive
   return sendEmailNotification(to, subject, html);
 }
 
-// Fires when an admin invites a teammate to their workspace (Settings > Team Members).
+// Fires when an admin invites a teammate to their workspace (Dashboard > Team).
 // Same fire-and-log pattern as sendWelcomeEmail — a delivery failure is surfaced by the
 // caller's return value but never blocks the invite record itself from being created.
-export async function sendTeamInviteEmail(to: string, companyName: string, inviterName: string): Promise<DeliveryResult> {
+export async function sendTeamInviteEmail(
+  to: string,
+  companyName: string,
+  inviterName: string,
+  inviteUrl: string,
+): Promise<DeliveryResult> {
   const subject = `${inviterName} invited you to join ${companyName} on AI Sales Assistant`;
   // companyName/inviterName are free-text fields set at registration by the inviting
   // admin — escape before they land in the HTML body.
   const html = wrapEmailBody(`
     <p>Hi,</p>
     <p>${escapeHtml(inviterName)} invited you to join <strong>${escapeHtml(companyName)}</strong>'s workspace on AI Sales Assistant.</p>
-    <p>An administrator will finish setting up your account access.</p>
+    <p><a href="${inviteUrl}">Click here to accept the invite</a> and set up your account. This link expires in 7 days.</p>
   `);
   return sendEmailNotification(to, subject, html);
 }

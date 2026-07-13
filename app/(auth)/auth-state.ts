@@ -3,6 +3,7 @@ export type AuthErrorCode =
   | "EMAIL_TAKEN"
   | "INVALID_CREDENTIALS"
   | "INVALID_TOKEN"
+  | "SEAT_LIMIT_REACHED"
   | "RATE_LIMITED"
   | "GENERIC_ERROR";
 

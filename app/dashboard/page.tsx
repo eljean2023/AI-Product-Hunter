@@ -30,6 +30,9 @@ export default async function DashboardOverviewPage() {
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
+  // Members (plain USER role) only see their own activity here — the full cross-team feed is
+  // an admin-only view on the Team page (app/dashboard/team/page.tsx).
+  const isAdminRole = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN" || session.user.role === "DEMO";
 
   const [stats, leadsByDay, leadsByScore, leadsByIndustry, conversionTrend, recentActivity, todaysFollowUps, company, flags] =
     await Promise.all([
@@ -38,7 +41,7 @@ export default async function DashboardOverviewPage() {
       getLeadsByScoreChartData(companyId),
       getLeadsByIndustryChartData(companyId),
       getConversionTrend(companyId),
-      getRecentActivity(companyId),
+      getRecentActivity(companyId, 10, isAdminRole ? undefined : session.user.id),
       getTodaysFollowUps(companyId),
       prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true } }),
       getCompanyFeatureFlags(companyId),

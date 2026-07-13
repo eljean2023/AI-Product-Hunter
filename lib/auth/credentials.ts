@@ -22,5 +22,11 @@ export async function verifyCredentials(credentials: LoginPayload): Promise<User
   const isValidPassword = await verifyPassword(credentials.password, user.passwordHash);
   if (!isValidPassword) return null;
 
+  // A removed team member's User row is kept (for LeadNote/ActivityLog attribution) but
+  // soft-disabled via deactivatedAt (see team-actions.ts removeTeamMemberAction) — reject the
+  // same as a wrong password so a removed collaborator can't tell whether their account still
+  // exists.
+  if (user.deactivatedAt) return null;
+
   return user;
 }

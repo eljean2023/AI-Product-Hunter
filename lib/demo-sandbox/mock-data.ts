@@ -20,6 +20,7 @@ import type {
 import { HOT_LEAD_SCORE_THRESHOLD } from "../leads/scoring";
 import type { ApiKeyRow } from "../../app/dashboard/settings/_components/api-keys-settings";
 import type { TeamMemberRow } from "../../app/dashboard/settings/_components/team-members-settings";
+import type { TeamSeatUsage } from "../subscriptions/team";
 import { MOCK_COMPANY_ID, MOCK_COMPANY_NAME, MOCK_USER_NAME, MOCK_FIRST_LEAD_ID } from "./constants";
 
 export { MOCK_COMPANY_ID, MOCK_COMPANY_NAME, MOCK_USER_NAME, MOCK_FIRST_LEAD_ID };
@@ -449,11 +450,21 @@ export function getMockLeadById(id: string): MockLeadDetail | null {
   };
 }
 
+export const MOCK_TEAM_OWNER_USER_ID = "mock-user-jordan";
+
 export const MOCK_TEAM_MEMBERS: TeamMemberRow[] = [
-  { id: "team-1", email: "jordan.reyes@brightfieldgroup.com", role: "ADMIN", status: "ACTIVE" },
-  { id: "team-2", email: "alex.kim@brightfieldgroup.com", role: "USER", status: "ACTIVE" },
-  { id: "team-3", email: "morgan.diaz@brightfieldgroup.com", role: "USER", status: "INVITED" },
+  { id: "team-1", email: "jordan.reyes@brightfieldgroup.com", role: "ADMIN", status: "ACTIVE", userId: MOCK_TEAM_OWNER_USER_ID },
+  { id: "team-2", email: "alex.kim@brightfieldgroup.com", role: "USER", status: "ACTIVE", userId: "mock-user-alex" },
+  { id: "team-3", email: "morgan.diaz@brightfieldgroup.com", role: "USER", status: "INVITED", userId: null },
 ];
+
+// 2 active users + 1 pending invite against a STARTER-sized plan, matching MOCK_TEAM_MEMBERS.
+export const MOCK_TEAM_SEAT_USAGE: TeamSeatUsage = { used: 2, invited: 1, limit: 5, atLimit: false };
+
+export const MOCK_LAST_ACTIVE_BY_USER_ID: Record<string, string> = {
+  [MOCK_TEAM_OWNER_USER_ID]: "Today",
+  "mock-user-alex": "Yesterday",
+};
 
 export const MOCK_API_KEYS: ApiKeyRow[] = [
   {

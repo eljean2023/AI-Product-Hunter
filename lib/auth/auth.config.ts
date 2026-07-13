@@ -33,6 +33,7 @@ export const authConfig: NextAuthConfig = {
       session.user.id = token.sub ?? "";
       session.user.role = token.role ?? "USER";
       session.user.companyId = token.companyId ?? "";
+      session.user.deactivated = token.deactivated ?? false;
       return session;
     },
   },

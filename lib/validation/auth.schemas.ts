@@ -62,3 +62,17 @@ export const resetPasswordSchema = z
   });
 
 export type ResetPasswordPayload = z.infer<typeof resetPasswordSchema>;
+
+export const acceptInviteSchema = z
+  .object({
+    token: z.string().min(1, "Invite token is missing."),
+    name: z.string().trim().min(1, "name_required").max(200),
+    password: passwordField,
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "password_mismatch",
+    path: ["confirmPassword"],
+  });
+
+export type AcceptInvitePayload = z.infer<typeof acceptInviteSchema>;

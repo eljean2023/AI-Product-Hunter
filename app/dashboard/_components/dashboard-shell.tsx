@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, CreditCard, LayoutDashboard, Lock, Mail, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, X } from "lucide-react";
+import { BarChart3, CreditCard, LayoutDashboard, Lock, Mail, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, UsersRound, X } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { Logo } from "../../../components/brand/logo";
@@ -64,10 +64,14 @@ export function DashboardShell({
     { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
     // Admin-only to match the requireAdmin() gate on the page itself.
     ...(isAdmin ? [{ href: "/dashboard/marketing", label: dict.nav.marketingCenter, icon: Mail }] : []),
+    // Not role-gated here, same as Settings below — the Team page itself is guarded by
+    // requireAdminOrTrialView() (ADMIN/SUPER_ADMIN always, DEMO during an active trial, a
+    // plain Member/USER redirected away server-side).
+    { href: "/dashboard/team", label: dict.teamSettings.title, icon: UsersRound },
     { href: "/dashboard/settings", label: dict.nav.settings, icon: Settings },
   ];
   const lockedNavHrefs = new Set(
-    isTrialLimited ? ["/dashboard", "/dashboard/leads", "/dashboard/analytics", "/dashboard/settings"] : [],
+    isTrialLimited ? ["/dashboard", "/dashboard/leads", "/dashboard/analytics", "/dashboard/settings", "/dashboard/team"] : [],
   );
 
   const comingSoonItems = canAccessAnalytics ? [] : [{ label: dict.nav.analytics, icon: BarChart3 }];

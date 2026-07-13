@@ -56,11 +56,14 @@ export const { auth, signIn, signOut, handlers } = NextAuth({
       } else if (token.sub) {
         const dbUser = await prisma.user.findUnique({
           where: { id: token.sub },
-          select: { role: true, companyId: true },
+          select: { role: true, companyId: true, deactivatedAt: true },
         });
         if (dbUser) {
           token.role = dbUser.role;
           token.companyId = dbUser.companyId;
+          // Ends a removed collaborator's access on their next request instead of waiting for
+          // the JWT to expire — same query this callback already runs, one extra field.
+          token.deactivated = dbUser.deactivatedAt !== null;
         }
       }
       return token;

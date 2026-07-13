@@ -5,7 +5,6 @@ import { prisma } from "../../../lib/prisma";
 import { NotificationChannel } from "../../../generated/prisma/client";
 import { NotificationSettingsForm } from "./_components/notification-settings-form";
 import { ApiKeysSettings, type ApiKeyRow } from "./_components/api-keys-settings";
-import { TeamMembersSettings, type TeamMemberRow } from "./_components/team-members-settings";
 import { LeadIngestionSettings } from "./_components/lead-ingestion-settings";
 import { IntegrationsSettings } from "./_components/integrations-settings";
 import { MobileAppSettings } from "./_components/mobile-app-settings";
@@ -23,18 +22,15 @@ export default async function SettingsPage() {
   // Unfinished ("Coming Soon") integration providers are still under construction — only
   // Super Admins should see them in Settings. ADMIN and DEMO get a clean, production-ready
   // list showing only providers with a working connection path.
-  // Team Members / invites is not part of v1 (no accept/join flow exists yet — see
-  // team-actions.ts) — same gate hides it from customers until it's finished.
   const isSuperAdmin = session.user.role === "SUPER_ADMIN";
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
 
-  const [admin, configs, apiKeys, teamMembers, leadChannels] = await Promise.all([
+  const [admin, configs, apiKeys, leadChannels] = await Promise.all([
     prisma.user.findFirst({ where: { companyId, role: "ADMIN" }, orderBy: { createdAt: "asc" } }),
     prisma.notificationChannelConfig.findMany({ where: { companyId } }),
     prisma.apiKey.findMany({ where: { companyId }, orderBy: { createdAt: "desc" } }),
-    prisma.teamMember.findMany({ where: { companyId }, orderBy: { invitedAt: "desc" } }),
     getOrCreateLeadChannels(companyId),
   ]);
 
@@ -45,13 +41,6 @@ export default async function SettingsPage() {
   const apiPath = "/api/v1/sales/assistant";
   const embedFormPath = `/api/public/leads/${leadChannels.embedForm.token}`;
   const webhookPath = `/api/public/leads/${leadChannels.webhook.token}`;
-
-  const teamMemberRows: TeamMemberRow[] = teamMembers.map((member) => ({
-    id: member.id,
-    email: member.email,
-    role: member.role,
-    status: member.status,
-  }));
 
   const dateFormatter = new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", {
     dateStyle: "medium",
@@ -88,12 +77,6 @@ export default async function SettingsPage() {
           locked={isTrialLimited}
         />
       </div>
-
-      {isSuperAdmin && (
-        <div data-tour-id="tour-team-management">
-          <TeamMembersSettings dict={dict} members={teamMemberRows} locked={isTrialLimited} />
-        </div>
-      )}
 
       <div data-tour-id="tour-api-integrations">
         <ApiKeysSettings dict={dict} keys={apiKeyRows} locked={isTrialLimited} />

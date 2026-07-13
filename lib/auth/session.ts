@@ -4,7 +4,7 @@ import { getCompanyFeatureFlags } from "../subscriptions/features";
 
 export async function requireSession() {
   const session = await auth();
-  if (!session?.user) {
+  if (!session?.user || session.user.deactivated) {
     redirect("/login");
   }
   return session;

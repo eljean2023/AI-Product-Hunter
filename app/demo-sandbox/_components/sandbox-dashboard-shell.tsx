@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, LayoutDashboard, Menu, Rocket, Settings, ShieldCheck, Sparkles, Users, X } from "lucide-react";
+import { Bot, LayoutDashboard, Menu, Rocket, Settings, ShieldCheck, Sparkles, Users, UsersRound, X } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { DashboardLocaleToggle } from "../../dashboard/_components/dashboard-locale-toggle";
@@ -30,6 +30,7 @@ export function SandboxDashboardShell({ locale, theme, dict, children }: Sandbox
     { href: SANDBOX_BASE_PATH, label: dict.nav.overview, icon: LayoutDashboard },
     { href: `${SANDBOX_BASE_PATH}/leads`, label: dict.nav.leads, icon: Users },
     { href: `${SANDBOX_BASE_PATH}/super-admin`, label: dict.nav.superAdmin, icon: ShieldCheck },
+    { href: `${SANDBOX_BASE_PATH}/team`, label: dict.teamSettings.title, icon: UsersRound },
     { href: `${SANDBOX_BASE_PATH}/settings`, label: dict.nav.settings, icon: Settings },
   ];
 

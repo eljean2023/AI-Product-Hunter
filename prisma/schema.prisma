@@ -229,14 +229,14 @@ model Company {
   activityLogs        ActivityLog[]
   notifications       Notification[]
   notificationConfigs NotificationChannelConfig[]
-  apiKeys              ApiKey[]
-  pushSubscriptions    UniversalPushSubscription[]
-  payments             SubscriptionPayment[]
-  leadChannels         LeadChannel[]
-  mobileDevices        MobileDevice[]
-  tenantNotifications  TenantNotification[]
-  emailLogs            EmailLog[]
-  emailTemplates       EmailTemplate[]
+  apiKeys             ApiKey[]
+  pushSubscriptions   UniversalPushSubscription[]
+  payments            SubscriptionPayment[]
+  leadChannels        LeadChannel[]
+  mobileDevices       MobileDevice[]
+  tenantNotifications TenantNotification[]
+  emailLogs           EmailLog[]
+  emailTemplates      EmailTemplate[]
 }
 
 model User {
@@ -249,6 +249,10 @@ model User {
   company                Company   @relation(fields: [companyId], references: [id], onDelete: Cascade)
   passwordResetTokenHash String?
   passwordResetExpiresAt DateTime?
+  // Set when an Admin removes an active collaborator (see team-actions.ts). We soft-disable
+  // instead of deleting the row because LeadNote.authorId and ActivityLog.userId reference it —
+  // historical attribution ("Carlos added this note") must survive removal from the team.
+  deactivatedAt          DateTime?
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @updatedAt
 
@@ -260,25 +264,32 @@ model User {
   tenantNotifications    TenantNotification[]
   notificationDismissals NotificationDismissal[]
   emailLogs              EmailLog[]
-  createdEmailTemplates  EmailTemplate[] @relation("EmailTemplateCreatedBy")
-  updatedEmailTemplates  EmailTemplate[] @relation("EmailTemplateUpdatedBy")
+  createdEmailTemplates  EmailTemplate[]             @relation("EmailTemplateCreatedBy")
+  updatedEmailTemplates  EmailTemplate[]             @relation("EmailTemplateUpdatedBy")
+  teamMemberInvite       TeamMember?                 @relation("TeamMemberUser")
 
   @@index([companyId])
 }
 
 model TeamMember {
-  id        String           @id @default(cuid())
-  companyId String
-  company   Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  email     String
-  role      UserRole         @default(USER)
-  status    TeamMemberStatus @default(INVITED)
-  userId    String?
-  invitedAt DateTime         @default(now())
-  joinedAt  DateTime?
+  id                   String           @id @default(cuid())
+  companyId            String
+  company              Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  email                String
+  role                 UserRole         @default(USER)
+  status               TeamMemberStatus @default(INVITED)
+  userId               String?          @unique
+  user                 User?            @relation("TeamMemberUser", fields: [userId], references: [id], onDelete: SetNull)
+  // Accept-invite link auth (see app/(auth)/invite/[token]/page.tsx) — same random-token +
+  // SHA-256-hash pattern as User.passwordResetTokenHash, generated via lib/auth/tokens.ts.
+  inviteTokenHash      String?          @unique
+  inviteTokenExpiresAt DateTime?
+  invitedAt            DateTime         @default(now())
+  joinedAt             DateTime?
 
   @@unique([companyId, email])
   @@index([companyId])
+  @@index([userId])
 }
 
 model Lead {
@@ -411,26 +422,26 @@ model Notification {
 // rows) and the send-history table on the page. Distinct from Notification: that table logs
 // automated lead-triggered alerts, this logs admin-initiated outbound marketing sends.
 model EmailLog {
-  id         String         @id @default(cuid())
-  companyId  String
-  company    Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  userId     String?
-  user       User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
-  templateId String?
-  template   EmailTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
-  recipient  String
-  subject    String
-  status     EmailLogStatus @default(PENDING)
-  error      String?
+  id          String         @id @default(cuid())
+  companyId   String
+  company     Company        @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId      String?
+  user        User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  templateId  String?
+  template    EmailTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  recipient   String
+  subject     String
+  status      EmailLogStatus @default(PENDING)
+  error       String?
   // Resend's message id for this send, used to correlate incoming webhook events
   // (data.email_id) back to this row. Null for the simulated send path (no RESEND_API_KEY).
-  resendId    String?   @unique
+  resendId    String?        @unique
   sentAt      DateTime?
   deliveredAt DateTime?
   openedAt    DateTime?
   clickedAt   DateTime?
   bouncedAt   DateTime?
-  createdAt  DateTime       @default(now())
+  createdAt   DateTime       @default(now())
 
   @@index([companyId])
   @@index([companyId, createdAt])
@@ -445,28 +456,28 @@ model EmailLog {
 // never affects another company's or the platform originals. Usage counters are denormalized
 // (updated once, from sendBulkEmailAction) rather than aggregated from EmailLog on every read.
 model EmailTemplate {
-  id            String            @id @default(cuid())
-  scope         TemplateScope
-  companyId     String?
-  company       Company?          @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  name          String
-  subject       String
-  message       String
+  id           String           @id @default(cuid())
+  scope        TemplateScope
+  companyId    String?
+  company      Company?         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  name         String
+  subject      String
+  message      String
   // "en" | "es" — a plain String validated by zod against EMAIL_SENDER_LANGUAGES, mirroring
   // Company.currency's existing String-not-enum convention for a small TS-typed value set.
-  language      String
-  category      TemplateCategory  @default(CUSTOM)
-  isFavorite    Boolean           @default(false)
-  createdById   String?
-  createdBy     User?             @relation("EmailTemplateCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
-  updatedById   String?
-  updatedBy     User?             @relation("EmailTemplateUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
-  timesUsed     Int               @default(0)
-  emailsSent    Int               @default(0)
-  emailsFailed  Int               @default(0)
-  lastUsedAt    DateTime?
-  createdAt     DateTime          @default(now())
-  updatedAt     DateTime          @updatedAt
+  language     String
+  category     TemplateCategory @default(CUSTOM)
+  isFavorite   Boolean          @default(false)
+  createdById  String?
+  createdBy    User?            @relation("EmailTemplateCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  updatedById  String?
+  updatedBy    User?            @relation("EmailTemplateUpdatedBy", fields: [updatedById], references: [id], onDelete: SetNull)
+  timesUsed    Int              @default(0)
+  emailsSent   Int              @default(0)
+  emailsFailed Int              @default(0)
+  lastUsedAt   DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
 
   emailLogs EmailLog[]
 
@@ -639,7 +650,7 @@ model PlatformSettings {
 // mixing WEBHOOK_FAILED/SYSTEM_ERROR rows into it would risk a future missing `where` clause
 // leaking platform-internal events into a tenant's own activity feed.
 model PlatformEvent {
-  id        String                 @id @default(cuid())
+  id        String                @id @default(cuid())
   type      PlatformEventType
   priority  PlatformEventPriority
   category  PlatformEventCategory
@@ -647,7 +658,7 @@ model PlatformEvent {
   body      String?
   metadata  Json?
   companyId String?
-  createdAt DateTime               @default(now())
+  createdAt DateTime              @default(now())
 
   @@index([type])
   @@index([priority])

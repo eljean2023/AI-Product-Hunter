@@ -14,6 +14,7 @@ export interface TeamMemberRow {
   email: string;
   role: "USER" | "ADMIN" | "SUPER_ADMIN" | "DEMO";
   status: "INVITED" | "ACTIVE" | "REMOVED";
+  userId: string | null;
 }
 
 const STATUS_LABEL_KEY = {
@@ -25,11 +26,23 @@ const STATUS_LABEL_KEY = {
 export function TeamMembersSettings({
   dict,
   members,
+  ownerUserId = null,
+  currentUserId = null,
+  lastActiveByUserId,
   sandboxMode = false,
   locked = false,
 }: {
   dict: LanguageDictionary;
   members: TeamMemberRow[];
+  // The company's founding user (earliest-created active User) — rendered as "Owner" instead
+  // of its stored role, and never gets a Remove button (see removeTeamMemberAction's matching
+  // server-side guard).
+  ownerUserId?: string | null;
+  // The signed-in admin's own row also never gets a Remove button — you can't remove yourself.
+  currentUserId?: string | null;
+  // Pre-formatted "last active" date strings keyed by userId. Omitted entirely (no column
+  // rendered) by the Settings/demo-sandbox mirrors that don't have this data on hand.
+  lastActiveByUserId?: Record<string, string>;
   sandboxMode?: boolean;
   locked?: boolean;
 }) {
@@ -117,42 +130,55 @@ export function TeamMembersSettings({
                 <th className="py-2 pr-4 font-medium">{dict.teamSettings.tableEmail}</th>
                 <th className="py-2 pr-4 font-medium">{dict.teamSettings.tableRole}</th>
                 <th className="py-2 pr-4 font-medium">{dict.teamSettings.tableStatus}</th>
+                {lastActiveByUserId && <th className="py-2 pr-4 font-medium">{dict.teamSettings.lastActiveLabel}</th>}
                 <th className="py-2 pr-0 font-medium">{dict.teamSettings.tableActions}</th>
               </tr>
             </thead>
             <tbody>
-              {members.map((member) => (
-                <tr key={member.id} className="border-b border-slate-100 last:border-0 dark:border-slate-900">
-                  <td className="py-2 pr-4 text-slate-800 dark:text-slate-200">{member.email}</td>
-                  <td className="py-2 pr-4 text-slate-500">
-                    {member.role === "ADMIN" ? dict.teamSettings.roleAdmin : dict.teamSettings.roleUser}
-                  </td>
-                  <td className="py-2 pr-4">
-                    <span
-                      className={
-                        member.status === "REMOVED"
-                          ? "rounded-full bg-slate-200 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400"
-                          : "rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-700 dark:text-emerald-300"
-                      }
-                    >
-                      {dict.teamSettings[STATUS_LABEL_KEY[member.status]]}
-                    </span>
-                  </td>
-                  <td className="py-2 pr-0">
-                    {member.status !== "REMOVED" && (
-                      <form action={removeTeamMemberAction} onSubmit={guardSandbox}>
-                        <input type="hidden" name="memberId" value={member.id} />
-                        <button
-                          type="submit"
-                          className="text-xs font-medium text-red-600 transition-colors duration-200 hover:text-red-700 dark:text-red-400"
-                        >
-                          {dict.teamSettings.removeButton}
-                        </button>
-                      </form>
+              {members.map((member) => {
+                const isOwner = member.userId !== null && member.userId === ownerUserId;
+                const isSelf = member.userId !== null && member.userId === currentUserId;
+                const roleLabel = isOwner
+                  ? dict.teamSettings.roleOwner
+                  : member.role === "ADMIN"
+                    ? dict.teamSettings.roleAdmin
+                    : dict.teamSettings.roleUser;
+                return (
+                  <tr key={member.id} className="border-b border-slate-100 last:border-0 dark:border-slate-900">
+                    <td className="py-2 pr-4 text-slate-800 dark:text-slate-200">{member.email}</td>
+                    <td className="py-2 pr-4 text-slate-500">{roleLabel}</td>
+                    <td className="py-2 pr-4">
+                      <span
+                        className={
+                          member.status === "REMOVED"
+                            ? "rounded-full bg-slate-200 px-2 py-0.5 text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-400"
+                            : "rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-700 dark:text-emerald-300"
+                        }
+                      >
+                        {dict.teamSettings[STATUS_LABEL_KEY[member.status]]}
+                      </span>
+                    </td>
+                    {lastActiveByUserId && (
+                      <td className="py-2 pr-4 text-slate-500">
+                        {(member.userId && lastActiveByUserId[member.userId]) ?? dict.teamSettings.lastActiveNever}
+                      </td>
                     )}
-                  </td>
-                </tr>
-              ))}
+                    <td className="py-2 pr-0">
+                      {member.status !== "REMOVED" && !isOwner && !isSelf && (
+                        <form action={removeTeamMemberAction} onSubmit={guardSandbox}>
+                          <input type="hidden" name="memberId" value={member.id} />
+                          <button
+                            type="submit"
+                            className="text-xs font-medium text-red-600 transition-colors duration-200 hover:text-red-700 dark:text-red-400"
+                          >
+                            {dict.teamSettings.removeButton}
+                          </button>
+                        </form>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
