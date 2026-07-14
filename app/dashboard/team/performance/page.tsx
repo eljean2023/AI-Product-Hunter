@@ -1,17 +1,5 @@
 import Link from "next/link";
-import {
-  ArrowLeft,
-  CalendarClock,
-  CalendarX,
-  CheckCircle2,
-  ClipboardList,
-  Flame,
-  Handshake,
-  UserCheck,
-  UsersRound,
-  UserX,
-  XCircle,
-} from "lucide-react";
+import { ArrowLeft, ClipboardList, Flame, UserCheck, UsersRound } from "lucide-react";
 import { requireAdminOrTrialView } from "../../../../lib/auth/session";
 import { getLocale } from "../../../../lib/locale/cookie";
 import { getDictionary } from "../../../../utils/languages";
@@ -32,7 +20,7 @@ import {
 } from "../../../../lib/datetime/timezone";
 import { ActivityType } from "../../../../generated/prisma/client";
 import { AIGuide } from "../../../../components/ai-guide/ai-guide";
-import { StatCard } from "../../_components/stat-card";
+import { StatCard, MiniStatRow } from "../../_components/stat-card";
 import { Pagination } from "../../leads/_components/pagination";
 import { TeamPerformanceTable } from "./_components/team-performance-table";
 import { TeamPerformanceFilters, type PerformanceRange } from "./_components/team-performance-filters";
@@ -188,19 +176,23 @@ export default async function TeamPerformancePage({
 
       <section className="space-y-4">
         <h2 className={SECTION_HEADING_CLASS}>{dict.teamPerformance.sectionSnapshotTitle}</h2>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label={dict.teamPerformance.overviewTotalMembers} value={totalMembers} icon={UsersRound} />
           <StatCard label={dict.teamPerformance.overviewActiveMembers} value={activeMembers} icon={UserCheck} accent />
-          <StatCard label={dict.teamPerformance.overviewActiveToday} value={activeTodayCount} icon={UserCheck} accent />
-          <StatCard label={dict.teamPerformance.overviewNoActivityToday} value={noActivityMembers.length} icon={UserX} />
           <StatCard label={dict.teamPerformance.overviewAssignedLeads} value={resolvedOverview.assignedLeads} icon={ClipboardList} />
-          <StatCard label={dict.teamPerformance.overviewHotLeads} value={resolvedOverview.hotLeads} icon={Flame} />
-          <StatCard label={dict.teamPerformance.overviewNegotiating} value={resolvedOverview.negotiating} icon={Handshake} />
-          <StatCard label={dict.teamPerformance.overviewWon} value={resolvedOverview.won} icon={CheckCircle2} />
-          <StatCard label={dict.teamPerformance.overviewLost} value={resolvedOverview.lost} icon={XCircle} />
-          <StatCard label={dict.teamPerformance.overviewFollowUpsToday} value={resolvedOverview.followUpsToday} icon={CalendarClock} />
-          <StatCard label={dict.teamPerformance.overviewFollowUpsOverdue} value={resolvedOverview.followUpsOverdue} icon={CalendarX} />
+          <StatCard label={dict.teamPerformance.overviewHotLeads} value={resolvedOverview.hotLeads} icon={Flame} accent />
         </div>
+        <MiniStatRow
+          items={[
+            { label: dict.teamPerformance.overviewActiveToday, value: activeTodayCount },
+            { label: dict.teamPerformance.overviewNoActivityToday, value: noActivityMembers.length },
+            { label: dict.teamPerformance.overviewNegotiating, value: resolvedOverview.negotiating },
+            { label: dict.teamPerformance.overviewWon, value: resolvedOverview.won },
+            { label: dict.teamPerformance.overviewLost, value: resolvedOverview.lost },
+            { label: dict.teamPerformance.overviewFollowUpsToday, value: resolvedOverview.followUpsToday },
+            { label: dict.teamPerformance.overviewFollowUpsOverdue, value: resolvedOverview.followUpsOverdue },
+          ]}
+        />
       </section>
 
       <section className="space-y-4">

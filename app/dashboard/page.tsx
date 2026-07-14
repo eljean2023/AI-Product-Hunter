@@ -1,4 +1,4 @@
-import { Flame, Gauge, Sparkles, UserCheck, UserX, Users } from "lucide-react";
+import { Flame, Gauge, Sparkles, Users } from "lucide-react";
 import { requireSession } from "../../lib/auth/session";
 import { prisma } from "../../lib/prisma";
 import { getLocale } from "../../lib/locale/cookie";
@@ -19,7 +19,7 @@ import { getCompanyFeatureFlags } from "../../lib/subscriptions/features";
 import { isTrialActive } from "../../lib/subscriptions/trial";
 import { Card } from "../../components/ui/card";
 import { AIGuide } from "../../components/ai-guide/ai-guide";
-import { StatCard } from "./_components/stat-card";
+import { StatCard, MiniStatRow } from "./_components/stat-card";
 import { LeadUsageMeter } from "./_components/lead-usage-meter";
 import { LeadsByDayChart } from "./_components/leads-by-day-chart";
 import { LeadsByScoreChart } from "./_components/leads-by-score-chart";
@@ -27,14 +27,15 @@ import { LeadsByIndustryChart } from "./_components/leads-by-industry-chart";
 import { ConversionTrendChart } from "./_components/conversion-trend-chart";
 import { RecentActivityTable } from "./_components/recent-activity-table";
 import { TodaysFollowUps } from "./_components/todays-followups";
+import { MemberDashboard } from "./_components/member-dashboard";
 
 export default async function DashboardOverviewPage() {
   const session = await requireSession();
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
-  // Members (plain USER role) only see their own activity here — the full cross-team feed is
-  // an admin-only view on the Team page (app/dashboard/team/page.tsx).
+  // Members (plain USER role) get an entirely separate personal-workspace dashboard — see
+  // app/dashboard/_components/member-dashboard.tsx — not this admin view with cards hidden.
   const isAdminRole = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN" || session.user.role === "DEMO";
 
   const companyRecord = await prisma.company.findUnique({
@@ -43,19 +44,21 @@ export default async function DashboardOverviewPage() {
   });
   const companyTimezone = companyRecord?.timezone ?? "UTC";
 
-  const viewerUserId = isAdminRole ? undefined : session.user.id;
+  if (!isAdminRole) {
+    return <MemberDashboard companyId={companyId} userId={session.user.id} locale={locale} timeZone={companyTimezone} />;
+  }
 
   const [stats, leadsByDay, leadsByScore, leadsByIndustry, conversionTrend, recentActivity, todaysFollowUps, flags, leadsPerMember] =
     await Promise.all([
-      getDashboardStats(companyId, companyTimezone, viewerUserId),
-      getLeadsByDayChartData(companyId, companyTimezone, viewerUserId),
-      getLeadsByScoreChartData(companyId, viewerUserId),
-      getLeadsByIndustryChartData(companyId, viewerUserId),
-      getConversionTrend(companyId, companyTimezone, viewerUserId),
-      getRecentActivity(companyId, 10, viewerUserId),
-      getTodaysFollowUps(companyId, companyTimezone, viewerUserId),
+      getDashboardStats(companyId, companyTimezone),
+      getLeadsByDayChartData(companyId, companyTimezone),
+      getLeadsByScoreChartData(companyId),
+      getLeadsByIndustryChartData(companyId),
+      getConversionTrend(companyId, companyTimezone),
+      getRecentActivity(companyId, 10),
+      getTodaysFollowUps(companyId, companyTimezone),
       getCompanyFeatureFlags(companyId),
-      isAdminRole ? getLeadsPerMember(companyId) : Promise.resolve([]),
+      getLeadsPerMember(companyId),
     ]);
   const isTrialLimited = !flags.leadManagement;
   const usage = await getLeadUsage(
@@ -100,30 +103,28 @@ export default async function DashboardOverviewPage() {
         <StatCard label={dict.dashboardHome.newLeadsToday} value={stats.newLeadsToday} icon={Sparkles} />
       </div>
 
-      {isAdminRole && (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <StatCard label={dict.dashboardHome.assignedLeads} value={stats.assignedLeads} icon={UserCheck} />
-          <StatCard label={dict.dashboardHome.unassignedLeads} value={stats.unassignedLeads} icon={UserX} />
-        </div>
-      )}
+      <MiniStatRow
+        items={[
+          { label: dict.dashboardHome.assignedLeads, value: stats.assignedLeads },
+          { label: dict.dashboardHome.unassignedLeads, value: stats.unassignedLeads },
+        ]}
+      />
 
-      {isAdminRole && (
-        <Card>
-          <h3 className="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.dashboardHome.leadsPerMemberTitle}</h3>
-          {leadsPerMember.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-400 dark:text-slate-600">{dict.dashboardHome.leadsPerMemberEmpty}</p>
-          ) : (
-            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
-              {leadsPerMember.map((entry) => (
-                <li key={entry.userId} className="flex items-center justify-between py-2.5 text-sm">
-                  <span className="text-slate-800 dark:text-slate-200">{entry.name}</span>
-                  <span className="font-medium text-slate-600 dark:text-slate-400">{entry.count}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      )}
+      <Card>
+        <h3 className="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.dashboardHome.leadsPerMemberTitle}</h3>
+        {leadsPerMember.length === 0 ? (
+          <p className="py-8 text-center text-sm text-slate-400 dark:text-slate-600">{dict.dashboardHome.leadsPerMemberEmpty}</p>
+        ) : (
+          <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+            {leadsPerMember.map((entry) => (
+              <li key={entry.userId} className="flex items-center justify-between py-2.5 text-sm">
+                <span className="text-slate-800 dark:text-slate-200">{entry.name}</span>
+                <span className="font-medium text-slate-600 dark:text-slate-400">{entry.count}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <LeadsByDayChart

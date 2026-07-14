@@ -443,6 +443,83 @@ export async function getTodaysFollowUps(companyId: string, timeZone: string, vi
   return leads.map((lead) => ({ id: lead.id, name: lead.name, nextAction: lead.nextAction, followUpAt: lead.followUpAt as Date }));
 }
 
+export interface MemberDashboardSummary {
+  assignedLeads: number;
+  hotLeads: number;
+  followUpsToday: number;
+  overdue: number;
+}
+
+// Powers the Member dashboard's "Today's Summary" row — always scoped to one member's own
+// assigned leads (unlike getDashboardStats, this has no admin/company-wide mode). Mirrors the
+// counting logic already used by getTodaysFollowUps (today's window) and
+// getLeadsNeedingAttention (overdue = followUpAt in the past), just pre-scoped to a single user.
+export async function getMemberDashboardSummary(
+  companyId: string,
+  viewerUserId: string,
+  timeZone: string,
+): Promise<MemberDashboardSummary> {
+  const todayStart = startOfDayInTimeZone(new Date(), timeZone);
+  const todayEnd = new Date(todayStart);
+  todayEnd.setUTCDate(todayEnd.getUTCDate() + 1);
+
+  const [assignedLeads, hotLeads, followUpsToday, overdue] = await Promise.all([
+    prisma.lead.count({ where: { companyId, assignedToId: viewerUserId } }),
+    prisma.lead.count({ where: { companyId, assignedToId: viewerUserId, leadScore: { gte: HOT_LEAD_SCORE_THRESHOLD } } }),
+    prisma.lead.count({
+      where: {
+        companyId,
+        assignedToId: viewerUserId,
+        followUpAt: { gte: todayStart, lt: todayEnd },
+        salesStatus: { notIn: [SalesStatus.WON, SalesStatus.LOST] },
+      },
+    }),
+    prisma.lead.count({
+      where: {
+        companyId,
+        assignedToId: viewerUserId,
+        followUpAt: { lt: new Date() },
+        salesStatus: { notIn: [SalesStatus.WON, SalesStatus.LOST] },
+      },
+    }),
+  ]);
+
+  return { assignedLeads, hotLeads, followUpsToday, overdue };
+}
+
+export interface MemberTaskItem {
+  id: string;
+  name: string;
+  companyName: string | null;
+  nextAction: string | null;
+  followUpAt: Date;
+}
+
+const MEMBER_TASKS_LIMIT = 8;
+
+// Powers the Member dashboard's "My Tasks" list — every one of this member's own leads with a
+// scheduled follow-up, overdue OR upcoming (unlike getTodaysFollowUps, not restricted to today).
+// Members-only; always scoped to a single viewerUserId.
+export async function getMemberTasks(
+  companyId: string,
+  viewerUserId: string,
+  limit = MEMBER_TASKS_LIMIT,
+): Promise<MemberTaskItem[]> {
+  const leads = await prisma.lead.findMany({
+    where: {
+      companyId,
+      assignedToId: viewerUserId,
+      followUpAt: { not: null },
+      salesStatus: { notIn: [SalesStatus.WON, SalesStatus.LOST] },
+    },
+    orderBy: { followUpAt: "asc" },
+    take: limit,
+    select: { id: true, name: true, companyName: true, nextAction: true, followUpAt: true },
+  });
+
+  return leads.map((lead) => ({ ...lead, followUpAt: lead.followUpAt as Date }));
+}
+
 export interface TeamPerformanceOverview {
   assignedLeads: number;
   hotLeads: number;

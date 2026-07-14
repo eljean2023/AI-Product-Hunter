@@ -1,4 +1,6 @@
+import { BarChart3 } from "lucide-react";
 import { Card } from "../../../../components/ui/card";
+import { EmptyState } from "../../../../components/ui/empty-state";
 import type { TemplateWithAuthors } from "../../../../lib/marketing/templates";
 import { formatDateTime } from "../../../../lib/marketing/format-date";
 import type { LanguageDictionary } from "../../../../utils/languages";
@@ -10,7 +12,7 @@ export function StatisticsSection({ templates, dict }: { templates: TemplateWith
       <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">{t.sectionTitle}</h2>
       <Card>
         {templates.length === 0 ? (
-          <p className="text-sm text-slate-600 dark:text-slate-400">{t.empty}</p>
+          <EmptyState icon={BarChart3} title={t.empty} />
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">

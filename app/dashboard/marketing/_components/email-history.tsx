@@ -1,4 +1,6 @@
+import { Mail } from "lucide-react";
 import { Card } from "../../../../components/ui/card";
+import { EmptyState } from "../../../../components/ui/empty-state";
 import { Badge, type BadgeVariant } from "../../../../components/ui/badge";
 import type { EmailLogsPageResult, EmailLogRow } from "../../../../lib/marketing/templates";
 import { formatDateTime } from "../../../../lib/marketing/format-date";
@@ -71,7 +73,7 @@ export function EmailHistory({
       </div>
 
       {result.logs.length === 0 ? (
-        <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">{t.empty}</p>
+        <EmptyState icon={Mail} title={t.empty} />
       ) : (
         <>
           <div className="mt-4 overflow-x-auto">

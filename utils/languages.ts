@@ -92,7 +92,9 @@ export interface LanguageDictionary {
   nav: {
     appName: string;
     overview: string;
+    dashboard: string;
     leads: string;
+    myLeads: string;
     analytics: string;
     superAdmin: string;
     marketingCenter: string;
@@ -474,6 +476,12 @@ export interface LanguageDictionary {
       next: string;
       pageOf: string;
     };
+    member: {
+      title: string;
+      subtitle: string;
+      emptyTitle: string;
+      emptyDescription: string;
+    };
   };
   leadDetail: {
     backToLeads: string;
@@ -574,6 +582,11 @@ export interface LanguageDictionary {
   dashboardHome: {
     title: string;
     subtitle: string;
+    memberSubtitle: string;
+    memberTitle: string;
+    todaysSummaryTitle: string;
+    followUpsTodayLabel: string;
+    overdueLabel: string;
     totalLeads: string;
     hotLeads: string;
     averageLeadScore: string;
@@ -590,6 +603,19 @@ export interface LanguageDictionary {
     noActivity: string;
     emptyStateTitle: string;
     emptyStateDescription: string;
+    myTasks: {
+      title: string;
+      subtitle: string;
+      empty: string;
+      statusOverdue: string;
+      statusToday: string;
+      statusTomorrow: string;
+      statusUpcoming: string;
+    };
+    myLeadsPreview: {
+      title: string;
+      viewAllLink: string;
+    };
   };
   analyticsPage: {
     title: string;
@@ -1059,6 +1085,11 @@ export interface LanguageDictionary {
   marketingCenter: {
     pageTitle: string;
     pageSubtitle: string;
+    tabs: {
+      compose: string;
+      history: string;
+      statistics: string;
+    };
     shared: {
       closeLabel: string;
       cancelButton: string;
@@ -1370,7 +1401,9 @@ export const languages: Record<Locale, LanguageDictionary> = {
     nav: {
       appName: "AI Sales Assistant",
       overview: "Overview",
+      dashboard: "Dashboard",
       leads: "Leads",
+      myLeads: "My Leads",
       analytics: "Analytics",
       superAdmin: "Platform Admin",
       marketingCenter: "Marketing Center",
@@ -1874,6 +1907,12 @@ export const languages: Record<Locale, LanguageDictionary> = {
         next: "Next",
         pageOf: "Page {current} of {total}",
       },
+      member: {
+        title: "My Leads",
+        subtitle: "Leads assigned to you by your team, all in one place.",
+        emptyTitle: "No assigned leads",
+        emptyDescription: "You don't have any assigned leads yet. Once a lead is assigned to you, it'll show up here.",
+      },
     },
     leadDetail: {
       backToLeads: "Back to Leads",
@@ -2001,6 +2040,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
     dashboardHome: {
       title: "Overview",
       subtitle: "Your pipeline at a glance.",
+      memberSubtitle: "Your leads and follow-ups, at a glance.",
+      memberTitle: "Dashboard",
+      todaysSummaryTitle: "Today's Summary",
+      followUpsTodayLabel: "Follow-ups Today",
+      overdueLabel: "Overdue",
       totalLeads: "Total Leads",
       hotLeads: "Hot Leads",
       averageLeadScore: "Average Lead Score",
@@ -2017,6 +2061,19 @@ export const languages: Record<Locale, LanguageDictionary> = {
       noActivity: "No activity yet",
       emptyStateTitle: "No leads yet",
       emptyStateDescription: "Once leads start coming in for your company, they'll show up here.",
+      myTasks: {
+        title: "My Tasks",
+        subtitle: "Overdue and upcoming follow-ups.",
+        empty: "No tasks right now. You're all caught up.",
+        statusOverdue: "Overdue",
+        statusToday: "Today",
+        statusTomorrow: "Tomorrow",
+        statusUpcoming: "Upcoming",
+      },
+      myLeadsPreview: {
+        title: "My Leads",
+        viewAllLink: "View all leads",
+      },
     },
     analyticsPage: {
       title: "Analytics",
@@ -2151,7 +2208,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       tableLost: "Lost",
       tableFollowUpsDue: "Follow-ups Due",
       tableNotesAdded: "Notes Added",
-      tableStatusChanges: "Status Changes",
+      tableStatusChanges: "Lead Progress",
       tableLastActivity: "Last Activity",
       tableLastLogin: "Last Login",
       tableConversionRate: "Conversion Rate",
@@ -2629,6 +2686,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
     marketingCenter: {
       pageTitle: "Marketing Center",
       pageSubtitle: "Create campaigns, manage templates, send bulk emails, and monitor your marketing activity.",
+      tabs: {
+        compose: "Compose",
+        history: "History",
+        statistics: "Statistics",
+      },
       shared: {
         closeLabel: "Close",
         cancelButton: "Cancel",
@@ -2956,7 +3018,9 @@ export const languages: Record<Locale, LanguageDictionary> = {
     nav: {
       appName: "Asistente de Ventas IA",
       overview: "Resumen",
+      dashboard: "Panel de Control",
       leads: "Clientes Potenciales",
+      myLeads: "Mis Clientes Potenciales",
       analytics: "Analítica",
       superAdmin: "Administración de Plataforma",
       marketingCenter: "Centro de Marketing",
@@ -3461,6 +3525,12 @@ export const languages: Record<Locale, LanguageDictionary> = {
         next: "Siguiente",
         pageOf: "Página {current} de {total}",
       },
+      member: {
+        title: "Mis Clientes Potenciales",
+        subtitle: "Los clientes potenciales que te han asignado, todos en un solo lugar.",
+        emptyTitle: "Sin clientes potenciales asignados",
+        emptyDescription: "Aún no tienes clientes potenciales asignados. En cuanto te asignen uno, aparecerá aquí.",
+      },
     },
     leadDetail: {
       backToLeads: "Volver a Clientes Potenciales",
@@ -3588,6 +3658,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
     dashboardHome: {
       title: "Resumen",
       subtitle: "Tu cartera de un vistazo.",
+      memberSubtitle: "Tus clientes potenciales y seguimientos, de un vistazo.",
+      memberTitle: "Panel de Control",
+      todaysSummaryTitle: "Resumen de Hoy",
+      followUpsTodayLabel: "Seguimientos de Hoy",
+      overdueLabel: "Atrasados",
       totalLeads: "Clientes Potenciales Totales",
       hotLeads: "Clientes Potenciales Calientes",
       averageLeadScore: "Puntaje Promedio",
@@ -3604,6 +3679,19 @@ export const languages: Record<Locale, LanguageDictionary> = {
       noActivity: "Aún no hay actividad",
       emptyStateTitle: "Aún no hay clientes potenciales",
       emptyStateDescription: "Cuando empiecen a llegar clientes potenciales para tu empresa, aparecerán aquí.",
+      myTasks: {
+        title: "Mis Tareas",
+        subtitle: "Seguimientos atrasados y próximos.",
+        empty: "No tienes tareas pendientes por ahora. Estás al día.",
+        statusOverdue: "Atrasado",
+        statusToday: "Hoy",
+        statusTomorrow: "Mañana",
+        statusUpcoming: "Próximo",
+      },
+      myLeadsPreview: {
+        title: "Mis Clientes Potenciales",
+        viewAllLink: "Ver todos los clientes potenciales",
+      },
     },
     analyticsPage: {
       title: "Analítica",
@@ -3738,7 +3826,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       tableLost: "Perdidos",
       tableFollowUpsDue: "Seguimientos Pendientes",
       tableNotesAdded: "Notas Agregadas",
-      tableStatusChanges: "Cambios de Estado",
+      tableStatusChanges: "Progreso del Cliente",
       tableLastActivity: "Última Actividad",
       tableLastLogin: "Último Inicio de Sesión",
       tableConversionRate: "Tasa de Conversión",
@@ -4220,6 +4308,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
     marketingCenter: {
       pageTitle: "Centro de Marketing",
       pageSubtitle: "Crea campañas, gestiona plantillas, envía correos masivos y supervisa tu actividad de marketing.",
+      tabs: {
+        compose: "Redactar",
+        history: "Historial",
+        statistics: "Estadísticas",
+      },
       shared: {
         closeLabel: "Cerrar",
         cancelButton: "Cancelar",
@@ -4542,7 +4635,9 @@ export const languages: Record<Locale, LanguageDictionary> = {
     nav: {
       appName: "Assistant de Ventes IA",
       overview: "Aperçu",
+      dashboard: "Tableau de Bord",
       leads: "Prospects",
+      myLeads: "Mes Prospects",
       analytics: "Analytique",
       superAdmin: "Administration de la Plateforme",
       marketingCenter: "Centre Marketing",
@@ -5046,6 +5141,12 @@ export const languages: Record<Locale, LanguageDictionary> = {
         next: "Suivant",
         pageOf: "Page {current} sur {total}",
       },
+      member: {
+        title: "Mes Prospects",
+        subtitle: "Les prospects qui vous ont été attribués, tous au même endroit.",
+        emptyTitle: "Aucun prospect attribué",
+        emptyDescription: "Vous n'avez pas encore de prospect attribué. Dès qu'un prospect vous sera attribué, il apparaîtra ici.",
+      },
     },
     leadDetail: {
       backToLeads: "Retour aux Prospects",
@@ -5173,6 +5274,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
     dashboardHome: {
       title: "Aperçu",
       subtitle: "Votre portefeuille en un coup d'œil.",
+      memberSubtitle: "Vos prospects et suivis, en un coup d'œil.",
+      memberTitle: "Tableau de Bord",
+      todaysSummaryTitle: "Résumé du Jour",
+      followUpsTodayLabel: "Suivis Aujourd'hui",
+      overdueLabel: "En Retard",
       totalLeads: "Prospects Totaux",
       hotLeads: "Prospects Chauds",
       averageLeadScore: "Score Moyen des Prospects",
@@ -5189,6 +5295,19 @@ export const languages: Record<Locale, LanguageDictionary> = {
       noActivity: "Aucune activité pour le moment",
       emptyStateTitle: "Aucun prospect pour le moment",
       emptyStateDescription: "Une fois que des prospects commenceront à arriver pour votre entreprise, ils apparaîtront ici.",
+      myTasks: {
+        title: "Mes Tâches",
+        subtitle: "Suivis en retard et à venir.",
+        empty: "Aucune tâche pour le moment. Vous êtes à jour.",
+        statusOverdue: "En retard",
+        statusToday: "Aujourd'hui",
+        statusTomorrow: "Demain",
+        statusUpcoming: "À venir",
+      },
+      myLeadsPreview: {
+        title: "Mes Prospects",
+        viewAllLink: "Voir tous les prospects",
+      },
     },
     analyticsPage: {
       title: "Analytique",
@@ -5323,7 +5442,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       tableLost: "Perdus",
       tableFollowUpsDue: "Suivis en Attente",
       tableNotesAdded: "Notes Ajoutées",
-      tableStatusChanges: "Changements de Statut",
+      tableStatusChanges: "Progression du Prospect",
       tableLastActivity: "Dernière Activité",
       tableLastLogin: "Dernière Connexion",
       tableConversionRate: "Taux de Conversion",
@@ -5805,6 +5924,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
     marketingCenter: {
       pageTitle: "Centre Marketing",
       pageSubtitle: "Créez des campagnes, gérez des modèles, envoyez des e-mails groupés et suivez votre activité marketing.",
+      tabs: {
+        compose: "Rédiger",
+        history: "Historique",
+        statistics: "Statistiques",
+      },
       shared: {
         closeLabel: "Fermer",
         cancelButton: "Annuler",

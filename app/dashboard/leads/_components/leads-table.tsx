@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Users } from "lucide-react";
 import { Card } from "../../../../components/ui/card";
+import { EmptyState } from "../../../../components/ui/empty-state";
 import { Badge } from "../../../../components/ui/badge";
 import { HotLeadBadge } from "../../../../components/ui/hot-lead-badge";
 import { buildLeadsHref } from "../../../../lib/leads/url";
@@ -28,6 +29,8 @@ export function LeadsTable({
   sortDirection,
   searchParams,
   basePath = "/dashboard",
+  emptyTitle,
+  emptyDescription,
 }: {
   leads: LeadRow[];
   dict: LanguageDictionary;
@@ -38,6 +41,10 @@ export function LeadsTable({
   sortDirection: SortDirection;
   searchParams: Record<string, string | undefined>;
   basePath?: string;
+  // Lets callers show role-aware empty copy (e.g. a Member's "no assigned leads yet")
+  // without this component needing to know about roles itself.
+  emptyTitle?: string;
+  emptyDescription?: string;
 }) {
   const statusLabel: Record<string, string> = {
     PENDIENTE: dict.status.pending,
@@ -47,9 +54,12 @@ export function LeadsTable({
 
   if (leads.length === 0) {
     return (
-      <Card className="flex flex-col items-center justify-center gap-2 py-16 text-center">
-        <p className="text-sm font-medium text-slate-700 dark:text-slate-300">{dict.leads.emptyTitle}</p>
-        <p className="max-w-sm text-sm text-slate-500">{dict.leads.emptyDescription}</p>
+      <Card>
+        <EmptyState
+          icon={Users}
+          title={emptyTitle ?? dict.leads.emptyTitle}
+          description={emptyDescription ?? dict.leads.emptyDescription}
+        />
       </Card>
     );
   }

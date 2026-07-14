@@ -34,3 +34,18 @@ export function StatCard({
     </Card>
   );
 }
+
+export function MiniStatRow({ items }: { items: { label: string; value: number | string }[] }) {
+  return (
+    <Card className="flex flex-wrap gap-x-6 gap-y-2 py-4">
+      {items.map((item) => (
+        <div key={item.label} className="flex items-baseline gap-1.5">
+          <span className="text-xs text-slate-500 dark:text-slate-400">{item.label}</span>
+          <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+            {typeof item.value === "number" ? item.value.toLocaleString() : item.value}
+          </span>
+        </div>
+      ))}
+    </Card>
+  );
+}

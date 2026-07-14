@@ -64,11 +64,18 @@ export function DashboardShell({
   // below once the trial ends without payment. A plain Member (USER) never qualifies here.
   const canManageCompany = userRole === "ADMIN" || userRole === "SUPER_ADMIN" || userRole === "DEMO";
 
-  // Shared by every role — a Member's own personalized dashboard and their assigned leads.
-  const workspaceItems: NavItem[] = [
-    { href: "/dashboard", label: dict.nav.overview, icon: LayoutDashboard },
-    { href: "/dashboard/leads", label: dict.nav.leads, icon: Users },
-  ];
+  // Every role gets a way back to their own home page — Admin's is the company-wide
+  // "Overview", a Member's is their personal "Dashboard" (a distinct page, not the admin one
+  // with cards hidden — see app/dashboard/_components/member-dashboard.tsx).
+  const workspaceItems: NavItem[] = canManageCompany
+    ? [
+        { href: "/dashboard", label: dict.nav.overview, icon: LayoutDashboard },
+        { href: "/dashboard/leads", label: dict.nav.leads, icon: Users },
+      ]
+    : [
+        { href: "/dashboard", label: dict.nav.dashboard, icon: LayoutDashboard },
+        { href: "/dashboard/leads", label: dict.nav.myLeads, icon: Users },
+      ];
 
   // Owner/Admin (and DEMO mid-trial) only — a plain Member gets none of this, not even locked.
   const teamManagementItems: NavItem[] = canManageCompany

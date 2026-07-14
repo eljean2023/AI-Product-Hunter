@@ -5,7 +5,7 @@ import { formatInTimeZone } from "../../../lib/datetime/timezone";
 import type { TodaysFollowUpItem } from "../../../lib/leads/queries";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 
-const NEXT_ACTION_ICON: Record<string, LucideIcon> = {
+export const NEXT_ACTION_ICON: Record<string, LucideIcon> = {
   CALL: Phone,
   EMAIL: Mail,
   WHATSAPP: MessageCircle,

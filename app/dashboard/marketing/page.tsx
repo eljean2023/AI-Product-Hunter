@@ -13,12 +13,15 @@ import {
   getEmailUsageForRange,
   getEmailLogsPage,
 } from "../../../lib/marketing/templates";
+import { Gauge, Percent, Send } from "lucide-react";
 import { AIGuide } from "../../../components/ai-guide/ai-guide";
+import { StatCard } from "../_components/stat-card";
 import { EmailSenderForm } from "./_components/email-sender-form";
 import { StatsOverview, type MarketingOverviewStats } from "./_components/stats-overview";
 import { RecentActivity } from "./_components/recent-activity";
 import { EmailHistory } from "./_components/email-history";
 import { StatisticsSection } from "./_components/statistics-section";
+import { MarketingTabs } from "./_components/marketing-tabs";
 
 function startOfMonth(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), 1);
@@ -77,15 +80,45 @@ export default async function MarketingCenterPage({
 
       <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.marketingCenter} />
 
-      <StatsOverview stats={stats} dict={dict} />
+      <div className="grid gap-4 sm:grid-cols-3">
+        <StatCard label={dict.marketingCenter.overview.emailsSentToday} value={stats.sentToday} icon={Send} accent />
+        <StatCard label={dict.marketingCenter.overview.successRate} value={`${stats.successRate}%`} icon={Percent} />
+        <StatCard
+          label={dict.marketingCenter.overview.dailyRemaining}
+          value={stats.dailyRemaining === null ? dict.marketingCenter.overview.unlimited : stats.dailyRemaining}
+          icon={Gauge}
+        />
+      </div>
 
-      <EmailSenderForm usage={usage} templates={templates} dict={dict} />
-
-      <RecentActivity activity={recentActivity} dict={dict} />
-
-      <EmailHistory result={emailLogsPage} searchParams={{ page: pageParam }} dict={dict} />
-
-      <StatisticsSection templates={templates} dict={dict} />
+      <MarketingTabs
+        tabs={[
+          {
+            id: "compose",
+            label: dict.marketingCenter.tabs.compose,
+            content: <EmailSenderForm usage={usage} templates={templates} dict={dict} />,
+          },
+          {
+            id: "history",
+            label: dict.marketingCenter.tabs.history,
+            content: (
+              <div className="space-y-8">
+                <RecentActivity activity={recentActivity} dict={dict} />
+                <EmailHistory result={emailLogsPage} searchParams={{ page: pageParam }} dict={dict} />
+              </div>
+            ),
+          },
+          {
+            id: "statistics",
+            label: dict.marketingCenter.tabs.statistics,
+            content: (
+              <div className="space-y-8">
+                <StatsOverview stats={stats} dict={dict} />
+                <StatisticsSection templates={templates} dict={dict} />
+              </div>
+            ),
+          },
+        ]}
+      />
     </div>
   );
 }

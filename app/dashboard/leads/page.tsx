@@ -94,14 +94,20 @@ export default async function LeadsPage({
 
       <div className="flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.leads.title}</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.leads.subtitle}</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+            {isAdmin ? dict.leads.title : dict.leads.member.title}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            {isAdmin ? dict.leads.subtitle : dict.leads.member.subtitle}
+          </p>
         </div>
-        <div className="flex shrink-0 items-center gap-3 pt-1">
-          <LeadUsageMeter usage={usage} />
-          <ImportCsvModal dict={dict} locked={isTrialLimited} />
-          <AddLeadModal dict={dict} locked={isTrialLimited} />
-        </div>
+        {isAdmin && (
+          <div className="flex shrink-0 items-center gap-3 pt-1">
+            <LeadUsageMeter usage={usage} />
+            <ImportCsvModal dict={dict} locked={isTrialLimited} />
+            <AddLeadModal dict={dict} locked={isTrialLimited} />
+          </div>
+        )}
       </div>
 
       <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.leads} />
@@ -112,7 +118,7 @@ export default async function LeadsPage({
         </p>
       )}
 
-      {hasNoLeadsAtAll ? (
+      {isAdmin && hasNoLeadsAtAll ? (
         <LeadsOnboarding dict={dict} locked={isTrialLimited} />
       ) : (
         <>
@@ -133,6 +139,8 @@ export default async function LeadsPage({
             sortField={sortField}
             sortDirection={sortDirection}
             searchParams={params}
+            emptyTitle={isAdmin ? undefined : dict.leads.member.emptyTitle}
+            emptyDescription={isAdmin ? undefined : dict.leads.member.emptyDescription}
           />
 
           {totalCount > 0 && <Pagination page={page} totalPages={totalPages} dict={dict} searchParams={params} />}
