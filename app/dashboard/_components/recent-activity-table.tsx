@@ -24,7 +24,7 @@ export function RecentActivityTable({
       {items.length === 0 ? (
         <p className="py-8 text-center text-sm text-slate-400 dark:text-slate-600">{emptyLabel}</p>
       ) : (
-        <div className="overflow-x-auto">
+        <div className="max-h-[420px] overflow-y-auto overflow-x-auto">
           <table className="w-full text-left text-sm">
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {items.map((item) => (
