@@ -42,7 +42,7 @@ export default async function LeadsPage({
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
-  const isAdmin = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN";
+  const isAdmin = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN" || session.user.role === "DEMO";
   // Hard security boundary, not just a UI default — a Member's leads list is always scoped to
   // their own assigned leads server-side (see getLeadsPage), regardless of any `assignee`
   // query-string param they might set by hand.

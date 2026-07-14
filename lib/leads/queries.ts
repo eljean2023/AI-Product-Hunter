@@ -591,6 +591,88 @@ export async function getTeamPerformanceByMember(companyId: string): Promise<Tea
   });
 }
 
+export interface TeamWeeklyActivityRow {
+  userId: string;
+  weeklyActivityCount: number;
+}
+
+// Powers the Team Performance page's "Most productive this week" leaderboard callout — same
+// batched-groupBy shape as getTeamPerformanceByMember's all-time activityGroups above, just
+// windowed to createdAt >= weekStart so the ranking reflects this week's work, not all-time
+// totals.
+export async function getTeamWeeklyActivityCounts(
+  companyId: string,
+  userIds: string[],
+  weekStart: Date,
+): Promise<TeamWeeklyActivityRow[]> {
+  if (userIds.length === 0) return [];
+
+  const activityGroups = await prisma.activityLog.groupBy({
+    by: ["userId"],
+    where: {
+      companyId,
+      userId: { in: userIds },
+      type: { in: [ActivityType.NOTE_ADDED, ...STATUS_CHANGE_ACTIVITY_TYPES] },
+      createdAt: { gte: weekStart },
+    },
+    _count: true,
+  });
+
+  return activityGroups
+    .filter((entry): entry is typeof entry & { userId: string } => entry.userId !== null)
+    .map((entry) => ({ userId: entry.userId, weeklyActivityCount: entry._count }));
+}
+
+export interface AttentionLeadItem {
+  id: string;
+  name: string;
+  followUpAt: Date | null;
+  assignedToName: string | null;
+}
+
+export interface LeadsNeedingAttention {
+  overdueFollowUps: AttentionLeadItem[];
+  unassignedHotLeads: AttentionLeadItem[];
+}
+
+const NEEDS_ATTENTION_LIMIT = 10;
+
+// Powers the Team Performance page's "Needs Attention" section — the concrete lead-level list
+// behind the company-wide followUpsOverdue count already shown by getTeamPerformanceOverview,
+// plus hot leads nobody has picked up yet. Same findMany/select shape as getTodaysFollowUps.
+export async function getLeadsNeedingAttention(companyId: string): Promise<LeadsNeedingAttention> {
+  const [overdue, unassignedHot] = await Promise.all([
+    prisma.lead.findMany({
+      where: {
+        companyId,
+        followUpAt: { lt: new Date() },
+        salesStatus: { notIn: [SalesStatus.WON, SalesStatus.LOST] },
+      },
+      orderBy: { followUpAt: "asc" },
+      take: NEEDS_ATTENTION_LIMIT,
+      select: { id: true, name: true, followUpAt: true, assignedTo: { select: { name: true } } },
+    }),
+    prisma.lead.findMany({
+      where: { companyId, assignedToId: null, leadScore: { gte: HOT_LEAD_SCORE_THRESHOLD } },
+      orderBy: { leadScore: "desc" },
+      take: NEEDS_ATTENTION_LIMIT,
+      select: { id: true, name: true, followUpAt: true, assignedTo: { select: { name: true } } },
+    }),
+  ]);
+
+  const toItem = (lead: { id: string; name: string; followUpAt: Date | null; assignedTo: { name: string } | null }): AttentionLeadItem => ({
+    id: lead.id,
+    name: lead.name,
+    followUpAt: lead.followUpAt,
+    assignedToName: lead.assignedTo?.name ?? null,
+  });
+
+  return {
+    overdueFollowUps: overdue.map(toItem),
+    unassignedHotLeads: unassignedHot.map(toItem),
+  };
+}
+
 export interface TeamActivityFeedFilters {
   from?: Date;
   to?: Date;
@@ -674,9 +756,12 @@ export async function getTeamActivityFeed(
   };
 }
 
-export async function getLeadById(companyId: string, id: string) {
+// `viewerUserId`, when passed, scopes to that member's own assigned lead only — a Member
+// requesting a colleague's lead by id gets null (-> notFound()) instead of a full view, same
+// hard security boundary as getLeadsPage/getTodaysFollowUps. Admin-tier callers omit it.
+export async function getLeadById(companyId: string, id: string, viewerUserId?: string) {
   return prisma.lead.findFirst({
-    where: { id, companyId },
+    where: { id, companyId, ...(viewerUserId ? { assignedToId: viewerUserId } : {}) },
     include: {
       notes: { orderBy: { createdAt: "desc" }, include: { author: { select: { name: true } } } },
       scoreHistory: { orderBy: { createdAt: "desc" } },

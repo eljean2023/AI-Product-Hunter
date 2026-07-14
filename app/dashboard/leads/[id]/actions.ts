@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireAdmin, requireSession } from "../../../../lib/auth/session";
+import { requireAdminAction, requireSession } from "../../../../lib/auth/session";
 import { prisma } from "../../../../lib/prisma";
 import { getLocale } from "../../../../lib/locale/cookie";
 import { addLeadNoteSchema, updateSalesWorkflowSchema } from "../../../../lib/leads/lead.schemas";
@@ -24,6 +24,15 @@ export async function addLeadNoteAction(
   // Tenant check: confirm this lead belongs to the caller's company before writing.
   const lead = await prisma.lead.findFirst({ where: { id: leadId, companyId: session.user.companyId } });
   if (!lead) {
+    return { status: "error", errorMessage: "Lead not found." };
+  }
+
+  // A plain Member can only act on leads assigned to them — ADMIN/SUPER_ADMIN/DEMO (acting as
+  // company owner) can note any company lead. The page already hides this form for a Member
+  // viewing someone else's lead (getLeadById is viewer-scoped), so this only guards a stale
+  // form/direct POST after reassignment.
+  const isAdmin = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN" || session.user.role === "DEMO";
+  if (!isAdmin && lead.assignedToId !== session.user.id) {
     return { status: "error", errorMessage: "Lead not found." };
   }
 
@@ -56,7 +65,7 @@ export async function updateLeadStatusAction(
   _prevState: UpdateLeadStatusState,
   formData: FormData,
 ): Promise<UpdateLeadStatusState> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
 
   const lead = await prisma.lead.findFirst({ where: { id: leadId, companyId: session.user.companyId } });
   if (!lead) {
@@ -108,6 +117,12 @@ export async function updateSalesWorkflowAction(
     include: { company: { select: { timezone: true } } },
   });
   if (!lead) {
+    return { status: "error", errorMessage: "Lead not found." };
+  }
+
+  // Same Member-can-only-touch-their-own-leads boundary as addLeadNoteAction above.
+  const isAdmin = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN" || session.user.role === "DEMO";
+  if (!isAdmin && lead.assignedToId !== session.user.id) {
     return { status: "error", errorMessage: "Lead not found." };
   }
 
@@ -196,7 +211,7 @@ export async function assignLeadAction(
   _prevState: AssignLeadState,
   formData: FormData,
 ): Promise<AssignLeadState> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
 
   const lead = await prisma.lead.findFirst({ where: { id: leadId, companyId: session.user.companyId } });
   if (!lead) {
@@ -265,7 +280,7 @@ export async function assignLeadAction(
 }
 
 export async function deleteLeadAction(formData: FormData): Promise<void> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
   const leadId = String(formData.get("leadId") ?? "");
   if (!leadId) return;
 

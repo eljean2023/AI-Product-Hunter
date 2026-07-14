@@ -99,6 +99,11 @@ export interface LanguageDictionary {
     settings: string;
     signOut: string;
     signIn: string;
+    sectionWorkspace: string;
+    sectionTeamManagement: string;
+    sectionCompany: string;
+    sectionPlatformAdmin: string;
+    sectionHelp: string;
   };
   contactSupport: {
     navLink: string;
@@ -696,6 +701,19 @@ export interface LanguageDictionary {
     overviewLost: string;
     overviewFollowUpsToday: string;
     overviewFollowUpsOverdue: string;
+    overviewActiveToday: string;
+    overviewNoActivityToday: string;
+    sectionSnapshotTitle: string;
+    sectionLeaderboardTitle: string;
+    sectionNeedsAttentionTitle: string;
+    topPerformersTitle: string;
+    topPerformersEmptyState: string;
+    attentionOverdueTitle: string;
+    attentionOverdueEmptyState: string;
+    attentionUnassignedHotTitle: string;
+    attentionUnassignedHotEmptyState: string;
+    attentionNoActivityEmptyState: string;
+    viewLeadLink: string;
     tableTitle: string;
     tableEmptyState: string;
     tableMember: string;
@@ -1359,6 +1377,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
       settings: "Settings",
       signOut: "Sign Out",
       signIn: "Sign In",
+      sectionWorkspace: "Workspace",
+      sectionTeamManagement: "Team Management",
+      sectionCompany: "Company",
+      sectionPlatformAdmin: "Platform Admin",
+      sectionHelp: "Help",
     },
     contactSupport: {
       navLink: "Contact Support",
@@ -2105,6 +2128,19 @@ export const languages: Record<Locale, LanguageDictionary> = {
       overviewLost: "Lost",
       overviewFollowUpsToday: "Today's Follow-ups",
       overviewFollowUpsOverdue: "Overdue Follow-ups",
+      overviewActiveToday: "Active Today",
+      overviewNoActivityToday: "No Activity Today",
+      sectionSnapshotTitle: "Today's Snapshot",
+      sectionLeaderboardTitle: "Team Leaderboard",
+      sectionNeedsAttentionTitle: "Needs Attention",
+      topPerformersTitle: "Most Productive This Week",
+      topPerformersEmptyState: "No activity yet this week.",
+      attentionOverdueTitle: "Overdue Follow-ups",
+      attentionOverdueEmptyState: "No overdue follow-ups. Nice work.",
+      attentionUnassignedHotTitle: "Unassigned Hot Leads",
+      attentionUnassignedHotEmptyState: "No unassigned hot leads.",
+      attentionNoActivityEmptyState: "Everyone has been active today.",
+      viewLeadLink: "View lead",
       tableTitle: "Team Performance",
       tableEmptyState: "No team members yet.",
       tableMember: "Member",
@@ -2927,6 +2963,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
       settings: "Configuración",
       signOut: "Cerrar Sesión",
       signIn: "Iniciar Sesión",
+      sectionWorkspace: "Espacio de Trabajo",
+      sectionTeamManagement: "Gestión de Equipo",
+      sectionCompany: "Empresa",
+      sectionPlatformAdmin: "Administración de Plataforma",
+      sectionHelp: "Ayuda",
     },
     contactSupport: {
       navLink: "Contactar Soporte",
@@ -3674,6 +3715,19 @@ export const languages: Record<Locale, LanguageDictionary> = {
       overviewLost: "Perdidos",
       overviewFollowUpsToday: "Seguimientos de Hoy",
       overviewFollowUpsOverdue: "Seguimientos Atrasados",
+      overviewActiveToday: "Activos Hoy",
+      overviewNoActivityToday: "Sin Actividad Hoy",
+      sectionSnapshotTitle: "Resumen de Hoy",
+      sectionLeaderboardTitle: "Tabla de Líderes del Equipo",
+      sectionNeedsAttentionTitle: "Requiere Atención",
+      topPerformersTitle: "Más Productivos Esta Semana",
+      topPerformersEmptyState: "Aún no hay actividad esta semana.",
+      attentionOverdueTitle: "Seguimientos Atrasados",
+      attentionOverdueEmptyState: "No hay seguimientos atrasados. Buen trabajo.",
+      attentionUnassignedHotTitle: "Clientes Potenciales Calientes Sin Asignar",
+      attentionUnassignedHotEmptyState: "No hay clientes potenciales calientes sin asignar.",
+      attentionNoActivityEmptyState: "Todos han estado activos hoy.",
+      viewLeadLink: "Ver cliente potencial",
       tableTitle: "Rendimiento del Equipo",
       tableEmptyState: "Aún no hay miembros del equipo.",
       tableMember: "Miembro",
@@ -4495,6 +4549,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
       settings: "Paramètres",
       signOut: "Se Déconnecter",
       signIn: "Se Connecter",
+      sectionWorkspace: "Espace de Travail",
+      sectionTeamManagement: "Gestion d'Équipe",
+      sectionCompany: "Entreprise",
+      sectionPlatformAdmin: "Administration de la Plateforme",
+      sectionHelp: "Aide",
     },
     contactSupport: {
       navLink: "Contacter le Support",
@@ -5241,6 +5300,19 @@ export const languages: Record<Locale, LanguageDictionary> = {
       overviewLost: "Perdus",
       overviewFollowUpsToday: "Suivis du Jour",
       overviewFollowUpsOverdue: "Suivis en Retard",
+      overviewActiveToday: "Actifs Aujourd'hui",
+      overviewNoActivityToday: "Aucune Activité Aujourd'hui",
+      sectionSnapshotTitle: "Aperçu du Jour",
+      sectionLeaderboardTitle: "Classement de l'Équipe",
+      sectionNeedsAttentionTitle: "Nécessite de l'Attention",
+      topPerformersTitle: "Les Plus Productifs Cette Semaine",
+      topPerformersEmptyState: "Aucune activité cette semaine pour l'instant.",
+      attentionOverdueTitle: "Suivis en Retard",
+      attentionOverdueEmptyState: "Aucun suivi en retard. Bon travail.",
+      attentionUnassignedHotTitle: "Prospects Chauds Non Attribués",
+      attentionUnassignedHotEmptyState: "Aucun prospect chaud non attribué.",
+      attentionNoActivityEmptyState: "Tout le monde a été actif aujourd'hui.",
+      viewLeadLink: "Voir le prospect",
       tableTitle: "Performance de l'Équipe",
       tableEmptyState: "Aucun membre d'équipe pour le moment.",
       tableMember: "Membre",

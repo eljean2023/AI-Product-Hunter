@@ -19,10 +19,9 @@ export default async function TeamPage() {
   const companyId = session.user.companyId;
   const locale = await getLocale();
   const dict = getDictionary(locale);
-  // Team Performance is gated with the stricter requireAdmin() (see its page) — a DEMO
-  // trial-view account can reach this Team page but shouldn't see a link to a page it can't
-  // actually open.
-  const isAdmin = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN";
+  // Team Performance is gated with the same requireAdminOrTrialView() as this page, so a DEMO
+  // trial-view account can reach both — keep this flag in sync with that page's role rule.
+  const isAdmin = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN" || session.user.role === "DEMO";
 
   const [teamMembers, usage, owner, recentActivity, lastActivity, company] = await Promise.all([
     prisma.teamMember.findMany({

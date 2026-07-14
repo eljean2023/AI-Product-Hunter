@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "../../../lib/auth/session";
+import { requireAdminAction } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { isTrialActive } from "../../../lib/subscriptions/trial";
 import { getEmailDailyLimitForPlan, TRIAL_EMAIL_DAILY_LIMIT } from "../../../lib/subscriptions/email-limits";
@@ -16,7 +16,7 @@ import type { SendBulkEmailState, GenerateEmailDraftErrorCode } from "./email-se
 import type { TemplateFormState } from "./template-state";
 
 export async function sendBulkEmailAction(_prevState: SendBulkEmailState, formData: FormData): Promise<SendBulkEmailState> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
   const companyId = session.user.companyId;
 
   const parsed = bulkEmailSchema.safeParse({
@@ -102,7 +102,7 @@ export type GenerateEmailDraftResult =
 // keeps the request/response plumbing (auth check, error translation) in place so swapping in
 // a real model call later doesn't touch the client component at all.
 export async function generateEmailDraftAction(subject: string, language: EmailSenderLanguage): Promise<GenerateEmailDraftResult> {
-  await requireAdmin();
+  await requireAdminAction();
   try {
     const draft = await generateEmailWithAI({ subject, language });
     return { ok: true, message: draft };
@@ -115,7 +115,7 @@ export async function generateEmailDraftAction(subject: string, language: EmailS
 // SUPER_ADMIN's new templates join the shared PLATFORM set (become new built-ins for every
 // company's next auto-copy); everyone else's join their own company's COMPANY set only.
 export async function createTemplateAction(_prevState: TemplateFormState, formData: FormData): Promise<TemplateFormState> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
 
   const parsed = createTemplateSchema.safeParse({
     name: formData.get("name"),
@@ -144,7 +144,7 @@ export async function createTemplateAction(_prevState: TemplateFormState, formDa
 }
 
 export async function updateTemplateAction(_prevState: TemplateFormState, formData: FormData): Promise<TemplateFormState> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
 
   const parsed = updateTemplateSchema.safeParse({
     id: formData.get("id"),
@@ -172,7 +172,7 @@ export async function updateTemplateAction(_prevState: TemplateFormState, formDa
 }
 
 export async function deleteTemplateAction(formData: FormData): Promise<void> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
   const templateId = String(formData.get("templateId") ?? "");
   if (!templateId) return;
 
@@ -185,7 +185,7 @@ export async function deleteTemplateAction(formData: FormData): Promise<void> {
 // EmailLog.companyId is always set (unlike EmailTemplate's PLATFORM/COMPANY split), so a plain
 // companyId-scoped deleteMany is enough to stop a cross-tenant id from ever being deletable.
 export async function deleteEmailLogAction(formData: FormData): Promise<void> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
   const logId = String(formData.get("logId") ?? "");
   if (!logId) return;
 
@@ -196,7 +196,7 @@ export async function deleteEmailLogAction(formData: FormData): Promise<void> {
 }
 
 export async function duplicateTemplateAction(formData: FormData): Promise<void> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
   const templateId = String(formData.get("templateId") ?? "");
   if (!templateId) return;
 
@@ -222,7 +222,7 @@ export async function duplicateTemplateAction(formData: FormData): Promise<void>
 }
 
 export async function toggleFavoriteTemplateAction(formData: FormData): Promise<void> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
   const templateId = String(formData.get("templateId") ?? "");
   const nextFavorite = formData.get("nextFavorite") === "true";
   if (!templateId) return;
@@ -235,7 +235,7 @@ export async function toggleFavoriteTemplateAction(formData: FormData): Promise<
 }
 
 export async function saveCurrentAsTemplateAction(_prevState: TemplateFormState, formData: FormData): Promise<TemplateFormState> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
 
   const parsed = saveAsTemplateSchema.safeParse({
     name: formData.get("name"),

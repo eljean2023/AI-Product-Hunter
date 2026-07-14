@@ -9,13 +9,20 @@ import {
   Handshake,
   UserCheck,
   UsersRound,
+  UserX,
   XCircle,
 } from "lucide-react";
-import { requireAdmin } from "../../../../lib/auth/session";
+import { requireAdminOrTrialView } from "../../../../lib/auth/session";
 import { getLocale } from "../../../../lib/locale/cookie";
 import { getDictionary } from "../../../../utils/languages";
 import { prisma } from "../../../../lib/prisma";
-import { getTeamActivityFeed, getTeamPerformanceByMember, getTeamPerformanceOverview } from "../../../../lib/leads/queries";
+import {
+  getLeadsNeedingAttention,
+  getTeamActivityFeed,
+  getTeamPerformanceByMember,
+  getTeamPerformanceOverview,
+  getTeamWeeklyActivityCounts,
+} from "../../../../lib/leads/queries";
 import { TEAM_ACTIVITY_TYPES } from "../../../../lib/leads/constants";
 import {
   getTimeZoneOffsetMinutes,
@@ -30,6 +37,10 @@ import { Pagination } from "../../leads/_components/pagination";
 import { TeamPerformanceTable } from "./_components/team-performance-table";
 import { TeamPerformanceFilters, type PerformanceRange } from "./_components/team-performance-filters";
 import { TeamActivityTimeline } from "./_components/team-activity-timeline";
+import { TeamTopPerformers } from "./_components/team-top-performers";
+import { TeamNeedsAttention } from "./_components/team-needs-attention";
+
+const SECTION_HEADING_CLASS = "text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50";
 
 interface TeamPerformanceSearchParams {
   range?: string;
@@ -106,7 +117,7 @@ export default async function TeamPerformancePage({
   searchParams: Promise<TeamPerformanceSearchParams>;
 }) {
   const params = await searchParams;
-  const session = await requireAdmin();
+  const { session } = await requireAdminOrTrialView();
   const companyId = session.user.companyId;
   const locale = await getLocale();
   const dict = getDictionary(locale);
@@ -127,9 +138,15 @@ export default async function TeamPerformancePage({
   const memberIds = new Set(byMember.map((row) => row.userId));
   const memberId = params.member && memberIds.has(params.member) ? params.member : undefined;
 
-  const [resolvedOverview, activityFeed] = await Promise.all([
+  const now = new Date();
+  const todayStart = startOfDayInTimeZone(now, companyTimezone);
+  const weekStart = startOfWeekInTimeZone(now, companyTimezone);
+
+  const [resolvedOverview, activityFeed, weeklyActivity, needsAttention] = await Promise.all([
     getTeamPerformanceOverview(companyId, companyTimezone),
     getTeamActivityFeed(companyId, { from, to, memberId, activityType }, page),
+    getTeamWeeklyActivityCounts(companyId, byMember.map((row) => row.userId), weekStart),
+    getLeadsNeedingAttention(companyId),
   ]);
 
   const teamMemberIdByUserId = Object.fromEntries(
@@ -137,6 +154,20 @@ export default async function TeamPerformancePage({
   );
   const totalMembers = allTeamMembers.length;
   const activeMembers = allTeamMembers.filter((member) => member.status === "ACTIVE").length;
+
+  const rowsWithActivity = byMember.map((row) => ({
+    ...row,
+    activeToday: row.lastActivityAt !== null && row.lastActivityAt.getTime() >= todayStart.getTime(),
+  }));
+  const activeTodayCount = rowsWithActivity.filter((row) => row.activeToday).length;
+  const noActivityMembers = rowsWithActivity.filter((row) => !row.activeToday).map((row) => row.name);
+
+  const weeklyActivityByUserId = new Map(weeklyActivity.map((row) => [row.userId, row.weeklyActivityCount]));
+  const topPerformerRows = byMember.map((row) => ({
+    userId: row.userId,
+    name: row.name,
+    weeklyActivityCount: weeklyActivityByUserId.get(row.userId) ?? 0,
+  }));
 
   return (
     <div className="space-y-6">
@@ -155,21 +186,43 @@ export default async function TeamPerformancePage({
 
       <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.teamPerformance} />
 
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-        <StatCard label={dict.teamPerformance.overviewTotalMembers} value={totalMembers} icon={UsersRound} />
-        <StatCard label={dict.teamPerformance.overviewActiveMembers} value={activeMembers} icon={UserCheck} accent />
-        <StatCard label={dict.teamPerformance.overviewAssignedLeads} value={resolvedOverview.assignedLeads} icon={ClipboardList} />
-        <StatCard label={dict.teamPerformance.overviewHotLeads} value={resolvedOverview.hotLeads} icon={Flame} />
-        <StatCard label={dict.teamPerformance.overviewNegotiating} value={resolvedOverview.negotiating} icon={Handshake} />
-        <StatCard label={dict.teamPerformance.overviewWon} value={resolvedOverview.won} icon={CheckCircle2} />
-        <StatCard label={dict.teamPerformance.overviewLost} value={resolvedOverview.lost} icon={XCircle} />
-        <StatCard label={dict.teamPerformance.overviewFollowUpsToday} value={resolvedOverview.followUpsToday} icon={CalendarClock} />
-        <StatCard label={dict.teamPerformance.overviewFollowUpsOverdue} value={resolvedOverview.followUpsOverdue} icon={CalendarX} />
-      </div>
+      <section className="space-y-4">
+        <h2 className={SECTION_HEADING_CLASS}>{dict.teamPerformance.sectionSnapshotTitle}</h2>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+          <StatCard label={dict.teamPerformance.overviewTotalMembers} value={totalMembers} icon={UsersRound} />
+          <StatCard label={dict.teamPerformance.overviewActiveMembers} value={activeMembers} icon={UserCheck} accent />
+          <StatCard label={dict.teamPerformance.overviewActiveToday} value={activeTodayCount} icon={UserCheck} accent />
+          <StatCard label={dict.teamPerformance.overviewNoActivityToday} value={noActivityMembers.length} icon={UserX} />
+          <StatCard label={dict.teamPerformance.overviewAssignedLeads} value={resolvedOverview.assignedLeads} icon={ClipboardList} />
+          <StatCard label={dict.teamPerformance.overviewHotLeads} value={resolvedOverview.hotLeads} icon={Flame} />
+          <StatCard label={dict.teamPerformance.overviewNegotiating} value={resolvedOverview.negotiating} icon={Handshake} />
+          <StatCard label={dict.teamPerformance.overviewWon} value={resolvedOverview.won} icon={CheckCircle2} />
+          <StatCard label={dict.teamPerformance.overviewLost} value={resolvedOverview.lost} icon={XCircle} />
+          <StatCard label={dict.teamPerformance.overviewFollowUpsToday} value={resolvedOverview.followUpsToday} icon={CalendarClock} />
+          <StatCard label={dict.teamPerformance.overviewFollowUpsOverdue} value={resolvedOverview.followUpsOverdue} icon={CalendarX} />
+        </div>
+      </section>
 
-      <TeamPerformanceTable rows={byMember} dict={dict} locale={locale} timeZone={companyTimezone} />
+      <section className="space-y-4">
+        <h2 className={SECTION_HEADING_CLASS}>{dict.teamPerformance.sectionLeaderboardTitle}</h2>
+        <TeamTopPerformers rows={topPerformerRows} dict={dict} />
+        <TeamPerformanceTable rows={rowsWithActivity} dict={dict} locale={locale} timeZone={companyTimezone} />
+      </section>
 
-      <div className="space-y-4">
+      <section className="space-y-4">
+        <h2 className={SECTION_HEADING_CLASS}>{dict.teamPerformance.sectionNeedsAttentionTitle}</h2>
+        <TeamNeedsAttention
+          overdueFollowUps={needsAttention.overdueFollowUps}
+          unassignedHotLeads={needsAttention.unassignedHotLeads}
+          noActivityMembers={noActivityMembers}
+          dict={dict}
+          locale={locale}
+          timeZone={companyTimezone}
+        />
+      </section>
+
+      <section className="space-y-4">
+        <h2 className={SECTION_HEADING_CLASS}>{dict.teamPerformance.timelineTitle}</h2>
         <TeamPerformanceFilters dict={dict} members={byMember.map((row) => ({ id: row.userId, name: row.name }))} range={range} />
 
         <TeamActivityTimeline
@@ -183,7 +236,7 @@ export default async function TeamPerformancePage({
         {activityFeed.totalCount > 0 && (
           <Pagination page={activityFeed.page} totalPages={activityFeed.totalPages} dict={dict} searchParams={params} basePath="/dashboard/team/performance" />
         )}
-      </div>
+      </section>
     </div>
   );
 }

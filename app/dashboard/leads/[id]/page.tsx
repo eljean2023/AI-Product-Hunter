@@ -37,10 +37,10 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
   const locale = await getLocale();
   const dict = getDictionary(locale);
 
-  const isAdmin = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN";
+  const isAdmin = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN" || session.user.role === "DEMO";
 
   const [lead, activeMembers] = await Promise.all([
-    getLeadById(session.user.companyId, id),
+    getLeadById(session.user.companyId, id, isAdmin ? undefined : session.user.id),
     // Only the assignment dropdown (admin-only) needs this — a small, company-sized list.
     isAdmin
       ? prisma.user.findMany({

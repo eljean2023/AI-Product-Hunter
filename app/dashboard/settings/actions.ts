@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "../../../lib/auth/session";
+import { requireAdminAction } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { generateApiKey } from "../../../lib/auth/api-key";
 import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
@@ -22,7 +22,7 @@ export async function updateNotificationSettingsAction(
   _prevState: NotificationSettingsState,
   formData: FormData,
 ): Promise<NotificationSettingsState> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
 
   const slackEnabled = formData.get("slackEnabled") === "on";
   const slackUrl = String(formData.get("slackUrl") ?? "").trim();
@@ -59,7 +59,7 @@ export async function createApiKeyAction(
   _prevState: ApiKeySettingsState,
   formData: FormData,
 ): Promise<ApiKeySettingsState> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
   const name = String(formData.get("name") ?? "").trim();
   if (!name) {
     return { status: "error", errorMessage: "Enter a name for this key." };
@@ -80,7 +80,7 @@ export async function createApiKeyAction(
 }
 
 export async function revokeApiKeyAction(formData: FormData): Promise<void> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
   const keyId = String(formData.get("keyId") ?? "");
   if (!keyId) return;
 

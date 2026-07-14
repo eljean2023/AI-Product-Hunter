@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireAdmin } from "../../../lib/auth/session";
+import { requireAdminAction } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { hashPassword } from "../../../lib/auth/password";
 import { generateTempPassword } from "../../../lib/auth/generate-password";
@@ -17,7 +17,7 @@ export async function createTeamMemberAction(
   _prevState: TeamMemberSettingsState,
   formData: FormData,
 ): Promise<TeamMemberSettingsState> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
   const companyId = session.user.companyId;
 
   const parsed = createTeamMemberSchema.safeParse({
@@ -84,7 +84,7 @@ export async function createTeamMemberAction(
 }
 
 export async function removeTeamMemberAction(formData: FormData): Promise<void> {
-  const session = await requireAdmin();
+  const session = await requireAdminAction();
   const companyId = session.user.companyId;
   const memberId = String(formData.get("memberId") ?? "");
   if (!memberId) return;

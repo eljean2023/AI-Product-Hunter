@@ -1,4 +1,4 @@
-import { requireAdmin } from "../../../lib/auth/session";
+import { requireAdminOrTrialView } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
@@ -31,7 +31,7 @@ export default async function MarketingCenterPage({
 }) {
   const { page: pageParam } = await searchParams;
   const page = Math.max(1, Number(pageParam) || 1);
-  const session = await requireAdmin();
+  const { session } = await requireAdminOrTrialView();
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;

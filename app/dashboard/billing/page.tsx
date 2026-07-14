@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { requireSession } from "../../../lib/auth/session";
+import { requireBillingAccess } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { SubscriptionPlanCode } from "../../../generated/prisma/client";
 import { retrieveCheckoutSession } from "../../../lib/stripe/subscriptions";
@@ -46,7 +46,7 @@ export default async function BillingPage({
   searchParams: Promise<{ error?: string; session_id?: string; payment?: string; debug?: string; currency?: string }>;
 }) {
   const { error, session_id, payment, debug, currency: currencyParam } = await searchParams;
-  const session = await requireSession();
+  const session = await requireBillingAccess();
   const locale = await getLocale();
   const { billing, aiGuide } = getDictionary(locale);
 

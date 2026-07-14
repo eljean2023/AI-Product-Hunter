@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, CreditCard, LayoutDashboard, Lock, Mail, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, UsersRound, X } from "lucide-react";
+import { BarChart3, CreditCard, LayoutDashboard, LineChart, Lock, Mail, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, UsersRound, X } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { Logo } from "../../../components/brand/logo";
@@ -18,6 +18,16 @@ import { PushRegistration } from "../../../components/push/push-registration";
 import { ContactSupportModal } from "./contact-support-modal";
 import { WatchProductDemoButton } from "./watch-product-demo-button";
 import { TrialUpgradeBanner } from "./trial-upgrade-banner";
+
+interface NavItem {
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+}
+interface NavSection {
+  heading: string;
+  items: NavItem[];
+}
 
 interface DashboardShellProps {
   locale: Locale;
@@ -46,36 +56,63 @@ export function DashboardShell({
   const router = useRouter();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [commandMenuOpen, setCommandMenuOpen] = useState(false);
-  const isAdmin = userRole === "ADMIN" || userRole === "SUPER_ADMIN";
   const isSuperAdmin = userRole === "SUPER_ADMIN";
-  // Analytics is enabled for admins/paid customers always, and for DEMO accounts for the
-  // duration of their active trial — mirrors canAccessQr in settings/page.tsx. It reverts to
-  // the "coming soon" placeholder automatically once the trial expires (isTrialLimited).
-  const canAccessAnalytics = isAdmin || (userRole === "DEMO" && !isTrialLimited);
+  // DEMO is a temporary pre-payment account state, not a distinct business role — while its
+  // trial is active it gets exactly the same company-management access as ADMIN/SUPER_ADMIN
+  // (enforced server-side by requireAdminOrTrialView()/requireAdminAction()); isTrialLimited
+  // (company-wide, computed in dashboard/layout.tsx) is what downgrades it to the locked view
+  // below once the trial ends without payment. A plain Member (USER) never qualifies here.
+  const canManageCompany = userRole === "ADMIN" || userRole === "SUPER_ADMIN" || userRole === "DEMO";
 
-  const navItems = [
+  // Shared by every role — a Member's own personalized dashboard and their assigned leads.
+  const workspaceItems: NavItem[] = [
     { href: "/dashboard", label: dict.nav.overview, icon: LayoutDashboard },
     { href: "/dashboard/leads", label: dict.nav.leads, icon: Users },
-    ...(canAccessAnalytics ? [{ href: "/dashboard/analytics", label: dict.nav.analytics, icon: BarChart3 }] : []),
-    ...(isSuperAdmin ? [{ href: "/dashboard/super-admin", label: dict.nav.superAdmin, icon: ShieldCheck }] : []),
-    // Hardcoded label (not dict.nav.*) — Subscription Management is net-new and must not
-    // require touching utils/languages.ts (the tri-language dictionary).
-    ...(isSuperAdmin ? [{ href: "/dashboard/super-admin/subscriptions", label: "Subscriptions", icon: CreditCard }] : []),
-    // Hardcoded label, same reasoning — Billing had no sidebar entry before this.
-    { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
-    // Admin-only to match the requireAdmin() gate on the page itself.
-    ...(isAdmin ? [{ href: "/dashboard/marketing", label: dict.nav.marketingCenter, icon: Mail }] : []),
-    // Not role-gated here, same as Settings below — the Team page itself is guarded by
-    // requireAdminOrTrialView() (ADMIN/SUPER_ADMIN always, DEMO during an active trial, a
-    // plain Member/USER redirected away server-side).
-    { href: "/dashboard/team", label: dict.teamSettings.title, icon: UsersRound },
-    { href: "/dashboard/settings", label: dict.nav.settings, icon: Settings },
   ];
-  const lockedNavHrefs = new Set(
-    isTrialLimited ? ["/dashboard", "/dashboard/leads", "/dashboard/analytics", "/dashboard/settings", "/dashboard/team"] : [],
-  );
 
-  const comingSoonItems = canAccessAnalytics ? [] : [{ label: dict.nav.analytics, icon: BarChart3 }];
+  // Owner/Admin (and DEMO mid-trial) only — a plain Member gets none of this, not even locked.
+  const teamManagementItems: NavItem[] = canManageCompany
+    ? [
+        { href: "/dashboard/team", label: dict.teamSettings.title, icon: UsersRound },
+        { href: "/dashboard/team/performance", label: dict.teamPerformance.navLink, icon: LineChart },
+      ]
+    : [];
+
+  const companyItems: NavItem[] = canManageCompany
+    ? [
+        { href: "/dashboard/analytics", label: dict.nav.analytics, icon: BarChart3 },
+        { href: "/dashboard/marketing", label: dict.nav.marketingCenter, icon: Mail },
+        // Hardcoded label (not dict.nav.*) — Billing had no sidebar entry before this and
+        // adding it doesn't warrant touching the tri-language dictionary.
+        { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
+        { href: "/dashboard/settings", label: dict.nav.settings, icon: Settings },
+      ]
+    : [];
+
+  // Entirely separate from Company — SuperAdmin-only, never shown to an Owner/Admin.
+  const platformAdminItems: NavItem[] = isSuperAdmin
+    ? [
+        { href: "/dashboard/super-admin", label: dict.nav.superAdmin, icon: ShieldCheck },
+        // Hardcoded label, same reasoning as Billing above.
+        { href: "/dashboard/super-admin/subscriptions", label: "Subscriptions", icon: CreditCard },
+      ]
+    : [];
+
+  const sections: NavSection[] = [
+    { heading: dict.nav.sectionWorkspace, items: workspaceItems },
+    { heading: dict.nav.sectionTeamManagement, items: teamManagementItems },
+    { heading: dict.nav.sectionCompany, items: companyItems },
+    { heading: dict.nav.sectionPlatformAdmin, items: platformAdminItems },
+  ].filter((section) => section.items.length > 0);
+  const navItems = sections.flatMap((section) => section.items);
+
+  // Billing is never locked — it's how a DEMO company escapes an expired trial by paying, so
+  // it must stay reachable regardless of isTrialLimited.
+  const lockedNavHrefs = new Set(
+    isTrialLimited
+      ? ["/dashboard", "/dashboard/leads", "/dashboard/analytics", "/dashboard/settings", "/dashboard/team", "/dashboard/marketing", "/dashboard/team/performance"]
+      : [],
+  );
 
   const commandMenuItems: CommandMenuItem[] = [
     ...navItems.map((item) => ({
@@ -103,36 +140,33 @@ export function DashboardShell({
 
   function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
     return (
-      <nav className="mt-10 flex flex-1 flex-col gap-1">
-        {navItems.map((item) => {
-          const isActive = item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={onNavigate}
-              className={cn(
-                "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200",
-                isActive
-                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200",
-              )}
-            >
-              <item.icon className="h-4 w-4" />
-              {item.label}
-              {lockedNavHrefs.has(item.href) && <Lock className="h-3 w-3 shrink-0 opacity-60" />}
-            </Link>
-          );
-        })}
-
-        {comingSoonItems.map((item) => (
-          <span
-            key={item.label}
-            className="flex cursor-not-allowed items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-400 dark:text-slate-600"
-          >
-            <item.icon className="h-4 w-4" />
-            {item.label}
-          </span>
+      <nav className="mt-10 flex flex-1 flex-col gap-5">
+        {sections.map((section) => (
+          <div key={section.heading} className="flex flex-col gap-1">
+            <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600">
+              {section.heading}
+            </p>
+            {section.items.map((item) => {
+              const isActive = item.href === "/dashboard" ? pathname === item.href : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onNavigate}
+                  className={cn(
+                    "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200",
+                    isActive
+                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200",
+                  )}
+                >
+                  <item.icon className="h-4 w-4" />
+                  {item.label}
+                  {lockedNavHrefs.has(item.href) && <Lock className="h-3 w-3 shrink-0 opacity-60" />}
+                </Link>
+              );
+            })}
+          </div>
         ))}
       </nav>
     );
@@ -152,6 +186,9 @@ export function DashboardShell({
         <NavLinks />
 
         <div className="mt-auto space-y-1 pt-4">
+          <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600">
+            {dict.nav.sectionHelp}
+          </p>
           <ContactSupportModal dict={dict} />
           <form action={signOutAction}>
             <button
@@ -186,6 +223,9 @@ export function DashboardShell({
             <NavLinks onNavigate={() => setMobileNavOpen(false)} />
 
             <div className="mt-auto space-y-1 pt-4">
+              <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600">
+                {dict.nav.sectionHelp}
+              </p>
               <ContactSupportModal dict={dict} onNavigate={() => setMobileNavOpen(false)} />
               <form action={signOutAction}>
                 <button

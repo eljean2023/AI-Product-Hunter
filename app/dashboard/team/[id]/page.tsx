@@ -13,7 +13,7 @@ import {
   RefreshCw,
   XCircle,
 } from "lucide-react";
-import { requireAdmin } from "../../../../lib/auth/session";
+import { requireAdminOrTrialView } from "../../../../lib/auth/session";
 import { getLocale } from "../../../../lib/locale/cookie";
 import { getDictionary } from "../../../../utils/languages";
 import { prisma } from "../../../../lib/prisma";
@@ -27,7 +27,7 @@ import { RecentActivityTable } from "../../_components/recent-activity-table";
 
 export default async function TeamMemberDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const session = await requireAdmin();
+  const { session } = await requireAdminOrTrialView();
   const locale = await getLocale();
   const dict = getDictionary(locale);
 
