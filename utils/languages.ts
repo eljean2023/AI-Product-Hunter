@@ -2431,7 +2431,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         },
         howItWorks: {
           title: "How It Works",
-          narration: "The system guides your sales process from the first contact to the final sale.",
+          narration: "From the first lead to the final sale, AI Sales Assistant helps your team every step of the way.",
           steps: {
             leadCreated: "Lead Created",
             aiAnalysis: "AI Analysis",
@@ -4053,7 +4053,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         },
         howItWorks: {
           title: "Cómo Funciona",
-          narration: "El sistema guía tu proceso de ventas desde el primer contacto hasta el cierre final.",
+          narration: "Desde el primer cliente potencial hasta la venta final, AI Sales Assistant ayuda a tu equipo en cada paso del camino.",
           steps: {
             leadCreated: "Cliente Potencial Creado",
             aiAnalysis: "Análisis con IA",
@@ -5673,7 +5673,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         },
         howItWorks: {
           title: "Comment Ça Marche",
-          narration: "Le système guide votre processus de vente du premier contact jusqu'à la vente finale.",
+          narration: "Du premier prospect jusqu'à la vente finale, AI Sales Assistant accompagne votre équipe à chaque étape.",
           steps: {
             leadCreated: "Prospect Créé",
             aiAnalysis: "Analyse par IA",
