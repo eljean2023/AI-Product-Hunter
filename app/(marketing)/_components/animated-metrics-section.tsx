@@ -61,7 +61,7 @@ export function AnimatedMetricsSection({ dict }: { dict: LanguageDictionary }) {
   return (
     <section
       ref={sectionRef}
-      className="border-y border-slate-200 bg-slate-50/60 py-16 dark:border-slate-900 dark:bg-slate-900/20"
+      className="border-y border-slate-200 bg-slate-50/60 py-12 dark:border-slate-900 dark:bg-slate-900/20"
     >
       <div className="mx-auto max-w-4xl px-6">
         <h2 className="text-center text-lg font-medium text-slate-600 dark:text-slate-400">{dict.marketing.metricsBar.title}</h2>

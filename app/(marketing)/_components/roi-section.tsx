@@ -6,7 +6,7 @@ const BENEFIT_ICONS = [Zap, TrendingUp, ListOrdered, Clock];
 
 export function RoiSection({ dict }: { dict: LanguageDictionary }) {
   return (
-    <section className="border-y border-slate-200 bg-white/60 py-20 dark:border-slate-900 dark:bg-slate-900/20">
+    <section className="border-y border-slate-200 bg-white/60 py-[3.75rem] dark:border-slate-900 dark:bg-slate-900/20">
       <div className="mx-auto max-w-6xl px-6">
         <div className="mx-auto max-w-3xl text-center">
           <h2 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.marketing.roi.title}</h2>

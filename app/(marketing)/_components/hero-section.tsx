@@ -16,7 +16,7 @@ export function HeroSection({
   onLocaleChange: (locale: Locale) => void;
 }) {
   return (
-    <section id="hero" className="animate-fade-in-up mx-auto max-w-4xl px-6 py-24 text-center">
+    <section id="hero" className="animate-fade-in-up mx-auto max-w-4xl px-6 py-[4.5rem] text-center">
       <h1 className="text-4xl font-semibold tracking-tight text-slate-900 dark:text-slate-50 sm:text-5xl">
         {dict.marketing.hero.headline}
       </h1>

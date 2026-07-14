@@ -3,14 +3,12 @@
 import { revalidatePath } from "next/cache";
 import { requireSession } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
-import { LeadStatus } from "../../../generated/prisma/client";
+import { LeadStatus, type Lead } from "../../../generated/prisma/client";
 import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
 import { isTrialActive } from "../../../lib/subscriptions/trial";
-import { getLeadUsage, HOT_LEAD_SCORE_THRESHOLD } from "../../../lib/leads/queries";
-import { createLeadRecord } from "../../../lib/leads/create-lead";
+import { getLeadUsage } from "../../../lib/leads/queries";
+import { createLeadRecord, findDuplicateLead, notifyLeadCreated } from "../../../lib/leads/create-lead";
 import { manualLeadSchema, csvLeadRowSchema } from "../../../lib/leads/lead.schemas";
-import { notifyHotLead, notifyDemoBooked } from "../../../lib/notifications/send";
-import { emitTenantNotification } from "../../../lib/tenant-notifications/emit";
 import type { AddLeadState } from "./add-lead-state";
 import type { CsvImportState, CsvImportSummary } from "./csv-import-state";
 
@@ -61,9 +59,13 @@ export async function createLeadAction(_prevState: AddLeadState, formData: FormD
     };
   }
 
+  let lead: Lead;
   try {
-    const lead = await prisma.$transaction((tx) =>
-      createLeadRecord(tx, {
+    const result = await prisma.$transaction(async (tx) => {
+      const duplicate = await findDuplicateLead(tx, companyId, data.email, data.phone);
+      if (duplicate) return { duplicate: true as const };
+
+      const created = await createLeadRecord(tx, {
         companyId,
         name: `${data.firstName} ${data.lastName}`.trim(),
         email: data.email,
@@ -74,56 +76,23 @@ export async function createLeadAction(_prevState: AddLeadState, formData: FormD
         source: data.source ?? "Manual Entry",
         statusOverride: data.status as LeadStatus,
         purgeDemoLeads: true,
-      }),
-    );
+      });
+      return { duplicate: false as const, lead: created };
+    });
 
-    if (lead.companyId) {
-      try {
-        await emitTenantNotification({
-          type: "LEAD_CREATED",
-          companyId: lead.companyId,
-          leadId: lead.id,
-          metadata: { leadName: lead.name, nicho: lead.nicho },
-        });
-      } catch (err) {
-        console.error("[leads] Lead-created notification failed:", err);
-      }
+    if (result.duplicate) {
+      return {
+        status: "error",
+        errorMessage: "A lead with this email or phone number already exists in your workspace.",
+      };
     }
-
-    if (lead.leadScore >= HOT_LEAD_SCORE_THRESHOLD) {
-      try {
-        await notifyHotLead({
-          id: lead.id,
-          name: lead.name,
-          email: lead.email,
-          nicho: lead.nicho,
-          leadScore: lead.leadScore,
-          companyId: lead.companyId,
-        });
-      } catch (err) {
-        console.error("[leads] Hot lead notification failed:", err);
-      }
-    }
-
-    if (lead.status === "CITA_AGENDADA" && lead.scheduledDate) {
-      try {
-        await notifyDemoBooked({
-          id: lead.id,
-          name: lead.name,
-          email: lead.email,
-          nicho: lead.nicho,
-          companyName: lead.companyName,
-          scheduledDate: lead.scheduledDate,
-          companyId: lead.companyId,
-        });
-      } catch (err) {
-        console.error("[leads] Demo booking notification failed:", err);
-      }
-    }
+    lead = result.lead;
   } catch (err) {
     console.error("[leads] Failed to create manual lead:", err);
     return { status: "error", errorMessage: "Failed to save this lead. Please try again." };
   }
+
+  await notifyLeadCreated(lead);
 
   revalidatePath("/dashboard/leads");
   return { status: "success" };
@@ -193,8 +162,11 @@ export async function importLeadsCsvAction(_prevState: CsvImportState, formData:
 
     const data = parsed.data;
     try {
-      await prisma.$transaction((tx) =>
-        createLeadRecord(tx, {
+      const result = await prisma.$transaction(async (tx) => {
+        const duplicate = await findDuplicateLead(tx, companyId, data.email, data.phone);
+        if (duplicate) return { duplicate: true as const };
+
+        const created = await createLeadRecord(tx, {
           companyId,
           name: `${data.firstName} ${data.lastName}`.trim(),
           email: data.email,
@@ -205,10 +177,19 @@ export async function importLeadsCsvAction(_prevState: CsvImportState, formData:
           source: data.source ?? "CSV Import",
           statusOverride: data.status as LeadStatus | undefined,
           purgeDemoLeads: !purgedDemoLeads,
-        }),
-      );
+        });
+        return { duplicate: false as const, lead: created };
+      });
+
+      if (result.duplicate) {
+        summary.skipped += 1;
+        summary.errors.push({ row: rowNumber, reason: "Skipped: a lead with this email or phone number already exists." });
+        continue;
+      }
+
       purgedDemoLeads = true;
       summary.succeeded += 1;
+      await notifyLeadCreated(result.lead);
     } catch (err) {
       console.error(`[leads] CSV row ${rowNumber} failed:`, err);
       summary.failed += 1;

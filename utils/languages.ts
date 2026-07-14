@@ -279,7 +279,7 @@ export interface LanguageDictionary {
     finalCta: {
       headline: string;
       subheadline: string;
-      button: string;
+      watchDemoButton: string;
     };
     trustBadges: {
       security: string;
@@ -289,6 +289,7 @@ export interface LanguageDictionary {
     };
     footer: {
       tagline: string;
+      faqLink: string;
     };
   };
   form: {
@@ -875,6 +876,10 @@ export interface LanguageDictionary {
     musicMuteLabel: string;
     musicUnmuteLabel: string;
     musicVolumeLabel: string;
+    // Persistent conversion footer shown below the player in every scene (see DemoModal) —
+    // distinct from scenes.cta.startTrial, which only appears in the final scene.
+    ctaFooterHeadline: string;
+    ctaFooterSubtext: string;
     scenes: {
       problem: {
         title: string;
@@ -1709,9 +1714,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
         ],
       },
       finalCta: {
-        headline: "Stop losing leads to slow follow-up.",
-        subheadline: "Join sales teams who respond in seconds, not hours.",
-        button: "Get Started",
+        headline: "See AI Sales Assistant in Action",
+        subheadline:
+          "Watch a product demo showing how AI Sales Assistant automatically qualifies new leads, identifies Hot Leads, instantly notifies your sales team, schedules follow-ups, and helps convert more leads into customers.",
+        watchDemoButton: "Watch Product Demo",
       },
       trustBadges: {
         security: "Bank-Level Security",
@@ -1721,6 +1727,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       footer: {
         tagline: "AI-powered lead management and sales automation.",
+        faqLink: "FAQ",
       },
     },
     form: {
@@ -2392,6 +2399,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       musicMuteLabel: "Mute Music",
       musicUnmuteLabel: "Unmute Music",
       musicVolumeLabel: "Music volume",
+      ctaFooterHeadline: "Start your Free Trial",
+      ctaFooterSubtext: "No Credit Card Required.",
       scenes: {
         problem: {
           title: "Every business loses potential customers.",
@@ -3327,9 +3336,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
         ],
       },
       finalCta: {
-        headline: "Deja de perder clientes potenciales por respuestas lentas.",
-        subheadline: "Únete a los equipos de ventas que responden en segundos, no en horas.",
-        button: "Comenzar",
+        headline: "Mira a AI Sales Assistant en Acción",
+        subheadline:
+          "Mira una demo del producto que muestra cómo AI Sales Assistant califica automáticamente nuevos clientes potenciales, identifica Hot Leads, notifica al instante a tu equipo de ventas, programa seguimientos y ayuda a convertir más clientes potenciales en clientes.",
+        watchDemoButton: "Ver Demo del Producto",
       },
       trustBadges: {
         security: "Seguridad de Nivel Bancario",
@@ -3339,6 +3349,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       footer: {
         tagline: "Gestión de clientes potenciales y automatización de ventas impulsada por IA.",
+        faqLink: "FAQ",
       },
     },
     form: {
@@ -4010,6 +4021,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       musicMuteLabel: "Silenciar Música",
       musicUnmuteLabel: "Activar Música",
       musicVolumeLabel: "Volumen de la música",
+      ctaFooterHeadline: "Comienza tu Prueba Gratuita",
+      ctaFooterSubtext: "No se requiere tarjeta de crédito.",
       scenes: {
         problem: {
           title: "Cada empresa pierde clientes potenciales.",
@@ -4943,9 +4956,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
         ],
       },
       finalCta: {
-        headline: "Cessez de perdre des prospects à cause d'un suivi lent.",
-        subheadline: "Joignez-vous aux équipes de ventes qui répondent en secondes, pas en heures.",
-        button: "Commencer",
+        headline: "Découvrez AI Sales Assistant en Action",
+        subheadline:
+          "Regardez une démo du produit montrant comment AI Sales Assistant qualifie automatiquement les nouveaux prospects, identifie les Hot Leads, avertit instantanément votre équipe de ventes, planifie les suivis et aide à convertir plus de prospects en clients.",
+        watchDemoButton: "Regarder la Démo du Produit",
       },
       trustBadges: {
         security: "Sécurité de Niveau Bancaire",
@@ -4955,6 +4969,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       footer: {
         tagline: "Gestion des prospects et automatisation des ventes propulsées par l'IA.",
+        faqLink: "FAQ",
       },
     },
     form: {
@@ -5626,6 +5641,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       musicMuteLabel: "Couper la Musique",
       musicUnmuteLabel: "Activer la Musique",
       musicVolumeLabel: "Volume de la musique",
+      ctaFooterHeadline: "Commencez votre Essai Gratuit",
+      ctaFooterSubtext: "Aucune carte de crédit requise.",
       scenes: {
         problem: {
           title: "Chaque entreprise perd des clients potentiels.",

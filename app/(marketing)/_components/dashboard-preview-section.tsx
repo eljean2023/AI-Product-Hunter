@@ -96,7 +96,7 @@ export function DashboardPreviewSection({ dict }: { dict: LanguageDictionary }) 
   }
 
   return (
-    <section className="mx-auto max-w-5xl px-6 py-20">
+    <section className="mx-auto max-w-5xl px-6 py-[3.75rem]">
       <div className="mx-auto max-w-2xl text-center">
         <h2 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
           {dict.marketing.dashboardPreview.title}

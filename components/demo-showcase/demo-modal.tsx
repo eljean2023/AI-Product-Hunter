@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MouseEvent } from "react";
+import Link from "next/link";
 import { X } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../utils/languages";
 import { DemoPortal } from "../demo-tour/demo-portal";
@@ -75,7 +76,7 @@ export function DemoModal({ open, onClose, dict, locale, onLocaleChange }: DemoM
       >
         <div
           ref={containerRef}
-          className="animate-demo-slide-in relative flex h-full w-full flex-col overflow-hidden bg-slate-950 shadow-2xl sm:aspect-video sm:h-auto sm:max-h-[90vh] sm:w-full sm:max-w-5xl sm:rounded-2xl sm:border sm:border-emerald-500/20"
+          className="animate-demo-slide-in relative flex h-full w-full flex-col overflow-hidden bg-slate-950 shadow-2xl sm:h-auto sm:max-h-[90vh] sm:w-full sm:max-w-5xl sm:rounded-2xl sm:border sm:border-emerald-500/20"
         >
           <button
             type="button"
@@ -87,14 +88,28 @@ export function DemoModal({ open, onClose, dict, locale, onLocaleChange }: DemoM
             <X className="h-4 w-4" />
           </button>
 
-          <DemoPlayer
-            dict={dict}
-            locale={locale}
-            onLocaleChange={onLocaleChange}
-            fullscreen={fullscreen}
-            onToggleFullscreen={toggleFullscreen}
-            onClose={onClose}
-          />
+          <div className="relative min-h-0 flex-1 sm:aspect-video sm:flex-none">
+            <DemoPlayer
+              dict={dict}
+              locale={locale}
+              onLocaleChange={onLocaleChange}
+              fullscreen={fullscreen}
+              onToggleFullscreen={toggleFullscreen}
+              onClose={onClose}
+            />
+          </div>
+
+          {!fullscreen && (
+            <div className="flex shrink-0 flex-col items-center gap-1 border-t border-slate-800 bg-slate-900/60 px-4 py-3 text-center">
+              <Link
+                href="/register"
+                className="text-sm font-semibold text-emerald-400 transition-colors duration-200 hover:text-emerald-300"
+              >
+                {dict.watchDemo.ctaFooterHeadline}
+              </Link>
+              <p className="text-xs text-slate-400">{dict.watchDemo.ctaFooterSubtext}</p>
+            </div>
+          )}
         </div>
       </div>
     </DemoPortal>

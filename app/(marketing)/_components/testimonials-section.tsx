@@ -4,7 +4,7 @@ import { Card } from "../../../components/ui/card";
 
 export function TestimonialsSection({ dict }: { dict: LanguageDictionary }) {
   return (
-    <section className="mx-auto max-w-6xl px-6 py-20">
+    <section className="mx-auto max-w-6xl px-6 py-[3.75rem]">
       <div className="mx-auto max-w-2xl text-center">
         <h2 className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.marketing.testimonials.title}</h2>
         <p className="mt-3 text-slate-600 dark:text-slate-400">{dict.marketing.testimonials.subtitle}</p>

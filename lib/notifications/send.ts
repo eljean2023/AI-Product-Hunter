@@ -216,7 +216,11 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
   if (!lead.companyId) return;
 
   const [admin, channelConfigs, flags] = await Promise.all([
-    prisma.user.findFirst({ where: { companyId: lead.companyId, role: "ADMIN" }, orderBy: { createdAt: "asc" } }),
+    // DEMO accounts are a company's owner for the length of its trial (see registerAction) and
+    // are only promoted to ADMIN on first paid subscription (see stripe/webhookHandlers.ts) — so
+    // this alert has to reach them too, or every trial company's hot-lead emails go silently
+    // unsent for the entire trial. SUPER_ADMIN is intentionally excluded, unchanged from before.
+    prisma.user.findFirst({ where: { companyId: lead.companyId, role: { in: ["ADMIN", "DEMO"] } }, orderBy: { createdAt: "asc" } }),
     prisma.notificationChannelConfig.findMany({ where: { companyId: lead.companyId, isEnabled: true } }),
     getCompanyFeatureFlags(lead.companyId),
   ]);
