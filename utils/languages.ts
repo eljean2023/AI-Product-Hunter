@@ -1727,7 +1727,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       footer: {
         tagline: "AI-powered lead management and sales automation.",
-        faqLink: "FAQ",
+        faqLink: "Frequently Asked Questions",
       },
     },
     form: {
