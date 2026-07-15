@@ -57,8 +57,8 @@ export const NARRATION_AUDIO_ASSET_MAP: Record<Locale, string> = {
  * Narration scripts walking through the 5 product matrix blocks, per locale.
  * These are the exact technical, educational scripts read aloud (and typed out
  * on-screen) during the inline product tour — each one maps directly to a
- * workflow trigger in the real backend (intake webhook, enrichment worker,
- * scoring engine threshold, omnichannel dispatcher, multi-tenant isolation).
+ * workflow trigger in the real backend (intake webhook, lead-qualification
+ * engine, scoring engine threshold, omnichannel dispatcher, multi-tenant isolation).
  */
 const NARRATION_SCRIPTS: Record<Locale, VideoFactoryScriptBlock[]> = {
   en: [
@@ -71,7 +71,7 @@ const NARRATION_SCRIPTS: Record<Locale, VideoFactoryScriptBlock[]> = {
     {
       id: "ai-enrichment",
       narration:
-        "The client doesn't need to configure anything. In milliseconds, our multi-tenant backend autonomously queries public business logs, instantly enriching the profile with estimated company revenue, employee count, and geographic location variables.",
+        "The client doesn't need to configure anything. In milliseconds, our AI engine performs a smart lead analysis, detecting buying-intent signals in the message and applying niche-specific scoring to instantly qualify the prospect.",
       durationSeconds: 12,
     },
     {
@@ -102,7 +102,7 @@ const NARRATION_SCRIPTS: Record<Locale, VideoFactoryScriptBlock[]> = {
     {
       id: "ai-enrichment",
       narration:
-        "El cliente no necesita configurar nada. En milisegundos, nuestro backend multi-inquilino consulta de forma autónoma registros públicos de empresas, enriqueciendo al instante el perfil con variables de ingresos estimados, número de empleados y ubicación geográfica.",
+        "El cliente no necesita configurar nada. En milisegundos, nuestro motor de IA realiza un análisis inteligente del lead, detectando señales de intención de compra en el mensaje y aplicando una puntuación específica por sector para calificar al prospecto al instante.",
       durationSeconds: 12,
     },
     {
@@ -133,7 +133,7 @@ const NARRATION_SCRIPTS: Record<Locale, VideoFactoryScriptBlock[]> = {
     {
       id: "ai-enrichment",
       narration:
-        "Le client n'a besoin de rien configurer. En quelques millisecondes, notre backend multi-locataire interroge de façon autonome des registres d'entreprises publics, enrichissant instantanément le profil avec des variables de revenu estimé, d'effectif et de localisation géographique.",
+        "Le client n'a besoin de rien configurer. En quelques millisecondes, notre moteur d'IA effectue une analyse intelligente du prospect, détectant les signaux d'intention d'achat dans le message et appliquant un score spécifique au secteur pour qualifier instantanément le prospect.",
       durationSeconds: 12,
     },
     {
@@ -196,7 +196,7 @@ export async function mixAmbientTrack(narrationAudioPath: string, ambientTrack: 
   );
 }
 
-/** Stage 3 (placeholder): render the 4-block matrix animation (form -> enrichment -> score -> push/WhatsApp/SMS). */
+/** Stage 3 (placeholder): render the 4-block matrix animation (form -> qualification -> score -> push/WhatsApp/SMS). */
 export async function renderMatrixAnimation(job: VideoFactoryRenderJob): Promise<string> {
   throw new Error(
     `renderMatrixAnimation() is a pipeline placeholder — render ${job.blocks.length} matrix blocks to "${job.outputPath}".`,

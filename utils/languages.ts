@@ -193,12 +193,12 @@ export interface LanguageDictionary {
           leadsLostLabel: string;
           capturedLabel: string;
         };
-        enrichment: {
+        qualification: {
           title: string;
-          companyLabel: string;
-          revenueLabel: string;
-          employeesLabel: string;
-          locationLabel: string;
+          nicheLabel: string;
+          intentLabel: string;
+          confidenceLabel: string;
+          actionLabel: string;
         };
         scoring: {
           title: string;
@@ -1519,12 +1519,12 @@ export const languages: Record<Locale, LanguageDictionary> = {
             leadsLostLabel: "80% of Leads Lost",
             capturedLabel: "Captured at Second Zero",
           },
-          enrichment: {
-            title: "2. Zero-Config Data Enrichment",
-            companyLabel: "Company Profile",
-            revenueLabel: "Est. Annual Revenue",
-            employeesLabel: "Employee Count",
-            locationLabel: "Geographic Location",
+          qualification: {
+            title: "2. Instant Lead Qualification",
+            nicheLabel: "Industry Match",
+            intentLabel: "Buying Intent",
+            confidenceLabel: "Confidence Score",
+            actionLabel: "Recommended Action",
           },
           scoring: {
             title: "3. The Critical Threshold Trigger",
@@ -1627,11 +1627,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
           { name: "Enterprise", price: "Custom", priceSuffix: "pricing", description: "For organizations with advanced security and integration needs.", cta: "Book a Demo", featured: false },
         ],
         features: [
-          "Unlimited lead scoring",
-          "AI enrichment",
-          "Real-time notifications",
-          "Operations dashboard",
-          "Priority support",
+          "Unlimited AI Lead Scoring",
+          "Real-Time Notifications",
+          "Operations Dashboard",
+          "Team Management",
+          "Priority Support",
         ],
       },
       features: {
@@ -3152,12 +3152,12 @@ export const languages: Record<Locale, LanguageDictionary> = {
             leadsLostLabel: "80% de Leads Perdidos",
             capturedLabel: "Capturado en el Segundo Cero",
           },
-          enrichment: {
-            title: "2. Enriquecimiento de Datos Sin Configuración",
-            companyLabel: "Perfil de la Empresa",
-            revenueLabel: "Ingresos Anuales Est.",
-            employeesLabel: "Número de Empleados",
-            locationLabel: "Ubicación Geográfica",
+          qualification: {
+            title: "2. Calificación Instantánea de Clientes Potenciales",
+            nicheLabel: "Coincidencia de Sector",
+            intentLabel: "Intención de Compra",
+            confidenceLabel: "Puntuación de Confianza",
+            actionLabel: "Acción Recomendada",
           },
           scoring: {
             title: "3. El Disparador de Umbral Crítico",
@@ -3260,10 +3260,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
           { name: "Enterprise", price: "Personalizado", priceSuffix: "", description: "Para organizaciones con necesidades avanzadas de seguridad e integración.", cta: "Agendar Demo", featured: false },
         ],
         features: [
-          "Calificación ilimitada de clientes potenciales",
-          "Enriquecimiento con IA",
+          "Calificación ilimitada de clientes potenciales con IA",
           "Notificaciones en tiempo real",
           "Panel de operaciones",
+          "Gestión de equipos",
           "Soporte prioritario",
         ],
       },
@@ -4783,12 +4783,12 @@ export const languages: Record<Locale, LanguageDictionary> = {
             leadsLostLabel: "80 % des Prospects Perdus",
             capturedLabel: "Capturé à la Seconde Zéro",
           },
-          enrichment: {
-            title: "2. Enrichissement des Données Sans Configuration",
-            companyLabel: "Profil de l'Entreprise",
-            revenueLabel: "Revenu Annuel Est.",
-            employeesLabel: "Nombre d'Employés",
-            locationLabel: "Emplacement Géographique",
+          qualification: {
+            title: "2. Qualification Instantanée des Prospects",
+            nicheLabel: "Correspondance Sectorielle",
+            intentLabel: "Intention d'Achat",
+            confidenceLabel: "Score de Confiance",
+            actionLabel: "Action Recommandée",
           },
           scoring: {
             title: "3. Le Déclencheur de Seuil Critique",
@@ -4891,10 +4891,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
           { name: "Enterprise", price: "Personnalisé", priceSuffix: "", description: "Pour les organisations ayant des besoins avancés en matière de sécurité et d'intégration.", cta: "Réserver une Démo", featured: false },
         ],
         features: [
-          "Évaluation illimitée des prospects",
-          "Enrichissement par IA",
+          "Évaluation illimitée des prospects par IA",
           "Notifications en temps réel",
           "Tableau de bord des opérations",
+          "Gestion d'équipe",
           "Soutien prioritaire",
         ],
       },
