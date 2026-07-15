@@ -3,6 +3,8 @@ import { getDictionary } from "../../../utils/languages";
 import { MOCK_API_KEYS, MOCK_NOTIFICATION_SETTINGS } from "../../../lib/demo-sandbox/mock-data";
 import { NotificationSettingsForm } from "../../dashboard/settings/_components/notification-settings-form";
 import { ApiKeysSettings } from "../../dashboard/settings/_components/api-keys-settings";
+import { SettingsSection } from "../../dashboard/settings/_components/settings-section";
+import { Card } from "../../../components/ui/card";
 
 export default async function DemoSandboxSettingsPage() {
   const locale = await getLocale();
@@ -16,11 +18,15 @@ export default async function DemoSandboxSettingsPage() {
       </div>
 
       <div data-tour-id="tour-omnichannel-notifications">
-        <NotificationSettingsForm dict={dict} {...MOCK_NOTIFICATION_SETTINGS} sandboxMode />
+        <SettingsSection icon="🔔" title={dict.settingsPage.title} subtitle={dict.settingsPage.subtitle}>
+          <NotificationSettingsForm dict={dict} {...MOCK_NOTIFICATION_SETTINGS} sandboxMode />
+        </SettingsSection>
       </div>
 
       <div data-tour-id="tour-api-integrations">
-        <ApiKeysSettings dict={dict} keys={MOCK_API_KEYS} sandboxMode />
+        <Card>
+          <ApiKeysSettings dict={dict} keys={MOCK_API_KEYS} sandboxMode />
+        </Card>
       </div>
     </div>
   );

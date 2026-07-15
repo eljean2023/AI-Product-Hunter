@@ -1,8 +1,7 @@
 "use client";
 
 import { useActionState, useState, type FormEvent } from "react";
-import { Copy, KeyRound, TriangleAlert } from "lucide-react";
-import { Card } from "../../../../components/ui/card";
+import { Copy, TriangleAlert } from "lucide-react";
 import { createApiKeyAction, revokeApiKeyAction } from "../actions";
 import { INITIAL_API_KEY_SETTINGS_STATE } from "../api-key-settings-state";
 import type { LanguageDictionary } from "../../../../utils/languages";
@@ -53,16 +52,11 @@ export function ApiKeysSettings({
   }
 
   return (
-    <Card id="api-keys" className="space-y-4">
+    <div id="api-keys" className="space-y-4">
       <LockedFeatureModal open={lockedModalOpen} onClose={() => setLockedModalOpen(false)} />
-      <div className="flex items-start gap-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40">
-          <KeyRound className="h-5 w-5 text-slate-500 dark:text-slate-400" />
-        </div>
-        <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{dict.apiKeysSettings.title}</h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.apiKeysSettings.subtitle}</p>
-        </div>
+      <div>
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{dict.apiKeysSettings.title}</h3>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.apiKeysSettings.subtitle}</p>
       </div>
 
       {state.status === "success" && state.newKey && (
@@ -166,6 +160,6 @@ export function ApiKeysSettings({
           </table>
         </div>
       )}
-    </Card>
+    </div>
   );
 }

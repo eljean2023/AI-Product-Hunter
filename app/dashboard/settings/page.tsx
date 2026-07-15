@@ -7,8 +7,8 @@ import { AIGuide } from "../../../components/ai-guide/ai-guide";
 import { NotificationSettingsForm } from "./_components/notification-settings-form";
 import { ApiKeysSettings, type ApiKeyRow } from "./_components/api-keys-settings";
 import { LeadIngestionSettings } from "./_components/lead-ingestion-settings";
-import { IntegrationsSettings } from "./_components/integrations-settings";
 import { MobileAppSettings } from "./_components/mobile-app-settings";
+import { SettingsSection } from "./_components/settings-section";
 import { getOrCreateLeadChannels } from "../../../lib/leads/channels";
 
 export default async function SettingsPage() {
@@ -20,10 +20,6 @@ export default async function SettingsPage() {
   // meant to stay available through the whole demo period, subscribed or not, so prospects
   // can experience the full product before paying.
   const canAccessQr = isAdminRole || session.user.role === "DEMO";
-  // Unfinished ("Coming Soon") integration providers are still under construction — only
-  // Super Admins should see them in Settings. ADMIN and DEMO get a clean, production-ready
-  // list showing only providers with a working connection path.
-  const isSuperAdmin = session.user.role === "SUPER_ADMIN";
   const locale = await getLocale();
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
@@ -63,42 +59,45 @@ export default async function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.settingsPage.title}</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.settingsPage.subtitle}</p>
+        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.settingsPage.pageTitle}</h1>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.settingsPage.pageSubtitle}</p>
       </div>
 
       <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.settings} />
 
       <div data-tour-id="tour-omnichannel-notifications">
-        <NotificationSettingsForm
-          dict={dict}
-          adminEmail={admin?.email ?? session.user.email}
-          slackEnabled={slackConfig?.isEnabled ?? false}
-          slackUrl={(slackConfig?.config as { url?: string } | null)?.url ?? ""}
-          webhookEnabled={webhookConfig?.isEnabled ?? false}
-          webhookUrl={(webhookConfig?.config as { url?: string } | null)?.url ?? ""}
-          locked={isTrialLimited}
-        />
+        <SettingsSection icon="🔔" title={dict.settingsPage.title} subtitle={dict.settingsPage.subtitle}>
+          <NotificationSettingsForm
+            dict={dict}
+            adminEmail={admin?.email ?? session.user.email}
+            slackEnabled={slackConfig?.isEnabled ?? false}
+            slackUrl={(slackConfig?.config as { url?: string } | null)?.url ?? ""}
+            webhookEnabled={webhookConfig?.isEnabled ?? false}
+            webhookUrl={(webhookConfig?.config as { url?: string } | null)?.url ?? ""}
+            locked={isTrialLimited}
+          />
+        </SettingsSection>
       </div>
 
       <div data-tour-id="tour-api-integrations">
-        <ApiKeysSettings dict={dict} keys={apiKeyRows} locked={isTrialLimited} />
+        <SettingsSection
+          icon="🔑"
+          title={dict.settingsPage.apiAccessSectionTitle}
+          subtitle={dict.settingsPage.apiAccessSectionSubtitle}
+        >
+          <ApiKeysSettings dict={dict} keys={apiKeyRows} locked={isTrialLimited} />
+
+          <div className="border-t border-slate-200 pt-6 dark:border-slate-800">
+            <LeadIngestionSettings dict={dict} baseUrl={configuredBaseUrl} apiPath={apiPath} />
+          </div>
+        </SettingsSection>
       </div>
-
-      <LeadIngestionSettings
-        dict={dict}
-        baseUrl={configuredBaseUrl}
-        apiPath={apiPath}
-        embedFormPath={embedFormPath}
-        webhookPath={webhookPath}
-        locked={isTrialLimited}
-      />
-
-      <IntegrationsSettings dict={dict} showComingSoon={isSuperAdmin} />
 
       {canAccessQr && (
         <div data-tour-id="tour-mobile-app">
-          <MobileAppSettings dict={dict} locale={locale} />
+          <SettingsSection icon="📱" title={dict.mobileApp.settingsSectionTitle} subtitle={dict.mobileApp.settingsSectionSubtitle}>
+            <MobileAppSettings dict={dict} locale={locale} />
+          </SettingsSection>
         </div>
       )}
     </div>

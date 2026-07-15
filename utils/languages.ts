@@ -128,6 +128,10 @@ export interface LanguageDictionary {
     themeDark: string;
   };
   settingsPage: {
+    pageTitle: string;
+    pageSubtitle: string;
+    apiAccessSectionTitle: string;
+    apiAccessSectionSubtitle: string;
     title: string;
     subtitle: string;
     emailChannelTitle: string;
@@ -1122,6 +1126,7 @@ export interface LanguageDictionary {
     installSteps: string[];
     settingsSectionTitle: string;
     settingsSectionSubtitle: string;
+    hotLeadCallout: string;
   };
   leadsOnboarding: {
     title: string;
@@ -1486,6 +1491,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
       themeDark: "Dark",
     },
     settingsPage: {
+      pageTitle: "Settings",
+      pageSubtitle: "Manage notifications, API access, and your mobile app.",
+      apiAccessSectionTitle: "API Access",
+      apiAccessSectionSubtitle: "Generate keys, send a test lead, and connect integrations.",
       title: "Notification Settings",
       subtitle: "Choose how your team is alerted when a lead scores 80 or higher.",
       emailChannelTitle: "Email",
@@ -2769,6 +2778,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       ],
       settingsSectionTitle: "Mobile App",
       settingsSectionSubtitle: "Share the Android app with your team using the QR code or download link below.",
+      hotLeadCallout: "Install the mobile app to receive Hot Lead notifications instantly.",
     },
     leadsOnboarding: {
       title: "Get your first leads in",
@@ -3165,6 +3175,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
       themeDark: "Oscuro",
     },
     settingsPage: {
+      pageTitle: "Configuración",
+      pageSubtitle: "Gestiona notificaciones, acceso a la API y tu aplicación móvil.",
+      apiAccessSectionTitle: "Acceso a la API",
+      apiAccessSectionSubtitle: "Genera claves, envía un cliente potencial de prueba y conecta integraciones.",
       title: "Configuración de Notificaciones",
       subtitle: "Elige cómo se alerta a tu equipo cuando un cliente potencial obtiene 80 puntos o más.",
       emailChannelTitle: "Correo Electrónico",
@@ -4453,6 +4467,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       settingsSectionTitle: "Aplicación Móvil",
       settingsSectionSubtitle:
         "Comparte la app de Android con tu equipo usando el código QR o el enlace de descarga a continuación.",
+      hotLeadCallout: "Instala la app móvil para recibir notificaciones de Cliente Potencial Caliente al instante.",
     },
     leadsOnboarding: {
       title: "Consigue tus primeros clientes potenciales",
@@ -4844,6 +4859,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
       themeDark: "Sombre",
     },
     settingsPage: {
+      pageTitle: "Paramètres",
+      pageSubtitle: "Gérez les notifications, l'accès à l'API et votre application mobile.",
+      apiAccessSectionTitle: "Accès API",
+      apiAccessSectionSubtitle: "Générez des clés, envoyez un prospect de test et connectez des intégrations.",
       title: "Paramètres de Notification",
       subtitle: "Choisissez comment votre équipe est alertée lorsqu'un prospect atteint un score de 80 ou plus.",
       emailChannelTitle: "Courriel",
@@ -6131,6 +6150,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       settingsSectionTitle: "Application Mobile",
       settingsSectionSubtitle:
         "Partagez l'application Android avec votre équipe grâce au code QR ou au lien de téléchargement ci-dessous.",
+      hotLeadCallout: "Installez l'application mobile pour recevoir instantanément les notifications de Prospect Chaud.",
     },
     leadsOnboarding: {
       title: "Obtenez vos premiers prospects",

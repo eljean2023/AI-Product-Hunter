@@ -1,7 +1,6 @@
-import { Smartphone } from "lucide-react";
+import { BellRing } from "lucide-react";
 import { getAppUrl } from "../../../../lib/url";
 import { getMobileDistributionConfig } from "../../../../lib/mobile/distribution";
-import { Card } from "../../../../components/ui/card";
 import { Badge } from "../../../../components/ui/badge";
 import { QrCode } from "../../../../components/ui/qr-code";
 import { MobileDownloadButton } from "../../../../components/ui/mobile-download-button";
@@ -18,15 +17,10 @@ export async function MobileAppSettings({ dict, locale }: { dict: LanguageDictio
   const lastUpdatedLabel = config.lastUpdated ? dateFormatter.format(new Date(config.lastUpdated)) : null;
 
   return (
-    <Card className="space-y-4">
-      <div className="flex items-start gap-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40">
-          <Smartphone className="h-5 w-5 text-slate-500 dark:text-slate-400" />
-        </div>
-        <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{copy.settingsSectionTitle}</h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{copy.settingsSectionSubtitle}</p>
-        </div>
+    <div className="space-y-4">
+      <div className="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
+        <BellRing className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">{copy.hotLeadCallout}</p>
       </div>
 
       <div className="flex flex-col items-start gap-4 rounded-xl border border-slate-200 p-4 dark:border-slate-800 sm:flex-row sm:items-center">
@@ -61,6 +55,6 @@ export async function MobileAppSettings({ dict, locale }: { dict: LanguageDictio
           </ol>
         </div>
       </div>
-    </Card>
+    </div>
   );
 }

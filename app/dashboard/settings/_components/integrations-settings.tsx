@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { Plug } from "lucide-react";
-import { Card } from "../../../../components/ui/card";
 import { Badge } from "../../../../components/ui/badge";
 import { INTEGRATION_PROVIDERS } from "../../../../lib/integrations/providers";
 import type { LanguageDictionary } from "../../../../utils/languages";
@@ -21,15 +19,10 @@ export function IntegrationsSettings({
     : INTEGRATION_PROVIDERS.filter((provider) => provider.hasWorkingPath);
 
   return (
-    <Card className="space-y-4">
-      <div className="flex items-start gap-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40">
-          <Plug className="h-5 w-5 text-slate-500 dark:text-slate-400" />
-        </div>
-        <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{copy.title}</h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{copy.subtitle}</p>
-        </div>
+    <div className="space-y-4">
+      <div>
+        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{copy.title}</h3>
+        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{copy.subtitle}</p>
       </div>
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -67,6 +60,6 @@ export function IntegrationsSettings({
           );
         })}
       </div>
-    </Card>
+    </div>
   );
 }
