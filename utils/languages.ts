@@ -1087,6 +1087,7 @@ export interface LanguageDictionary {
     pipelineSteps: string[];
     advancedDocsTitle: string;
     apiReferenceTitle: string;
+    rawApiExamplesLabel: string;
     troubleshootingSectionTitle: string;
     troubleshooting401Title: string;
     troubleshooting401Description: string;
@@ -1496,7 +1497,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
     },
     settingsPage: {
       pageTitle: "Settings",
-      pageSubtitle: "Manage notifications, API access, and your mobile app.",
+      pageSubtitle: "Control how you hear about new leads, connect the tools you rely on, and manage mobile access for your team.",
       notificationsSectionLabel: "Notifications",
       apiAccessSectionTitle: "API Access",
       apiAccessSectionSubtitle: "Generate keys, send a test lead, and connect integrations.",
@@ -2724,8 +2725,9 @@ export const languages: Record<Locale, LanguageDictionary> = {
         "Your lead was received successfully. Our AI analyzed the lead, calculated the score, detected buying intent, and added it to your sales dashboard.",
       pipelineTitle: "From submission to your dashboard",
       pipelineSteps: ["Incoming Lead", "AI Qualification", "Lead Score", "Sales Dashboard"],
-      advancedDocsTitle: "Advanced Developer Documentation",
+      advancedDocsTitle: "Advanced Documentation",
       apiReferenceTitle: "API Reference & Examples",
+      rawApiExamplesLabel: "Raw API examples",
       troubleshootingSectionTitle: "Troubleshooting",
       troubleshooting401Title: "401 Invalid API Key",
       troubleshooting401Description:
@@ -3185,7 +3187,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
     },
     settingsPage: {
       pageTitle: "Configuración",
-      pageSubtitle: "Gestiona notificaciones, acceso a la API y tu aplicación móvil.",
+      pageSubtitle: "Controla cómo te enteras de nuevos clientes potenciales, conecta las herramientas que ya usas y gestiona el acceso móvil de tu equipo.",
       notificationsSectionLabel: "Notificaciones",
       apiAccessSectionTitle: "Acceso a la API",
       apiAccessSectionSubtitle: "Genera claves, envía un cliente potencial de prueba y conecta integraciones.",
@@ -4414,8 +4416,9 @@ export const languages: Record<Locale, LanguageDictionary> = {
         "Tu cliente potencial se recibió correctamente. Nuestra IA analizó el cliente, calculó el puntaje, detectó la intención de compra y lo añadió a tu panel de ventas.",
       pipelineTitle: "Del envío a tu panel",
       pipelineSteps: ["Cliente Entrante", "Calificación por IA", "Puntaje del Cliente", "Panel de Ventas"],
-      advancedDocsTitle: "Documentación avanzada para desarrolladores",
+      advancedDocsTitle: "Documentación avanzada",
       apiReferenceTitle: "Referencia y ejemplos de la API",
+      rawApiExamplesLabel: "Ejemplos de la API en bruto",
       troubleshootingSectionTitle: "Solución de problemas",
       troubleshooting401Title: "401 Llave de API inválida",
       troubleshooting401Description:
@@ -4874,7 +4877,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
     },
     settingsPage: {
       pageTitle: "Paramètres",
-      pageSubtitle: "Gérez les notifications, l'accès à l'API et votre application mobile.",
+      pageSubtitle: "Choisissez comment être informé des nouveaux prospects, connectez les outils que vous utilisez déjà et gérez l'accès mobile de votre équipe.",
       notificationsSectionLabel: "Notifications",
       apiAccessSectionTitle: "Accès API",
       apiAccessSectionSubtitle: "Générez des clés, envoyez un prospect de test et connectez des intégrations.",
@@ -6102,8 +6105,9 @@ export const languages: Record<Locale, LanguageDictionary> = {
         "Votre prospect a été reçu avec succès. Notre IA a analysé le prospect, calculé le score, détecté l'intention d'achat et l'a ajouté à votre tableau de bord commercial.",
       pipelineTitle: "De l'envoi à votre tableau de bord",
       pipelineSteps: ["Prospect Entrant", "Qualification IA", "Score du Prospect", "Tableau de Bord"],
-      advancedDocsTitle: "Documentation avancée pour développeurs",
+      advancedDocsTitle: "Documentation avancée",
       apiReferenceTitle: "Référence et exemples de l'API",
+      rawApiExamplesLabel: "Exemples bruts de l'API",
       troubleshootingSectionTitle: "Dépannage",
       troubleshooting401Title: "401 Clé API invalide",
       troubleshooting401Description:

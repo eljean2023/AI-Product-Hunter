@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Check, CheckCircle2, ChevronDown, Copy } from "lucide-react";
 import { AccordionItem } from "../../../../components/ui/accordion";
 import { CopyButton } from "../../../../components/ui/copy-button";
-import { cn } from "../../../../lib/cn";
 import type { LanguageDictionary } from "../../../../utils/languages";
 
 const CODE_BLOCK_CLASS =
@@ -53,12 +52,6 @@ export function LeadIngestionSettings({
   }, [baseUrl]);
 
   const apiEndpointUrl = `${origin}${apiPath}`;
-
-  const onboardingSteps = [
-    { title: copy.onboardingStep1Title, description: copy.onboardingStep1Description, href: "#api-keys" },
-    { title: copy.onboardingStep2Title, description: copy.onboardingStep2Description, href: undefined },
-    { title: copy.onboardingStep3Title, description: copy.onboardingStep3Description, href: undefined },
-  ];
 
   const requestBodyExample = `{
   "name": "Jane Doe",
@@ -114,41 +107,6 @@ export function LeadIngestionSettings({
 
   return (
     <div id="lead-ingestion" className="space-y-6">
-      <div>
-        <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">{copy.title}</h3>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{copy.subtitle}</p>
-      </div>
-
-      <div className="space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-500">{copy.onboardingTitle}</p>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {onboardingSteps.map((step, index) => {
-            const content = (
-              <>
-                <div className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                  {index + 1}
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-slate-800 dark:text-slate-200">{step.title}</p>
-                  <p className="mt-0.5 text-xs text-slate-500">{step.description}</p>
-                </div>
-              </>
-            );
-            const className =
-              "flex gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/40";
-            return step.href ? (
-              <a key={step.title} href={step.href} className={cn(className, "transition-colors hover:bg-slate-100 dark:hover:bg-slate-900")}>
-                {content}
-              </a>
-            ) : (
-              <div key={step.title} className={className}>
-                {content}
-              </div>
-            );
-          })}
-        </div>
-      </div>
-
       <div className="space-y-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-500">{copy.endpointSectionTitle}</p>
         <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-950/60">
@@ -164,11 +122,6 @@ export function LeadIngestionSettings({
         <div>
           <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{copy.testApiTitle}</p>
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{copy.testApiDescription}</p>
-        </div>
-
-        <div>
-          <p className="mb-1 text-xs font-medium text-slate-600 dark:text-slate-400">{copy.exampleRequestBodyLabel}</p>
-          <pre className={CODE_BLOCK_CLASS}>{requestBodyExample}</pre>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -204,59 +157,69 @@ export function LeadIngestionSettings({
         </div>
       </div>
 
-      <div className="space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-500">{copy.advancedDocsTitle}</p>
-
-        <AccordionItem title={copy.apiReferenceTitle}>
-          <p className="text-sm text-slate-600 dark:text-slate-400">{copy.apiSectionDescription}</p>
-
-          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.headerLabel}</p>
-          <p className="text-xs text-slate-500">{copy.headerDescription}</p>
-          <p className="text-xs text-slate-500">{copy.requiredFieldsLabel}</p>
-
-          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.jsLabel}</p>
-          <div className="relative">
-            <pre className={CODE_BLOCK_CLASS}>{jsExample}</pre>
-            <CopyButton value={jsExample} className="absolute right-2 top-2" />
-          </div>
-          <p className="text-xs text-slate-500">{copy.noApiKeyNotice}</p>
-
-          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.successResponseLabel}</p>
-          <p className="text-xs text-slate-500">{copy.successResponseDescription}</p>
-          <div className="relative">
-            <pre className={CODE_BLOCK_CLASS}>{successResponseExample}</pre>
-            <CopyButton value={successResponseExample} className="absolute right-2 top-2" />
+      <AccordionItem title={copy.advancedDocsTitle}>
+        <div className="space-y-5">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-500">{copy.rawApiExamplesLabel}</p>
+            <p className="text-xs text-slate-500">{copy.apiSectionDescription}</p>
+            <p className="text-xs text-slate-500">{copy.requiredFieldsLabel}</p>
+            <p className="text-xs text-slate-500">{copy.headerDescription}</p>
+            <div className="relative">
+              <pre className={CODE_BLOCK_CLASS}>{curlExample}</pre>
+              <CopyButton value={curlExample} className="absolute right-2 top-2" />
+            </div>
+            <div className="relative">
+              <pre className={CODE_BLOCK_CLASS}>{requestBodyExample}</pre>
+              <CopyButton value={requestBodyExample} className="absolute right-2 top-2" />
+            </div>
           </div>
 
-          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.afterSubmissionTitle}</p>
-          <ol className="list-decimal space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-400">
-            {copy.afterSubmissionSteps.map((step) => (
-              <li key={step}>{step}</li>
-            ))}
-          </ol>
-        </AccordionItem>
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-500">{copy.jsLabel}</p>
+            <div className="relative">
+              <pre className={CODE_BLOCK_CLASS}>{jsExample}</pre>
+              <CopyButton value={jsExample} className="absolute right-2 top-2" />
+            </div>
+            <p className="text-xs text-slate-500">{copy.noApiKeyNotice}</p>
+          </div>
 
-        <AccordionItem title={copy.troubleshootingSectionTitle}>
-          <dl className="space-y-3">
-            <div>
-              <dt className="text-xs font-medium text-slate-700 dark:text-slate-300">{copy.troubleshooting401Title}</dt>
-              <dd className="mt-0.5 text-xs text-slate-500">{copy.troubleshooting401Description}</dd>
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-500">{copy.successResponseLabel}</p>
+            <p className="text-xs text-slate-500">{copy.successResponseDescription}</p>
+            <div className="relative">
+              <pre className={CODE_BLOCK_CLASS}>{successResponseExample}</pre>
+              <CopyButton value={successResponseExample} className="absolute right-2 top-2" />
             </div>
-            <div>
-              <dt className="text-xs font-medium text-slate-700 dark:text-slate-300">{copy.troubleshooting403Title}</dt>
-              <dd className="mt-0.5 text-xs text-slate-500">{copy.troubleshooting403Description}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-slate-700 dark:text-slate-300">{copy.troubleshooting400Title}</dt>
-              <dd className="mt-0.5 text-xs text-slate-500">{copy.troubleshooting400Description}</dd>
-            </div>
-            <div>
-              <dt className="text-xs font-medium text-slate-700 dark:text-slate-300">{copy.troubleshooting500Title}</dt>
-              <dd className="mt-0.5 text-xs text-slate-500">{copy.troubleshooting500Description}</dd>
-            </div>
-          </dl>
-        </AccordionItem>
-      </div>
+            <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.afterSubmissionTitle}</p>
+            <ol className="list-decimal space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-400">
+              {copy.afterSubmissionSteps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </div>
+
+          <AccordionItem title={copy.troubleshootingSectionTitle}>
+            <dl className="space-y-3">
+              <div>
+                <dt className="text-xs font-medium text-slate-700 dark:text-slate-300">{copy.troubleshooting401Title}</dt>
+                <dd className="mt-0.5 text-xs text-slate-500">{copy.troubleshooting401Description}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-slate-700 dark:text-slate-300">{copy.troubleshooting403Title}</dt>
+                <dd className="mt-0.5 text-xs text-slate-500">{copy.troubleshooting403Description}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-slate-700 dark:text-slate-300">{copy.troubleshooting400Title}</dt>
+                <dd className="mt-0.5 text-xs text-slate-500">{copy.troubleshooting400Description}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-medium text-slate-700 dark:text-slate-300">{copy.troubleshooting500Title}</dt>
+                <dd className="mt-0.5 text-xs text-slate-500">{copy.troubleshooting500Description}</dd>
+              </div>
+            </dl>
+          </AccordionItem>
+        </div>
+      </AccordionItem>
     </div>
   );
 }
