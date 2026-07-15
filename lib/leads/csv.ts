@@ -92,22 +92,35 @@ const HEADER_ALIASES: Record<Exclude<CsvTargetField, "ignore" | "fullName">, str
 
 const FULL_NAME_ALIASES = ["name", "full name", "fullname", "contact name"];
 
+// Collapses spacing/casing variants (companyName, company_name, "Company Name") down to the
+// same key so they compare equal against the space-separated aliases above.
+function normalizeHeader(value: string): string {
+  return value
+    .trim()
+    .toLowerCase()
+    .replace(/[\s_-]+/g, "");
+}
+
+const NORMALIZED_FULL_NAME_ALIASES = FULL_NAME_ALIASES.map(normalizeHeader);
+
+const NORMALIZED_HEADER_ALIASES = Object.entries(HEADER_ALIASES).map(
+  ([field, aliases]) => [field, aliases.map(normalizeHeader)] as const,
+);
+
 // Best-effort auto-mapping shown to the user before import so they only need to fix the
 // columns we couldn't confidently guess, rather than mapping every column by hand.
 export function guessColumnMapping(headers: string[]): Record<string, CsvTargetField> {
   const mapping: Record<string, CsvTargetField> = {};
 
   for (const header of headers) {
-    const normalized = header.trim().toLowerCase();
-    if (FULL_NAME_ALIASES.includes(normalized)) {
+    const normalized = normalizeHeader(header);
+    if (NORMALIZED_FULL_NAME_ALIASES.includes(normalized)) {
       mapping[header] = "fullName";
       continue;
     }
 
-    const match = (Object.entries(HEADER_ALIASES) as [Exclude<CsvTargetField, "ignore" | "fullName">, string[]][]).find(
-      ([, aliases]) => aliases.includes(normalized),
-    );
-    mapping[header] = match ? match[0] : "ignore";
+    const match = NORMALIZED_HEADER_ALIASES.find(([, aliases]) => aliases.includes(normalized));
+    mapping[header] = match ? (match[0] as CsvTargetField) : "ignore";
   }
 
   return mapping;
