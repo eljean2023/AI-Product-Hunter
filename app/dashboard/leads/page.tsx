@@ -68,32 +68,33 @@ export default async function LeadsPage({
   // manipulated query string can't do anything a Member's own view doesn't already allow.
   const priority = isAdmin && params.priority === "hot" ? ("hot" as const) : undefined;
 
-  const [{ leads, totalCount, totalPages }, industries, company, totalLeadsForCompany, flags, activeMembers, hotLeadsCount] =
-    await Promise.all([
-      getLeadsPage(
-        companyId,
-        {
-          search: params.search,
-          status,
-          salesStatus,
-          industry: params.industry || undefined,
-          assignee: params.assignee || undefined,
-          priority,
-          sortField,
-          sortDirection,
-          page,
-        },
-        viewerUserId,
-      ),
-      getLeadIndustries(companyId),
-      prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true, timezone: true } }),
-      prisma.lead.count({ where: { companyId } }),
-      getCompanyFeatureFlags(companyId),
-      isAdmin
-        ? prisma.user.findMany({ where: { companyId, deactivatedAt: null }, orderBy: { name: "asc" }, select: { id: true, name: true } })
-        : Promise.resolve([]),
-      isAdmin ? getHotLeadsCount(companyId) : Promise.resolve(0),
-    ]);
+  const [{ leads, totalCount, totalPages }, industries, company, totalLeadsForCompany, flags, hotLeadsCount] = await Promise.all([
+    getLeadsPage(
+      companyId,
+      {
+        search: params.search,
+        status,
+        salesStatus,
+        industry: params.industry || undefined,
+        // Admin's main Leads list is scoped to unassigned leads only (see LeadsTable/getLeadsPage
+        // usage below) — once a Team Member is assigned a lead, it belongs on their own leads view,
+        // not the Admin's. This reuses the existing "unassigned" assignee filter value rather than
+        // adding a new field; a manipulated `assignee` query param can't override it for an admin
+        // caller, same hard-boundary pattern as viewerUserId does for a non-admin caller below.
+        assignee: isAdmin ? "unassigned" : params.assignee || undefined,
+        priority,
+        sortField,
+        sortDirection,
+        page,
+      },
+      viewerUserId,
+    ),
+    getLeadIndustries(companyId),
+    prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true, timezone: true } }),
+    prisma.lead.count({ where: { companyId } }),
+    getCompanyFeatureFlags(companyId),
+    isAdmin ? getHotLeadsCount(companyId) : Promise.resolve(0),
+  ]);
   const isTrialLimited = !flags.leadManagement;
   const companyTimezone = company?.timezone ?? "UTC";
   const usage = await getLeadUsage(
@@ -150,12 +151,7 @@ export default async function LeadsPage({
       ) : (
         <>
           <div data-tour-id="tour-lead-inbound-capture">
-            <LeadsFilters
-              dict={dict}
-              industries={industries}
-              members={isAdmin ? activeMembers : undefined}
-              currentUserId={isAdmin ? session.user.id : undefined}
-            />
+            <LeadsFilters dict={dict} industries={industries} />
           </div>
 
           <LeadsTable

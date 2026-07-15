@@ -1,16 +1,10 @@
 import { AlertTriangle, CalendarClock, Flame, Users } from "lucide-react";
 import { AIGuide } from "../../../components/ai-guide/ai-guide";
 import { getDictionary, type Locale } from "../../../utils/languages";
-import {
-  getLeadsPage,
-  getMemberDashboardSummary,
-  getMemberTasks,
-  getRecentActivity,
-} from "../../../lib/leads/queries";
+import { getLeadsPage, getMemberDashboardSummary, getMemberTasks } from "../../../lib/leads/queries";
 import { StatCard } from "./stat-card";
 import { MemberTasksCard } from "./member-tasks-card";
 import { MemberLeadsPreview } from "./member-leads-preview";
-import { RecentActivityTable } from "./recent-activity-table";
 
 const LEADS_PREVIEW_COUNT = 5;
 
@@ -27,11 +21,10 @@ export async function MemberDashboard({
 }) {
   const dict = getDictionary(locale);
 
-  const [summary, tasks, leadsPreview, recentActivity] = await Promise.all([
+  const [summary, tasks, leadsPreview] = await Promise.all([
     getMemberDashboardSummary(companyId, userId, timeZone),
     getMemberTasks(companyId, userId),
     getLeadsPage(companyId, { pageSize: LEADS_PREVIEW_COUNT, sortField: "createdAt", sortDirection: "desc" }, userId),
-    getRecentActivity(companyId, 10, userId),
   ]);
 
   return (
@@ -58,14 +51,6 @@ export async function MemberDashboard({
       <MemberTasksCard tasks={tasks} dict={dict} locale={locale} timeZone={timeZone} />
 
       <MemberLeadsPreview leads={leadsPreview.leads} dict={dict} />
-
-      <RecentActivityTable
-        items={recentActivity}
-        title={dict.dashboardHome.recentActivityTitle}
-        emptyLabel={dict.dashboardHome.noActivity}
-        locale={locale}
-        timeZone={timeZone}
-      />
     </div>
   );
 }

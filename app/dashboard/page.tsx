@@ -25,7 +25,7 @@ import { LeadsByDayChart } from "./_components/leads-by-day-chart";
 import { LeadsByScoreChart } from "./_components/leads-by-score-chart";
 import { LeadsByIndustryChart } from "./_components/leads-by-industry-chart";
 import { ConversionTrendChart } from "./_components/conversion-trend-chart";
-import { RecentActivityTable } from "./_components/recent-activity-table";
+import { GroupedRecentActivity } from "./_components/grouped-recent-activity";
 import { TodaysFollowUps } from "./_components/todays-followups";
 import { MemberDashboard } from "./_components/member-dashboard";
 
@@ -55,7 +55,10 @@ export default async function DashboardOverviewPage() {
       getLeadsByScoreChartData(companyId),
       getLeadsByIndustryChartData(companyId),
       getConversionTrend(companyId, companyTimezone),
-      getRecentActivity(companyId, 10),
+      // Grouped by member and collapsed into an accordion below (GroupedRecentActivity), so a
+      // higher take than the old flat table's 10 stays readable while giving each member's
+      // group enough history to be worth expanding.
+      getRecentActivity(companyId, 50),
       getTodaysFollowUps(companyId, companyTimezone),
       getCompanyFeatureFlags(companyId),
       getLeadsPerMember(companyId),
@@ -151,10 +154,12 @@ export default async function DashboardOverviewPage() {
       />
 
       <div data-tour-id="tour-audit-logs">
-        <RecentActivityTable
+        <GroupedRecentActivity
           items={recentActivity}
           title={dict.dashboardHome.recentActivityTitle}
           emptyLabel={dict.dashboardHome.noActivity}
+          countLabel={dict.dashboardHome.recentActivityCountLabel}
+          systemLabel={dict.dashboardHome.recentActivitySystemLabel}
           locale={locale}
           timeZone={companyTimezone}
         />

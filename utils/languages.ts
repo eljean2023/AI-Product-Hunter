@@ -608,6 +608,8 @@ export interface LanguageDictionary {
     leadsByIndustryChartTitle: string;
     conversionTrendChartTitle: string;
     recentActivityTitle: string;
+    recentActivityCountLabel: string;
+    recentActivitySystemLabel: string;
     noActivity: string;
     emptyStateTitle: string;
     emptyStateDescription: string;
@@ -2079,6 +2081,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       leadsByIndustryChartTitle: "Leads by Industry",
       conversionTrendChartTitle: "Conversion Trends",
       recentActivityTitle: "Recent Activity",
+      recentActivityCountLabel: "activities",
+      recentActivitySystemLabel: "System",
       noActivity: "No activity yet",
       emptyStateTitle: "No leads yet",
       emptyStateDescription: "Once leads start coming in for your company, they'll show up here.",
@@ -3708,6 +3712,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       leadsByIndustryChartTitle: "Clientes Potenciales por Industria",
       conversionTrendChartTitle: "Tendencias de Conversión",
       recentActivityTitle: "Actividad Reciente",
+      recentActivityCountLabel: "actividades",
+      recentActivitySystemLabel: "Sistema",
       noActivity: "Aún no hay actividad",
       emptyStateTitle: "Aún no hay clientes potenciales",
       emptyStateDescription: "Cuando empiecen a llegar clientes potenciales para tu empresa, aparecerán aquí.",
@@ -5335,6 +5341,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       leadsByIndustryChartTitle: "Prospects par Secteur",
       conversionTrendChartTitle: "Tendances de Conversion",
       recentActivityTitle: "Activité Récente",
+      recentActivityCountLabel: "activités",
+      recentActivitySystemLabel: "Système",
       noActivity: "Aucune activité pour le moment",
       emptyStateTitle: "Aucun prospect pour le moment",
       emptyStateDescription: "Une fois que des prospects commenceront à arriver pour votre entreprise, ils apparaîtront ici.",

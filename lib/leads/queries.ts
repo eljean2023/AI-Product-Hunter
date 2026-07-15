@@ -392,13 +392,14 @@ export async function getLeadsPage(
   };
 }
 
-// Company-wide count for the Admin-only "Hot Leads" indicator on the Leads page - deliberately
-// company-wide (not viewer-scoped) since the indicator itself is never shown to a non-admin.
-// Purely score-based like every other hot-lead check in this file: a lead that gets worked down
-// below HOT_LEAD_SCORE_THRESHOLD (or reassigned/updated such that its score changes) drops out of
-// this count automatically on the next read, with nothing to separately reset.
+// Powers the Admin-only "Hot Leads" indicator on the Leads page, which links to
+// /dashboard/leads?priority=hot - a view now hard-scoped to unassigned leads only (see
+// getLeadsPage's admin call in app/dashboard/leads/page.tsx), so this count must match that same
+// unassigned scope or the badge number and the filtered results it links to would disagree. Once
+// a hot lead is assigned to a Team Member, it's off the Admin's plate and correctly drops out of
+// this count, same as it drops out of the page itself.
 export async function getHotLeadsCount(companyId: string): Promise<number> {
-  return prisma.lead.count({ where: { companyId, leadScore: { gte: HOT_LEAD_SCORE_THRESHOLD } } });
+  return prisma.lead.count({ where: { companyId, assignedToId: null, leadScore: { gte: HOT_LEAD_SCORE_THRESHOLD } } });
 }
 
 export async function getLeadIndustries(companyId: string): Promise<string[]> {
