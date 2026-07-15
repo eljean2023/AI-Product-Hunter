@@ -109,6 +109,21 @@ export function LeadIngestionSettings({
   "notes": "Submitted via Zapier"
 }`;
 
+  const successResponseExample = `HTTP/1.1 201 Created
+
+{
+  "lead": {
+    "id": "cln7f0a1b0000abcxyz12345",
+    "companyId": "your-company-id",
+    "name": "Jane Doe",
+    "email": "jane@example.com",
+    "source": "API",
+    "leadScore": 75,
+    "status": "CALIFICADO",
+    "assignedToId": null
+  }
+}`;
+
   return (
     <Card id="lead-ingestion" className="space-y-6">
       <LockedFeatureModal open={lockedModalOpen} onClose={() => setLockedModalOpen(false)} />
@@ -123,8 +138,18 @@ export function LeadIngestionSettings({
       </div>
 
       <div className="space-y-3">
-        <AccordionItem title={copy.apiSectionTitle}>
+        <AccordionItem title={copy.apiSectionTitle} defaultOpen>
           <p className="text-sm text-slate-600 dark:text-slate-400">{copy.apiSectionDescription}</p>
+
+          <div className="flex items-center gap-2">
+            <code className="flex-1 truncate rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-800 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-200">
+              {copy.endpointLabel}
+            </code>
+            <CopyButton value={apiEndpointUrl} />
+          </div>
+
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.headerLabel}</p>
+          <p className="text-xs text-slate-500">{copy.headerDescription}</p>
           <p className="text-xs text-slate-500">{copy.requiredFieldsLabel}</p>
 
           <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.curlLabel}</p>
@@ -139,6 +164,49 @@ export function LeadIngestionSettings({
             <CopyButton value={jsExample} className="absolute right-2 top-2" />
           </div>
           <p className="text-xs text-slate-500">{copy.noApiKeyNotice}</p>
+
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.successResponseLabel}</p>
+          <p className="text-xs text-slate-500">{copy.successResponseDescription}</p>
+          <div className="relative">
+            <pre className={CODE_BLOCK_CLASS}>{successResponseExample}</pre>
+            <CopyButton value={successResponseExample} className="absolute right-2 top-2" />
+          </div>
+
+          <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.afterSubmissionTitle}</p>
+          <ol className="list-decimal space-y-1 pl-5 text-xs text-slate-600 dark:text-slate-400">
+            {copy.afterSubmissionSteps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        </AccordionItem>
+
+        <AccordionItem title={copy.testApiTitle}>
+          <p className="text-sm text-slate-600 dark:text-slate-400">{copy.testApiDescription}</p>
+          <div className="relative">
+            <pre className={CODE_BLOCK_CLASS}>{curlExample}</pre>
+            <CopyButton value={curlExample} className="absolute right-2 top-2" />
+          </div>
+        </AccordionItem>
+
+        <AccordionItem title={copy.troubleshootingSectionTitle}>
+          <dl className="space-y-3">
+            <div>
+              <dt className="text-xs font-medium text-slate-700 dark:text-slate-300">{copy.troubleshooting401Title}</dt>
+              <dd className="mt-0.5 text-xs text-slate-500">{copy.troubleshooting401Description}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium text-slate-700 dark:text-slate-300">{copy.troubleshooting403Title}</dt>
+              <dd className="mt-0.5 text-xs text-slate-500">{copy.troubleshooting403Description}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium text-slate-700 dark:text-slate-300">{copy.troubleshooting400Title}</dt>
+              <dd className="mt-0.5 text-xs text-slate-500">{copy.troubleshooting400Description}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-medium text-slate-700 dark:text-slate-300">{copy.troubleshooting500Title}</dt>
+              <dd className="mt-0.5 text-xs text-slate-500">{copy.troubleshooting500Description}</dd>
+            </div>
+          </dl>
         </AccordionItem>
 
         <AccordionItem title={copy.embedFormSectionTitle}>

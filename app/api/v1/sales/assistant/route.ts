@@ -63,11 +63,17 @@ export async function POST(request: NextRequest) {
   let companyTimezone = "UTC";
   let isLiveTenantSubmission = false;
   if (apiKey) {
-    const resolvedCompanyId = await resolveCompanyIdFromApiKey(apiKey);
-    if (!resolvedCompanyId) {
+    const resolution = await resolveCompanyIdFromApiKey(apiKey);
+    if (!resolution.ok) {
+      if (resolution.reason === "workspace_disabled") {
+        return NextResponse.json(
+          { error: "This workspace's plan does not include API access. Upgrade your plan to use the Live Lead Ingestion API." },
+          { status: 403 },
+        );
+      }
       return NextResponse.json({ error: "Invalid or revoked API key." }, { status: 401 });
     }
-    companyId = resolvedCompanyId;
+    companyId = resolution.companyId;
     isLiveTenantSubmission = true;
   } else {
     const demoCompany = await getOrCreateDemoCompany();

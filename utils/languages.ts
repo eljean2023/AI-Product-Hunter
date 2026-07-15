@@ -1052,9 +1052,27 @@ export interface LanguageDictionary {
     apiSectionTitle: string;
     apiSectionDescription: string;
     requiredFieldsLabel: string;
+    endpointLabel: string;
+    headerLabel: string;
+    headerDescription: string;
     curlLabel: string;
     jsLabel: string;
     noApiKeyNotice: string;
+    successResponseLabel: string;
+    successResponseDescription: string;
+    afterSubmissionTitle: string;
+    afterSubmissionSteps: string[];
+    testApiTitle: string;
+    testApiDescription: string;
+    troubleshootingSectionTitle: string;
+    troubleshooting401Title: string;
+    troubleshooting401Description: string;
+    troubleshooting403Title: string;
+    troubleshooting403Description: string;
+    troubleshooting400Title: string;
+    troubleshooting400Description: string;
+    troubleshooting500Title: string;
+    troubleshooting500Description: string;
     embedFormSectionTitle: string;
     embedFormSectionDescription: string;
     embedSnippetLabel: string;
@@ -2638,9 +2656,40 @@ export const languages: Record<Locale, LanguageDictionary> = {
       apiSectionTitle: "API Access",
       apiSectionDescription: "POST JSON to create a lead using one of your API keys above.",
       requiredFieldsLabel: "Required fields: name, email, phone, nicho, message. Optional: companyName.",
+      endpointLabel: "Endpoint: POST /api/v1/sales/assistant",
+      headerLabel: "Required header: x-api-key",
+      headerDescription:
+        "Every request must include your API key in the x-api-key header. Without it, the lead is not attached to your workspace and won't appear in your Leads dashboard — it's captured under the public demo account instead.",
       curlLabel: "cURL",
       jsLabel: "JavaScript (fetch)",
       noApiKeyNotice: "Generate an API key above to see a working example.",
+      successResponseLabel: "Successful response: HTTP 201 Created",
+      successResponseDescription:
+        "A 201 response means the lead was successfully received and stored in your workspace. The response body includes the saved lead, its id, and companyId — confirm the companyId matches your workspace before troubleshooting further.",
+      afterSubmissionTitle: "What happens after a 201 response",
+      afterSubmissionSteps: [
+        "The lead is analyzed by AI.",
+        "A lead score is calculated.",
+        "Buyer intent is detected.",
+        "A recommended next action is generated.",
+        "The lead appears in your Leads dashboard.",
+      ],
+      testApiTitle: "Test your API",
+      testApiDescription:
+        "Generate an API key above, then run this cURL command with YOUR_API_KEY replaced by your real key. A 201 response confirms your integration is wired up correctly.",
+      troubleshootingSectionTitle: "Troubleshooting",
+      troubleshooting401Title: "401 Invalid API Key",
+      troubleshooting401Description:
+        "The x-api-key header is missing, misspelled, or the key has been revoked. Copy the key exactly as shown when it was generated, or create a new one above.",
+      troubleshooting403Title: "403 Unauthorized workspace",
+      troubleshooting403Description:
+        "Your key is valid, but your workspace's current plan doesn't include API access, or you've reached your plan's lead limit. Upgrade your plan to continue sending live leads.",
+      troubleshooting400Title: "400 Validation error",
+      troubleshooting400Description:
+        "The request body is missing a required field (name, email, phone, nicho, message) or a field has an invalid format. The response's error message names the exact field.",
+      troubleshooting500Title: "500 Server error",
+      troubleshooting500Description:
+        "Something went wrong while saving the lead on our end. Retry the request — if it keeps failing, contact support with the timestamp of the failed request.",
       embedFormSectionTitle: "Website Embed Form",
       embedFormSectionDescription: "Paste this snippet into your website to capture leads directly into your pipeline.",
       embedSnippetLabel: "Embed snippet",
@@ -4271,9 +4320,40 @@ export const languages: Record<Locale, LanguageDictionary> = {
       apiSectionTitle: "Acceso a la API",
       apiSectionDescription: "Envía un POST con JSON para crear un cliente usando una de tus llaves de API de arriba.",
       requiredFieldsLabel: "Campos requeridos: name, email, phone, nicho, message. Opcional: companyName.",
+      endpointLabel: "Endpoint: POST /api/v1/sales/assistant",
+      headerLabel: "Encabezado requerido: x-api-key",
+      headerDescription:
+        "Toda solicitud debe incluir tu llave de API en el encabezado x-api-key. Sin él, el cliente no se asocia a tu espacio de trabajo y no aparecerá en tu panel de Clientes Potenciales — se captura en la cuenta de demostración pública en su lugar.",
       curlLabel: "cURL",
       jsLabel: "JavaScript (fetch)",
       noApiKeyNotice: "Genera una llave de API arriba para ver un ejemplo funcional.",
+      successResponseLabel: "Respuesta exitosa: HTTP 201 Created",
+      successResponseDescription:
+        "Una respuesta 201 significa que el cliente potencial se recibió y guardó correctamente en tu espacio de trabajo. El cuerpo de la respuesta incluye el cliente guardado, su id y companyId — confirma que el companyId coincide con tu espacio de trabajo antes de investigar más a fondo.",
+      afterSubmissionTitle: "Qué sucede después de una respuesta 201",
+      afterSubmissionSteps: [
+        "El cliente potencial es analizado por IA.",
+        "Se calcula un puntaje de calidad (lead score).",
+        "Se detecta la intención de compra.",
+        "Se genera una acción recomendada.",
+        "El cliente potencial aparece en tu panel de Clientes Potenciales.",
+      ],
+      testApiTitle: "Prueba tu API",
+      testApiDescription:
+        "Genera una llave de API arriba y luego ejecuta este comando cURL reemplazando YOUR_API_KEY con tu llave real. Una respuesta 201 confirma que tu integración está bien configurada.",
+      troubleshootingSectionTitle: "Solución de problemas",
+      troubleshooting401Title: "401 Llave de API inválida",
+      troubleshooting401Description:
+        "Falta el encabezado x-api-key, está mal escrito, o la llave fue revocada. Copia la llave exactamente como se mostró al generarla, o crea una nueva arriba.",
+      troubleshooting403Title: "403 Espacio de trabajo no autorizado",
+      troubleshooting403Description:
+        "Tu llave es válida, pero el plan actual de tu espacio de trabajo no incluye acceso a la API, o alcanzaste el límite de clientes potenciales de tu plan. Mejora tu plan para seguir enviando clientes reales.",
+      troubleshooting400Title: "400 Error de validación",
+      troubleshooting400Description:
+        "Falta un campo requerido en el cuerpo de la solicitud (name, email, phone, nicho, message) o un campo tiene un formato inválido. El mensaje de error de la respuesta indica el campo exacto.",
+      troubleshooting500Title: "500 Error del servidor",
+      troubleshooting500Description:
+        "Algo salió mal de nuestro lado al guardar el cliente potencial. Reintenta la solicitud — si sigue fallando, contacta a soporte con la hora de la solicitud fallida.",
       embedFormSectionTitle: "Formulario Embebido del Sitio Web",
       embedFormSectionDescription: "Pega este fragmento en tu sitio web para capturar clientes directamente en tu embudo.",
       embedSnippetLabel: "Fragmento embebido",
@@ -5902,9 +5982,40 @@ export const languages: Record<Locale, LanguageDictionary> = {
       apiSectionTitle: "Accès API",
       apiSectionDescription: "Envoyez un POST en JSON pour créer un prospect avec l'une de vos clés API ci-dessus.",
       requiredFieldsLabel: "Champs requis : name, email, phone, nicho, message. Optionnel : companyName.",
+      endpointLabel: "Endpoint : POST /api/v1/sales/assistant",
+      headerLabel: "En-tête requis : x-api-key",
+      headerDescription:
+        "Chaque requête doit inclure votre clé API dans l'en-tête x-api-key. Sans cela, le prospect n'est pas rattaché à votre espace de travail et n'apparaîtra pas dans votre tableau de bord des Prospects — il est capturé sous le compte de démonstration public à la place.",
       curlLabel: "cURL",
       jsLabel: "JavaScript (fetch)",
       noApiKeyNotice: "Générez une clé API ci-dessus pour voir un exemple fonctionnel.",
+      successResponseLabel: "Réponse réussie : HTTP 201 Created",
+      successResponseDescription:
+        "Une réponse 201 signifie que le prospect a été reçu et enregistré avec succès dans votre espace de travail. Le corps de la réponse inclut le prospect enregistré, son id et son companyId — vérifiez que le companyId correspond à votre espace de travail avant d'investiguer davantage.",
+      afterSubmissionTitle: "Que se passe-t-il après une réponse 201",
+      afterSubmissionSteps: [
+        "Le prospect est analysé par l'IA.",
+        "Un score de qualité (lead score) est calculé.",
+        "L'intention d'achat est détectée.",
+        "Une action recommandée est générée.",
+        "Le prospect apparaît dans votre tableau de bord des Prospects.",
+      ],
+      testApiTitle: "Testez votre API",
+      testApiDescription:
+        "Générez une clé API ci-dessus, puis exécutez cette commande cURL en remplaçant YOUR_API_KEY par votre vraie clé. Une réponse 201 confirme que votre intégration est correctement configurée.",
+      troubleshootingSectionTitle: "Dépannage",
+      troubleshooting401Title: "401 Clé API invalide",
+      troubleshooting401Description:
+        "L'en-tête x-api-key est manquant, mal orthographié, ou la clé a été révoquée. Copiez la clé exactement telle qu'elle a été affichée lors de sa génération, ou créez-en une nouvelle ci-dessus.",
+      troubleshooting403Title: "403 Espace de travail non autorisé",
+      troubleshooting403Description:
+        "Votre clé est valide, mais le plan actuel de votre espace de travail n'inclut pas l'accès API, ou vous avez atteint la limite de prospects de votre plan. Passez à un plan supérieur pour continuer à envoyer des prospects réels.",
+      troubleshooting400Title: "400 Erreur de validation",
+      troubleshooting400Description:
+        "Un champ requis est manquant dans le corps de la requête (name, email, phone, nicho, message) ou un champ a un format invalide. Le message d'erreur de la réponse indique le champ exact.",
+      troubleshooting500Title: "500 Erreur serveur",
+      troubleshooting500Description:
+        "Une erreur est survenue de notre côté lors de l'enregistrement du prospect. Réessayez la requête — si le problème persiste, contactez le support avec l'horodatage de la requête échouée.",
       embedFormSectionTitle: "Formulaire Intégré au Site Web",
       embedFormSectionDescription: "Collez cet extrait sur votre site web pour capturer des prospects directement dans votre pipeline.",
       embedSnippetLabel: "Extrait à intégrer",
