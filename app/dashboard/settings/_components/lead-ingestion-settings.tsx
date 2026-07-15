@@ -150,7 +150,7 @@ export function LeadIngestionSettings({
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.apiSectionTitle}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-500">{copy.endpointSectionTitle}</p>
         <div className="flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2.5 dark:border-slate-800 dark:bg-slate-950/60">
           <span className="shrink-0 rounded-md bg-emerald-500/10 px-2 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
             POST
@@ -183,29 +183,31 @@ export function LeadIngestionSettings({
             <p className="mt-1 text-xs text-emerald-700/90 dark:text-emerald-300/90">{copy.successExplanationBody}</p>
           </div>
         </div>
-      </div>
 
-      <div className="space-y-2">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-500">{copy.pipelineTitle}</p>
-        <div className="flex flex-col items-center gap-2 sm:flex-row sm:justify-between">
-          {copy.pipelineSteps.map((step, index) => (
-            <div key={step} className="flex flex-col items-center gap-2 sm:flex-1 sm:flex-row">
-              <div className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-center text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-300">
-                {step}
+        <div className="space-y-2 border-t border-slate-200 pt-3 dark:border-slate-800">
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-500">{copy.pipelineTitle}</p>
+          <div className="flex flex-col items-center gap-2 sm:flex-row sm:justify-between">
+            {copy.pipelineSteps.map((step, index) => (
+              <div key={step} className="flex flex-col items-center gap-2 sm:flex-1 sm:flex-row">
+                <div className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-center text-xs font-medium text-slate-700 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-300">
+                  {step}
+                </div>
+                {index < copy.pipelineSteps.length - 1 && (
+                  <>
+                    <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 sm:hidden" />
+                    <ArrowRight className="hidden h-4 w-4 shrink-0 text-slate-400 sm:block" />
+                  </>
+                )}
               </div>
-              {index < copy.pipelineSteps.length - 1 && (
-                <>
-                  <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 sm:hidden" />
-                  <ArrowRight className="hidden h-4 w-4 shrink-0 text-slate-400 sm:block" />
-                </>
-              )}
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
 
       <div className="space-y-3">
-        <AccordionItem title={copy.apiSectionTitle}>
+        <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-500">{copy.advancedDocsTitle}</p>
+
+        <AccordionItem title={copy.apiReferenceTitle}>
           <p className="text-sm text-slate-600 dark:text-slate-400">{copy.apiSectionDescription}</p>
 
           <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{copy.headerLabel}</p>

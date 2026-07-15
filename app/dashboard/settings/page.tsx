@@ -76,6 +76,12 @@ export default async function SettingsPage() {
             webhookUrl={(webhookConfig?.config as { url?: string } | null)?.url ?? ""}
             locked={isTrialLimited}
           />
+
+          {canAccessQr && (
+            <div data-tour-id="tour-mobile-app" className="mt-6 border-t border-slate-200 pt-6 dark:border-slate-800">
+              <MobileAppSettings dict={dict} locale={locale} />
+            </div>
+          )}
         </SettingsSection>
       </div>
 
@@ -92,14 +98,6 @@ export default async function SettingsPage() {
           </div>
         </SettingsSection>
       </div>
-
-      {canAccessQr && (
-        <div data-tour-id="tour-mobile-app">
-          <SettingsSection icon="📱" title={dict.mobileApp.settingsSectionTitle} subtitle={dict.mobileApp.settingsSectionSubtitle}>
-            <MobileAppSettings dict={dict} locale={locale} />
-          </SettingsSection>
-        </div>
-      )}
     </div>
   );
 }

@@ -1061,6 +1061,7 @@ export interface LanguageDictionary {
     onboardingStep3Title: string;
     onboardingStep3Description: string;
     copyEndpointLabel: string;
+    endpointSectionTitle: string;
     apiSectionTitle: string;
     apiSectionDescription: string;
     requiredFieldsLabel: string;
@@ -1083,6 +1084,8 @@ export interface LanguageDictionary {
     successExplanationBody: string;
     pipelineTitle: string;
     pipelineSteps: string[];
+    advancedDocsTitle: string;
+    apiReferenceTitle: string;
     troubleshootingSectionTitle: string;
     troubleshooting401Title: string;
     troubleshooting401Description: string;
@@ -2685,6 +2688,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       onboardingStep3Title: "See the AI-qualified lead inside your dashboard",
       onboardingStep3Description: "Within seconds it appears with a score, buyer intent, and a recommended next action.",
       copyEndpointLabel: "Copy endpoint URL",
+      endpointSectionTitle: "Endpoint",
       apiSectionTitle: "API Access",
       apiSectionDescription: "POST JSON to create a lead using one of your API keys above.",
       requiredFieldsLabel: "Required fields: name, email, phone, nicho, message. Optional: companyName.",
@@ -2717,6 +2721,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         "Your lead was received successfully. Our AI analyzed the lead, calculated the score, detected buying intent, and added it to your sales dashboard.",
       pipelineTitle: "From submission to your dashboard",
       pipelineSteps: ["Incoming Lead", "AI Qualification", "Lead Score", "Sales Dashboard"],
+      advancedDocsTitle: "Advanced Developer Documentation",
+      apiReferenceTitle: "API Reference & Examples",
       troubleshootingSectionTitle: "Troubleshooting",
       troubleshooting401Title: "401 Invalid API Key",
       troubleshooting401Description:
@@ -4370,6 +4376,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       onboardingStep3Title: "Mira al cliente potencial calificado por IA en tu panel",
       onboardingStep3Description: "En segundos aparece con un puntaje, intención de compra y una acción recomendada.",
       copyEndpointLabel: "Copiar URL del endpoint",
+      endpointSectionTitle: "Endpoint",
       apiSectionTitle: "Acceso a la API",
       apiSectionDescription: "Envía un POST con JSON para crear un cliente usando una de tus llaves de API de arriba.",
       requiredFieldsLabel: "Campos requeridos: name, email, phone, nicho, message. Opcional: companyName.",
@@ -4402,6 +4409,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         "Tu cliente potencial se recibió correctamente. Nuestra IA analizó el cliente, calculó el puntaje, detectó la intención de compra y lo añadió a tu panel de ventas.",
       pipelineTitle: "Del envío a tu panel",
       pipelineSteps: ["Cliente Entrante", "Calificación por IA", "Puntaje del Cliente", "Panel de Ventas"],
+      advancedDocsTitle: "Documentación avanzada para desarrolladores",
+      apiReferenceTitle: "Referencia y ejemplos de la API",
       troubleshootingSectionTitle: "Solución de problemas",
       troubleshooting401Title: "401 Llave de API inválida",
       troubleshooting401Description:
@@ -6053,6 +6062,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       onboardingStep3Title: "Consultez le prospect qualifié par l'IA dans votre tableau de bord",
       onboardingStep3Description: "En quelques secondes, il apparaît avec un score, une intention d'achat et une action recommandée.",
       copyEndpointLabel: "Copier l'URL de l'endpoint",
+      endpointSectionTitle: "Endpoint",
       apiSectionTitle: "Accès API",
       apiSectionDescription: "Envoyez un POST en JSON pour créer un prospect avec l'une de vos clés API ci-dessus.",
       requiredFieldsLabel: "Champs requis : name, email, phone, nicho, message. Optionnel : companyName.",
@@ -6085,6 +6095,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
         "Votre prospect a été reçu avec succès. Notre IA a analysé le prospect, calculé le score, détecté l'intention d'achat et l'a ajouté à votre tableau de bord commercial.",
       pipelineTitle: "De l'envoi à votre tableau de bord",
       pipelineSteps: ["Prospect Entrant", "Qualification IA", "Score du Prospect", "Tableau de Bord"],
+      advancedDocsTitle: "Documentation avancée pour développeurs",
+      apiReferenceTitle: "Référence et exemples de l'API",
       troubleshootingSectionTitle: "Dépannage",
       troubleshooting401Title: "401 Clé API invalide",
       troubleshooting401Description:
