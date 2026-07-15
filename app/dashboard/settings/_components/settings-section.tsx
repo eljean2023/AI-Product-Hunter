@@ -1,29 +1,30 @@
 import type { ReactNode } from "react";
-import { Card } from "../../../../components/ui/card";
+import { AccordionItem } from "../../../../components/ui/accordion";
 
 export function SettingsSection({
   icon,
-  title,
+  sectionLabel,
   subtitle,
   children,
 }: {
   icon: string;
-  title: string;
+  sectionLabel: string;
   subtitle?: string;
   children: ReactNode;
 }) {
   return (
-    <Card className="space-y-6">
-      <div className="flex items-start gap-3">
-        <span className="text-xl leading-none" aria-hidden="true">
-          {icon}
+    <AccordionItem
+      title={
+        <span className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-50">
+          <span aria-hidden="true">{icon}</span>
+          {sectionLabel}
         </span>
-        <div>
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">{title}</h2>
-          {subtitle && <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{subtitle}</p>}
-        </div>
+      }
+    >
+      <div className="space-y-6 pt-2">
+        {subtitle && <p className="text-sm text-slate-600 dark:text-slate-400">{subtitle}</p>}
+        {children}
       </div>
-      {children}
-    </Card>
+    </AccordionItem>
   );
 }

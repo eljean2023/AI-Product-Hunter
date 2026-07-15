@@ -66,7 +66,7 @@ export default async function SettingsPage() {
       <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.settings} />
 
       <div data-tour-id="tour-omnichannel-notifications">
-        <SettingsSection icon="🔔" title={dict.settingsPage.title} subtitle={dict.settingsPage.subtitle}>
+        <SettingsSection icon="🔔" sectionLabel={dict.settingsPage.notificationsSectionLabel} subtitle={dict.settingsPage.subtitle}>
           <NotificationSettingsForm
             dict={dict}
             adminEmail={admin?.email ?? session.user.email}
@@ -76,21 +76,11 @@ export default async function SettingsPage() {
             webhookUrl={(webhookConfig?.config as { url?: string } | null)?.url ?? ""}
             locked={isTrialLimited}
           />
-
-          {canAccessQr && (
-            <div data-tour-id="tour-mobile-app" className="mt-6 border-t border-slate-200 pt-6 dark:border-slate-800">
-              <MobileAppSettings dict={dict} locale={locale} />
-            </div>
-          )}
         </SettingsSection>
       </div>
 
       <div data-tour-id="tour-api-integrations">
-        <SettingsSection
-          icon="🔑"
-          title={dict.settingsPage.apiAccessSectionTitle}
-          subtitle={dict.settingsPage.apiAccessSectionSubtitle}
-        >
+        <SettingsSection icon="🔑" sectionLabel={dict.settingsPage.apiAccessSectionTitle} subtitle={dict.settingsPage.apiAccessSectionSubtitle}>
           <ApiKeysSettings dict={dict} keys={apiKeyRows} locked={isTrialLimited} />
 
           <div className="border-t border-slate-200 pt-6 dark:border-slate-800">
@@ -98,6 +88,14 @@ export default async function SettingsPage() {
           </div>
         </SettingsSection>
       </div>
+
+      {canAccessQr && (
+        <div data-tour-id="tour-mobile-app">
+          <SettingsSection icon="📱" sectionLabel={dict.mobileApp.settingsSectionTitle}>
+            <MobileAppSettings dict={dict} locale={locale} />
+          </SettingsSection>
+        </div>
+      )}
     </div>
   );
 }

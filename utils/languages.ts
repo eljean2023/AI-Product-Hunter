@@ -130,6 +130,7 @@ export interface LanguageDictionary {
   settingsPage: {
     pageTitle: string;
     pageSubtitle: string;
+    notificationsSectionLabel: string;
     apiAccessSectionTitle: string;
     apiAccessSectionSubtitle: string;
     title: string;
@@ -1020,9 +1021,8 @@ export interface LanguageDictionary {
     chooseFileButton: string;
     noFileError: string;
     parseError: string;
-    mapDescription: string;
-    columnHeader: string;
-    mapToHeader: string;
+    missingRequiredColumnError: string;
+    previewDescription: string;
     previewHeader: string;
     fieldOptions: {
       firstName: string;
@@ -1044,6 +1044,7 @@ export interface LanguageDictionary {
     summaryTitle: string;
     summaryTotal: string;
     summarySucceeded: string;
+    summaryDuplicates: string;
     summaryFailed: string;
     summarySkipped: string;
     summaryErrorsHeader: string;
@@ -1496,6 +1497,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
     settingsPage: {
       pageTitle: "Settings",
       pageSubtitle: "Manage notifications, API access, and your mobile app.",
+      notificationsSectionLabel: "Notifications",
       apiAccessSectionTitle: "API Access",
       apiAccessSectionSubtitle: "Generate keys, send a test lead, and connect integrations.",
       title: "Notification Settings",
@@ -2647,14 +2649,14 @@ export const languages: Record<Locale, LanguageDictionary> = {
       chooseFileButton: "Choose File",
       noFileError: "Choose a CSV file to continue.",
       parseError: "Couldn't read that file. Make sure it's a valid CSV export.",
-      mapDescription: "We matched columns we recognized. Adjust any that aren't right.",
-      columnHeader: "Column",
-      mapToHeader: "Maps to",
+      missingRequiredColumnError:
+        "We couldn't find a Name column. Make sure your CSV has a column like \"Name\" or \"Full Name\", or separate \"First Name\"/\"Last Name\" columns.",
+      previewDescription: "We automatically matched your columns. Here's a preview of the first rows before importing.",
       previewHeader: "Preview",
       fieldOptions: {
         firstName: "First Name",
         lastName: "Last Name",
-        fullName: "Full Name",
+        fullName: "Name",
         email: "Email",
         phone: "Phone",
         companyName: "Company",
@@ -2671,6 +2673,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       summaryTitle: "Import complete",
       summaryTotal: "Rows processed",
       summarySucceeded: "Imported",
+      summaryDuplicates: "Duplicates",
       summaryFailed: "Failed",
       summarySkipped: "Skipped",
       summaryErrorsHeader: "Issues",
@@ -3183,6 +3186,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
     settingsPage: {
       pageTitle: "Configuración",
       pageSubtitle: "Gestiona notificaciones, acceso a la API y tu aplicación móvil.",
+      notificationsSectionLabel: "Notificaciones",
       apiAccessSectionTitle: "Acceso a la API",
       apiAccessSectionSubtitle: "Genera claves, envía un cliente potencial de prueba y conecta integraciones.",
       title: "Configuración de Notificaciones",
@@ -4335,14 +4339,14 @@ export const languages: Record<Locale, LanguageDictionary> = {
       chooseFileButton: "Elegir Archivo",
       noFileError: "Elige un archivo CSV para continuar.",
       parseError: "No pudimos leer ese archivo. Verifica que sea una exportación CSV válida.",
-      mapDescription: "Emparejamos las columnas que reconocimos. Ajusta las que no sean correctas.",
-      columnHeader: "Columna",
-      mapToHeader: "Se asigna a",
+      missingRequiredColumnError:
+        "No encontramos una columna de Nombre. Asegúrate de que tu CSV tenga una columna como \"Nombre\" o \"Nombre Completo\", o columnas separadas de \"Nombre\"/\"Apellido\".",
+      previewDescription: "Emparejamos automáticamente tus columnas. Aquí tienes una vista previa de las primeras filas antes de importar.",
       previewHeader: "Vista previa",
       fieldOptions: {
         firstName: "Nombre",
         lastName: "Apellido",
-        fullName: "Nombre Completo",
+        fullName: "Nombre",
         email: "Correo",
         phone: "Teléfono",
         companyName: "Empresa",
@@ -4359,6 +4363,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       summaryTitle: "Importación completa",
       summaryTotal: "Filas procesadas",
       summarySucceeded: "Importados",
+      summaryDuplicates: "Duplicados",
       summaryFailed: "Fallidos",
       summarySkipped: "Omitidos",
       summaryErrorsHeader: "Incidencias",
@@ -4870,6 +4875,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
     settingsPage: {
       pageTitle: "Paramètres",
       pageSubtitle: "Gérez les notifications, l'accès à l'API et votre application mobile.",
+      notificationsSectionLabel: "Notifications",
       apiAccessSectionTitle: "Accès API",
       apiAccessSectionSubtitle: "Générez des clés, envoyez un prospect de test et connectez des intégrations.",
       title: "Paramètres de Notification",
@@ -6021,14 +6027,14 @@ export const languages: Record<Locale, LanguageDictionary> = {
       chooseFileButton: "Choisir un Fichier",
       noFileError: "Choisissez un fichier CSV pour continuer.",
       parseError: "Impossible de lire ce fichier. Vérifiez qu'il s'agit d'un export CSV valide.",
-      mapDescription: "Nous avons associé les colonnes reconnues. Ajustez celles qui sont incorrectes.",
-      columnHeader: "Colonne",
-      mapToHeader: "Associer à",
+      missingRequiredColumnError:
+        "Nous n'avons pas trouvé de colonne Nom. Assurez-vous que votre CSV comporte une colonne comme « Nom » ou « Nom Complet », ou des colonnes séparées « Prénom »/« Nom ».",
+      previewDescription: "Nous avons automatiquement associé vos colonnes. Voici un aperçu des premières lignes avant l'importation.",
       previewHeader: "Aperçu",
       fieldOptions: {
         firstName: "Prénom",
         lastName: "Nom",
-        fullName: "Nom Complet",
+        fullName: "Nom",
         email: "Courriel",
         phone: "Téléphone",
         companyName: "Entreprise",
@@ -6045,6 +6051,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       summaryTitle: "Importation terminée",
       summaryTotal: "Lignes traitées",
       summarySucceeded: "Importés",
+      summaryDuplicates: "Doublons",
       summaryFailed: "Échoués",
       summarySkipped: "Ignorés",
       summaryErrorsHeader: "Problèmes",

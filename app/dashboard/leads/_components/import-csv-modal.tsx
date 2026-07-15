@@ -10,21 +10,9 @@ import type { LanguageDictionary } from "../../../../utils/languages";
 import { useToast } from "../../../../components/toast/toast-provider";
 import { LockedFeatureModal } from "../../_components/locked-feature-modal";
 
-type Step = "upload" | "map" | "summary";
+type Step = "upload" | "preview" | "summary";
 
-const TARGET_FIELDS: CsvTargetField[] = [
-  "firstName",
-  "lastName",
-  "fullName",
-  "email",
-  "phone",
-  "companyName",
-  "nicho",
-  "source",
-  "message",
-  "status",
-  "ignore",
-];
+const PREVIEW_ROW_COUNT = 5;
 
 interface BuiltRow {
   firstName: string;
@@ -62,6 +50,11 @@ function normalizeStatus(value: string): string | undefined {
   const upper = trimmed.toUpperCase();
   if (["PENDIENTE", "CALIFICADO", "CITA_AGENDADA"].includes(upper)) return upper;
   return STATUS_ALIASES[trimmed.toLowerCase()];
+}
+
+function hasNameColumn(mapping: Record<string, CsvTargetField>): boolean {
+  const targets = Object.values(mapping);
+  return targets.includes("fullName") || targets.includes("firstName") || targets.includes("lastName");
 }
 
 export function ImportCsvModal({ dict, locked }: { dict: LanguageDictionary; locked: boolean }) {
@@ -115,11 +108,16 @@ export function ImportCsvModal({ dict, locked }: { dict: LanguageDictionary; loc
         setFileError(dict.csvImport.parseError);
         return;
       }
+      const guessedMapping = guessColumnMapping(parsed.headers);
+      if (!hasNameColumn(guessedMapping)) {
+        setFileError(dict.csvImport.missingRequiredColumnError);
+        return;
+      }
       setHeaders(parsed.headers);
       setRows(parsed.rows);
-      setMapping(guessColumnMapping(parsed.headers));
+      setMapping(guessedMapping);
       setFileError(null);
-      setStep("map");
+      setStep("preview");
     } catch {
       setFileError(dict.csvImport.parseError);
     }
@@ -155,6 +153,8 @@ export function ImportCsvModal({ dict, locked }: { dict: LanguageDictionary; loc
     formData.set("rows", JSON.stringify(buildRows()));
     formAction(formData);
   }
+
+  const previewRows = step === "preview" ? buildRows().slice(0, PREVIEW_ROW_COUNT) : [];
 
   return (
     <>
@@ -202,48 +202,49 @@ export function ImportCsvModal({ dict, locked }: { dict: LanguageDictionary; loc
                   >
                     {dict.csvImport.chooseFileButton}
                   </button>
-                  {fileError && <p className="text-sm text-red-600 dark:text-red-400">{fileError}</p>}
+                  {fileError && <p className="max-w-sm text-center text-sm text-red-600 dark:text-red-400">{fileError}</p>}
                 </div>
               )}
 
-              {step === "map" && (
+              {step === "preview" && (
                 <div className="mt-4 space-y-4">
-                  <p className="text-sm text-slate-600 dark:text-slate-400">{dict.csvImport.mapDescription}</p>
+                  <div>
+                    <p className="text-sm font-medium text-slate-800 dark:text-slate-200">{dict.csvImport.previewHeader}</p>
+                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.csvImport.previewDescription}</p>
+                  </div>
                   <div className="max-h-80 overflow-y-auto rounded-xl border border-slate-200 dark:border-slate-800">
                     <table className="w-full text-left text-sm">
                       <thead className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-800">
                         <tr>
-                          <th className="px-3 py-2 font-medium">{dict.csvImport.columnHeader}</th>
-                          <th className="px-3 py-2 font-medium">{dict.csvImport.mapToHeader}</th>
-                          <th className="px-3 py-2 font-medium">{dict.csvImport.previewHeader}</th>
+                          <th className="px-3 py-2 font-medium">{dict.csvImport.fieldOptions.fullName}</th>
+                          <th className="px-3 py-2 font-medium">{dict.csvImport.fieldOptions.email}</th>
+                          <th className="px-3 py-2 font-medium">{dict.csvImport.fieldOptions.phone}</th>
+                          <th className="px-3 py-2 font-medium">{dict.csvImport.fieldOptions.companyName}</th>
+                          <th className="px-3 py-2 font-medium">{dict.csvImport.fieldOptions.message}</th>
+                          <th className="px-3 py-2 font-medium">{dict.csvImport.fieldOptions.nicho}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 dark:divide-slate-900">
-                        {headers.map((header, colIndex) => (
-                          <tr key={header}>
-                            <td className="px-3 py-2 font-medium text-slate-800 dark:text-slate-200">{header}</td>
-                            <td className="px-3 py-2">
-                              <select
-                                value={mapping[header] ?? "ignore"}
-                                onChange={(e) => setMapping((prev) => ({ ...prev, [header]: e.target.value as CsvTargetField }))}
-                                className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-900 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100"
-                              >
-                                {TARGET_FIELDS.map((field) => (
-                                  <option key={field} value={field}>
-                                    {dict.csvImport.fieldOptions[field]}
-                                  </option>
-                                ))}
-                              </select>
+                        {previewRows.map((row, i) => (
+                          <tr key={i}>
+                            <td className="truncate px-3 py-2 text-slate-800 dark:text-slate-200">
+                              {`${row.firstName} ${row.lastName}`.trim()}
                             </td>
-                            <td className="truncate px-3 py-2 text-slate-500 dark:text-slate-500">
-                              {rows[0]?.[colIndex] ?? ""}
-                            </td>
+                            <td className="truncate px-3 py-2 text-slate-500">{row.email}</td>
+                            <td className="truncate px-3 py-2 text-slate-500">{row.phone}</td>
+                            <td className="truncate px-3 py-2 text-slate-500">{row.companyName ?? ""}</td>
+                            <td className="truncate px-3 py-2 text-slate-500">{row.message ?? ""}</td>
+                            <td className="truncate px-3 py-2 text-slate-500">{row.nicho ?? ""}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
-                  <p className="text-xs text-slate-500">{rows.length} rows detected.</p>
+                  <p className="text-xs text-slate-500">
+                    {rows.length > PREVIEW_ROW_COUNT
+                      ? `Showing ${PREVIEW_ROW_COUNT} of ${rows.length} rows.`
+                      : `${rows.length} rows detected.`}
+                  </p>
 
                   <form action={handleImportSubmit} className="flex justify-end gap-2">
                     <button
@@ -267,11 +268,14 @@ export function ImportCsvModal({ dict, locked }: { dict: LanguageDictionary; loc
               {step === "summary" && state.summary && (
                 <div className="mt-4 space-y-4">
                   <p className="text-sm font-medium text-slate-800 dark:text-slate-200">{dict.csvImport.summaryTitle}</p>
+                  <p className="text-xs text-slate-500">
+                    {state.summary.total} {dict.csvImport.summaryTotal.toLowerCase()}
+                  </p>
                   <div className="grid grid-cols-4 gap-2 text-center text-sm">
-                    <SummaryStat label={dict.csvImport.summaryTotal} value={state.summary.total} />
-                    <SummaryStat label={dict.csvImport.summarySucceeded} value={state.summary.succeeded} tone="success" />
-                    <SummaryStat label={dict.csvImport.summaryFailed} value={state.summary.failed} tone="error" />
+                    <SummaryStat label={dict.csvImport.summarySucceeded} value={state.summary.imported} tone="success" />
+                    <SummaryStat label={dict.csvImport.summaryDuplicates} value={state.summary.duplicates} tone="warning" />
                     <SummaryStat label={dict.csvImport.summarySkipped} value={state.summary.skipped} tone="warning" />
+                    <SummaryStat label={dict.csvImport.summaryFailed} value={state.summary.failed} tone="error" />
                   </div>
                   {state.summary.errors.length > 0 && (
                     <div className="max-h-40 overflow-y-auto rounded-xl border border-slate-200 p-3 text-xs dark:border-slate-800">

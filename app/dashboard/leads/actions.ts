@@ -142,12 +142,12 @@ export async function importLeadsCsvAction(_prevState: CsvImportState, formData:
   const usage = await getLeadUsage(companyId, company?.subscriptionPlanCode ?? "FREE", company ? isTrialActive(company) : false);
   const remainingSlots = usage.limit === null ? Infinity : Math.max(0, usage.limit - usage.count);
 
-  const summary: CsvImportSummary = { total: rawRows.length, succeeded: 0, failed: 0, skipped: 0, errors: [] };
+  const summary: CsvImportSummary = { total: rawRows.length, imported: 0, duplicates: 0, skipped: 0, failed: 0, errors: [] };
   let purgedDemoLeads = false;
 
   for (let i = 0; i < rawRows.length; i += 1) {
     const rowNumber = i + 2; // header is row 1
-    if (summary.succeeded >= remainingSlots) {
+    if (summary.imported >= remainingSlots) {
       summary.skipped += 1;
       summary.errors.push({ row: rowNumber, reason: "Skipped: plan lead limit reached." });
       continue;
@@ -155,7 +155,7 @@ export async function importLeadsCsvAction(_prevState: CsvImportState, formData:
 
     const parsed = csvLeadRowSchema.safeParse(rawRows[i]);
     if (!parsed.success) {
-      summary.failed += 1;
+      summary.skipped += 1;
       summary.errors.push({ row: rowNumber, reason: parsed.error.issues[0]?.message ?? "Invalid row." });
       continue;
     }
@@ -182,13 +182,13 @@ export async function importLeadsCsvAction(_prevState: CsvImportState, formData:
       });
 
       if (result.duplicate) {
-        summary.skipped += 1;
-        summary.errors.push({ row: rowNumber, reason: "Skipped: a lead with this email or phone number already exists." });
+        summary.duplicates += 1;
+        summary.errors.push({ row: rowNumber, reason: "Duplicate: a lead with this email or phone number already exists." });
         continue;
       }
 
       purgedDemoLeads = true;
-      summary.succeeded += 1;
+      summary.imported += 1;
       await notifyLeadCreated(result.lead);
     } catch (err) {
       console.error(`[leads] CSV row ${rowNumber} failed:`, err);

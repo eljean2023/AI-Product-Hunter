@@ -18,7 +18,7 @@ export default async function DemoSandboxSettingsPage() {
       </div>
 
       <div data-tour-id="tour-omnichannel-notifications">
-        <SettingsSection icon="🔔" title={dict.settingsPage.title} subtitle={dict.settingsPage.subtitle}>
+        <SettingsSection icon="🔔" sectionLabel={dict.settingsPage.notificationsSectionLabel} subtitle={dict.settingsPage.subtitle}>
           <NotificationSettingsForm dict={dict} {...MOCK_NOTIFICATION_SETTINGS} sandboxMode />
         </SettingsSection>
       </div>

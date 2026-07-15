@@ -5,9 +5,10 @@ export interface CsvImportRowError {
 
 export interface CsvImportSummary {
   total: number;
-  succeeded: number;
-  failed: number;
+  imported: number;
+  duplicates: number;
   skipped: number;
+  failed: number;
   errors: CsvImportRowError[];
 }
 
