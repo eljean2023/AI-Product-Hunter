@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { requireSession } from "../../../lib/auth/session";
+import { requireSession, requireAdminAction } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { LeadStatus, type Lead } from "../../../generated/prisma/client";
 import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
@@ -199,4 +199,18 @@ export async function importLeadsCsvAction(_prevState: CsvImportState, formData:
 
   revalidatePath("/dashboard/leads");
   return { status: "success", summary };
+}
+
+// Row-level delete from the leads list — same admin gate and tenant-scoped deleteMany as
+// deleteLeadAction (app/dashboard/leads/[id]/actions.ts), but no redirect: the caller is
+// already on /dashboard/leads and revalidatePath alone refreshes the table in place, which
+// keeps the current filters/sort/page in the URL instead of resetting them.
+export async function deleteLeadFromListAction(formData: FormData): Promise<void> {
+  const session = await requireAdminAction();
+  const leadId = String(formData.get("leadId") ?? "");
+  if (!leadId) return;
+
+  await prisma.lead.deleteMany({ where: { id: leadId, companyId: session.user.companyId } });
+
+  revalidatePath("/dashboard/leads");
 }

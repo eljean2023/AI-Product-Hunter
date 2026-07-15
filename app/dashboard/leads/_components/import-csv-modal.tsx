@@ -6,6 +6,7 @@ import { Upload, X } from "lucide-react";
 import { importLeadsCsvAction } from "../actions";
 import { INITIAL_CSV_IMPORT_STATE } from "../csv-import-state";
 import { parseCsv, guessColumnMapping, type CsvTargetField } from "../../../../lib/leads/csv";
+import { parseExcelFile } from "../../../../lib/leads/excel";
 import type { LanguageDictionary } from "../../../../utils/languages";
 import { useToast } from "../../../../components/toast/toast-provider";
 import { LockedFeatureModal } from "../../_components/locked-feature-modal";
@@ -66,6 +67,7 @@ export function ImportCsvModal({ dict, locked }: { dict: LanguageDictionary; loc
   const [headers, setHeaders] = useState<string[]>([]);
   const [rows, setRows] = useState<string[][]>([]);
   const [mapping, setMapping] = useState<Record<string, CsvTargetField>>({});
+  const [isExcelFile, setIsExcelFile] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [state, formAction, isPending] = useActionState(importLeadsCsvAction, INITIAL_CSV_IMPORT_STATE);
   const { toast } = useToast();
@@ -87,6 +89,7 @@ export function ImportCsvModal({ dict, locked }: { dict: LanguageDictionary; loc
     setHeaders([]);
     setRows([]);
     setMapping({});
+    setIsExcelFile(false);
     setFileError(null);
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
@@ -101,9 +104,16 @@ export function ImportCsvModal({ dict, locked }: { dict: LanguageDictionary; loc
 
   async function handleFileChange(file: File | undefined) {
     if (!file) return;
+    const isExcel =
+      /\.xlsx$/i.test(file.name) ||
+      file.type === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    const isCsv = /\.csv$/i.test(file.name) || file.type === "text/csv";
+    if (!isExcel && !isCsv) {
+      setFileError(dict.csvImport.parseError);
+      return;
+    }
     try {
-      const text = await file.text();
-      const parsed = parseCsv(text);
+      const parsed = isExcel ? await parseExcelFile(file) : parseCsv(await file.text());
       if (parsed.headers.length === 0 || parsed.rows.length === 0) {
         setFileError(dict.csvImport.parseError);
         return;
@@ -116,6 +126,7 @@ export function ImportCsvModal({ dict, locked }: { dict: LanguageDictionary; loc
       setHeaders(parsed.headers);
       setRows(parsed.rows);
       setMapping(guessedMapping);
+      setIsExcelFile(isExcel);
       setFileError(null);
       setStep("preview");
     } catch {
@@ -145,6 +156,10 @@ export function ImportCsvModal({ dict, locked }: { dict: LanguageDictionary; loc
           built[target as "email" | "phone" | "companyName" | "nicho" | "source" | "message"] = value;
         }
       }
+      // No mapped Source column — label by the file type actually uploaded rather than
+      // letting the server default to a hardcoded "CSV Import" string that would be wrong
+      // for an .xlsx upload.
+      if (!built.source) built.source = isExcelFile ? "Excel Import" : "CSV Import";
       return built;
     });
   }
@@ -191,7 +206,7 @@ export function ImportCsvModal({ dict, locked }: { dict: LanguageDictionary; loc
                   <input
                     ref={fileInputRef}
                     type="file"
-                    accept=".csv,text/csv"
+                    accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                     className="hidden"
                     onChange={(e) => handleFileChange(e.target.files?.[0])}
                   />

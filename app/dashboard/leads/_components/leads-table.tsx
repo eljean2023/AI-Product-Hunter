@@ -5,6 +5,7 @@ import { Card } from "../../../../components/ui/card";
 import { EmptyState } from "../../../../components/ui/empty-state";
 import { Badge } from "../../../../components/ui/badge";
 import { HotLeadBadge } from "../../../../components/ui/hot-lead-badge";
+import { DeleteLeadRowButton } from "./delete-lead-row-button";
 import { buildLeadsHref } from "../../../../lib/leads/url";
 import { formatInTimeZone } from "../../../../lib/datetime/timezone";
 import type { Lead } from "../../../../generated/prisma/client";
@@ -31,6 +32,7 @@ export function LeadsTable({
   basePath = "/dashboard",
   emptyTitle,
   emptyDescription,
+  isAdmin = false,
 }: {
   leads: LeadRow[];
   dict: LanguageDictionary;
@@ -45,6 +47,9 @@ export function LeadsTable({
   // without this component needing to know about roles itself.
   emptyTitle?: string;
   emptyDescription?: string;
+  // Gates the Delete row action — Admin/Super Admin/Demo only, same boundary as the rest of
+  // this page. Defaults to false so callers (e.g. the demo-sandbox mock table) opt in explicitly.
+  isAdmin?: boolean;
 }) {
   const statusLabel: Record<string, string> = {
     PENDIENTE: dict.status.pending,
@@ -94,6 +99,7 @@ export function LeadsTable({
             <SortableHeader label={dict.leads.columns.date} href={sortHref("createdAt")} icon={sortIcon("createdAt")} />
             <th className="px-4 py-3 font-medium">{dict.leads.columns.source}</th>
             <th className="px-4 py-3 font-medium">{dict.leads.columns.assignedTo}</th>
+            {isAdmin && <th className="px-4 py-3 text-right font-medium">{dict.leads.columns.actions}</th>}
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
@@ -138,6 +144,11 @@ export function LeadsTable({
                   <Badge variant="neutral">{dict.leads.columns.unassigned}</Badge>
                 )}
               </td>
+              {isAdmin && (
+                <td className="px-4 py-3 text-right">
+                  <DeleteLeadRowButton leadId={lead.id} dict={dict} />
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

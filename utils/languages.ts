@@ -462,6 +462,7 @@ export interface LanguageDictionary {
       source: string;
       assignedTo: string;
       unassigned: string;
+      actions: string;
     };
     filters: {
       statusLabel: string;
@@ -1953,6 +1954,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         source: "Source",
         assignedTo: "Assigned To",
         unassigned: "Unassigned",
+        actions: "Actions",
       },
       filters: {
         statusLabel: "Status",
@@ -2641,15 +2643,15 @@ export const languages: Record<Locale, LanguageDictionary> = {
       genericError: "Failed to save this lead. Please try again.",
     },
     csvImport: {
-      button: "Import CSV",
-      modalTitle: "Import Leads from CSV",
+      button: "Import Leads",
+      modalTitle: "Import Leads from CSV or Excel",
       stepUpload: "Upload",
       stepMap: "Map Columns",
       stepSummary: "Summary",
-      fileInputLabel: "CSV file",
+      fileInputLabel: "CSV or Excel file",
       chooseFileButton: "Choose File",
-      noFileError: "Choose a CSV file to continue.",
-      parseError: "Couldn't read that file. Make sure it's a valid CSV export.",
+      noFileError: "Choose a CSV or Excel (.xlsx) file to continue.",
+      parseError: "Couldn't read that file. Make sure it's a valid .csv or .xlsx file.",
       missingRequiredColumnError:
         "We couldn't find a Name column. Make sure your CSV has a column like \"Name\" or \"Full Name\", or separate \"First Name\"/\"Last Name\" columns.",
       previewDescription: "We automatically matched your columns. Here's a preview of the first rows before importing.",
@@ -3644,6 +3646,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         source: "Origen",
         assignedTo: "Asignado A",
         unassigned: "Sin Asignar",
+        actions: "Acciones",
       },
       filters: {
         statusLabel: "Estado",
@@ -4332,15 +4335,15 @@ export const languages: Record<Locale, LanguageDictionary> = {
       genericError: "No se pudo guardar este cliente potencial. Intenta de nuevo.",
     },
     csvImport: {
-      button: "Importar CSV",
-      modalTitle: "Importar Clientes desde CSV",
+      button: "Importar Clientes",
+      modalTitle: "Importar Clientes desde CSV o Excel",
       stepUpload: "Subir",
       stepMap: "Mapear Columnas",
       stepSummary: "Resumen",
-      fileInputLabel: "Archivo CSV",
+      fileInputLabel: "Archivo CSV o Excel",
       chooseFileButton: "Elegir Archivo",
-      noFileError: "Elige un archivo CSV para continuar.",
-      parseError: "No pudimos leer ese archivo. Verifica que sea una exportación CSV válida.",
+      noFileError: "Elige un archivo CSV o Excel (.xlsx) para continuar.",
+      parseError: "No pudimos leer ese archivo. Verifica que sea un archivo .csv o .xlsx válido.",
       missingRequiredColumnError:
         "No encontramos una columna de Nombre. Asegúrate de que tu CSV tenga una columna como \"Nombre\" o \"Nombre Completo\", o columnas separadas de \"Nombre\"/\"Apellido\".",
       previewDescription: "Emparejamos automáticamente tus columnas. Aquí tienes una vista previa de las primeras filas antes de importar.",
@@ -5333,6 +5336,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         source: "Source",
         assignedTo: "Attribué À",
         unassigned: "Non Attribué",
+        actions: "Actions",
       },
       filters: {
         statusLabel: "Statut",
@@ -6021,15 +6025,15 @@ export const languages: Record<Locale, LanguageDictionary> = {
       genericError: "Échec de l'enregistrement de ce prospect. Veuillez réessayer.",
     },
     csvImport: {
-      button: "Importer un CSV",
-      modalTitle: "Importer des Prospects depuis un CSV",
+      button: "Importer des Prospects",
+      modalTitle: "Importer des Prospects depuis un CSV ou Excel",
       stepUpload: "Téléverser",
       stepMap: "Associer les Colonnes",
       stepSummary: "Résumé",
-      fileInputLabel: "Fichier CSV",
+      fileInputLabel: "Fichier CSV ou Excel",
       chooseFileButton: "Choisir un Fichier",
-      noFileError: "Choisissez un fichier CSV pour continuer.",
-      parseError: "Impossible de lire ce fichier. Vérifiez qu'il s'agit d'un export CSV valide.",
+      noFileError: "Choisissez un fichier CSV ou Excel (.xlsx) pour continuer.",
+      parseError: "Impossible de lire ce fichier. Vérifiez qu'il s'agit d'un fichier .csv ou .xlsx valide.",
       missingRequiredColumnError:
         "Nous n'avons pas trouvé de colonne Nom. Assurez-vous que votre CSV comporte une colonne comme « Nom » ou « Nom Complet », ou des colonnes séparées « Prénom »/« Nom ».",
       previewDescription: "Nous avons automatiquement associé vos colonnes. Voici un aperçu des premières lignes avant l'importation.",

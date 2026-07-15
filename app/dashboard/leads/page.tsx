@@ -164,6 +164,7 @@ export default async function LeadsPage({
             searchParams={params}
             emptyTitle={emptyTitle}
             emptyDescription={emptyDescription}
+            isAdmin={isAdmin}
           />
 
           {totalCount > 0 && <Pagination page={page} totalPages={totalPages} dict={dict} searchParams={params} />}
