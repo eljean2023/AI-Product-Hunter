@@ -53,7 +53,7 @@ export function ApiKeysSettings({
   }
 
   return (
-    <Card className="space-y-4">
+    <Card id="api-keys" className="space-y-4">
       <LockedFeatureModal open={lockedModalOpen} onClose={() => setLockedModalOpen(false)} />
       <div className="flex items-start gap-4">
         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-100 dark:border-slate-800 dark:bg-slate-800/40">

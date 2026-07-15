@@ -1049,6 +1049,14 @@ export interface LanguageDictionary {
   leadIngestionSettings: {
     title: string;
     subtitle: string;
+    onboardingTitle: string;
+    onboardingStep1Title: string;
+    onboardingStep1Description: string;
+    onboardingStep2Title: string;
+    onboardingStep2Description: string;
+    onboardingStep3Title: string;
+    onboardingStep3Description: string;
+    copyEndpointLabel: string;
     apiSectionTitle: string;
     apiSectionDescription: string;
     requiredFieldsLabel: string;
@@ -1064,6 +1072,13 @@ export interface LanguageDictionary {
     afterSubmissionSteps: string[];
     testApiTitle: string;
     testApiDescription: string;
+    exampleRequestBodyLabel: string;
+    copyCurlButtonLabel: string;
+    copyJsonButtonLabel: string;
+    successExplanationTitle: string;
+    successExplanationBody: string;
+    pipelineTitle: string;
+    pipelineSteps: string[];
     troubleshootingSectionTitle: string;
     troubleshooting401Title: string;
     troubleshooting401Description: string;
@@ -2653,6 +2668,14 @@ export const languages: Record<Locale, LanguageDictionary> = {
     leadIngestionSettings: {
       title: "Lead Ingestion",
       subtitle: "Bring real leads in from your API, website, or automations.",
+      onboardingTitle: "How it works",
+      onboardingStep1Title: "Generate your API key",
+      onboardingStep1Description: "Create a key in the API Keys section above. You'll only see the full key once, so copy it right away.",
+      onboardingStep2Title: "Send your first lead",
+      onboardingStep2Description: "Use the Quick Test below to send a sample lead with cURL, or call the endpoint from your own system.",
+      onboardingStep3Title: "See the AI-qualified lead inside your dashboard",
+      onboardingStep3Description: "Within seconds it appears with a score, buyer intent, and a recommended next action.",
+      copyEndpointLabel: "Copy endpoint URL",
       apiSectionTitle: "API Access",
       apiSectionDescription: "POST JSON to create a lead using one of your API keys above.",
       requiredFieldsLabel: "Required fields: name, email, phone, nicho, message. Optional: companyName.",
@@ -2674,9 +2697,17 @@ export const languages: Record<Locale, LanguageDictionary> = {
         "A recommended next action is generated.",
         "The lead appears in your Leads dashboard.",
       ],
-      testApiTitle: "Test your API",
+      testApiTitle: "Quick Test",
       testApiDescription:
-        "Generate an API key above, then run this cURL command with YOUR_API_KEY replaced by your real key. A 201 response confirms your integration is wired up correctly.",
+        "Copy the example below and send it with your API key. A 201 response means it worked — the lead shows up in your dashboard right away.",
+      exampleRequestBodyLabel: "Example request body",
+      copyCurlButtonLabel: "Copy cURL",
+      copyJsonButtonLabel: "Copy JSON",
+      successExplanationTitle: "HTTP 201 Created",
+      successExplanationBody:
+        "Your lead was received successfully. Our AI analyzed the lead, calculated the score, detected buying intent, and added it to your sales dashboard.",
+      pipelineTitle: "From submission to your dashboard",
+      pipelineSteps: ["Incoming Lead", "AI Qualification", "Lead Score", "Sales Dashboard"],
       troubleshootingSectionTitle: "Troubleshooting",
       troubleshooting401Title: "401 Invalid API Key",
       troubleshooting401Description:
@@ -4317,6 +4348,14 @@ export const languages: Record<Locale, LanguageDictionary> = {
     leadIngestionSettings: {
       title: "Ingesta de Clientes Potenciales",
       subtitle: "Trae clientes potenciales reales desde tu API, sitio web o automatizaciones.",
+      onboardingTitle: "Cómo funciona",
+      onboardingStep1Title: "Genera tu llave de API",
+      onboardingStep1Description: "Crea una llave en la sección de Llaves de API de arriba. Solo verás la llave completa una vez, así que cópiala de inmediato.",
+      onboardingStep2Title: "Envía tu primer cliente potencial",
+      onboardingStep2Description: "Usa la Prueba Rápida de abajo para enviar un cliente de ejemplo con cURL, o llama al endpoint desde tu propio sistema.",
+      onboardingStep3Title: "Mira al cliente potencial calificado por IA en tu panel",
+      onboardingStep3Description: "En segundos aparece con un puntaje, intención de compra y una acción recomendada.",
+      copyEndpointLabel: "Copiar URL del endpoint",
       apiSectionTitle: "Acceso a la API",
       apiSectionDescription: "Envía un POST con JSON para crear un cliente usando una de tus llaves de API de arriba.",
       requiredFieldsLabel: "Campos requeridos: name, email, phone, nicho, message. Opcional: companyName.",
@@ -4338,9 +4377,17 @@ export const languages: Record<Locale, LanguageDictionary> = {
         "Se genera una acción recomendada.",
         "El cliente potencial aparece en tu panel de Clientes Potenciales.",
       ],
-      testApiTitle: "Prueba tu API",
+      testApiTitle: "Prueba Rápida",
       testApiDescription:
-        "Genera una llave de API arriba y luego ejecuta este comando cURL reemplazando YOUR_API_KEY con tu llave real. Una respuesta 201 confirma que tu integración está bien configurada.",
+        "Copia el ejemplo de abajo y envíalo con tu llave de API. Una respuesta 201 confirma que funcionó — el cliente aparecerá en tu panel de inmediato.",
+      exampleRequestBodyLabel: "Ejemplo de cuerpo de la solicitud",
+      copyCurlButtonLabel: "Copiar cURL",
+      copyJsonButtonLabel: "Copiar JSON",
+      successExplanationTitle: "HTTP 201 Created",
+      successExplanationBody:
+        "Tu cliente potencial se recibió correctamente. Nuestra IA analizó el cliente, calculó el puntaje, detectó la intención de compra y lo añadió a tu panel de ventas.",
+      pipelineTitle: "Del envío a tu panel",
+      pipelineSteps: ["Cliente Entrante", "Calificación por IA", "Puntaje del Cliente", "Panel de Ventas"],
       troubleshootingSectionTitle: "Solución de problemas",
       troubleshooting401Title: "401 Llave de API inválida",
       troubleshooting401Description:
@@ -5979,6 +6026,14 @@ export const languages: Record<Locale, LanguageDictionary> = {
     leadIngestionSettings: {
       title: "Ingestion de Prospects",
       subtitle: "Importez de vrais prospects depuis votre API, votre site web ou vos automatisations.",
+      onboardingTitle: "Comment ça marche",
+      onboardingStep1Title: "Générez votre clé API",
+      onboardingStep1Description: "Créez une clé dans la section Clés API ci-dessus. Vous ne verrez la clé complète qu'une seule fois, copiez-la donc immédiatement.",
+      onboardingStep2Title: "Envoyez votre premier prospect",
+      onboardingStep2Description: "Utilisez le Test Rapide ci-dessous pour envoyer un prospect d'exemple avec cURL, ou appelez l'endpoint depuis votre propre système.",
+      onboardingStep3Title: "Consultez le prospect qualifié par l'IA dans votre tableau de bord",
+      onboardingStep3Description: "En quelques secondes, il apparaît avec un score, une intention d'achat et une action recommandée.",
+      copyEndpointLabel: "Copier l'URL de l'endpoint",
       apiSectionTitle: "Accès API",
       apiSectionDescription: "Envoyez un POST en JSON pour créer un prospect avec l'une de vos clés API ci-dessus.",
       requiredFieldsLabel: "Champs requis : name, email, phone, nicho, message. Optionnel : companyName.",
@@ -6000,9 +6055,17 @@ export const languages: Record<Locale, LanguageDictionary> = {
         "Une action recommandée est générée.",
         "Le prospect apparaît dans votre tableau de bord des Prospects.",
       ],
-      testApiTitle: "Testez votre API",
+      testApiTitle: "Test Rapide",
       testApiDescription:
-        "Générez une clé API ci-dessus, puis exécutez cette commande cURL en remplaçant YOUR_API_KEY par votre vraie clé. Une réponse 201 confirme que votre intégration est correctement configurée.",
+        "Copiez l'exemple ci-dessous et envoyez-le avec votre clé API. Une réponse 201 confirme que ça fonctionne — le prospect apparaîtra immédiatement dans votre tableau de bord.",
+      exampleRequestBodyLabel: "Exemple de corps de requête",
+      copyCurlButtonLabel: "Copier cURL",
+      copyJsonButtonLabel: "Copier JSON",
+      successExplanationTitle: "HTTP 201 Created",
+      successExplanationBody:
+        "Votre prospect a été reçu avec succès. Notre IA a analysé le prospect, calculé le score, détecté l'intention d'achat et l'a ajouté à votre tableau de bord commercial.",
+      pipelineTitle: "De l'envoi à votre tableau de bord",
+      pipelineSteps: ["Prospect Entrant", "Qualification IA", "Score du Prospect", "Tableau de Bord"],
       troubleshootingSectionTitle: "Dépannage",
       troubleshooting401Title: "401 Clé API invalide",
       troubleshooting401Description:
