@@ -311,6 +311,10 @@ export interface LeadsPageFilters {
   // regardless of what this value claims. "unassigned" -> assignedToId: null; anything else is
   // treated as a specific userId.
   assignee?: "unassigned" | (string & {});
+  // Admin-only "Hot Leads" priority shortcut (see the indicator in app/dashboard/leads/page.tsx) —
+  // composes with every other filter above rather than replacing them, so search/status/industry
+  // still narrow the results further while this is active.
+  priority?: "hot";
   sortField?: LeadSortField;
   sortDirection?: SortDirection;
   page?: number;
@@ -356,6 +360,7 @@ export async function getLeadsPage(
     ...(filters.status ? { status: filters.status } : {}),
     ...(filters.salesStatus ? { salesStatus: filters.salesStatus } : {}),
     ...(filters.industry ? { nicho: filters.industry } : {}),
+    ...(filters.priority === "hot" ? { leadScore: { gte: HOT_LEAD_SCORE_THRESHOLD } } : {}),
     ...(filters.search
       ? {
           OR: [
@@ -385,6 +390,15 @@ export async function getLeadsPage(
     pageSize,
     totalPages: Math.max(1, Math.ceil(totalCount / pageSize)),
   };
+}
+
+// Company-wide count for the Admin-only "Hot Leads" indicator on the Leads page - deliberately
+// company-wide (not viewer-scoped) since the indicator itself is never shown to a non-admin.
+// Purely score-based like every other hot-lead check in this file: a lead that gets worked down
+// below HOT_LEAD_SCORE_THRESHOLD (or reassigned/updated such that its score changes) drops out of
+// this count automatically on the next read, with nothing to separately reset.
+export async function getHotLeadsCount(companyId: string): Promise<number> {
+  return prisma.lead.count({ where: { companyId, leadScore: { gte: HOT_LEAD_SCORE_THRESHOLD } } });
 }
 
 export async function getLeadIndustries(companyId: string): Promise<string[]> {

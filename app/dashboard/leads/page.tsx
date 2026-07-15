@@ -2,7 +2,14 @@ import { requireSession } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
-import { getLeadIndustries, getLeadsPage, getLeadUsage, type LeadSortField, type SortDirection } from "../../../lib/leads/queries";
+import {
+  getHotLeadsCount,
+  getLeadIndustries,
+  getLeadsPage,
+  getLeadUsage,
+  type LeadSortField,
+  type SortDirection,
+} from "../../../lib/leads/queries";
 import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
 import { isTrialActive } from "../../../lib/subscriptions/trial";
 import { LeadStatus, SalesStatus } from "../../../generated/prisma/client";
@@ -15,6 +22,7 @@ import { LeadUsageMeter } from "../_components/lead-usage-meter";
 import { AddLeadModal } from "./_components/add-lead-modal";
 import { ImportCsvModal } from "./_components/import-csv-modal";
 import { LeadsOnboarding } from "./_components/leads-onboarding";
+import { HotLeadsIndicator } from "./_components/hot-leads-indicator";
 
 interface LeadsPageSearchParams {
   search?: string;
@@ -22,6 +30,7 @@ interface LeadsPageSearchParams {
   salesStatus?: string;
   industry?: string;
   assignee?: string;
+  priority?: string;
   sort?: string;
   direction?: string;
   page?: string;
@@ -55,30 +64,36 @@ export default async function LeadsPage({
     params.sort && VALID_SORT_FIELDS.has(params.sort) ? (params.sort as LeadSortField) : "createdAt";
   const sortDirection: SortDirection = params.direction === "asc" ? "asc" : "desc";
   const page = params.page ? Math.max(1, Number.parseInt(params.page, 10) || 1) : 1;
+  // Admin-only, same as the `assignee` filter above - ignored entirely for a non-admin caller so a
+  // manipulated query string can't do anything a Member's own view doesn't already allow.
+  const priority = isAdmin && params.priority === "hot" ? ("hot" as const) : undefined;
 
-  const [{ leads, totalCount, totalPages }, industries, company, totalLeadsForCompany, flags, activeMembers] = await Promise.all([
-    getLeadsPage(
-      companyId,
-      {
-        search: params.search,
-        status,
-        salesStatus,
-        industry: params.industry || undefined,
-        assignee: params.assignee || undefined,
-        sortField,
-        sortDirection,
-        page,
-      },
-      viewerUserId,
-    ),
-    getLeadIndustries(companyId),
-    prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true, timezone: true } }),
-    prisma.lead.count({ where: { companyId } }),
-    getCompanyFeatureFlags(companyId),
-    isAdmin
-      ? prisma.user.findMany({ where: { companyId, deactivatedAt: null }, orderBy: { name: "asc" }, select: { id: true, name: true } })
-      : Promise.resolve([]),
-  ]);
+  const [{ leads, totalCount, totalPages }, industries, company, totalLeadsForCompany, flags, activeMembers, hotLeadsCount] =
+    await Promise.all([
+      getLeadsPage(
+        companyId,
+        {
+          search: params.search,
+          status,
+          salesStatus,
+          industry: params.industry || undefined,
+          assignee: params.assignee || undefined,
+          priority,
+          sortField,
+          sortDirection,
+          page,
+        },
+        viewerUserId,
+      ),
+      getLeadIndustries(companyId),
+      prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true, timezone: true } }),
+      prisma.lead.count({ where: { companyId } }),
+      getCompanyFeatureFlags(companyId),
+      isAdmin
+        ? prisma.user.findMany({ where: { companyId, deactivatedAt: null }, orderBy: { name: "asc" }, select: { id: true, name: true } })
+        : Promise.resolve([]),
+      isAdmin ? getHotLeadsCount(companyId) : Promise.resolve(0),
+    ]);
   const isTrialLimited = !flags.leadManagement;
   const companyTimezone = company?.timezone ?? "UTC";
   const usage = await getLeadUsage(
@@ -87,6 +102,17 @@ export default async function LeadsPage({
     company ? isTrialActive(company) : false,
   );
   const hasNoLeadsAtAll = totalLeadsForCompany === 0;
+
+  const emptyTitle = !isAdmin
+    ? dict.leads.member.emptyTitle
+    : priority === "hot"
+      ? dict.leads.hotLeadsFilter.emptyTitle
+      : undefined;
+  const emptyDescription = !isAdmin
+    ? dict.leads.member.emptyDescription
+    : priority === "hot"
+      ? dict.leads.hotLeadsFilter.emptyDescription
+      : undefined;
 
   return (
     <div className="space-y-6">
@@ -103,6 +129,7 @@ export default async function LeadsPage({
         </div>
         {isAdmin && (
           <div className="flex shrink-0 items-center gap-3 pt-1">
+            {hotLeadsCount > 0 && <HotLeadsIndicator count={hotLeadsCount} dict={dict} />}
             <LeadUsageMeter usage={usage} />
             <ImportCsvModal dict={dict} locked={isTrialLimited} />
             <AddLeadModal dict={dict} locked={isTrialLimited} />
@@ -139,8 +166,8 @@ export default async function LeadsPage({
             sortField={sortField}
             sortDirection={sortDirection}
             searchParams={params}
-            emptyTitle={isAdmin ? undefined : dict.leads.member.emptyTitle}
-            emptyDescription={isAdmin ? undefined : dict.leads.member.emptyDescription}
+            emptyTitle={emptyTitle}
+            emptyDescription={emptyDescription}
           />
 
           {totalCount > 0 && <Pagination page={page} totalPages={totalPages} dict={dict} searchParams={params} />}

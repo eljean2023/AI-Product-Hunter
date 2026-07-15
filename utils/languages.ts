@@ -483,6 +483,13 @@ export interface LanguageDictionary {
       emptyTitle: string;
       emptyDescription: string;
     };
+    hotLeadsFilter: {
+      label: string;
+      priorityLabel: string;
+      attentionMessage: string;
+      emptyTitle: string;
+      emptyDescription: string;
+    };
   };
   leadDetail: {
     backToLeads: string;
@@ -1919,6 +1926,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
         subtitle: "Leads assigned to you by your team, all in one place.",
         emptyTitle: "No assigned leads",
         emptyDescription: "You don't have any assigned leads yet. Once a lead is assigned to you, it'll show up here.",
+      },
+      hotLeadsFilter: {
+        label: "Hot Leads",
+        priorityLabel: "Priority Leads",
+        attentionMessage: "You have {count} Hot Leads requiring attention.",
+        emptyTitle: "No Hot Leads right now",
+        emptyDescription: "Leads scoring 80 or higher will show up here as soon as they come in.",
       },
     },
     leadDetail: {
@@ -3542,6 +3556,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
         emptyTitle: "Sin clientes potenciales asignados",
         emptyDescription: "Aún no tienes clientes potenciales asignados. En cuanto te asignen uno, aparecerá aquí.",
       },
+      hotLeadsFilter: {
+        label: "Clientes Potenciales Calientes",
+        priorityLabel: "Clientes Potenciales Prioritarios",
+        attentionMessage: "Tienes {count} Clientes Potenciales Calientes que requieren atención.",
+        emptyTitle: "No hay Clientes Potenciales Calientes por ahora",
+        emptyDescription: "Los clientes potenciales con una puntuación de 80 o más aparecerán aquí en cuanto lleguen.",
+      },
     },
     leadDetail: {
       backToLeads: "Volver a Clientes Potenciales",
@@ -5161,6 +5182,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
         subtitle: "Les prospects qui vous ont été attribués, tous au même endroit.",
         emptyTitle: "Aucun prospect attribué",
         emptyDescription: "Vous n'avez pas encore de prospect attribué. Dès qu'un prospect vous sera attribué, il apparaîtra ici.",
+      },
+      hotLeadsFilter: {
+        label: "Prospects Chauds",
+        priorityLabel: "Prospects Prioritaires",
+        attentionMessage: "Vous avez {count} Prospects Chauds nécessitant votre attention.",
+        emptyTitle: "Aucun Prospect Chaud pour le moment",
+        emptyDescription: "Les prospects avec un score de 80 ou plus apparaîtront ici dès qu'ils arriveront.",
       },
     },
     leadDetail: {
