@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Card } from "../../../../../components/ui/card";
+import { GroupedActivityAccordion } from "../../../_components/grouped-activity-accordion";
 import { formatInTimeZone } from "../../../../../lib/datetime/timezone";
 import type { TeamActivityFeedItem } from "../../../../../lib/leads/queries";
 import type { ActivityType } from "../../../../../generated/prisma/client";
@@ -48,50 +48,49 @@ export function TeamActivityTimeline({
   teamMemberIdByUserId: Record<string, string>;
 }) {
   return (
-    <Card>
-      <h3 className="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.teamPerformance.timelineTitle}</h3>
-      {items.length === 0 ? (
-        <p className="py-8 text-center text-sm text-slate-400 dark:text-slate-600">{dict.teamPerformance.timelineEmptyState}</p>
-      ) : (
-        <ul className="divide-y divide-slate-200 dark:divide-slate-800">
-          {items.map((item) => {
-            const teamMemberId = item.userId ? teamMemberIdByUserId[item.userId] : undefined;
-            return (
-              <li key={item.id} className="py-3">
-                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
-                  <span className="whitespace-nowrap text-slate-500">
-                    {formatInTimeZone(item.createdAt, timeZone, locale, { dateStyle: "medium", timeStyle: "short" })}
-                  </span>
-                  {teamMemberId ? (
-                    <Link
-                      href={`/dashboard/team/${teamMemberId}`}
-                      className="font-medium text-slate-900 hover:underline dark:text-slate-100"
-                    >
-                      {item.userName ?? "—"}
+    <GroupedActivityAccordion
+      items={items}
+      title={dict.teamPerformance.timelineTitle}
+      emptyLabel={dict.teamPerformance.timelineEmptyState}
+      countLabel={dict.teamPerformance.timelineCountLabel}
+      systemLabel={dict.teamPerformance.timelineSystemLabel}
+      getKey={(item) => item.id}
+      renderItem={(item) => {
+        const teamMemberId = item.userId ? teamMemberIdByUserId[item.userId] : undefined;
+        return (
+          <li className="py-3">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm">
+              <span className="whitespace-nowrap text-slate-500">
+                {formatInTimeZone(item.createdAt, timeZone, locale, { dateStyle: "medium", timeStyle: "short" })}
+              </span>
+              {teamMemberId ? (
+                <Link
+                  href={`/dashboard/team/${teamMemberId}`}
+                  className="font-medium text-slate-900 hover:underline dark:text-slate-100"
+                >
+                  {item.userName ?? "—"}
+                </Link>
+              ) : (
+                <span className="font-medium text-slate-900 dark:text-slate-100">{item.userName ?? "—"}</span>
+              )}
+              <span className="text-slate-500">{activityTypeLabel(item.type, dict)}</span>
+              {item.leadName && (
+                <>
+                  <span className="text-slate-400">·</span>
+                  {item.leadId ? (
+                    <Link href={`/dashboard/leads/${item.leadId}`} className="text-emerald-600 hover:underline dark:text-emerald-400">
+                      {item.leadName}
                     </Link>
                   ) : (
-                    <span className="font-medium text-slate-900 dark:text-slate-100">{item.userName ?? "—"}</span>
+                    <span className="text-slate-600 dark:text-slate-400">{item.leadName}</span>
                   )}
-                  <span className="text-slate-500">{activityTypeLabel(item.type, dict)}</span>
-                  {item.leadName && (
-                    <>
-                      <span className="text-slate-400">·</span>
-                      {item.leadId ? (
-                        <Link href={`/dashboard/leads/${item.leadId}`} className="text-emerald-600 hover:underline dark:text-emerald-400">
-                          {item.leadName}
-                        </Link>
-                      ) : (
-                        <span className="text-slate-600 dark:text-slate-400">{item.leadName}</span>
-                      )}
-                    </>
-                  )}
-                </div>
-                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{item.message}</p>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </Card>
+                </>
+              )}
+            </div>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{item.message}</p>
+          </li>
+        );
+      }}
+    />
   );
 }

@@ -92,11 +92,18 @@ export default async function MarketingCenterPage({
 
       <MarketingTabs
         tabs={[
-          {
-            id: "compose",
-            label: dict.marketingCenter.tabs.compose,
-            content: <EmailSenderForm usage={usage} templates={templates} dict={dict} />,
-          },
+          // Campaigns (compose/send bulk email) is a Super Admin-only capability — enforced
+          // again server-side in actions.ts, this just keeps a regular Admin from ever seeing
+          // the tab. History/Statistics stay available to Admins since those are read-only.
+          ...(isSuperAdmin
+            ? [
+                {
+                  id: "compose",
+                  label: dict.marketingCenter.tabs.compose,
+                  content: <EmailSenderForm usage={usage} templates={templates} dict={dict} />,
+                },
+              ]
+            : []),
           {
             id: "history",
             label: dict.marketingCenter.tabs.history,

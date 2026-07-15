@@ -767,6 +767,8 @@ export interface LanguageDictionary {
     never: string;
     timelineTitle: string;
     timelineEmptyState: string;
+    timelineCountLabel: string;
+    timelineSystemLabel: string;
     filterRangeLabel: string;
     filterRangeToday: string;
     filterRangeYesterday: string;
@@ -2240,6 +2242,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       never: "Never",
       timelineTitle: "Activity Timeline",
       timelineEmptyState: "No activity in this range.",
+      timelineCountLabel: "activities",
+      timelineSystemLabel: "System",
       filterRangeLabel: "Date range",
       filterRangeToday: "Today",
       filterRangeYesterday: "Yesterday",
@@ -3871,6 +3875,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       never: "Nunca",
       timelineTitle: "Línea de Tiempo de Actividad",
       timelineEmptyState: "No hay actividad en este rango.",
+      timelineCountLabel: "actividades",
+      timelineSystemLabel: "Sistema",
       filterRangeLabel: "Rango de fechas",
       filterRangeToday: "Hoy",
       filterRangeYesterday: "Ayer",
@@ -5500,6 +5506,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       never: "Jamais",
       timelineTitle: "Chronologie d'Activité",
       timelineEmptyState: "Aucune activité dans cette période.",
+      timelineCountLabel: "activités",
+      timelineSystemLabel: "Système",
       filterRangeLabel: "Période",
       filterRangeToday: "Aujourd'hui",
       filterRangeYesterday: "Hier",
