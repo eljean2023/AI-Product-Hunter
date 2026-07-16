@@ -222,6 +222,10 @@ export const SIGNAL_CATEGORIES: Record<SignalCategory, SignalCategoryConfig> = {
       "ready to sign", "sign contract", "sign the contract", "sign a contract",
       "move forward", "procurement approved", "approved solution",
       "start implementation", "start the implementation",
+      "we selected your company", "selected your company", "selected your solution",
+      "we chose your company", "chose your company", "we chose your solution",
+      "want to begin implementation", "begin implementation", "ready for onboarding",
+      "let's get started", "lets get started", "ready to get started",
     ],
   },
   NEGATIVE: {
@@ -317,5 +321,15 @@ export const COMBINATION_BONUSES: CombinationBonusRule[] = [
     label: "Actively comparing on price",
     bonus: 5,
     requiresAllOf: [["PRICING"], ["COMPARISON"]],
+  },
+  // Negative bonus (penalty): a buyer who is still comparing vendors but also asks for a demo
+  // and/or pricing is genuinely engaged (those signals still count), but the comparison/hedging
+  // language means they're not appointment-ready yet -- caps the score below the hot threshold
+  // instead of letting the demo/pricing weight alone push it into "Hot Lead" territory.
+  {
+    id: "comparison_hedge_caps_readiness",
+    label: "Comparison/hedging language undercuts demo or pricing readiness",
+    bonus: -8,
+    requiresAllOf: [["COMPARISON"], ["DEMO_REQUEST", "PRICING"]],
   },
 ];

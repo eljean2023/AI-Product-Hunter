@@ -163,6 +163,18 @@ export function calculateLeadScore(
     if (!stage || STAGE_PRIORITY[signalStage] > STAGE_PRIORITY[stage]) stage = signalStage;
   }
 
+  // A hedge/objection signal alongside active comparison-shopping language means the buyer is
+  // still comparing vendors, even if a demo/pricing request also matched a later-funnel
+  // category -- caps the reported stage at COMPARING_OPTIONS instead of overstating readiness.
+  if (
+    categoriesSeen.has("COMPARISON") &&
+    negativeSignals.length > 0 &&
+    stage &&
+    STAGE_PRIORITY[stage] > STAGE_PRIORITY.COMPARING_OPTIONS
+  ) {
+    stage = "COMPARING_OPTIONS";
+  }
+
   const matchedKeywords = matchedSignals.map((signal) => signal.phrase);
 
   return {

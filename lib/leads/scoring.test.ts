@@ -496,6 +496,34 @@ const cases: Case[] = [
     maxScore: 100,
     expectIntent: "PURCHASING",
   },
+  {
+    name: "purchase commitment: selected your company",
+    message: "We selected your company for this project.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "purchase commitment: chose your solution",
+    message: "After review, we chose your solution over the others.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "purchase commitment: want to begin implementation",
+    message: "We want to begin implementation next week.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "purchase commitment: ready for onboarding",
+    message: "We're ready for onboarding whenever your team is.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
 
   // --- Commercial-intent phrasing named directly by product requirements ---
   {
@@ -567,8 +595,11 @@ const cases: Case[] = [
   {
     name: "let's get started",
     message: "Sounds great, let's get started right away.",
+    // "let's get started" now also matches PURCHASE_COMMITMENT (same priority as budget
+    // approved / ready to sign / contract request), so this resolves to PURCHASING, not just
+    // READY_TO_BUY.
     minScore: 65,
-    expectIntent: "READY_TO_BUY",
+    expectIntentOneOf: ["READY_TO_BUY", "PURCHASING"],
   },
   {
     name: "we've decided to go with you",
@@ -666,10 +697,11 @@ const cases: Case[] = [
     message:
       "Hi, thanks for the info so far. We are still comparing a couple of vendors and would like to see a live demo before we go further. Pricing details would help too.",
     // Demo + pricing interest now reads as genuinely qualified, but the "still comparing"
-    // hedge must keep it below the appointment threshold (85) — it isn't appointment-ready.
+    // hedge must keep it below the Hot Lead threshold (80) — it isn't appointment-ready.
     expectStatus: LeadStatus.CALIFICADO,
-    maxScore: 84,
-    expectIntentOneOf: ["COMPARING_OPTIONS", "PRICE_EVALUATION"],
+    minScore: 65,
+    maxScore: 79,
+    expectIntent: "COMPARING_OPTIONS",
   },
   {
     name: "paragraph: cold/early lead",
@@ -749,6 +781,26 @@ const cases: Case[] = [
     name: "curious with no urgency at all, low confidence expected",
     message: "Just curious about your platform, no rush, exploring options for now.",
     maxConfidence: 0.6,
+  },
+
+  // --- Calibration regression: mid-funnel comparison hedge must not be misread as Hot ---
+  {
+    name: "regression: still comparing vendors + demo + pricing should NOT be Hot",
+    message: "We are still comparing vendors. We want a demo and pricing before making a decision.",
+    expectStatus: LeadStatus.CALIFICADO,
+    minScore: 65,
+    maxScore: 79,
+    expectIntent: "COMPARING_OPTIONS",
+  },
+
+  // --- Calibration regression: explicit vendor-selection + implementation must be Hot ---
+  {
+    name: "regression: selected your company + implementation should be Hot",
+    message: "We selected your company and want to begin implementation as soon as possible.",
+    expectStatus: LeadStatus.CITA_AGENDADA,
+    minScore: 95,
+    expectIntent: "PURCHASING",
+    expectAction: "CONTACT_IMMEDIATELY",
   },
 ];
 
