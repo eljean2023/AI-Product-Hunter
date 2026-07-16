@@ -55,7 +55,7 @@ const cases: Case[] = [
     message: "Our team is ready to sign and this is urgent — budget confirmed yesterday.",
     expectStatus: LeadStatus.CITA_AGENDADA,
     minScore: 90,
-    expectIntent: "READY_TO_BUY",
+    expectIntentOneOf: ["READY_TO_BUY", "PURCHASING"],
     expectAction: "CONTACT_IMMEDIATELY",
   },
   {
@@ -63,7 +63,7 @@ const cases: Case[] = [
     message: "Budget is approved and we're ready to move forward asap, can someone call us?",
     expectStatus: LeadStatus.CITA_AGENDADA,
     minScore: 90,
-    expectIntent: "READY_TO_BUY",
+    expectIntentOneOf: ["READY_TO_BUY", "PURCHASING"],
     expectAction: "CONTACT_IMMEDIATELY",
   },
   {
@@ -135,8 +135,8 @@ const cases: Case[] = [
   {
     name: "budget approved alone",
     message: "Just letting you know our budget got approved this morning.",
-    minScore: 55,
-    maxScore: 90,
+    minScore: 95,
+    maxScore: 100,
   },
   {
     name: "budget allocated + pricing question",
@@ -182,55 +182,63 @@ const cases: Case[] = [
   {
     name: "schedule a demo alone",
     message: "Could we schedule a demo sometime next week?",
-    maxScore: 70,
+    minScore: 75,
+    maxScore: 85,
   },
   {
     name: "book a demo + curious",
     message: "I'm curious about your product, can we book a demo?",
-    maxScore: 70,
+    minScore: 75,
+    maxScore: 90,
   },
   {
     name: "product tour request",
     message: "Would it be possible to get a product tour for our team?",
-    maxScore: 70,
+    minScore: 75,
+    maxScore: 85,
   },
   {
     name: "free trial request",
     message: "Can we get access to a free trial before deciding anything?",
-    maxScore: 70,
+    minScore: 75,
+    maxScore: 85,
   },
   {
     name: "live demo + pricing",
     message: "We'd like a live demo and to understand your pricing structure.",
-    maxScore: 75,
+    minScore: 85,
   },
 
   // --- Pricing-only inquiries (early-mid funnel) ---
   {
     name: "how much does it cost",
     message: "Hi there, how much does it cost to use your platform for a small team?",
-    maxScore: 65,
-    expectStatus: LeadStatus.PENDIENTE,
+    minScore: 65,
+    maxScore: 75,
   },
   {
     name: "pricing list request",
     message: "Do you have a pricing list you could share with me?",
-    maxScore: 65,
+    minScore: 65,
+    maxScore: 75,
   },
   {
     name: "ballpark figure",
     message: "No commitment yet, just want a ballpark figure for planning purposes.",
-    maxScore: 65,
+    minScore: 65,
+    maxScore: 75,
   },
   {
     name: "discount question",
     message: "Is there a discount available for annual billing?",
-    maxScore: 65,
+    minScore: 65,
+    maxScore: 75,
   },
   {
     name: "quote request only",
     message: "Could you send me a quote when you get a chance?",
-    maxScore: 65,
+    minScore: 65,
+    maxScore: 75,
   },
 
   // --- Comparison / evaluating vendors (early-mid funnel) ---
@@ -388,7 +396,7 @@ const cases: Case[] = [
   {
     name: "pricing then urgency without commitment",
     message: "What's the pricing? We need an answer today for an internal meeting.",
-    maxScore: 75,
+    maxScore: 85,
   },
   {
     name: "demo plus decision authority, no commitment yet",
@@ -443,8 +451,70 @@ const cases: Case[] = [
   {
     name: "final decision plus authority",
     message: "This is my call to make, and my final decision is to move forward with you.",
-    expectIntentOneOf: ["DECISION_MAKER", "READY_TO_BUY"],
+    expectIntentOneOf: ["DECISION_MAKER", "READY_TO_BUY", "PURCHASING"],
     minScore: 60,
+  },
+
+  // --- PURCHASE_COMMITMENT: explicit high-value buying signals (expect 95-100 alone) ---
+  {
+    name: "purchase commitment: ready to sign alone",
+    message: "We are ready to sign the contract on our end.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "purchase commitment: sign contract alone",
+    message: "We're ready to sign contract paperwork this week.",
+    minScore: 95,
+    maxScore: 100,
+  },
+  {
+    name: "purchase commitment: move forward alone",
+    message: "We plan to move forward with your team next month.",
+    minScore: 95,
+    maxScore: 100,
+  },
+  {
+    name: "purchase commitment: procurement approved alone",
+    message: "Procurement approved the deal on their end.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "purchase commitment: approved solution alone",
+    message: "This is our approved solution for the project.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "purchase commitment: start implementation alone",
+    message: "We'd like to start implementation next quarter.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+
+  // --- Commercial-intent phrasing named directly by product requirements ---
+  {
+    name: "commercial intent: schedule a demo literal",
+    message: "Can we schedule a demo for next Tuesday?",
+    minScore: 75,
+    maxScore: 85,
+  },
+  {
+    name: "commercial intent: request pricing literal",
+    message: "I'd like to request pricing for our team.",
+    minScore: 65,
+    maxScore: 75,
+  },
+  {
+    name: "commercial intent: pricing plans literal",
+    message: "Can you send over your pricing plans?",
+    minScore: 65,
+    maxScore: 75,
   },
 
   // --- Niche base-score sanity checks (unchanged mechanism, still additive with new engine) ---
@@ -595,7 +665,10 @@ const cases: Case[] = [
     name: "paragraph: warm mid-funnel lead",
     message:
       "Hi, thanks for the info so far. We are still comparing a couple of vendors and would like to see a live demo before we go further. Pricing details would help too.",
-    expectStatus: LeadStatus.PENDIENTE,
+    // Demo + pricing interest now reads as genuinely qualified, but the "still comparing"
+    // hedge must keep it below the appointment threshold (85) — it isn't appointment-ready.
+    expectStatus: LeadStatus.CALIFICADO,
+    maxScore: 84,
     expectIntentOneOf: ["COMPARING_OPTIONS", "PRICE_EVALUATION"],
   },
   {
@@ -652,7 +725,8 @@ const cases: Case[] = [
   {
     name: "need a quote for planning, no timeline",
     message: "Need a quote for internal planning purposes, no specific timeline yet.",
-    maxScore: 65,
+    minScore: 65,
+    maxScore: 75,
   },
   {
     name: "greenlit plus contact today",

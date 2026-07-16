@@ -2056,6 +2056,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
           READY_TO_BUY: "Ready to buy",
           PURCHASE_IMMEDIATE: "Wants to purchase now",
           PROCUREMENT: "In procurement/contract stage",
+          PURCHASE_COMMITMENT: "Committed to purchase",
           NEGATIVE: "Hesitation or objection",
         },
         comboBonusLabels: {
@@ -3784,6 +3785,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
           READY_TO_BUY: "Listo para comprar",
           PURCHASE_IMMEDIATE: "Quiere comprar ahora",
           PROCUREMENT: "En etapa de contrato/compras",
+          PURCHASE_COMMITMENT: "Comprometido a comprar",
           NEGATIVE: "Duda u objeción",
         },
         comboBonusLabels: {
@@ -5510,6 +5512,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
           READY_TO_BUY: "Prêt à acheter",
           PURCHASE_IMMEDIATE: "Veut acheter maintenant",
           PROCUREMENT: "En phase d'achat/contrat",
+          PURCHASE_COMMITMENT: "Engagé à acheter",
           NEGATIVE: "Hésitation ou objection",
         },
         comboBonusLabels: {

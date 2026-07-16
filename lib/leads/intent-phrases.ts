@@ -40,6 +40,7 @@ export type SignalCategory =
   | "READY_TO_BUY"
   | "PURCHASE_IMMEDIATE"
   | "PROCUREMENT"
+  | "PURCHASE_COMMITMENT"
   | "NEGATIVE";
 
 export interface SignalCategoryConfig {
@@ -72,7 +73,7 @@ export const SIGNAL_CATEGORIES: Record<SignalCategory, SignalCategoryConfig> = {
     ],
   },
   PRICING: {
-    weight: 10,
+    weight: 25,
     stage: "PRICE_EVALUATION",
     phrases: [
       "pricing", "price", "prices", "priced", "cost", "costs", "how much does it cost",
@@ -88,7 +89,7 @@ export const SIGNAL_CATEGORIES: Record<SignalCategory, SignalCategoryConfig> = {
     ],
   },
   DEMO_REQUEST: {
-    weight: 15,
+    weight: 35,
     stage: "PRICE_EVALUATION",
     phrases: [
       "schedule a demo", "schedule demo", "book a demo", "book demo", "request a demo",
@@ -122,7 +123,7 @@ export const SIGNAL_CATEGORIES: Record<SignalCategory, SignalCategoryConfig> = {
     ],
   },
   BUDGET_APPROVED: {
-    weight: 25,
+    weight: 58,
     stage: "PRICE_EVALUATION",
     phrases: [
       "budget approved", "budget is approved", "budget has been approved", "budget got approved",
@@ -211,8 +212,20 @@ export const SIGNAL_CATEGORIES: Record<SignalCategory, SignalCategoryConfig> = {
       "finalize the paperwork", "procurement paperwork",
     ],
   },
+  // Explicit purchase-commitment language: the buyer is naming a concrete next step (signing,
+  // proceeding, an approved solution, kicking off implementation) rather than just expressing
+  // interest or budget readiness, so this sits above the other categories on weight.
+  PURCHASE_COMMITMENT: {
+    weight: 58,
+    stage: "PURCHASING",
+    phrases: [
+      "ready to sign", "sign contract", "sign the contract", "sign a contract",
+      "move forward", "procurement approved", "approved solution",
+      "start implementation", "start the implementation",
+    ],
+  },
   NEGATIVE: {
-    weight: -20,
+    weight: -35,
     stage: null,
     phrases: [
       "just browsing", "just looking", "just exploring", "not ready to buy", "not ready yet",
@@ -275,14 +288,14 @@ export const COMBINATION_BONUSES: CombinationBonusRule[] = [
     id: "budget_ready_urgent",
     label: "Budget approved + ready to buy + urgency",
     bonus: 20,
-    requiresAllOf: [["BUDGET_APPROVED"], ["READY_TO_BUY", "PURCHASE_IMMEDIATE"]],
+    requiresAllOf: [["BUDGET_APPROVED"], ["READY_TO_BUY", "PURCHASE_IMMEDIATE", "PURCHASE_COMMITMENT"]],
     requiresUrgency: true,
   },
   {
     id: "demo_ready_combo",
     label: "Demo requested while ready to buy",
     bonus: 10,
-    requiresAllOf: [["DEMO_REQUEST"], ["READY_TO_BUY", "PURCHASE_IMMEDIATE"]],
+    requiresAllOf: [["DEMO_REQUEST"], ["READY_TO_BUY", "PURCHASE_IMMEDIATE", "PURCHASE_COMMITMENT"]],
   },
   {
     id: "procurement_budget_combo",
@@ -294,7 +307,10 @@ export const COMBINATION_BONUSES: CombinationBonusRule[] = [
     id: "authority_ready_combo",
     label: "Decision maker ready to proceed",
     bonus: 15,
-    requiresAllOf: [["DECISION_AUTHORITY"], ["READY_TO_BUY", "PURCHASE_IMMEDIATE", "PROCUREMENT"]],
+    requiresAllOf: [
+      ["DECISION_AUTHORITY"],
+      ["READY_TO_BUY", "PURCHASE_IMMEDIATE", "PROCUREMENT", "PURCHASE_COMMITMENT"],
+    ],
   },
   {
     id: "price_comparison_combo",

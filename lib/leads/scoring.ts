@@ -15,6 +15,12 @@ import { encodeIntentAnalysis, type IntentAnalysisSignal } from "./intent-analys
 
 export { HOT_LEAD_SCORE_THRESHOLD, QUALIFIED_THRESHOLD, APPOINTMENT_THRESHOLD };
 
+// Points deducted per matched hedge/objection signal (direct NEGATIVE-category phrase, or a
+// positive phrase caught by negation, e.g. "not ready to buy"). Derived from the NEGATIVE
+// category's own configured weight so there's a single source of truth for how hard hedging
+// language pulls a score down.
+const NEGATIVE_HIT_WEIGHT = Math.abs(SIGNAL_CATEGORIES.NEGATIVE.weight);
+
 // Base weight per high-value niche, mirrors the intake form's niche selector values.
 const NICHE_BASE_SCORE: Record<string, number> = {
   Clinica: 60,
@@ -103,7 +109,11 @@ export function calculateLeadScore(
         continue;
       }
       if (isNegated(normalizedMessage, hit.index)) {
-        negativeSignals.push({ category: "NEGATIVE", phrase: `not ${hit.phrase}`, weight: -20 });
+        negativeSignals.push({
+          category: "NEGATIVE",
+          phrase: `not ${hit.phrase}`,
+          weight: NEGATIVE_HIT_WEIGHT,
+        });
         continue;
       }
       matchedSignals.push({ category: categoryName, phrase: hit.phrase, weight: config.weight });
@@ -131,7 +141,7 @@ export function calculateLeadScore(
   }
   positiveScore += Math.min(extraSameCategoryHits, 3) * 2;
 
-  const negativeScore = Math.min(negativeSignals.length, 3) * 20;
+  const negativeScore = Math.min(negativeSignals.length, 3) * NEGATIVE_HIT_WEIGHT;
 
   const comboBonuses: AppliedComboBonus[] = [];
   for (const rule of COMBINATION_BONUSES) {
