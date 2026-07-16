@@ -13,6 +13,8 @@ import { TeamUsageMeter } from "./_components/team-usage-meter";
 import { RecentActivityTable } from "../_components/recent-activity-table";
 import { StatCard } from "../_components/stat-card";
 import { Card } from "../../../components/ui/card";
+import { ExecutiveSummarySection } from "../_components/executive-summary-section";
+import { DashboardSection } from "../_components/dashboard-section";
 
 export default async function TeamPage() {
   const { session, isTrialLimited } = await requireAdminOrTrialView();
@@ -78,30 +80,34 @@ export default async function TeamPage() {
 
       <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.teamMembers} />
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label={dict.teamSettings.summaryTotalMembers} value={totalMembers} icon={UsersRound} />
-        <StatCard label={dict.teamSettings.summaryActiveMembers} value={activeMembers} icon={UserCheck} accent />
-        <StatCard label={dict.teamSettings.summaryPendingPasswordChange} value={pendingPasswordChange} icon={UserCog} />
-        <StatCard label={dict.teamSettings.summaryDeactivatedMembers} value={deactivatedMembers} icon={UserMinus} />
+      <ExecutiveSummarySection title="Team Summary">
+        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <StatCard label={dict.teamSettings.summaryTotalMembers} value={totalMembers} icon={UsersRound} />
+          <StatCard label={dict.teamSettings.summaryActiveMembers} value={activeMembers} icon={UserCheck} accent />
+          <StatCard label={dict.teamSettings.summaryPendingPasswordChange} value={pendingPasswordChange} icon={UserCog} />
+          <StatCard label={dict.teamSettings.summaryDeactivatedMembers} value={deactivatedMembers} icon={UserMinus} />
+        </div>
+      </ExecutiveSummarySection>
+
+      <div data-tour-id="tour-team-management">
+        <DashboardSection icon="👥" sectionLabel={dict.teamSettings.title} defaultOpen>
+          <Card>
+            <TeamUsageMeter dict={dict} usage={usage} />
+          </Card>
+
+          <TeamMembersSettings
+            dict={dict}
+            members={teamMemberRows}
+            ownerUserId={owner?.id ?? null}
+            currentUserId={session.user.id}
+            lastActiveByUserId={lastActiveByUserId}
+            locked={isTrialLimited}
+          />
+        </DashboardSection>
       </div>
 
-      <div data-tour-id="tour-team-management" className="space-y-6">
-        <Card>
-          <TeamUsageMeter dict={dict} usage={usage} />
-        </Card>
-
-        <TeamMembersSettings
-          dict={dict}
-          members={teamMemberRows}
-          ownerUserId={owner?.id ?? null}
-          currentUserId={session.user.id}
-          lastActiveByUserId={lastActiveByUserId}
-          locked={isTrialLimited}
-        />
-      </div>
-
-      <div>
-        <p className="mb-3 text-sm text-slate-600 dark:text-slate-400">{dict.teamSettings.activitySubtitle}</p>
+      <DashboardSection icon="🕒" sectionLabel={dict.teamSettings.activityTitle}>
+        <p className="text-sm text-slate-600 dark:text-slate-400">{dict.teamSettings.activitySubtitle}</p>
         <RecentActivityTable
           items={recentActivity}
           title={dict.teamSettings.activityTitle}
@@ -109,7 +115,7 @@ export default async function TeamPage() {
           locale={locale}
           timeZone={companyTimezone}
         />
-      </div>
+      </DashboardSection>
     </div>
   );
 }

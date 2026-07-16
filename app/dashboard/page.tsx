@@ -19,6 +19,8 @@ import { getCompanyFeatureFlags } from "../../lib/subscriptions/features";
 import { isTrialActive } from "../../lib/subscriptions/trial";
 import { Card } from "../../components/ui/card";
 import { AIGuide } from "../../components/ai-guide/ai-guide";
+import { ExecutiveSummarySection } from "./_components/executive-summary-section";
+import { DashboardSection } from "./_components/dashboard-section";
 import { StatCard, MiniStatRow } from "./_components/stat-card";
 import { LeadUsageMeter } from "./_components/lead-usage-meter";
 import { LeadsByDayChart } from "./_components/leads-by-day-chart";
@@ -95,75 +97,87 @@ export default async function DashboardOverviewPage() {
         </p>
       )}
 
-      <TodaysFollowUps items={todaysFollowUps} dict={dict} locale={locale} timeZone={companyTimezone} />
-
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label={dict.dashboardHome.totalLeads} value={stats.totalLeads} icon={Users} />
-        <StatCard label={dict.dashboardHome.hotLeads} value={stats.hotLeads} icon={Flame} accent />
-        <div data-tour-id="tour-ai-lead-scoring">
-          <StatCard label={dict.dashboardHome.averageLeadScore} value={stats.averageLeadScore} icon={Gauge} />
+      <ExecutiveSummarySection title="Executive Summary">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard label={dict.dashboardHome.totalLeads} value={stats.totalLeads} icon={Users} />
+          <StatCard label={dict.dashboardHome.hotLeads} value={stats.hotLeads} icon={Flame} accent />
+          <div data-tour-id="tour-ai-lead-scoring">
+            <StatCard label={dict.dashboardHome.averageLeadScore} value={stats.averageLeadScore} icon={Gauge} />
+          </div>
+          <StatCard label={dict.dashboardHome.newLeadsToday} value={stats.newLeadsToday} icon={Sparkles} />
         </div>
-        <StatCard label={dict.dashboardHome.newLeadsToday} value={stats.newLeadsToday} icon={Sparkles} />
-      </div>
 
-      <MiniStatRow
-        items={[
-          { label: dict.dashboardHome.assignedLeads, value: stats.assignedLeads },
-          { label: dict.dashboardHome.unassignedLeads, value: stats.unassignedLeads },
-        ]}
-      />
+        <MiniStatRow
+          items={[
+            { label: dict.dashboardHome.assignedLeads, value: stats.assignedLeads },
+            { label: dict.dashboardHome.unassignedLeads, value: stats.unassignedLeads },
+          ]}
+        />
+      </ExecutiveSummarySection>
 
-      <Card>
-        <h3 className="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.dashboardHome.leadsPerMemberTitle}</h3>
-        {leadsPerMember.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-400 dark:text-slate-600">{dict.dashboardHome.leadsPerMemberEmpty}</p>
-        ) : (
-          <ul className="divide-y divide-slate-200 dark:divide-slate-800">
-            {leadsPerMember.map((entry) => (
-              <li key={entry.userId} className="flex items-center justify-between py-2.5 text-sm">
-                <span className="text-slate-800 dark:text-slate-200">{entry.name}</span>
-                <span className="font-medium text-slate-600 dark:text-slate-400">{entry.count}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      <DashboardSection icon="📅" sectionLabel={dict.followUp.todaysFollowUpsTitle}>
+        <TodaysFollowUps items={todaysFollowUps} dict={dict} locale={locale} timeZone={companyTimezone} />
+      </DashboardSection>
 
-      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        <LeadsByDayChart
-          data={leadsByDay}
-          title={dict.dashboardHome.leadsByDayChartTitle}
+      <DashboardSection icon="👥" sectionLabel={dict.dashboardHome.leadsPerMemberTitle}>
+        <Card>
+          {leadsPerMember.length === 0 ? (
+            <p className="py-8 text-center text-sm text-slate-400 dark:text-slate-600">{dict.dashboardHome.leadsPerMemberEmpty}</p>
+          ) : (
+            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
+              {leadsPerMember.map((entry) => (
+                <li key={entry.userId} className="flex items-center justify-between py-2.5 text-sm">
+                  <span className="text-slate-800 dark:text-slate-200">{entry.name}</span>
+                  <span className="font-medium text-slate-600 dark:text-slate-400">{entry.count}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </DashboardSection>
+
+      <DashboardSection icon="📊" sectionLabel="Charts">
+        <div className="grid gap-4 lg:grid-cols-2">
+          <LeadsByDayChart
+            data={leadsByDay}
+            title={dict.dashboardHome.leadsByDayChartTitle}
+            emptyLabel={dict.dashboardHome.emptyStateTitle}
+          />
+          <LeadsByScoreChart
+            data={leadsByScore}
+            title={dict.dashboardHome.leadsByScoreChartTitle}
+            emptyLabel={dict.dashboardHome.emptyStateTitle}
+          />
+        </div>
+
+        <ConversionTrendChart
+          data={conversionTrend}
+          title={dict.dashboardHome.conversionTrendChartTitle}
           emptyLabel={dict.dashboardHome.emptyStateTitle}
         />
-        <LeadsByScoreChart
-          data={leadsByScore}
-          title={dict.dashboardHome.leadsByScoreChartTitle}
-          emptyLabel={dict.dashboardHome.emptyStateTitle}
-        />
+      </DashboardSection>
+
+      <DashboardSection icon="🏭" sectionLabel={dict.dashboardHome.leadsByIndustryChartTitle}>
         <LeadsByIndustryChart
           data={translatedIndustryData}
           title={dict.dashboardHome.leadsByIndustryChartTitle}
           emptyLabel={dict.dashboardHome.emptyStateTitle}
         />
-      </div>
+      </DashboardSection>
 
-      <ConversionTrendChart
-        data={conversionTrend}
-        title={dict.dashboardHome.conversionTrendChartTitle}
-        emptyLabel={dict.dashboardHome.emptyStateTitle}
-      />
-
-      <div data-tour-id="tour-audit-logs">
-        <GroupedRecentActivity
-          items={recentActivity}
-          title={dict.dashboardHome.recentActivityTitle}
-          emptyLabel={dict.dashboardHome.noActivity}
-          countLabel={dict.dashboardHome.recentActivityCountLabel}
-          systemLabel={dict.dashboardHome.recentActivitySystemLabel}
-          locale={locale}
-          timeZone={companyTimezone}
-        />
-      </div>
+      <DashboardSection icon="🕒" sectionLabel={dict.dashboardHome.recentActivityTitle}>
+        <div data-tour-id="tour-audit-logs">
+          <GroupedRecentActivity
+            items={recentActivity}
+            title={dict.dashboardHome.recentActivityTitle}
+            emptyLabel={dict.dashboardHome.noActivity}
+            countLabel={dict.dashboardHome.recentActivityCountLabel}
+            systemLabel={dict.dashboardHome.recentActivitySystemLabel}
+            locale={locale}
+            timeZone={companyTimezone}
+          />
+        </div>
+      </DashboardSection>
     </div>
   );
 }

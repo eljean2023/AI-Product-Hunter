@@ -15,6 +15,7 @@ import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
 import { Badge } from "../../../components/ui/badge";
 import { AIGuide } from "../../../components/ai-guide/ai-guide";
+import { DashboardSection } from "../_components/dashboard-section";
 import { PlanPicker, type PlanPickerPlan } from "../../../components/billing/plan-picker";
 import { ManageSubscriptionModalTrigger } from "./_components/manage-subscription-modal";
 import { UpgradePlanPicker } from "./_components/upgrade-plan-picker";
@@ -175,12 +176,11 @@ export default async function BillingPage({
       </div>
 
       {plans.length > 0 && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-emerald-500/10 dark:bg-slate-950/80">
-          <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">{billing.plansTitle}</h2>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
+        <DashboardSection icon="💳" sectionLabel={billing.plansTitle}>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
             {planCode === "FREE" ? billing.plansSubtitleFree : billing.plansSubtitlePaid}
           </p>
-          <div className="mt-4">
+          <div>
             {planCode === "FREE" ? (
               <PlanPicker
                 plans={plans}
@@ -198,16 +198,14 @@ export default async function BillingPage({
               <UpgradePlanPicker plans={plans} currentPlanCode={planCode} locale={locale} />
             )}
           </div>
-        </div>
+        </DashboardSection>
       )}
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-emerald-500/10 dark:bg-slate-950/80">
-        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-50">{billing.billingHistoryTitle}</h2>
-
+      <DashboardSection icon="🧾" sectionLabel={billing.billingHistoryTitle}>
         {billingHistory.length === 0 ? (
-          <p className="mt-4 text-sm text-slate-600 dark:text-slate-400">{billing.billingHistoryEmpty}</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">{billing.billingHistoryEmpty}</p>
         ) : (
-          <div className="mt-4 overflow-x-auto">
+          <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-800 dark:text-slate-500">
@@ -238,7 +236,7 @@ export default async function BillingPage({
             </table>
           </div>
         )}
-      </div>
+      </DashboardSection>
     </div>
   );
 }

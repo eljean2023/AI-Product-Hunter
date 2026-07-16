@@ -14,6 +14,7 @@ import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
 import { isTrialActive } from "../../../lib/subscriptions/trial";
 import { LeadStatus, SalesStatus } from "../../../generated/prisma/client";
 import { AIGuide } from "../../../components/ai-guide/ai-guide";
+import { DashboardSection } from "../_components/dashboard-section";
 import { LeadsFilters } from "./_components/leads-filters";
 import { LeadsTable } from "./_components/leads-table";
 import { Pagination } from "./_components/pagination";
@@ -156,20 +157,22 @@ export default async function LeadsPage({
             <LeadsFilters dict={dict} industries={industries} />
           </div>
 
-          <LeadsTable
-            leads={leads}
-            dict={dict}
-            locale={locale}
-            timeZone={companyTimezone}
-            sortField={sortField}
-            sortDirection={sortDirection}
-            searchParams={params}
-            emptyTitle={emptyTitle}
-            emptyDescription={emptyDescription}
-            isAdmin={isAdmin}
-          />
+          <DashboardSection icon="📋" sectionLabel="Lead Table" defaultOpen>
+            <LeadsTable
+              leads={leads}
+              dict={dict}
+              locale={locale}
+              timeZone={companyTimezone}
+              sortField={sortField}
+              sortDirection={sortDirection}
+              searchParams={params}
+              emptyTitle={emptyTitle}
+              emptyDescription={emptyDescription}
+              isAdmin={isAdmin}
+            />
 
-          {totalCount > 0 && <Pagination page={page} totalPages={totalPages} dict={dict} searchParams={params} />}
+            {totalCount > 0 && <Pagination page={page} totalPages={totalPages} dict={dict} searchParams={params} />}
+          </DashboardSection>
         </>
       )}
     </div>

@@ -11,6 +11,8 @@ import {
   getPushSubscriptionStats,
 } from "../../../lib/leads/analytics-queries";
 import { AIGuide } from "../../../components/ai-guide/ai-guide";
+import { ExecutiveSummarySection } from "../_components/executive-summary-section";
+import { DashboardSection } from "../_components/dashboard-section";
 import { StatCard } from "../_components/stat-card";
 import { LeadVolumeForecastChart } from "../_components/lead-volume-forecast-chart";
 import { IndustryDominanceMatrixChart } from "../_components/industry-dominance-matrix-chart";
@@ -83,28 +85,35 @@ async function AnalyticsContent({
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label={dict.analyticsPage.statActivePushDevices} value={pushStats.totalActive} icon={Zap} accent />
-        <StatCard label={dict.analyticsPage.statIosDevices} value={pushStats.iosActive} icon={Smartphone} />
-        <StatCard label={dict.analyticsPage.statAndroidDevices} value={pushStats.androidActive} icon={Tablet} />
-        <StatCard label={dict.analyticsPage.statAvgResponseTime} value={responseSpeed.averageSeconds} icon={Timer} />
-      </div>
+      <ExecutiveSummarySection title="Executive Summary">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <StatCard label={dict.analyticsPage.statActivePushDevices} value={pushStats.totalActive} icon={Zap} accent />
+          <StatCard label={dict.analyticsPage.statIosDevices} value={pushStats.iosActive} icon={Smartphone} />
+          <StatCard label={dict.analyticsPage.statAndroidDevices} value={pushStats.androidActive} icon={Tablet} />
+          <StatCard label={dict.analyticsPage.statAvgResponseTime} value={responseSpeed.averageSeconds} icon={Timer} />
+        </div>
+      </ExecutiveSummarySection>
 
-      <LeadVolumeForecastChart
-        data={leadVolumeForecast}
-        title={dict.analyticsPage.leadVolumeForecastTitle}
-        newLeadsLabel={dict.analyticsPage.leadVolumeNewLeadsLabel}
-        cumulativeLabel={dict.analyticsPage.leadVolumeCumulativeLabel}
-        emptyLabel={dict.analyticsPage.emptyStateTitle}
-      />
+      <DashboardSection icon="📈" sectionLabel={dict.analyticsPage.leadVolumeForecastTitle}>
+        <LeadVolumeForecastChart
+          data={leadVolumeForecast}
+          title={dict.analyticsPage.leadVolumeForecastTitle}
+          newLeadsLabel={dict.analyticsPage.leadVolumeNewLeadsLabel}
+          cumulativeLabel={dict.analyticsPage.leadVolumeCumulativeLabel}
+          emptyLabel={dict.analyticsPage.emptyStateTitle}
+        />
+      </DashboardSection>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <DashboardSection icon="🏭" sectionLabel={dict.analyticsPage.industryDominanceMatrixTitle}>
         <IndustryDominanceMatrixChart
           data={translatedIndustryPipeline}
           title={dict.analyticsPage.industryDominanceMatrixTitle}
           pipelineValueLabel={dict.analyticsPage.industryDominancePipelineValueLabel}
           emptyLabel={dict.analyticsPage.emptyStateTitle}
         />
+      </DashboardSection>
+
+      <DashboardSection icon="⚡" sectionLabel={dict.analyticsPage.agentResponseSpeedTitle}>
         <AgentResponseSpeedChart
           data={responseSpeed.buckets}
           title={dict.analyticsPage.agentResponseSpeedTitle}
@@ -112,7 +121,7 @@ async function AnalyticsContent({
           averageLabel={dict.analyticsPage.agentResponseSpeedAverageLabel}
           emptyLabel={dict.analyticsPage.emptyStateTitle}
         />
-      </div>
+      </DashboardSection>
     </>
   );
 }
