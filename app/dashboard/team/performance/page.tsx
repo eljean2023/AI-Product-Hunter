@@ -20,6 +20,7 @@ import {
 } from "../../../../lib/datetime/timezone";
 import { ActivityType } from "../../../../generated/prisma/client";
 import { AIGuide } from "../../../../components/ai-guide/ai-guide";
+import { Badge } from "../../../../components/ui/badge";
 import { StatCard, MiniStatRow } from "../../_components/stat-card";
 import { Pagination } from "../../leads/_components/pagination";
 import { TeamPerformanceTable } from "./_components/team-performance-table";
@@ -27,6 +28,7 @@ import { TeamPerformanceFilters, type PerformanceRange } from "./_components/tea
 import { TeamActivityTimeline } from "./_components/team-activity-timeline";
 import { TeamTopPerformers } from "./_components/team-top-performers";
 import { TeamNeedsAttention } from "./_components/team-needs-attention";
+import { PerformanceSection } from "./_components/performance-section";
 
 const SECTION_HEADING_CLASS = "text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50";
 
@@ -149,6 +151,8 @@ export default async function TeamPerformancePage({
   }));
   const activeTodayCount = rowsWithActivity.filter((row) => row.activeToday).length;
   const noActivityMembers = rowsWithActivity.filter((row) => !row.activeToday).map((row) => row.name);
+  const needsAttentionCount =
+    needsAttention.overdueFollowUps.length + needsAttention.unassignedHotLeads.length + noActivityMembers.length;
 
   const weeklyActivityByUserId = new Map(weeklyActivity.map((row) => [row.userId, row.weeklyActivityCount]));
   const topPerformerRows = byMember.map((row) => ({
@@ -195,14 +199,19 @@ export default async function TeamPerformancePage({
         />
       </section>
 
-      <section className="space-y-4">
-        <h2 className={SECTION_HEADING_CLASS}>{dict.teamPerformance.sectionLeaderboardTitle}</h2>
+      <PerformanceSection icon="🏆" sectionLabel={dict.teamPerformance.sectionLeaderboardTitle}>
         <TeamTopPerformers rows={topPerformerRows} dict={dict} />
-        <TeamPerformanceTable rows={rowsWithActivity} dict={dict} locale={locale} timeZone={companyTimezone} />
-      </section>
+      </PerformanceSection>
 
-      <section className="space-y-4">
-        <h2 className={SECTION_HEADING_CLASS}>{dict.teamPerformance.sectionNeedsAttentionTitle}</h2>
+      <PerformanceSection icon="📊" sectionLabel={dict.teamPerformance.tableTitle}>
+        <TeamPerformanceTable rows={rowsWithActivity} dict={dict} locale={locale} timeZone={companyTimezone} />
+      </PerformanceSection>
+
+      <PerformanceSection
+        icon="⚠️"
+        sectionLabel={dict.teamPerformance.sectionNeedsAttentionTitle}
+        badge={<Badge variant={needsAttentionCount > 0 ? "warning" : "neutral"}>{needsAttentionCount}</Badge>}
+      >
         <TeamNeedsAttention
           overdueFollowUps={needsAttention.overdueFollowUps}
           unassignedHotLeads={needsAttention.unassignedHotLeads}
@@ -211,10 +220,9 @@ export default async function TeamPerformancePage({
           locale={locale}
           timeZone={companyTimezone}
         />
-      </section>
+      </PerformanceSection>
 
-      <section className="space-y-4">
-        <h2 className={SECTION_HEADING_CLASS}>{dict.teamPerformance.timelineTitle}</h2>
+      <PerformanceSection icon="📅" sectionLabel={dict.teamPerformance.timelineTitle}>
         <TeamPerformanceFilters dict={dict} members={byMember.map((row) => ({ id: row.userId, name: row.name }))} range={range} />
 
         <TeamActivityTimeline
@@ -228,7 +236,7 @@ export default async function TeamPerformancePage({
         {activityFeed.totalCount > 0 && (
           <Pagination page={activityFeed.page} totalPages={activityFeed.totalPages} dict={dict} searchParams={params} basePath="/dashboard/team/performance" />
         )}
-      </section>
+      </PerformanceSection>
     </div>
   );
 }

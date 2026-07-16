@@ -19,7 +19,6 @@ export function TeamPerformanceTable({
 }) {
   return (
     <Card>
-      <h3 className="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.teamPerformance.tableTitle}</h3>
       {rows.length === 0 ? (
         <p className="py-8 text-center text-sm text-slate-400 dark:text-slate-600">{dict.teamPerformance.tableEmptyState}</p>
       ) : (
