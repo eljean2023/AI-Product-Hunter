@@ -432,7 +432,7 @@ export function getMockLeadIndustries(): string[] {
 export function getMockLeadsPage(filters: LeadsPageFilters): LeadsPageResult {
   const page = Math.max(1, filters.page ?? 1);
   const pageSize = filters.pageSize ?? 10;
-  const sortField = filters.sortField ?? "createdAt";
+  const sortField = filters.sortField;
   const sortDirection = filters.sortDirection ?? "desc";
 
   let filtered = MOCK_LEADS.slice();
@@ -450,15 +450,21 @@ export function getMockLeadsPage(filters: LeadsPageFilters): LeadsPageResult {
     );
   }
 
-  filtered.sort((a, b) => {
-    const aValue = a[sortField];
-    const bValue = b[sortField];
-    let comparison = 0;
-    if (aValue instanceof Date && bValue instanceof Date) comparison = aValue.getTime() - bValue.getTime();
-    else if (typeof aValue === "number" && typeof bValue === "number") comparison = aValue - bValue;
-    else comparison = String(aValue).localeCompare(String(bValue));
-    return sortDirection === "asc" ? comparison : -comparison;
-  });
+  if (sortField) {
+    filtered.sort((a, b) => {
+      const aValue = a[sortField];
+      const bValue = b[sortField];
+      let comparison = 0;
+      if (aValue instanceof Date && bValue instanceof Date) comparison = aValue.getTime() - bValue.getTime();
+      else if (typeof aValue === "number" && typeof bValue === "number") comparison = aValue - bValue;
+      else comparison = String(aValue).localeCompare(String(bValue));
+      return sortDirection === "asc" ? comparison : -comparison;
+    });
+  } else {
+    // Same default as the real getLeadsPage: hottest leadScore first, newest createdAt as the
+    // tiebreaker within a given score.
+    filtered.sort((a, b) => b.leadScore - a.leadScore || b.createdAt.getTime() - a.createdAt.getTime());
+  }
 
   const totalCount = filtered.length;
   const start = (page - 1) * pageSize;

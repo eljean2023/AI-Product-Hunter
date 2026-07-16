@@ -39,7 +39,9 @@ export function LeadsTable({
   locale: Locale;
   // Company.timezone — every date column in this table.
   timeZone: string;
-  sortField: LeadSortField;
+  // Undefined means no column-header sort is active — the list is on the default sales-workflow
+  // ordering (hottest leadScore first, newest createdAt as tiebreaker), so no header shows as active.
+  sortField: LeadSortField | undefined;
   sortDirection: SortDirection;
   searchParams: Record<string, string | undefined>;
   basePath?: string;

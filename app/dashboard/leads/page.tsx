@@ -60,8 +60,10 @@ export default async function LeadsPage({
   const status = params.status && VALID_STATUSES.has(params.status) ? (params.status as LeadStatus) : undefined;
   const salesStatus =
     params.salesStatus && VALID_SALES_STATUSES.has(params.salesStatus) ? (params.salesStatus as SalesStatus) : undefined;
-  const sortField: LeadSortField =
-    params.sort && VALID_SORT_FIELDS.has(params.sort) ? (params.sort as LeadSortField) : "createdAt";
+  // Undefined (no `sort` query param yet) means the list is on the default sales-workflow
+  // ordering handled inside getLeadsPage — only an explicit column-header click pins a single field.
+  const sortField: LeadSortField | undefined =
+    params.sort && VALID_SORT_FIELDS.has(params.sort) ? (params.sort as LeadSortField) : undefined;
   const sortDirection: SortDirection = params.direction === "asc" ? "asc" : "desc";
   const page = params.page ? Math.max(1, Number.parseInt(params.page, 10) || 1) : 1;
   // Admin-only, same as the `assignee` filter above - ignored entirely for a non-admin caller so a

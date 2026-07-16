@@ -79,6 +79,14 @@ export default async function SettingsPage() {
         </SettingsSection>
       </div>
 
+      {canAccessQr && (
+        <div data-tour-id="tour-mobile-app">
+          <SettingsSection icon="📱" sectionLabel={dict.mobileApp.settingsSectionTitle}>
+            <MobileAppSettings dict={dict} locale={locale} />
+          </SettingsSection>
+        </div>
+      )}
+
       <div data-tour-id="tour-api-integrations">
         <SettingsSection icon="🔑" sectionLabel={dict.settingsPage.apiAccessSectionTitle} subtitle={dict.settingsPage.apiAccessSectionSubtitle}>
           <ApiKeysSettings dict={dict} keys={apiKeyRows} locked={isTrialLimited} />
@@ -88,14 +96,6 @@ export default async function SettingsPage() {
           </div>
         </SettingsSection>
       </div>
-
-      {canAccessQr && (
-        <div data-tour-id="tour-mobile-app">
-          <SettingsSection icon="📱" sectionLabel={dict.mobileApp.settingsSectionTitle}>
-            <MobileAppSettings dict={dict} locale={locale} />
-          </SettingsSection>
-        </div>
-      )}
     </div>
   );
 }

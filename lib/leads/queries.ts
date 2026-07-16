@@ -343,7 +343,7 @@ export async function getLeadsPage(
 ): Promise<LeadsPageResult> {
   const page = Math.max(1, filters.page ?? 1);
   const pageSize = filters.pageSize ?? DEFAULT_PAGE_SIZE;
-  const sortField = filters.sortField ?? "createdAt";
+  const sortField = filters.sortField;
   const sortDirection = filters.sortDirection ?? "desc";
 
   const assigneeFilter = viewerUserId
@@ -372,10 +372,16 @@ export async function getLeadsPage(
       : {}),
   };
 
+  // No explicit sort chosen (a fresh page load, not a column-header click) -> default to the
+  // sales-workflow ordering: hottest leadScore first, newest createdAt as the tiebreaker within
+  // a given score. Sorting purely by leadScore desc already keeps Hot (80-100) above Warm (50-79)
+  // above Cold (<50) as a side effect of numeric ordering, so no separate bucket/CASE is needed.
+  const orderBy = sortField ? { [sortField]: sortDirection } : [{ leadScore: "desc" as const }, { createdAt: "desc" as const }];
+
   const [leads, totalCount] = await Promise.all([
     prisma.lead.findMany({
       where,
-      orderBy: { [sortField]: sortDirection },
+      orderBy,
       skip: (page - 1) * pageSize,
       take: pageSize,
       include: { assignedTo: { select: { id: true, name: true } } },

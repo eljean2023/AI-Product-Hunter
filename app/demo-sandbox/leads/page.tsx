@@ -35,8 +35,8 @@ export default async function DemoSandboxLeadsPage({
   const status = params.status && VALID_STATUSES.has(params.status) ? (params.status as LeadStatus) : undefined;
   const salesStatus =
     params.salesStatus && VALID_SALES_STATUSES.has(params.salesStatus) ? (params.salesStatus as SalesStatus) : undefined;
-  const sortField: LeadSortField =
-    params.sort && VALID_SORT_FIELDS.has(params.sort) ? (params.sort as LeadSortField) : "createdAt";
+  const sortField: LeadSortField | undefined =
+    params.sort && VALID_SORT_FIELDS.has(params.sort) ? (params.sort as LeadSortField) : undefined;
   const sortDirection: SortDirection = params.direction === "asc" ? "asc" : "desc";
   const page = params.page ? Math.max(1, Number.parseInt(params.page, 10) || 1) : 1;
 
