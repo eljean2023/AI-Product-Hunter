@@ -98,11 +98,11 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  const { score, matchedKeywords } = calculateLeadScore(data.nicho, data.message);
+  const { score, signals } = calculateLeadScore(data.nicho, data.message);
   const status = deriveLeadStatus(score);
-  const { clientIntent, recommendedAction, confidenceScore } = deriveAiAnalysis(status, matchedKeywords);
+  const { clientIntent, recommendedAction, confidenceScore } = deriveAiAnalysis(status, signals);
   const scheduledDate = status === "CITA_AGENDADA" ? getNextAvailableHourInTimeZone(new Date(), companyTimezone) : null;
-  const intentAnalysis = buildIntentAnalysis(data.nicho, score, matchedKeywords);
+  const intentAnalysis = buildIntentAnalysis(data.nicho, score, signals, confidenceScore);
 
   try {
     const lead = await prisma.$transaction(async (tx) => {

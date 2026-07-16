@@ -50,16 +50,16 @@ export async function createLeadRecord(tx: Prisma.TransactionClient, input: Crea
     await purgeDemoLeadsIfNeeded(tx, input.companyId);
   }
 
-  const { score, matchedKeywords } = calculateLeadScore(input.nicho, input.message);
+  const { score, signals } = calculateLeadScore(input.nicho, input.message);
   const status = input.statusOverride ?? deriveLeadStatus(score);
-  const { clientIntent, recommendedAction, confidenceScore } = deriveAiAnalysis(status, matchedKeywords);
+  const { clientIntent, recommendedAction, confidenceScore } = deriveAiAnalysis(status, signals);
 
   let scheduledDate: Date | null = null;
   if (status === LeadStatus.CITA_AGENDADA) {
     const company = await tx.company.findUnique({ where: { id: input.companyId }, select: { timezone: true } });
     scheduledDate = getNextAvailableHourInTimeZone(new Date(), company?.timezone ?? "UTC");
   }
-  const intentAnalysis = buildIntentAnalysis(input.nicho, score, matchedKeywords);
+  const intentAnalysis = buildIntentAnalysis(input.nicho, score, signals, confidenceScore);
 
   const createdLead = await tx.lead.create({
     data: {

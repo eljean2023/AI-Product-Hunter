@@ -1,5 +1,16 @@
 import { LeadStatus } from "../../generated/prisma/client";
 import { HOT_LEAD_SCORE_THRESHOLD, QUALIFIED_THRESHOLD, APPOINTMENT_THRESHOLD } from "./constants";
+import {
+  SIGNAL_CATEGORIES,
+  URGENCY_PHRASES,
+  URGENCY_WEIGHT_PER_HIT,
+  URGENCY_MAX_HITS,
+  NEGATION_WORDS,
+  COMBINATION_BONUSES,
+  STAGE_PRIORITY,
+  type BuyingStage,
+  type SignalCategory,
+} from "./intent-phrases";
 
 export { HOT_LEAD_SCORE_THRESHOLD, QUALIFIED_THRESHOLD, APPOINTMENT_THRESHOLD };
 
@@ -12,42 +23,142 @@ const NICHE_BASE_SCORE: Record<string, number> = {
   Autos: 65,
 };
 
-const INTENT_KEYWORDS = [
-  "urgent",
-  "asap",
-  "budget",
-  "ready",
-  "buy",
-  "interested",
-  "today",
-  "quote",
-];
-
-export type ClientIntentCode =
-  | "READY_TO_BUY"
-  | "PRICE_EVALUATION"
-  | "EARLY_RESEARCH"
-  | "GENERAL_INQUIRY";
+// clientIntent doubles as the "buying stage" the message signals. GENERAL_INQUIRY is a
+// distinct fallback for messages with zero detected signals (kept separate from
+// EARLY_RESEARCH, which implies *some* exploratory signal was actually detected).
+export type ClientIntentCode = BuyingStage | "GENERAL_INQUIRY";
 
 export type RecommendedActionCode =
+  | "CONTACT_IMMEDIATELY"
   | "CONFIRM_APPOINTMENT"
   | "SCHEDULE_FOLLOWUP"
   | "NURTURE_SEQUENCE";
 
-const READY_TO_BUY_KEYWORDS = new Set(["urgent", "asap", "ready", "buy", "today"]);
-const PRICE_EVALUATION_KEYWORDS = new Set(["budget", "quote"]);
+export interface MatchedSignal {
+  category: SignalCategory;
+  phrase: string;
+  weight: number;
+}
+
+export interface AppliedComboBonus {
+  id: string;
+  label: string;
+  bonus: number;
+}
+
+export interface ScoringSignals {
+  matchedSignals: MatchedSignal[];
+  negativeSignals: MatchedSignal[];
+  urgencyHits: string[];
+  comboBonuses: AppliedComboBonus[];
+  // null when no positive-category phrase matched at all.
+  stage: BuyingStage | null;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+interface PhraseHit {
+  phrase: string;
+  index: number;
+}
+
+function findPhraseHits(normalizedMessage: string, phrases: string[]): PhraseHit[] {
+  const hits: PhraseHit[] = [];
+  for (const phrase of phrases) {
+    const pattern = new RegExp(`\\b${escapeRegExp(phrase.trim())}\\b`, "i");
+    const match = pattern.exec(normalizedMessage);
+    if (match) hits.push({ phrase: phrase.trim(), index: match.index });
+  }
+  return hits;
+}
+
+// Looks at the handful of words immediately before a match for a negation word, so "not ready
+// to buy" doesn't score as a positive READY_TO_BUY signal.
+function isNegated(normalizedMessage: string, matchIndex: number): boolean {
+  const windowStart = Math.max(0, matchIndex - 40);
+  const preceding = normalizedMessage.slice(windowStart, matchIndex);
+  const words = preceding.split(/\s+/).slice(-6);
+  return words.some((word) => NEGATION_WORDS.includes(word.replace(/[^a-z']/g, "")));
+}
 
 export function calculateLeadScore(
   nicho: string,
   message: string,
-): { score: number; matchedKeywords: string[] } {
+): { score: number; matchedKeywords: string[]; signals: ScoringSignals } {
   const baseScore = NICHE_BASE_SCORE[nicho] ?? 40;
   const normalizedMessage = message.toLowerCase();
-  const matchedKeywords = INTENT_KEYWORDS.filter((keyword) => normalizedMessage.includes(keyword));
-  const keywordBonus = matchedKeywords.length * 5;
 
-  const score = Math.min(100, Math.max(0, baseScore + keywordBonus));
-  return { score, matchedKeywords };
+  const matchedSignals: MatchedSignal[] = [];
+  const negativeSignals: MatchedSignal[] = [];
+
+  for (const categoryName of Object.keys(SIGNAL_CATEGORIES) as SignalCategory[]) {
+    const config = SIGNAL_CATEGORIES[categoryName];
+    const hits = findPhraseHits(normalizedMessage, config.phrases);
+    for (const hit of hits) {
+      if (categoryName === "NEGATIVE") {
+        negativeSignals.push({ category: categoryName, phrase: hit.phrase, weight: config.weight });
+        continue;
+      }
+      if (isNegated(normalizedMessage, hit.index)) {
+        negativeSignals.push({ category: "NEGATIVE", phrase: `not ${hit.phrase}`, weight: -20 });
+        continue;
+      }
+      matchedSignals.push({ category: categoryName, phrase: hit.phrase, weight: config.weight });
+    }
+  }
+
+  const urgencyHits = findPhraseHits(normalizedMessage, URGENCY_PHRASES)
+    .filter((hit) => !isNegated(normalizedMessage, hit.index))
+    .map((hit) => hit.phrase);
+  const urgencyBonus = Math.min(urgencyHits.length, URGENCY_MAX_HITS) * URGENCY_WEIGHT_PER_HIT;
+
+  // Weight is per-category (not per-phrase), so only the first hit in a category counts at
+  // full weight; additional phrases in the same category are diminishing-returns evidence
+  // that the signal is genuine rather than a one-off word choice.
+  const categoriesSeen = new Set<SignalCategory>();
+  let positiveScore = 0;
+  let extraSameCategoryHits = 0;
+  for (const signal of matchedSignals) {
+    if (categoriesSeen.has(signal.category)) {
+      extraSameCategoryHits += 1;
+    } else {
+      categoriesSeen.add(signal.category);
+      positiveScore += signal.weight;
+    }
+  }
+  positiveScore += Math.min(extraSameCategoryHits, 3) * 2;
+
+  const negativeScore = Math.min(negativeSignals.length, 3) * 20;
+
+  const comboBonuses: AppliedComboBonus[] = [];
+  for (const rule of COMBINATION_BONUSES) {
+    const groupsSatisfied = rule.requiresAllOf.every((group) => group.some((cat) => categoriesSeen.has(cat)));
+    const urgencyOk = !rule.requiresUrgency || urgencyHits.length > 0;
+    if (groupsSatisfied && urgencyOk) {
+      comboBonuses.push({ id: rule.id, label: rule.label, bonus: rule.bonus });
+    }
+  }
+  const comboBonusTotal = comboBonuses.reduce((sum, combo) => sum + combo.bonus, 0);
+
+  const rawScore = baseScore + positiveScore + urgencyBonus + comboBonusTotal - negativeScore;
+  const score = Math.min(100, Math.max(0, Math.round(rawScore)));
+
+  let stage: BuyingStage | null = null;
+  for (const signal of matchedSignals) {
+    const signalStage = SIGNAL_CATEGORIES[signal.category].stage;
+    if (!signalStage) continue;
+    if (!stage || STAGE_PRIORITY[signalStage] > STAGE_PRIORITY[stage]) stage = signalStage;
+  }
+
+  const matchedKeywords = matchedSignals.map((signal) => signal.phrase);
+
+  return {
+    score,
+    matchedKeywords,
+    signals: { matchedSignals, negativeSignals, urgencyHits, comboBonuses, stage },
+  };
 }
 
 export function deriveLeadStatus(score: number): LeadStatus {
@@ -56,39 +167,25 @@ export function deriveLeadStatus(score: number): LeadStatus {
   return LeadStatus.PENDIENTE;
 }
 
-export function buildIntentAnalysis(nicho: string, score: number, matchedKeywords: string[]): string {
-  return `Niche "${nicho}" base weight applied. Detected ${matchedKeywords.length} buying-intent signal(s)${
-    matchedKeywords.length > 0 ? ` (${matchedKeywords.join(", ")})` : ""
-  }. Composite score: ${score}/100.`;
-}
-
 export interface AiAnalysis {
   clientIntent: ClientIntentCode;
   recommendedAction: RecommendedActionCode;
   confidenceScore: number;
 }
 
-// Deterministic, rule-based "AI" analysis derived from matched keyword categories
-// and the composite score. clientIntent/recommendedAction are stable codes (not
-// pre-rendered sentences) so they can be translated at render time regardless of
-// which locale a dashboard user is in later.
-export function deriveAiAnalysis(status: LeadStatus, matchedKeywords: string[]): AiAnalysis {
-  const hasReadyToBuySignal = matchedKeywords.some((keyword) => READY_TO_BUY_KEYWORDS.has(keyword));
-  const hasPriceEvaluationSignal = matchedKeywords.some((keyword) => PRICE_EVALUATION_KEYWORDS.has(keyword));
+// Deterministic, rule-based "AI" analysis derived from the matched signal categories, buying
+// stage, urgency, and score. clientIntent/recommendedAction are stable codes (not
+// pre-rendered sentences) so they can be translated at render time regardless of which locale
+// a dashboard user is in later.
+export function deriveAiAnalysis(status: LeadStatus, signals: ScoringSignals): AiAnalysis {
+  const clientIntent: ClientIntentCode =
+    signals.stage ?? (signals.negativeSignals.length > 0 ? "EARLY_RESEARCH" : "GENERAL_INQUIRY");
 
-  let clientIntent: ClientIntentCode;
-  if (hasReadyToBuySignal) {
-    clientIntent = "READY_TO_BUY";
-  } else if (hasPriceEvaluationSignal) {
-    clientIntent = "PRICE_EVALUATION";
-  } else if (matchedKeywords.length > 0) {
-    clientIntent = "EARLY_RESEARCH";
-  } else {
-    clientIntent = "GENERAL_INQUIRY";
-  }
-
+  const isLateStage = clientIntent === "READY_TO_BUY" || clientIntent === "PURCHASING";
   let recommendedAction: RecommendedActionCode;
-  if (status === LeadStatus.CITA_AGENDADA) {
+  if (isLateStage && (signals.urgencyHits.length > 0 || status === LeadStatus.CITA_AGENDADA)) {
+    recommendedAction = "CONTACT_IMMEDIATELY";
+  } else if (status === LeadStatus.CITA_AGENDADA) {
     recommendedAction = "CONFIRM_APPOINTMENT";
   } else if (status === LeadStatus.CALIFICADO) {
     recommendedAction = "SCHEDULE_FOLLOWUP";
@@ -96,7 +193,63 @@ export function deriveAiAnalysis(status: LeadStatus, matchedKeywords: string[]):
     recommendedAction = "NURTURE_SEQUENCE";
   }
 
-  const confidenceScore = Math.min(1, 0.5 + matchedKeywords.length * 0.1);
+  // Confidence grows with the number of distinct signal categories, urgency corroboration, and
+  // a combo bonus firing (multiple independent signals agreeing is stronger evidence than one
+  // signal alone); conflicting/negative signals pull it back down.
+  const distinctPositiveCategories = new Set(signals.matchedSignals.map((s) => s.category)).size;
+  let confidence =
+    0.3 +
+    Math.min(distinctPositiveCategories, 5) * 0.09 +
+    Math.min(signals.urgencyHits.length, 2) * 0.05 +
+    (signals.comboBonuses.length > 0 ? 0.15 : 0);
+  if (signals.negativeSignals.length > 0) {
+    confidence -= 0.25 * Math.min(signals.negativeSignals.length, 2);
+  }
+  const confidenceScore = Math.min(1, Math.max(0, Math.round(confidence * 100) / 100));
 
   return { clientIntent, recommendedAction, confidenceScore };
+}
+
+export function confidenceLabel(confidenceScore: number): "High" | "Medium" | "Low" {
+  if (confidenceScore >= 0.8) return "High";
+  if (confidenceScore >= 0.55) return "Medium";
+  return "Low";
+}
+
+export function buildIntentAnalysis(
+  nicho: string,
+  score: number,
+  signals: ScoringSignals,
+  confidenceScore: number,
+): string {
+  const parts: string[] = [`Niche "${nicho}" base weight applied.`];
+
+  if (signals.matchedSignals.length > 0) {
+    const topPhrases = signals.matchedSignals.slice(0, 5).map((s) => s.phrase);
+    parts.push(
+      `Detected ${signals.matchedSignals.length} buying-intent signal(s) (${topPhrases.join(", ")}).`,
+    );
+  } else {
+    parts.push("No explicit buying-intent signals detected.");
+  }
+
+  if (signals.urgencyHits.length > 0) {
+    parts.push(`Urgency detected (${signals.urgencyHits.slice(0, 3).join(", ")}).`);
+  }
+
+  if (signals.comboBonuses.length > 0) {
+    parts.push(`Combination bonus applied: ${signals.comboBonuses.map((c) => c.label).join("; ")}.`);
+  }
+
+  if (signals.negativeSignals.length > 0) {
+    parts.push(
+      `Note: ${signals.negativeSignals.length} conflicting/hesitation signal(s) detected, score adjusted down.`,
+    );
+  }
+
+  parts.push(`Buying stage: ${signals.stage ?? "GENERAL_INQUIRY"}.`);
+  parts.push(`Composite score: ${score}/100.`);
+  parts.push(`Confidence: ${confidenceLabel(confidenceScore)}.`);
+
+  return parts.join(" ");
 }

@@ -166,10 +166,10 @@ export async function registerAction(
 
       const now = Date.now();
       for (const seed of DEMO_LEAD_SEEDS) {
-        const { score, matchedKeywords } = calculateLeadScore(seed.nicho, seed.message);
+        const { score, signals } = calculateLeadScore(seed.nicho, seed.message);
         const status = deriveLeadStatus(score);
-        const { clientIntent, recommendedAction, confidenceScore } = deriveAiAnalysis(status, matchedKeywords);
-        const intentAnalysis = buildIntentAnalysis(seed.nicho, score, matchedKeywords);
+        const { clientIntent, recommendedAction, confidenceScore } = deriveAiAnalysis(status, signals);
+        const intentAnalysis = buildIntentAnalysis(seed.nicho, score, signals, confidenceScore);
         const createdAt = new Date(now - seed.daysAgo * DAY_MS);
         const scheduledDate = status === "CITA_AGENDADA" ? getNextAvailableHourInTimeZone(createdAt, timezone) : null;
 
