@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 // lib/stripe/plans.ts makes (`amount * 100`). Adding a zero-decimal currency (JPY, KRW, VND)
 // or a 3-decimal one (BHD, KWD) here would silently mis-price by 100x without also fixing
 // that conversion — so extending this list requires deliberately updating both.
-export const SUPPORTED_CURRENCIES = new Set(["USD", "MXN", "EUR", "GBP"]);
+export const SUPPORTED_CURRENCIES = new Set(["USD", "MXN", "EUR", "GBP", "CAD"]);
 
 // Countries mapped to the currencies this platform currently supports pricing in. Anything
 // not listed here (including any country we haven't configured a SubscriptionPlanPrice for
