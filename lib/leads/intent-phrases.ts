@@ -220,12 +220,20 @@ export const SIGNAL_CATEGORIES: Record<SignalCategory, SignalCategoryConfig> = {
     stage: "PURCHASING",
     phrases: [
       "ready to sign", "sign contract", "sign the contract", "sign a contract",
-      "move forward", "procurement approved", "approved solution",
+      "move forward", "procurement approved", "purchase approved", "approved purchase",
+      "approved by procurement", "purchasing approved", "approved solution",
       "start implementation", "start the implementation",
       "we selected your company", "selected your company", "selected your solution",
       "we chose your company", "chose your company", "we chose your solution",
       "want to begin implementation", "begin implementation", "ready for onboarding",
       "let's get started", "lets get started", "ready to get started",
+      // Natural-language procurement-approval phrasing: distinctive multi-word fragments
+      // ("X team/department approved", "approved the order", "purchase/internal approval ...")
+      // rather than a bare "approved", so ordinary uses of the word "approved" outside a
+      // procurement/purchase context don't trigger this category.
+      "procurement team approved", "procurement department approved",
+      "purchasing team approved", "purchasing department approved",
+      "approved the order", "purchase approval", "internal approval",
     ],
   },
   NEGATIVE: {

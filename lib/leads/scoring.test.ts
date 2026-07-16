@@ -524,6 +524,99 @@ const cases: Case[] = [
     maxScore: 100,
     expectIntent: "PURCHASING",
   },
+  {
+    name: "purchase commitment: purchase approved alone",
+    message: "Just confirming that purchase approved on our end.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "purchase commitment: approved purchase alone",
+    message: "This is an approved purchase from our side.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "purchase commitment: approved by procurement alone",
+    message: "The deal was approved by procurement this morning.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "purchase commitment: purchasing approved alone",
+    message: "Purchasing approved this on their end.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+
+  // --- PURCHASE_COMMITMENT: natural-language procurement-approval phrasing (expect 95-100 alone) ---
+  {
+    name: "procurement approval nl: our procurement team approved the purchase",
+    message: "Our procurement team approved the purchase.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "procurement approval nl: procurement team approved the purchase",
+    message: "Procurement team approved the purchase.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "procurement approval nl: our procurement department approved it",
+    message: "Our procurement department approved it.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "procurement approval nl: procurement has approved the order",
+    message: "Procurement has approved the order.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "procurement approval nl: the purchasing team approved the purchase",
+    message: "The purchasing team approved the purchase.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "procurement approval nl: purchasing department approved the solution",
+    message: "Purchasing department approved the solution.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "procurement approval nl: purchase approval was completed",
+    message: "Purchase approval was completed.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+  {
+    name: "procurement approval nl: internal approval is complete",
+    message: "Internal approval is complete.",
+    minScore: 95,
+    maxScore: 100,
+    expectIntent: "PURCHASING",
+  },
+
+  // --- Calibration regression: bare "approved" in a non-purchase context must NOT be Hot ---
+  {
+    name: "regression: generic approved in unrelated context is not a purchase signal",
+    message: "The design mockups were approved by the team yesterday, just sharing an update.",
+    maxScore: 55,
+  },
 
   // --- Commercial-intent phrasing named directly by product requirements ---
   {
