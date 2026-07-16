@@ -18,6 +18,7 @@ import { LeadStatusControl } from "./_components/lead-status-control";
 import { LeadAssignmentControl } from "./_components/lead-assignment-control";
 import { DeleteLeadButton } from "./_components/delete-lead-button";
 import { SalesWorkflowCard } from "./_components/sales-workflow-card";
+import { AiExplanation } from "../../../../components/leads/ai-explanation";
 
 const STATUS_VARIANT: Record<string, "neutral" | "success" | "info"> = {
   PENDIENTE: "neutral",
@@ -184,11 +185,7 @@ export default async function LeadDetailPage({ params }: { params: Promise<{ id:
             <p className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{actionLabel}</p>
           </div>
 
-          {lead.intentAnalysis && (
-            <p className="mt-3 border-t border-slate-200 pt-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
-              {lead.intentAnalysis}
-            </p>
-          )}
+          <AiExplanation intentAnalysis={lead.intentAnalysis} leadScore={lead.leadScore} dict={dict} />
         </Card>
       </div>
 

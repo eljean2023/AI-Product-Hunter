@@ -1,4 +1,5 @@
 import type { ClientIntentCode, RecommendedActionCode } from "../lib/leads/scoring";
+import type { SignalCategory } from "../lib/leads/intent-phrases";
 import type { SalesStatusCode, NextActionCode } from "../lib/leads/constants";
 import type { TemplateCategoryValue } from "../lib/marketing/template.schemas";
 import type { EmailSenderLanguage } from "../lib/marketing/email-sender.schemas";
@@ -513,6 +514,21 @@ export interface LanguageDictionary {
     timelineEmpty: string;
     intentLabels: Record<ClientIntentCode, string>;
     actionLabels: Record<RecommendedActionCode, string>;
+    aiExplanation: {
+      hotTitle: string;
+      warmTitle: string;
+      coldTitle: string;
+      positiveSignalsTitle: string;
+      negativeSignalsTitle: string;
+      urgencySignalsTitle: string;
+      comboBonusTitle: string;
+      buyingStageTitle: string;
+      quotePrefix: string;
+      noSignalsDetected: string;
+      confidenceLevels: { high: string; medium: string; low: string };
+      signalCategoryLabels: Record<SignalCategory, string>;
+      comboBonusLabels: Record<string, string>;
+    };
     statusUpdateLabel: string;
     deleteLeadButton: string;
     deleteLeadConfirm: string;
@@ -2017,6 +2033,38 @@ export const languages: Record<Locale, LanguageDictionary> = {
         CONFIRM_APPOINTMENT: "Confirm the scheduled appointment",
         SCHEDULE_FOLLOWUP: "Schedule a follow-up call",
         NURTURE_SEQUENCE: "Add to nurture sequence",
+      },
+      aiExplanation: {
+        hotTitle: "Why this lead is HOT",
+        warmTitle: "Why this lead is WARM",
+        coldTitle: "Why this lead still needs nurturing",
+        positiveSignalsTitle: "Detected Buying Signals",
+        negativeSignalsTitle: "Points of Caution",
+        urgencySignalsTitle: "Urgency Signals",
+        comboBonusTitle: "Combination Bonus",
+        buyingStageTitle: "Buying Stage",
+        quotePrefix: "Client said",
+        noSignalsDetected: "No explicit buying signals detected yet — the score reflects the niche baseline.",
+        confidenceLevels: { high: "High", medium: "Medium", low: "Low" },
+        signalCategoryLabels: {
+          GENERAL_INTEREST: "General interest",
+          PRICING: "Asked about pricing",
+          DEMO_REQUEST: "Requested a demo",
+          COMPARISON: "Comparing options",
+          BUDGET_APPROVED: "Budget approved",
+          DECISION_AUTHORITY: "Is the decision maker",
+          READY_TO_BUY: "Ready to buy",
+          PURCHASE_IMMEDIATE: "Wants to purchase now",
+          PROCUREMENT: "In procurement/contract stage",
+          NEGATIVE: "Hesitation or objection",
+        },
+        comboBonusLabels: {
+          budget_ready_urgent: "Budget approved + ready to buy + urgency",
+          demo_ready_combo: "Requested a demo while ready to buy",
+          procurement_budget_combo: "Procurement moving with approved budget",
+          authority_ready_combo: "Decision maker ready to proceed",
+          price_comparison_combo: "Actively comparing on price",
+        },
       },
       statusUpdateLabel: "Update status",
       deleteLeadButton: "Delete lead",
@@ -3714,6 +3762,38 @@ export const languages: Record<Locale, LanguageDictionary> = {
         SCHEDULE_FOLLOWUP: "Agendar una llamada de seguimiento",
         NURTURE_SEQUENCE: "Agregar a secuencia de nutrición",
       },
+      aiExplanation: {
+        hotTitle: "Por qué este cliente potencial está CALIENTE",
+        warmTitle: "Por qué este cliente potencial está TIBIO",
+        coldTitle: "Por qué este cliente potencial aún necesita seguimiento",
+        positiveSignalsTitle: "Señales de Compra Detectadas",
+        negativeSignalsTitle: "Puntos de Atención",
+        urgencySignalsTitle: "Señales de Urgencia",
+        comboBonusTitle: "Bono por Combinación",
+        buyingStageTitle: "Etapa de Compra",
+        quotePrefix: "El cliente dijo",
+        noSignalsDetected: "Aún no se detectaron señales de compra explícitas — la puntuación refleja el valor base del nicho.",
+        confidenceLevels: { high: "Alta", medium: "Media", low: "Baja" },
+        signalCategoryLabels: {
+          GENERAL_INTEREST: "Interés general",
+          PRICING: "Preguntó por el precio",
+          DEMO_REQUEST: "Solicitó una demo",
+          COMPARISON: "Comparando opciones",
+          BUDGET_APPROVED: "Presupuesto aprobado",
+          DECISION_AUTHORITY: "Es quien toma la decisión",
+          READY_TO_BUY: "Listo para comprar",
+          PURCHASE_IMMEDIATE: "Quiere comprar ahora",
+          PROCUREMENT: "En etapa de contrato/compras",
+          NEGATIVE: "Duda u objeción",
+        },
+        comboBonusLabels: {
+          budget_ready_urgent: "Presupuesto aprobado + listo para comprar + urgencia",
+          demo_ready_combo: "Solicitó una demo estando listo para comprar",
+          procurement_budget_combo: "Proceso de compra en marcha con presupuesto aprobado",
+          authority_ready_combo: "Quien decide está listo para avanzar",
+          price_comparison_combo: "Comparando precios activamente",
+        },
+      },
       statusUpdateLabel: "Actualizar estado",
       deleteLeadButton: "Eliminar cliente potencial",
       deleteLeadConfirm: "¿Eliminar este cliente potencial? Esta acción no se puede deshacer.",
@@ -5407,6 +5487,38 @@ export const languages: Record<Locale, LanguageDictionary> = {
         CONFIRM_APPOINTMENT: "Confirmer le rendez-vous fixé",
         SCHEDULE_FOLLOWUP: "Planifier un appel de suivi",
         NURTURE_SEQUENCE: "Ajouter à la séquence de maturation",
+      },
+      aiExplanation: {
+        hotTitle: "Pourquoi ce prospect est CHAUD",
+        warmTitle: "Pourquoi ce prospect est TIÈDE",
+        coldTitle: "Pourquoi ce prospect a encore besoin de suivi",
+        positiveSignalsTitle: "Signaux d'Achat Détectés",
+        negativeSignalsTitle: "Points de Vigilance",
+        urgencySignalsTitle: "Signaux d'Urgence",
+        comboBonusTitle: "Bonus de Combinaison",
+        buyingStageTitle: "Étape d'Achat",
+        quotePrefix: "Le client a dit",
+        noSignalsDetected: "Aucun signal d'achat explicite détecté pour l'instant — le score reflète la base du secteur.",
+        confidenceLevels: { high: "Élevée", medium: "Moyenne", low: "Faible" },
+        signalCategoryLabels: {
+          GENERAL_INTEREST: "Intérêt général",
+          PRICING: "A demandé le prix",
+          DEMO_REQUEST: "A demandé une démo",
+          COMPARISON: "Compare les options",
+          BUDGET_APPROVED: "Budget approuvé",
+          DECISION_AUTHORITY: "Est le décideur",
+          READY_TO_BUY: "Prêt à acheter",
+          PURCHASE_IMMEDIATE: "Veut acheter maintenant",
+          PROCUREMENT: "En phase d'achat/contrat",
+          NEGATIVE: "Hésitation ou objection",
+        },
+        comboBonusLabels: {
+          budget_ready_urgent: "Budget approuvé + prêt à acheter + urgence",
+          demo_ready_combo: "A demandé une démo tout en étant prêt à acheter",
+          procurement_budget_combo: "Processus d'achat en cours avec budget approuvé",
+          authority_ready_combo: "Le décideur est prêt à avancer",
+          price_comparison_combo: "Compare activement les prix",
+        },
       },
       statusUpdateLabel: "Mettre à jour le statut",
       deleteLeadButton: "Supprimer le prospect",

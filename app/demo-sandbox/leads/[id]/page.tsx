@@ -16,6 +16,7 @@ import { LeadTimeline, type TimelineEntry } from "../../../dashboard/leads/[id]/
 import { LeadStatusControl } from "../../../dashboard/leads/[id]/_components/lead-status-control";
 import { DeleteLeadButton } from "../../../dashboard/leads/[id]/_components/delete-lead-button";
 import { SalesWorkflowCard } from "../../../dashboard/leads/[id]/_components/sales-workflow-card";
+import { AiExplanation } from "../../../../components/leads/ai-explanation";
 
 const STATUS_VARIANT: Record<string, "neutral" | "success" | "info"> = {
   PENDIENTE: "neutral",
@@ -159,11 +160,7 @@ export default async function DemoSandboxLeadDetailPage({ params }: { params: Pr
             <p className="mt-1 text-sm font-medium text-slate-900 dark:text-slate-100">{actionLabel}</p>
           </div>
 
-          {lead.intentAnalysis && (
-            <p className="mt-3 border-t border-slate-200 pt-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
-              {lead.intentAnalysis}
-            </p>
-          )}
+          <AiExplanation intentAnalysis={lead.intentAnalysis} leadScore={lead.leadScore} dict={dict} />
         </Card>
       </div>
 

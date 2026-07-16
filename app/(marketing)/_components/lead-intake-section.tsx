@@ -16,6 +16,7 @@ import type { Locale, LanguageDictionary } from "../../../utils/languages";
 import type { ClientIntentCode, RecommendedActionCode } from "../../../lib/leads/scoring";
 import { HotLeadBadge } from "../../../components/ui/hot-lead-badge";
 import { Badge } from "../../../components/ui/badge";
+import { AiExplanation } from "../../../components/leads/ai-explanation";
 import { HOT_LEAD_SCORE_THRESHOLD, QUALIFIED_THRESHOLD, APPOINTMENT_THRESHOLD } from "../../../lib/leads/constants";
 
 type SubmissionState = "idle" | "loading" | "success" | "error";
@@ -452,7 +453,7 @@ function AiResultPanel({
 
       <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950/50">
         <p className="mb-1 text-xs uppercase tracking-wide text-slate-500">{dict.dashboard.intentAnalysisTitle}</p>
-        <p className="text-sm text-slate-700 dark:text-slate-300">{result.intentAnalysis}</p>
+        <AiExplanation intentAnalysis={result.intentAnalysis} leadScore={result.leadScore} dict={dict} bordered={false} />
       </div>
     </div>
   );

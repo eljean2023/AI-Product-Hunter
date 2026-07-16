@@ -11,6 +11,7 @@ import {
   type BuyingStage,
   type SignalCategory,
 } from "./intent-phrases";
+import { encodeIntentAnalysis, type IntentAnalysisSignal } from "./intent-analysis-format";
 
 export { HOT_LEAD_SCORE_THRESHOLD, QUALIFIED_THRESHOLD, APPOINTMENT_THRESHOLD };
 
@@ -216,40 +217,38 @@ export function confidenceLabel(confidenceScore: number): "High" | "Medium" | "L
   return "Low";
 }
 
+// Builds the human-facing "why did the AI give this score" explanation. The return type is
+// still `string` (same DB column / API field as before), but the content is now a structured,
+// stable-code payload (see ./intent-analysis-format.ts) rather than a pre-rendered English
+// sentence — the UI decodes and translates it at render time, the same way clientIntent/
+// recommendedAction are already stable codes translated at render time (see deriveAiAnalysis
+// above) instead of baked-in prose.
 export function buildIntentAnalysis(
   nicho: string,
   score: number,
   signals: ScoringSignals,
   confidenceScore: number,
 ): string {
-  const parts: string[] = [`Niche "${nicho}" base weight applied.`];
-
-  if (signals.matchedSignals.length > 0) {
-    const topPhrases = signals.matchedSignals.slice(0, 5).map((s) => s.phrase);
-    parts.push(
-      `Detected ${signals.matchedSignals.length} buying-intent signal(s) (${topPhrases.join(", ")}).`,
-    );
-  } else {
-    parts.push("No explicit buying-intent signals detected.");
+  const seenPositiveCategories = new Set<SignalCategory>();
+  const positiveSignals: IntentAnalysisSignal[] = [];
+  for (const signal of signals.matchedSignals) {
+    if (seenPositiveCategories.has(signal.category)) continue;
+    seenPositiveCategories.add(signal.category);
+    positiveSignals.push({ category: signal.category, phrase: signal.phrase });
   }
 
-  if (signals.urgencyHits.length > 0) {
-    parts.push(`Urgency detected (${signals.urgencyHits.slice(0, 3).join(", ")}).`);
-  }
+  const negativeSignals: IntentAnalysisSignal[] = signals.negativeSignals
+    .slice(0, 5)
+    .map((signal) => ({ category: signal.category, phrase: signal.phrase }));
 
-  if (signals.comboBonuses.length > 0) {
-    parts.push(`Combination bonus applied: ${signals.comboBonuses.map((c) => c.label).join("; ")}.`);
-  }
-
-  if (signals.negativeSignals.length > 0) {
-    parts.push(
-      `Note: ${signals.negativeSignals.length} conflicting/hesitation signal(s) detected, score adjusted down.`,
-    );
-  }
-
-  parts.push(`Buying stage: ${signals.stage ?? "GENERAL_INQUIRY"}.`);
-  parts.push(`Composite score: ${score}/100.`);
-  parts.push(`Confidence: ${confidenceLabel(confidenceScore)}.`);
-
-  return parts.join(" ");
+  return encodeIntentAnalysis({
+    nicho,
+    score,
+    positiveSignals,
+    negativeSignals,
+    urgencyHits: signals.urgencyHits.slice(0, 5),
+    comboBonuses: signals.comboBonuses.map((combo) => ({ id: combo.id, bonus: combo.bonus })),
+    stage: signals.stage,
+    confidenceScore,
+  });
 }
