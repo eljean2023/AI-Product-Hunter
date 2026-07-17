@@ -7,7 +7,7 @@ export function PerformanceSection({
   badge,
   children,
 }: {
-  icon: string;
+  icon: ReactNode;
   sectionLabel: string;
   badge?: ReactNode;
   children: ReactNode;
@@ -15,8 +15,10 @@ export function PerformanceSection({
   return (
     <AccordionItem
       title={
-        <span className="flex items-center gap-2 text-base font-semibold text-slate-900 dark:text-slate-50">
-          <span aria-hidden="true">{icon}</span>
+        <span className="flex items-center gap-2 text-base font-semibold text-stone-900 dark:text-stone-50">
+          <span className="flex text-orange-600 dark:text-orange-400" aria-hidden="true">
+            {icon}
+          </span>
           {sectionLabel}
           {badge}
         </span>

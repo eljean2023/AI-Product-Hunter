@@ -8,6 +8,7 @@ import { getProductById, STRONG_OPPORTUNITY_THRESHOLD } from "../../../../lib/pr
 import { WORTH_TESTING_THRESHOLD, CAUTION_THRESHOLD } from "../../../../lib/products/scoring";
 import { formatInTimeZone } from "../../../../lib/datetime/timezone";
 import { Card } from "../../../../components/ui/card";
+import { PageHeader } from "../../_components/page-header";
 import { Badge, type BadgeVariant } from "../../../../components/ui/badge";
 import { HighOpportunityBadge } from "../../../../components/ui/high-opportunity-badge";
 import { ProductNotes } from "./_components/product-notes";
@@ -15,6 +16,7 @@ import { ProductTimeline, type TimelineEntry } from "./_components/product-timel
 import { DeleteProductButton } from "./_components/delete-product-button";
 import { EvaluationCard } from "./_components/evaluation-card";
 import { OpportunityExplanation } from "../../../../components/products/opportunity-explanation";
+import { OpportunityGauge } from "../../../../components/products/opportunity-gauge";
 
 function riskLevelForScore(score: number): { variant: BadgeVariant; key: "riskHigh" | "riskMedium" | "riskLow" } {
   if (score >= STRONG_OPPORTUNITY_THRESHOLD) return { variant: "warning", key: "riskHigh" };
@@ -59,29 +61,30 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     <div className="space-y-6">
       <Link
         href="/dashboard/products"
-        className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-emerald-500 dark:text-slate-400 dark:hover:text-emerald-300"
+        className="inline-flex items-center gap-1.5 text-sm text-stone-600 hover:text-emerald-500 dark:text-stone-400 dark:hover:text-emerald-300"
       >
         <ArrowLeft className="h-4 w-4" />
         {dict.productDetail.backToProducts}
       </Link>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{product.name}</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{product.category}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          {product.opportunityScore >= STRONG_OPPORTUNITY_THRESHOLD && <HighOpportunityBadge label={dict.common.highOpportunityLabel} />}
-          <Badge variant="neutral">
-            {dict.productDetail.createdByLabel}: {product.createdBy?.name ?? dict.productDetail.createdByUnknownBadge}
-          </Badge>
-          {isAdmin && <DeleteProductButton productId={product.id} dict={dict} />}
-        </div>
-      </div>
+      <PageHeader
+        eyebrow={dict.nav.products}
+        title={product.name}
+        subtitle={product.category}
+        action={
+          <div className="flex items-center gap-2">
+            {product.opportunityScore >= STRONG_OPPORTUNITY_THRESHOLD && <HighOpportunityBadge label={dict.common.highOpportunityLabel} />}
+            <Badge variant="neutral">
+              {dict.productDetail.createdByLabel}: {product.createdBy?.name ?? dict.productDetail.createdByUnknownBadge}
+            </Badge>
+            {isAdmin && <DeleteProductButton productId={product.id} dict={dict} />}
+          </div>
+        }
+      />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.productDetail.productInfoTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-stone-800 dark:text-stone-200">{dict.productDetail.productInfoTitle}</h2>
           <dl className="space-y-2 text-sm">
             <InfoRow label={dict.analyzeProduct.nameLabel} value={product.name} />
             <InfoRow label={dict.analyzeProduct.categoryLabel} value={product.category} />
@@ -93,7 +96,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.productDetail.inputsTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-stone-800 dark:text-stone-200">{dict.productDetail.inputsTitle}</h2>
           <dl className="space-y-2 text-sm">
             <InfoRow label={dict.analyzeProduct.supplierCostLabel} value={product.supplierCost !== null ? String(product.supplierCost) : "—"} />
             <InfoRow label={dict.analyzeProduct.sellingPriceLabel} value={product.sellingPrice !== null ? String(product.sellingPrice) : "—"} />
@@ -110,13 +113,10 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.productDetail.aiAnalysisTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-stone-800 dark:text-stone-200">{dict.productDetail.aiAnalysisTitle}</h2>
 
           <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-wide text-slate-500">{dict.dashboard.leadScoreLabel}</p>
-              <p className="text-2xl font-semibold text-slate-900 dark:text-slate-50">{product.opportunityScore}</p>
-            </div>
+            <OpportunityGauge score={product.opportunityScore} label={dict.dashboard.leadScoreLabel} />
             <Badge variant={risk.variant}>{dict.dashboard[risk.key]}</Badge>
           </div>
 
@@ -126,12 +126,12 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
           <div className="mt-4">
             <div className="mb-1.5 flex items-center justify-between">
-              <p className="text-xs uppercase tracking-wide text-slate-500">{dict.productDetail.confidenceLabel}</p>
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <p className="text-xs uppercase tracking-wide text-stone-500">{dict.productDetail.confidenceLabel}</p>
+              <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">
                 {product.confidenceScore != null ? `${Math.round(product.confidenceScore * 100)}%` : "—"}
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
               <div
                 className="h-full rounded-full bg-emerald-500 transition-[width] duration-700 ease-out"
                 style={{ width: `${product.confidenceScore != null ? Math.round(product.confidenceScore * 100) : 0}%` }}
@@ -145,7 +145,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.evaluation.cardTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-stone-800 dark:text-stone-200">{dict.evaluation.cardTitle}</h2>
           <EvaluationCard
             productId={product.id}
             currentEvaluationStatus={product.evaluationStatus}
@@ -156,7 +156,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.productDetail.notesTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-stone-800 dark:text-stone-200">{dict.productDetail.notesTitle}</h2>
           <ProductNotes
             productId={product.id}
             notes={product.notes.map((note) => ({
@@ -172,7 +172,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.productDetail.timelineTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-stone-800 dark:text-stone-200">{dict.productDetail.timelineTitle}</h2>
           <ProductTimeline entries={timelineEntries} dict={dict} locale={locale} timeZone={companyTimezone} />
         </Card>
       </div>
@@ -183,8 +183,8 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4">
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="text-right text-slate-800 dark:text-slate-200">{value}</dd>
+      <dt className="text-stone-500">{label}</dt>
+      <dd className="text-right text-stone-800 dark:text-stone-200">{value}</dd>
     </div>
   );
 }

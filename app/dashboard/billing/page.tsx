@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { CreditCard, Receipt } from "lucide-react";
 import { requireBillingAccess } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { SubscriptionPlanCode } from "../../../generated/prisma/client";
@@ -15,6 +16,7 @@ import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
 import { Badge } from "../../../components/ui/badge";
 import { AIGuide } from "../../../components/ai-guide/ai-guide";
+import { PageHeader } from "../_components/page-header";
 import { DashboardSection } from "../_components/dashboard-section";
 import { PlanPicker, type PlanPickerPlan } from "../../../components/billing/plan-picker";
 import { ManageSubscriptionModalTrigger } from "./_components/manage-subscription-modal";
@@ -49,7 +51,7 @@ export default async function BillingPage({
   const { error, session_id, payment, debug, currency: currencyParam } = await searchParams;
   const session = await requireBillingAccess();
   const locale = await getLocale();
-  const { billing, aiGuide } = getDictionary(locale);
+  const { billing, aiGuide, nav } = getDictionary(locale);
 
   if (session_id) {
     await refreshFromReturnedSession(session_id);
@@ -106,10 +108,7 @@ export default async function BillingPage({
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{billing.title}</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{billing.subtitle}</p>
-      </div>
+      <PageHeader eyebrow={nav.sectionCompany} title={billing.title} subtitle={billing.subtitle} />
 
       <AIGuide labels={aiGuide.common} content={aiGuide.billing} />
 
@@ -135,14 +134,14 @@ export default async function BillingPage({
         </div>
       )}
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-emerald-500/10 dark:bg-slate-950/80">
-        <p className="text-sm text-slate-500">{billing.currentPlanLabel}</p>
+      <div className="rounded-2xl border border-stone-200 bg-white p-6 dark:border-orange-500/10 dark:bg-stone-950/80">
+        <p className="text-sm text-stone-500">{billing.currentPlanLabel}</p>
         <div className="mt-1 flex items-center gap-2">
-          <p className="text-xl font-semibold text-slate-900 dark:text-slate-50">{PLAN_LABELS[planCode] ?? planCode}</p>
+          <p className="text-xl font-semibold text-stone-900 dark:text-stone-50">{PLAN_LABELS[planCode] ?? planCode}</p>
           <Badge variant={badge.variant}>{badge.label}</Badge>
         </div>
         {company?.currentPeriodEnd && (
-          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
+          <p className="mt-2 text-sm text-stone-600 dark:text-stone-400">
             {billing.nextBillingDate.replace("{date}", company.currentPeriodEnd.toLocaleDateString())}
             {daysRemaining !== null && ` — ${billing.daysRemaining.replace("{days}", String(daysRemaining))}`}
           </p>
@@ -176,8 +175,8 @@ export default async function BillingPage({
       </div>
 
       {plans.length > 0 && (
-        <DashboardSection icon="💳" sectionLabel={billing.plansTitle}>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+        <DashboardSection icon={<CreditCard className="h-4 w-4" />} sectionLabel={billing.plansTitle}>
+          <p className="text-sm text-stone-600 dark:text-stone-400">
             {planCode === "FREE" ? billing.plansSubtitleFree : billing.plansSubtitlePaid}
           </p>
           <div>
@@ -201,14 +200,14 @@ export default async function BillingPage({
         </DashboardSection>
       )}
 
-      <DashboardSection icon="🧾" sectionLabel={billing.billingHistoryTitle}>
+      <DashboardSection icon={<Receipt className="h-4 w-4" />} sectionLabel={billing.billingHistoryTitle}>
         {billingHistory.length === 0 ? (
-          <p className="text-sm text-slate-600 dark:text-slate-400">{billing.billingHistoryEmpty}</p>
+          <p className="text-sm text-stone-600 dark:text-stone-400">{billing.billingHistoryEmpty}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-xs uppercase text-slate-500 dark:border-slate-800 dark:text-slate-500">
+                <tr className="border-b border-stone-200 text-xs uppercase text-stone-500 dark:border-stone-800 dark:text-stone-500">
                   <th className="py-2 pr-4 font-medium">{billing.billingHistoryColumns.date}</th>
                   <th className="py-2 pr-4 font-medium">{billing.billingHistoryColumns.amount}</th>
                   <th className="py-2 pr-4 font-medium">{billing.billingHistoryColumns.status}</th>
@@ -218,9 +217,9 @@ export default async function BillingPage({
               </thead>
               <tbody>
                 {billingHistory.map((entry) => (
-                  <tr key={entry.id} className="border-b border-slate-100 last:border-0 dark:border-slate-900">
-                    <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{entry.createdAt.toLocaleDateString()}</td>
-                    <td className="py-2 pr-4 font-medium text-slate-900 dark:text-slate-50">
+                  <tr key={entry.id} className="border-b border-stone-100 last:border-0 dark:border-stone-900">
+                    <td className="py-2 pr-4 text-stone-600 dark:text-stone-400">{entry.createdAt.toLocaleDateString()}</td>
+                    <td className="py-2 pr-4 font-medium text-stone-900 dark:text-stone-50">
                       {entry.currency} {entry.amount.toFixed(2)}
                     </td>
                     <td className="py-2 pr-4">
@@ -228,8 +227,8 @@ export default async function BillingPage({
                         {entry.status}
                       </Badge>
                     </td>
-                    <td className="py-2 pr-4 font-mono text-xs text-slate-500">{entry.stripePaymentId}</td>
-                    <td className="py-2 pr-0 font-mono text-xs text-slate-500">{entry.stripeSubscriptionId ?? "—"}</td>
+                    <td className="py-2 pr-4 font-mono text-xs text-stone-500">{entry.stripePaymentId}</td>
+                    <td className="py-2 pr-0 font-mono text-xs text-stone-500">{entry.stripeSubscriptionId ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>

@@ -1,10 +1,9 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card } from "../../../components/ui/card";
 import { EmptyChartState } from "./empty-chart-state";
-
-const CHART_PRIMARY = "#10b981";
+import { intensityColor } from "../../../lib/charts/intensity-color";
 
 export interface ProductsByCategoryDatum {
   category: string;
@@ -21,10 +20,11 @@ export function ProductsByCategoryChart({
   emptyLabel: string;
 }) {
   const hasData = data.some((point) => point.count > 0);
+  const max = Math.max(0, ...data.map((point) => point.count));
 
   return (
     <Card>
-      <h3 className="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
+      <h3 className="mb-4 text-sm font-semibold text-stone-800 dark:text-stone-200">{title}</h3>
       {hasData ? (
         <ResponsiveContainer width="100%" height={Math.max(180, data.length * 44)}>
           <BarChart data={data} layout="vertical" margin={{ left: 8, right: 16, top: 4, bottom: 0 }}>
@@ -45,7 +45,7 @@ export function ProductsByCategoryChart({
               width={110}
             />
             <Tooltip
-              cursor={{ fill: "rgba(148, 163, 184, 0.08)" }}
+              cursor={{ fill: "rgba(234, 88, 12, 0.06)" }}
               contentStyle={{
                 background: "var(--chart-tooltip-bg)",
                 border: "1px solid var(--chart-tooltip-border)",
@@ -53,9 +53,13 @@ export function ProductsByCategoryChart({
                 fontSize: 12,
               }}
               labelStyle={{ color: "var(--chart-tooltip-label)" }}
-              itemStyle={{ color: CHART_PRIMARY }}
+              itemStyle={{ color: "#ea580c" }}
             />
-            <Bar dataKey="count" fill={CHART_PRIMARY} radius={[0, 4, 4, 0]} maxBarSize={22} />
+            <Bar dataKey="count" radius={[0, 4, 4, 0]} maxBarSize={22}>
+              {data.map((point) => (
+                <Cell key={point.category} fill={intensityColor(point.count, max)} />
+              ))}
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       ) : (

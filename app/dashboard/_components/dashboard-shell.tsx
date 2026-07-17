@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, CreditCard, LayoutDashboard, LineChart, Lock, Mail, Menu, Moon, Package, Search, Settings, ShieldCheck, Sun, UsersRound, X } from "lucide-react";
+import { Compass, CreditCard, LineChart, Lock, Mail, Menu, Moon, Package, Search, Settings, ShieldCheck, Sun, TrendingUp, UsersRound, X, type LucideIcon } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { Logo } from "../../../components/brand/logo";
@@ -22,7 +22,7 @@ import { TrialUpgradeBanner } from "./trial-upgrade-banner";
 interface NavItem {
   href: string;
   label: string;
-  icon: typeof LayoutDashboard;
+  icon: LucideIcon;
 }
 interface NavSection {
   heading: string;
@@ -69,11 +69,11 @@ export function DashboardShell({
   // with cards hidden — see app/dashboard/_components/member-dashboard.tsx).
   const workspaceItems: NavItem[] = canManageCompany
     ? [
-        { href: "/dashboard", label: dict.nav.overview, icon: LayoutDashboard },
+        { href: "/dashboard", label: dict.nav.overview, icon: Compass },
         { href: "/dashboard/products", label: dict.nav.products, icon: Package },
       ]
     : [
-        { href: "/dashboard", label: dict.nav.dashboard, icon: LayoutDashboard },
+        { href: "/dashboard", label: dict.nav.dashboard, icon: Compass },
         { href: "/dashboard/products", label: dict.nav.myProducts, icon: Package },
       ];
 
@@ -85,9 +85,14 @@ export function DashboardShell({
       ]
     : [];
 
+  // Split out from the old single "Company" bucket — market/data tools get their own
+  // "Intelligence" section instead of sitting next to Billing/Settings admin chores.
+  const intelligenceItems: NavItem[] = canManageCompany
+    ? [{ href: "/dashboard/analytics", label: dict.nav.analytics, icon: TrendingUp }]
+    : [];
+
   const companyItems: NavItem[] = canManageCompany
     ? [
-        { href: "/dashboard/analytics", label: dict.nav.analytics, icon: BarChart3 },
         { href: "/dashboard/marketing", label: dict.nav.marketingCenter, icon: Mail },
         // Hardcoded label (not dict.nav.*) — Billing had no sidebar entry before this and
         // adding it doesn't warrant touching the tri-language dictionary.
@@ -107,6 +112,7 @@ export function DashboardShell({
 
   const sections: NavSection[] = [
     { heading: dict.nav.sectionWorkspace, items: workspaceItems },
+    { heading: dict.nav.sectionIntelligence, items: intelligenceItems },
     { heading: dict.nav.sectionTeamManagement, items: teamManagementItems },
     { heading: dict.nav.sectionCompany, items: companyItems },
     { heading: dict.nav.sectionPlatformAdmin, items: platformAdminItems },
@@ -150,7 +156,7 @@ export function DashboardShell({
       <nav className="mt-10 flex flex-1 flex-col gap-5">
         {sections.map((section) => (
           <div key={section.heading} className="flex flex-col gap-1">
-            <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600">
+            <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
               {section.heading}
             </p>
             {section.items.map((item) => {
@@ -161,13 +167,13 @@ export function DashboardShell({
                   href={item.href}
                   onClick={onNavigate}
                   className={cn(
-                    "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200",
+                    "relative flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors duration-200",
                     isActive
-                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200",
+                      ? "bg-orange-500/15 text-orange-300 before:absolute before:inset-y-1 before:left-[-13px] before:w-[3px] before:rounded-full before:bg-orange-400"
+                      : "text-stone-400 hover:bg-stone-800/60 hover:text-stone-100",
                   )}
                 >
-                  <item.icon className="h-4 w-4" />
+                  <item.icon className={cn("h-4 w-4", isActive && "text-orange-400")} />
                   {item.label}
                   {lockedNavHrefs.has(item.href) && <Lock className="h-3 w-3 shrink-0 opacity-60" />}
                 </Link>
@@ -180,27 +186,29 @@ export function DashboardShell({
   }
 
   return (
-    <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <div className="flex min-h-screen bg-stone-50 text-stone-900 dark:bg-stone-950 dark:text-stone-100">
       <PushRegistration />
       <CommandMenu items={commandMenuItems} open={commandMenuOpen} onOpenChange={setCommandMenuOpen} />
 
-      {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white p-6 lg:flex lg:flex-col dark:border-emerald-500/10 dark:bg-slate-950/80 dark:shadow-2xl dark:backdrop-blur-2xl">
+      {/* Desktop sidebar — permanently charcoal-dark regardless of the app's own light/dark
+          toggle below (that toggle only affects the content canvas to the right). This is the
+          single biggest at-a-glance signal that this isn't the old CRM shell. */}
+      <aside className="hidden w-64 shrink-0 bg-stone-900 p-6 lg:flex lg:flex-col">
         <Link href="/" className="flex items-center">
-          <Logo variant="full" />
+          <Logo variant="full" tone="light" />
         </Link>
 
         <NavLinks />
 
         <div className="mt-auto space-y-1 pt-4">
-          <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600">
+          <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
             {dict.nav.sectionHelp}
           </p>
           <ContactSupportModal dict={dict} />
           <form action={signOutAction}>
             <button
               type="submit"
-              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200"
+              className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-stone-400 transition-colors duration-200 hover:bg-stone-800/60 hover:text-stone-100"
             >
               {dict.nav.signOut}
             </button>
@@ -211,17 +219,17 @@ export function DashboardShell({
       {/* Mobile nav drawer */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setMobileNavOpen(false)} />
-          <aside className="animate-fade-in-up absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white p-6 dark:border-emerald-500/10 dark:bg-slate-950/80 dark:shadow-2xl dark:backdrop-blur-2xl">
+          <div className="absolute inset-0 bg-stone-950/60 backdrop-blur-sm" onClick={() => setMobileNavOpen(false)} />
+          <aside className="animate-fade-in-up absolute left-0 top-0 flex h-full w-72 max-w-[85vw] flex-col bg-stone-900 p-6">
             <div className="flex items-center justify-between">
               <Link href="/" className="flex items-center" onClick={() => setMobileNavOpen(false)}>
-                <Logo variant="full" />
+                <Logo variant="full" tone="light" />
               </Link>
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(false)}
                 aria-label="Close menu"
-                className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-800"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -230,14 +238,14 @@ export function DashboardShell({
             <NavLinks onNavigate={() => setMobileNavOpen(false)} />
 
             <div className="mt-auto space-y-1 pt-4">
-              <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-600">
+              <p className="px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
                 {dict.nav.sectionHelp}
               </p>
               <ContactSupportModal dict={dict} onNavigate={() => setMobileNavOpen(false)} />
               <form action={signOutAction}>
                 <button
                   type="submit"
-                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200"
+                  className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-stone-400 transition-colors duration-200 hover:bg-stone-800/60 hover:text-stone-100"
                 >
                   {dict.nav.signOut}
                 </button>

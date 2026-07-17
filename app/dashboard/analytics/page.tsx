@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Lock, Smartphone, Tablet, Timer, Zap } from "lucide-react";
+import { LayoutGrid, Lock, Smartphone, Tablet, Timer, TrendingUp, Zap } from "lucide-react";
 import { requireAdminOrTrialView } from "../../../lib/auth/session";
 import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
@@ -10,6 +10,7 @@ import {
   getPushSubscriptionStats,
 } from "../../../lib/products/analytics-queries";
 import { AIGuide } from "../../../components/ai-guide/ai-guide";
+import { PageHeader } from "../_components/page-header";
 import { ExecutiveSummarySection } from "../_components/executive-summary-section";
 import { DashboardSection } from "../_components/dashboard-section";
 import { StatCard } from "../_components/stat-card";
@@ -25,10 +26,7 @@ export default async function AnalyticsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.analyticsPage.title}</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.analyticsPage.subtitle}</p>
-      </div>
+      <PageHeader eyebrow={dict.nav.sectionIntelligence} title={dict.analyticsPage.title} subtitle={dict.analyticsPage.subtitle} />
 
       <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.analytics} />
 
@@ -49,8 +47,8 @@ function AnalyticsLockedState() {
       <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-amber-500/30 bg-amber-500/10">
         <Lock className="h-6 w-6 text-amber-600 dark:text-amber-400" />
       </div>
-      <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">Your trial has ended.</p>
-      <p className="max-w-sm text-sm text-slate-600 dark:text-slate-400">
+      <p className="text-sm font-semibold text-stone-900 dark:text-stone-50">Your trial has ended.</p>
+      <p className="max-w-sm text-sm text-stone-600 dark:text-stone-400">
         Upgrade to Starter to keep seeing analytics from your own products.
       </p>
       <Link
@@ -88,7 +86,7 @@ async function AnalyticsContent({
         </div>
       </ExecutiveSummarySection>
 
-      <DashboardSection icon="📈" sectionLabel={dict.analyticsPage.leadVolumeForecastTitle}>
+      <DashboardSection icon={<TrendingUp className="h-4 w-4" />} sectionLabel={dict.analyticsPage.leadVolumeForecastTitle}>
         <ProductVolumeForecastChart
           data={productVolumeForecast}
           title={dict.analyticsPage.leadVolumeForecastTitle}
@@ -98,7 +96,7 @@ async function AnalyticsContent({
         />
       </DashboardSection>
 
-      <DashboardSection icon="🏭" sectionLabel={dict.analyticsPage.industryDominanceMatrixTitle}>
+      <DashboardSection icon={<LayoutGrid className="h-4 w-4" />} sectionLabel={dict.analyticsPage.industryDominanceMatrixTitle}>
         <CategoryOpportunityMatrixChart
           data={categoryOpportunity}
           title={dict.analyticsPage.industryDominanceMatrixTitle}
@@ -107,7 +105,7 @@ async function AnalyticsContent({
         />
       </DashboardSection>
 
-      <DashboardSection icon="⚡" sectionLabel={dict.analyticsPage.agentResponseSpeedTitle}>
+      <DashboardSection icon={<Zap className="h-4 w-4" />} sectionLabel={dict.analyticsPage.agentResponseSpeedTitle}>
         <AlertResponseSpeedChart
           data={responseSpeed.buckets}
           title={dict.analyticsPage.agentResponseSpeedTitle}

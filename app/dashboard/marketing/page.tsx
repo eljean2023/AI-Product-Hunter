@@ -13,8 +13,9 @@ import {
   getEmailUsageForRange,
   getEmailLogsPage,
 } from "../../../lib/marketing/templates";
-import { Gauge, Percent, Send } from "lucide-react";
+import { BarChart3, Clock, Gauge, Mail, Percent, Send } from "lucide-react";
 import { AIGuide } from "../../../components/ai-guide/ai-guide";
+import { PageHeader } from "../_components/page-header";
 import { ExecutiveSummarySection } from "../_components/executive-summary-section";
 import { DashboardSection } from "../_components/dashboard-section";
 import { StatCard } from "../_components/stat-card";
@@ -74,10 +75,7 @@ export default async function MarketingCenterPage({
 
   return (
     <div className="max-w-5xl space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.marketingCenter.pageTitle}</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.marketingCenter.pageSubtitle}</p>
-      </div>
+      <PageHeader eyebrow={dict.nav.sectionCompany} title={dict.marketingCenter.pageTitle} subtitle={dict.marketingCenter.pageSubtitle} />
 
       <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.marketingCenter} />
 
@@ -97,17 +95,17 @@ export default async function MarketingCenterPage({
           again server-side in actions.ts, this just keeps a regular Admin from ever seeing
           this section. History/Statistics stay available to Admins since those are read-only. */}
       {isSuperAdmin && (
-        <DashboardSection icon="✉️" sectionLabel={dict.marketingCenter.tabs.compose}>
+        <DashboardSection icon={<Mail className="h-4 w-4" />} sectionLabel={dict.marketingCenter.tabs.compose}>
           <EmailSenderForm usage={usage} templates={templates} dict={dict} />
         </DashboardSection>
       )}
 
-      <DashboardSection icon="🕒" sectionLabel={dict.marketingCenter.tabs.history}>
+      <DashboardSection icon={<Clock className="h-4 w-4" />} sectionLabel={dict.marketingCenter.tabs.history}>
         <RecentActivity activity={recentActivity} dict={dict} />
         <EmailHistory result={emailLogsPage} searchParams={{ page: pageParam }} dict={dict} />
       </DashboardSection>
 
-      <DashboardSection icon="📊" sectionLabel={dict.marketingCenter.tabs.statistics}>
+      <DashboardSection icon={<BarChart3 className="h-4 w-4" />} sectionLabel={dict.marketingCenter.tabs.statistics}>
         <StatsOverview stats={stats} dict={dict} />
         <StatisticsSection templates={templates} dict={dict} />
       </DashboardSection>

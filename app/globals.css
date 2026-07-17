@@ -3,19 +3,34 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --chart-grid: #e2e8f0;
-  --chart-tick: #64748b;
+  --chart-grid: #e7e2db;
+  --chart-tick: #78716c;
   --chart-tooltip-bg: #ffffff;
-  --chart-tooltip-border: #e2e8f0;
-  --chart-tooltip-label: #334155;
+  --chart-tooltip-border: #e7e2db;
+  --chart-tooltip-label: #44403c;
+
+  /* Brand ramp — orange/amber, replacing the old emerald-only accent. Kept as CSS vars
+     (rather than a Tailwind @theme extension) so both plain <svg>/Recharts fills and
+     Tailwind utility classes can reference the same values. */
+  --brand-500: #f59e0b;
+  --brand-600: #ea580c;
+  --brand-700: #c2410c;
+  --brand-soft: #fff1e7;
+  --brand-line: #fdba8c;
 }
 
 .dark {
-  --chart-grid: #1e293b;
-  --chart-tick: #64748b;
-  --chart-tooltip-bg: #0f172a;
-  --chart-tooltip-border: #1e293b;
-  --chart-tooltip-label: #cbd5e1;
+  --chart-grid: #332e28;
+  --chart-tick: #a39d95;
+  --chart-tooltip-bg: #1c1917;
+  --chart-tooltip-border: #332e28;
+  --chart-tooltip-label: #e7e2db;
+
+  --brand-500: #fbbf24;
+  --brand-600: #fb923c;
+  --brand-700: #fdba74;
+  --brand-soft: rgba(234, 88, 12, 0.16);
+  --brand-line: #c2410c;
 }
 
 @keyframes fade-in-up {
@@ -69,10 +84,10 @@
 
 @keyframes demo-spotlight-glow {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55), 0 0 24px 4px rgba(16, 185, 129, 0.35);
+    box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.55), 0 0 24px 4px rgba(234, 88, 12, 0.35);
   }
   50% {
-    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.25), 0 0 36px 10px rgba(16, 185, 129, 0.55);
+    box-shadow: 0 0 0 4px rgba(234, 88, 12, 0.25), 0 0 36px 10px rgba(234, 88, 12, 0.55);
   }
 }
 
@@ -119,7 +134,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid #ea580c;
   outline-offset: 2px;
   border-radius: 4px;
 }

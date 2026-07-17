@@ -5,7 +5,7 @@ import { Card } from "../../../components/ui/card";
 import { EmptyChartState } from "./empty-chart-state";
 import type { ProductsByDayPoint } from "../../../lib/products/queries";
 
-const CHART_PRIMARY = "#10b981";
+const CHART_PRIMARY = "#ea580c";
 
 export function ProductsByDayChart({
   data,
@@ -20,7 +20,7 @@ export function ProductsByDayChart({
 
   return (
     <Card>
-      <h3 className="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
+      <h3 className="mb-4 text-sm font-semibold text-stone-800 dark:text-stone-200">{title}</h3>
       {hasData ? (
         <ResponsiveContainer width="100%" height={220}>
           <BarChart data={data} margin={{ left: -20, right: 8, top: 4, bottom: 0 }}>

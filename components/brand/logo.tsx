@@ -1,25 +1,38 @@
 import { useId } from "react";
 import { cn } from "../../lib/cn";
 
-// Compact AI/network glyph: three connected nodes inside a rounded square badge, in the
-// app's existing emerald brand color. useId() keeps the gradient id unique per instance so
-// multiple logos on one page (header + footer + sidebar) don't fight over the same <defs>.
+// Radar/scan glyph: a sweeping arc over a signal dot, in the brand's orange/amber gradient —
+// reads as "scanning the market for a signal," distinct from the old three-node network mark.
+// useId() keeps the gradient id unique per instance so multiple logos on one page (header +
+// footer + sidebar) don't fight over the same <defs>.
 function LogoMark({ className }: { className?: string }) {
   const gradientId = useId();
 
   return (
-    <svg viewBox="0 0 32 32" className={className} role="img" aria-label="SoftUnited AI">
+    <svg viewBox="0 0 32 32" className={className} role="img" aria-label="AI Product Hunter">
       <defs>
         <linearGradient id={gradientId} x1="0" y1="0" x2="32" y2="32">
-          <stop offset="0" stopColor="#10b981" />
-          <stop offset="1" stopColor="#0d9488" />
+          <stop offset="0" stopColor="#f59e0b" />
+          <stop offset="1" stopColor="#ea580c" />
         </linearGradient>
       </defs>
       <rect width="32" height="32" rx="9" fill={`url(#${gradientId})`} />
-      <circle cx="11" cy="20" r="2.4" fill="#ffffff" />
-      <circle cx="21" cy="20" r="2.4" fill="#ffffff" />
-      <circle cx="16" cy="11" r="2.6" fill="#ffffff" />
-      <path d="M12.6 18.4 15 12.9M19.4 18.4 17 12.9M13.4 20h5.2" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" />
+      <path
+        d="M16 24a8 8 0 1 1 8-8"
+        stroke="#ffffff"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        fill="none"
+        opacity="0.55"
+      />
+      <path
+        d="M16 20.4a4.4 4.4 0 1 1 4.4-4.4"
+        stroke="#ffffff"
+        strokeWidth="2.1"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <circle cx="16" cy="16" r="2.1" fill="#ffffff" />
     </svg>
   );
 }
@@ -33,10 +46,15 @@ const SIZES = {
 export function Logo({
   variant = "full",
   size = "md",
+  // "auto" follows the page's light/dark mode like everywhere else; "light" forces the
+  // light-on-dark wordmark regardless of theme, for contexts that are permanently dark
+  // (the sidebar) independent of the app's own theme toggle.
+  tone = "auto",
   className,
 }: {
   variant?: "full" | "icon";
   size?: keyof typeof SIZES;
+  tone?: "auto" | "light";
   className?: string;
 }) {
   const { mark, text } = SIZES[size];
@@ -48,8 +66,15 @@ export function Logo({
   return (
     <span className={cn("inline-flex items-center gap-2", className)}>
       <LogoMark className={cn(mark, "shrink-0")} />
-      <span className={cn("font-semibold tracking-tight text-slate-900 dark:text-slate-50", text)}>
-        Soft<span className="text-emerald-500">United</span> <span className="font-normal text-slate-500 dark:text-slate-400">AI</span>
+      <span
+        className={cn(
+          "font-semibold tracking-tight",
+          tone === "light" ? "text-stone-50" : "text-stone-900 dark:text-stone-50",
+          text,
+        )}
+      >
+        Product
+        <span className={tone === "light" ? "text-orange-400" : "text-orange-600 dark:text-orange-400"}>Hunter</span>
       </span>
     </span>
   );

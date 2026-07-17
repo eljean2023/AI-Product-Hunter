@@ -5,8 +5,8 @@ import { Card } from "../../../components/ui/card";
 import { EmptyChartState } from "./empty-chart-state";
 import type { ProductVolumeForecastPoint } from "../../../lib/products/analytics-queries";
 
-const CHART_ACCENT = "#10b981";
-const CHART_PRIMARY = "#0ea5e9";
+const CHART_ACCENT = "#ea580c";
+const CHART_PRIMARY = "#f59e0b";
 
 export function ProductVolumeForecastChart({
   data,
@@ -25,7 +25,7 @@ export function ProductVolumeForecastChart({
 
   return (
     <Card>
-      <h3 className="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
+      <h3 className="mb-4 text-sm font-semibold text-stone-800 dark:text-stone-200">{title}</h3>
       {hasData ? (
         <ResponsiveContainer width="100%" height={260}>
           <ComposedChart data={data} margin={{ left: -20, right: 8, top: 4, bottom: 0 }}>

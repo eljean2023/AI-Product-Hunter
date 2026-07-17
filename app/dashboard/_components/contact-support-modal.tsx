@@ -8,7 +8,7 @@ import { INITIAL_SUPPORT_REQUEST_STATE } from "../../../lib/support/support-requ
 import type { LanguageDictionary } from "../../../utils/languages";
 
 const NAV_TRIGGER_CLASS =
-  "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800/60 dark:hover:text-slate-200";
+  "flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium text-stone-400 transition-colors duration-200 hover:bg-stone-800/60 hover:text-stone-100";
 
 const inputClass =
   "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500";

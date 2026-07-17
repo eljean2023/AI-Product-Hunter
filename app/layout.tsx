@@ -4,8 +4,8 @@ import { getTheme } from "../lib/theme/cookie";
 import { ToastProvider } from "../components/toast/toast-provider";
 
 export const metadata: Metadata = {
-  title: "AI Sales Assistant",
-  description: "Bilingual lead intake and AI-driven sales operations dashboard.",
+  title: "AI Product Hunter",
+  description: "Product opportunity discovery and market intelligence for Mercado Libre sellers.",
   manifest: "/manifest.json",
   icons: {
     icon: [
@@ -17,12 +17,12 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "AI Sales Assistant",
+    title: "AI Product Hunter",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#10b981",
+  themeColor: "#ea580c",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

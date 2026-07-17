@@ -1,3 +1,4 @@
+import { Package } from "lucide-react";
 import { requireSession } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { getLocale } from "../../../lib/locale/cookie";
@@ -14,6 +15,7 @@ import { getCompanyFeatureFlags } from "../../../lib/subscriptions/features";
 import { isTrialActive } from "../../../lib/subscriptions/trial";
 import { EvaluationStatus } from "../../../generated/prisma/client";
 import { AIGuide } from "../../../components/ai-guide/ai-guide";
+import { PageHeader } from "../_components/page-header";
 import { DashboardSection } from "../_components/dashboard-section";
 import { ProductsFilters } from "./_components/products-filters";
 import { ProductsTable } from "./_components/products-table";
@@ -110,21 +112,18 @@ export default async function ProductsPage({
     <div className="space-y-6">
       {usage.isAtLimit && usage.limit !== null && <ProductLimitModal limit={usage.limit} />}
 
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">
-            {isAdmin ? dict.products.title : dict.products.member.title}
-          </h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {isAdmin ? dict.products.subtitle : dict.products.member.subtitle}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-3 pt-1">
-          {isAdmin && highOpportunityCount > 0 && <HighOpportunityIndicator count={highOpportunityCount} dict={dict} />}
-          <ProductUsageMeter usage={usage} />
-          <AnalyzeProductModal dict={dict} locked={isTrialLimited} />
-        </div>
-      </div>
+      <PageHeader
+        eyebrow={dict.nav.sectionWorkspace}
+        title={isAdmin ? dict.products.title : dict.products.member.title}
+        subtitle={isAdmin ? dict.products.subtitle : dict.products.member.subtitle}
+        action={
+          <div className="flex shrink-0 items-center gap-3">
+            {isAdmin && highOpportunityCount > 0 && <HighOpportunityIndicator count={highOpportunityCount} dict={dict} />}
+            <ProductUsageMeter usage={usage} />
+            <AnalyzeProductModal dict={dict} locked={isTrialLimited} />
+          </div>
+        }
+      />
 
       <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.products} />
 
@@ -140,7 +139,7 @@ export default async function ProductsPage({
         <>
           <ProductsFilters dict={dict} categories={categories} />
 
-          <DashboardSection icon="📦" sectionLabel="Product Table" defaultOpen>
+          <DashboardSection icon={<Package className="h-4 w-4" />} sectionLabel="Product Table" defaultOpen>
             <ProductsTable
               products={products}
               dict={dict}

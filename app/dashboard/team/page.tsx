@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BarChart3, UserCheck, UserCog, UserMinus, UsersRound } from "lucide-react";
+import { BarChart3, Clock, UserCheck, UserCog, UserMinus, UsersRound } from "lucide-react";
 import { AIGuide } from "../../../components/ai-guide/ai-guide";
 import { requireAdminOrTrialView } from "../../../lib/auth/session";
 import { getLocale } from "../../../lib/locale/cookie";
@@ -12,6 +12,7 @@ import { TeamMembersSettings, type TeamMemberRow } from "../settings/_components
 import { TeamUsageMeter } from "./_components/team-usage-meter";
 import { RecentActivityTable } from "../_components/recent-activity-table";
 import { StatCard } from "../_components/stat-card";
+import { PageHeader } from "../_components/page-header";
 import { Card } from "../../../components/ui/card";
 import { ExecutiveSummarySection } from "../_components/executive-summary-section";
 import { DashboardSection } from "../_components/dashboard-section";
@@ -62,21 +63,22 @@ export default async function TeamPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.teamSettings.title}</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.teamSettings.subtitle}</p>
-        </div>
-        {isAdmin && (
-          <Link
-            href="/dashboard/team/performance"
-            className="flex shrink-0 items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors duration-200 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 dark:hover:bg-slate-900"
-          >
-            <BarChart3 className="h-4 w-4" />
-            {dict.teamPerformance.navLink}
-          </Link>
-        )}
-      </div>
+      <PageHeader
+        eyebrow={dict.nav.sectionTeamManagement}
+        title={dict.teamSettings.title}
+        subtitle={dict.teamSettings.subtitle}
+        action={
+          isAdmin && (
+            <Link
+              href="/dashboard/team/performance"
+              className="flex shrink-0 items-center gap-2 rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm font-medium text-stone-700 transition-colors duration-200 hover:bg-stone-50 dark:border-stone-800 dark:bg-stone-900/60 dark:text-stone-300 dark:hover:bg-stone-900"
+            >
+              <BarChart3 className="h-4 w-4" />
+              {dict.teamPerformance.navLink}
+            </Link>
+          )
+        }
+      />
 
       <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.teamMembers} />
 
@@ -90,7 +92,7 @@ export default async function TeamPage() {
       </ExecutiveSummarySection>
 
       <div data-tour-id="tour-team-management">
-        <DashboardSection icon="👥" sectionLabel={dict.teamSettings.title} defaultOpen>
+        <DashboardSection icon={<UsersRound className="h-4 w-4" />} sectionLabel={dict.teamSettings.title} defaultOpen>
           <Card>
             <TeamUsageMeter dict={dict} usage={usage} />
           </Card>
@@ -106,8 +108,8 @@ export default async function TeamPage() {
         </DashboardSection>
       </div>
 
-      <DashboardSection icon="🕒" sectionLabel={dict.teamSettings.activityTitle}>
-        <p className="text-sm text-slate-600 dark:text-slate-400">{dict.teamSettings.activitySubtitle}</p>
+      <DashboardSection icon={<Clock className="h-4 w-4" />} sectionLabel={dict.teamSettings.activityTitle}>
+        <p className="text-sm text-stone-600 dark:text-stone-400">{dict.teamSettings.activitySubtitle}</p>
         <RecentActivityTable
           items={recentActivity}
           title={dict.teamSettings.activityTitle}

@@ -1,10 +1,9 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card } from "../../../components/ui/card";
 import { EmptyChartState } from "./empty-chart-state";
-
-const CHART_ACCENT = "#10b981";
+import { intensityColor } from "../../../lib/charts/intensity-color";
 
 export interface CategoryOpportunityDatum {
   category: string;
@@ -23,10 +22,11 @@ export function CategoryOpportunityMatrixChart({
   emptyLabel: string;
 }) {
   const hasData = data.some((point) => point.opportunityValue > 0);
+  const max = Math.max(0, ...data.map((point) => point.opportunityValue));
 
   return (
     <Card>
-      <h3 className="mb-4 text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
+      <h3 className="mb-4 text-sm font-semibold text-stone-800 dark:text-stone-200">{title}</h3>
       {hasData ? (
         <ResponsiveContainer width="100%" height={Math.max(180, data.length * 44)}>
           <BarChart data={data} layout="vertical" margin={{ left: 8, right: 16, top: 4, bottom: 0 }}>
@@ -47,7 +47,7 @@ export function CategoryOpportunityMatrixChart({
               width={110}
             />
             <Tooltip
-              cursor={{ fill: "rgba(16, 185, 129, 0.08)" }}
+              cursor={{ fill: "rgba(234, 88, 12, 0.06)" }}
               formatter={(value) => [value, opportunityValueLabel]}
               contentStyle={{
                 background: "var(--chart-tooltip-bg)",
@@ -56,9 +56,13 @@ export function CategoryOpportunityMatrixChart({
                 fontSize: 12,
               }}
               labelStyle={{ color: "var(--chart-tooltip-label)" }}
-              itemStyle={{ color: CHART_ACCENT }}
+              itemStyle={{ color: "#ea580c" }}
             />
-            <Bar dataKey="opportunityValue" fill={CHART_ACCENT} radius={[0, 4, 4, 0]} maxBarSize={22} />
+            <Bar dataKey="opportunityValue" radius={[0, 4, 4, 0]} maxBarSize={22}>
+              {data.map((point) => (
+                <Cell key={point.category} fill={intensityColor(point.opportunityValue, max)} />
+              ))}
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       ) : (

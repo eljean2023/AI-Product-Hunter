@@ -5,7 +5,7 @@ import { Card } from "../../../components/ui/card";
 import { EmptyChartState } from "./empty-chart-state";
 import type { ResponseSpeedBucketPoint } from "../../../lib/products/analytics-queries";
 
-const CHART_ACCENT = "#10b981";
+const CHART_ACCENT = "#ea580c";
 
 export function AlertResponseSpeedChart({
   data,
@@ -25,9 +25,9 @@ export function AlertResponseSpeedChart({
   return (
     <Card>
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold text-slate-800 dark:text-slate-200">{title}</h3>
+        <h3 className="text-sm font-semibold text-stone-800 dark:text-stone-200">{title}</h3>
         {hasData && (
-          <span className="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+          <span className="rounded-full border border-orange-400/40 bg-orange-500/10 px-2.5 py-0.5 text-xs font-medium text-orange-700 dark:text-orange-300">
             {averageLabel}: {averageSeconds}s
           </span>
         )}
@@ -50,7 +50,7 @@ export function AlertResponseSpeedChart({
               width={28}
             />
             <Tooltip
-              cursor={{ fill: "rgba(16, 185, 129, 0.08)" }}
+              cursor={{ fill: "rgba(234, 88, 12, 0.06)" }}
               contentStyle={{
                 background: "var(--chart-tooltip-bg)",
                 border: "1px solid var(--chart-tooltip-border)",

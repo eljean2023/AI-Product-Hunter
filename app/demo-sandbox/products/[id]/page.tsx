@@ -9,6 +9,7 @@ import { formatInTimeZone } from "../../../../lib/datetime/timezone";
 import { STRONG_OPPORTUNITY_THRESHOLD } from "../../../../lib/products/queries";
 import { WORTH_TESTING_THRESHOLD } from "../../../../lib/products/scoring";
 import { Card } from "../../../../components/ui/card";
+import { PageHeader } from "../../../dashboard/_components/page-header";
 import { Badge, type BadgeVariant } from "../../../../components/ui/badge";
 import { HighOpportunityBadge } from "../../../../components/ui/high-opportunity-badge";
 import { CopyButton } from "../../../../components/ui/copy-button";
@@ -17,6 +18,7 @@ import { ProductTimeline, type TimelineEntry } from "../../../dashboard/products
 import { DeleteProductButton } from "../../../dashboard/products/[id]/_components/delete-product-button";
 import { EvaluationCard } from "../../../dashboard/products/[id]/_components/evaluation-card";
 import { OpportunityExplanation } from "../../../../components/products/opportunity-explanation";
+import { OpportunityGauge } from "../../../../components/products/opportunity-gauge";
 
 function riskLevelForScore(score: number): { variant: BadgeVariant; key: "riskHigh" | "riskMedium" | "riskLow" } {
   if (score >= STRONG_OPPORTUNITY_THRESHOLD) return { variant: "warning", key: "riskHigh" };
@@ -56,30 +58,33 @@ export default async function DemoSandboxProductDetailPage({ params }: { params:
     <div className="space-y-6">
       <Link
         href="/demo-sandbox/products"
-        className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-emerald-500 dark:text-slate-400 dark:hover:text-emerald-300"
+        className="inline-flex items-center gap-1.5 text-sm text-stone-600 hover:text-emerald-500 dark:text-stone-400 dark:hover:text-emerald-300"
       >
         <ArrowLeft className="h-4 w-4" />
         {dict.productDetail.backToProducts}
       </Link>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{product.name}</h1>
-          <p className="mt-1 flex flex-wrap items-center gap-1.5 text-sm text-slate-600 dark:text-slate-400">
+      <PageHeader
+        eyebrow={dict.nav.products}
+        title={product.name}
+        subtitle={
+          <span className="flex flex-wrap items-center gap-1.5">
             {product.category}
             <CopyButton value={product.category} label="Copy category" />
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          {product.opportunityScore >= STRONG_OPPORTUNITY_THRESHOLD && <HighOpportunityBadge label={dict.common.highOpportunityLabel} />}
-          <Badge variant="neutral">{dict.productDetail.createdByUnknownBadge}</Badge>
-          <DeleteProductButton productId={product.id} dict={dict} sandboxMode />
-        </div>
-      </div>
+          </span>
+        }
+        action={
+          <div className="flex items-center gap-2">
+            {product.opportunityScore >= STRONG_OPPORTUNITY_THRESHOLD && <HighOpportunityBadge label={dict.common.highOpportunityLabel} />}
+            <Badge variant="neutral">{dict.productDetail.createdByUnknownBadge}</Badge>
+            <DeleteProductButton productId={product.id} dict={dict} sandboxMode />
+          </div>
+        }
+      />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.productDetail.productInfoTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-stone-800 dark:text-stone-200">{dict.productDetail.productInfoTitle}</h2>
           <dl className="space-y-2 text-sm">
             <InfoRow label={dict.analyzeProduct.nameLabel} value={product.name} />
             <InfoRow label={dict.analyzeProduct.categoryLabel} value={product.category} />
@@ -91,7 +96,7 @@ export default async function DemoSandboxProductDetailPage({ params }: { params:
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.productDetail.inputsTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-stone-800 dark:text-stone-200">{dict.productDetail.inputsTitle}</h2>
           <dl className="space-y-2 text-sm">
             <InfoRow label={dict.analyzeProduct.supplierCostLabel} value={product.supplierCost !== null ? String(product.supplierCost) : "—"} />
             <InfoRow label={dict.analyzeProduct.sellingPriceLabel} value={product.sellingPrice !== null ? String(product.sellingPrice) : "—"} />
@@ -108,13 +113,10 @@ export default async function DemoSandboxProductDetailPage({ params }: { params:
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.productDetail.aiAnalysisTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-stone-800 dark:text-stone-200">{dict.productDetail.aiAnalysisTitle}</h2>
 
           <div className="flex items-center justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-wide text-slate-500">{dict.dashboard.leadScoreLabel}</p>
-              <p className="text-2xl font-semibold text-slate-900 dark:text-slate-50">{product.opportunityScore}</p>
-            </div>
+            <OpportunityGauge score={product.opportunityScore} label={dict.dashboard.leadScoreLabel} />
             <Badge variant={risk.variant}>{dict.dashboard[risk.key]}</Badge>
           </div>
 
@@ -124,12 +126,12 @@ export default async function DemoSandboxProductDetailPage({ params }: { params:
 
           <div className="mt-4">
             <div className="mb-1.5 flex items-center justify-between">
-              <p className="text-xs uppercase tracking-wide text-slate-500">{dict.productDetail.confidenceLabel}</p>
-              <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+              <p className="text-xs uppercase tracking-wide text-stone-500">{dict.productDetail.confidenceLabel}</p>
+              <span className="text-xs font-semibold text-stone-700 dark:text-stone-300">
                 {product.confidenceScore != null ? `${Math.round(product.confidenceScore * 100)}%` : "—"}
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-200 dark:bg-stone-800">
               <div
                 className="h-full rounded-full bg-emerald-500 transition-[width] duration-700 ease-out"
                 style={{ width: `${product.confidenceScore != null ? Math.round(product.confidenceScore * 100) : 0}%` }}
@@ -143,7 +145,7 @@ export default async function DemoSandboxProductDetailPage({ params }: { params:
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.evaluation.cardTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-stone-800 dark:text-stone-200">{dict.evaluation.cardTitle}</h2>
           <EvaluationCard
             productId={product.id}
             currentEvaluationStatus={product.evaluationStatus}
@@ -155,7 +157,7 @@ export default async function DemoSandboxProductDetailPage({ params }: { params:
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.productDetail.notesTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-stone-800 dark:text-stone-200">{dict.productDetail.notesTitle}</h2>
           <ProductNotes
             productId={product.id}
             notes={product.notes.map((note) => ({
@@ -172,7 +174,7 @@ export default async function DemoSandboxProductDetailPage({ params }: { params:
         </Card>
 
         <Card>
-          <h2 className="mb-3 text-sm font-semibold text-slate-800 dark:text-slate-200">{dict.productDetail.timelineTitle}</h2>
+          <h2 className="mb-3 text-sm font-semibold text-stone-800 dark:text-stone-200">{dict.productDetail.timelineTitle}</h2>
           <ProductTimeline entries={timelineEntries} dict={dict} locale={locale} timeZone={MOCK_COMPANY_TIMEZONE} />
         </Card>
       </div>
@@ -183,8 +185,8 @@ export default async function DemoSandboxProductDetailPage({ params }: { params:
 function InfoRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex items-center justify-between gap-4">
-      <dt className="text-slate-500">{label}</dt>
-      <dd className="text-right text-slate-800 dark:text-slate-200">{value}</dd>
+      <dt className="text-stone-500">{label}</dt>
+      <dd className="text-right text-stone-800 dark:text-stone-200">{value}</dd>
     </div>
   );
 }

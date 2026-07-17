@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft, ClipboardList, Flame, UserCheck, UsersRound } from "lucide-react";
+import { AlertTriangle, ArrowLeft, BarChart3, Calendar, ClipboardList, Flame, Trophy, UserCheck, UsersRound } from "lucide-react";
 import { requireAdminOrTrialView } from "../../../../lib/auth/session";
 import { getLocale } from "../../../../lib/locale/cookie";
 import { getDictionary } from "../../../../utils/languages";
@@ -22,6 +22,7 @@ import { ActivityType } from "../../../../generated/prisma/client";
 import { AIGuide } from "../../../../components/ai-guide/ai-guide";
 import { Badge } from "../../../../components/ui/badge";
 import { StatCard, MiniStatRow } from "../../_components/stat-card";
+import { PageHeader } from "../../_components/page-header";
 import { Pagination } from "../../products/_components/pagination";
 import { TeamPerformanceTable } from "./_components/team-performance-table";
 import { TeamPerformanceFilters, type PerformanceRange } from "./_components/team-performance-filters";
@@ -30,7 +31,7 @@ import { TeamTopPerformers } from "./_components/team-top-performers";
 import { TeamNeedsAttention } from "./_components/team-needs-attention";
 import { PerformanceSection } from "./_components/performance-section";
 
-const SECTION_HEADING_CLASS = "text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-50";
+const SECTION_HEADING_CLASS = "text-lg font-semibold tracking-tight text-stone-900 dark:text-stone-50";
 
 interface TeamPerformanceSearchParams {
   range?: string;
@@ -165,16 +166,13 @@ export default async function TeamPerformancePage({
     <div className="space-y-6">
       <Link
         href="/dashboard/team"
-        className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-emerald-500 dark:text-slate-400 dark:hover:text-emerald-300"
+        className="inline-flex items-center gap-1.5 text-sm text-stone-600 hover:text-emerald-500 dark:text-stone-400 dark:hover:text-emerald-300"
       >
         <ArrowLeft className="h-4 w-4" />
         {dict.teamPerformance.backLink}
       </Link>
 
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.teamPerformance.title}</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.teamPerformance.subtitle}</p>
-      </div>
+      <PageHeader eyebrow={dict.nav.sectionTeamManagement} title={dict.teamPerformance.title} subtitle={dict.teamPerformance.subtitle} />
 
       <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.teamPerformance} />
 
@@ -199,16 +197,16 @@ export default async function TeamPerformancePage({
         />
       </section>
 
-      <PerformanceSection icon="🏆" sectionLabel={dict.teamPerformance.sectionLeaderboardTitle}>
+      <PerformanceSection icon={<Trophy className="h-4 w-4" />} sectionLabel={dict.teamPerformance.sectionLeaderboardTitle}>
         <TeamTopPerformers rows={topPerformerRows} dict={dict} />
       </PerformanceSection>
 
-      <PerformanceSection icon="📊" sectionLabel={dict.teamPerformance.tableTitle}>
+      <PerformanceSection icon={<BarChart3 className="h-4 w-4" />} sectionLabel={dict.teamPerformance.tableTitle}>
         <TeamPerformanceTable rows={rowsWithActivity} dict={dict} locale={locale} timeZone={companyTimezone} />
       </PerformanceSection>
 
       <PerformanceSection
-        icon="⚠️"
+        icon={<AlertTriangle className="h-4 w-4" />}
         sectionLabel={dict.teamPerformance.sectionNeedsAttentionTitle}
         badge={<Badge variant={needsAttentionCount > 0 ? "warning" : "neutral"}>{needsAttentionCount}</Badge>}
       >
@@ -222,7 +220,7 @@ export default async function TeamPerformancePage({
         />
       </PerformanceSection>
 
-      <PerformanceSection icon="📅" sectionLabel={dict.teamPerformance.timelineTitle}>
+      <PerformanceSection icon={<Calendar className="h-4 w-4" />} sectionLabel={dict.teamPerformance.timelineTitle}>
         <TeamPerformanceFilters dict={dict} members={byMember.map((row) => ({ id: row.userId, name: row.name }))} range={range} />
 
         <TeamActivityTimeline

@@ -1,4 +1,4 @@
-import { Flame, Gauge, Sparkles, Package } from "lucide-react";
+import { Flame, Gauge, LayoutGrid, Sparkles, Package, Calendar, UsersRound, TrendingUp, Radio } from "lucide-react";
 import { requireSession } from "../../lib/auth/session";
 import { prisma } from "../../lib/prisma";
 import { getLocale } from "../../lib/locale/cookie";
@@ -18,7 +18,7 @@ import { getCompanyFeatureFlags } from "../../lib/subscriptions/features";
 import { isTrialActive } from "../../lib/subscriptions/trial";
 import { Card } from "../../components/ui/card";
 import { AIGuide } from "../../components/ai-guide/ai-guide";
-import { ExecutiveSummarySection } from "./_components/executive-summary-section";
+import { PageHeader } from "./_components/page-header";
 import { DashboardSection } from "./_components/dashboard-section";
 import { StatCard } from "./_components/stat-card";
 import { ProductUsageMeter } from "./_components/product-usage-meter";
@@ -73,15 +73,12 @@ export default async function DashboardOverviewPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.dashboardHome.title}</h1>
-          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.dashboardHome.subtitle}</p>
-        </div>
-        <div className="shrink-0 pt-1">
-          <ProductUsageMeter usage={usage} />
-        </div>
-      </div>
+      <PageHeader
+        eyebrow={dict.nav.sectionWorkspace}
+        title={dict.dashboardHome.title}
+        subtitle={dict.dashboardHome.subtitle}
+        action={<ProductUsageMeter usage={usage} />}
+      />
 
       <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.dashboard} />
 
@@ -91,39 +88,28 @@ export default async function DashboardOverviewPage() {
         </p>
       )}
 
-      <ExecutiveSummarySection title="Executive Summary">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label={dict.dashboardHome.totalLeads} value={stats.totalProducts} icon={Package} />
-          <StatCard label={dict.dashboardHome.hotLeads} value={stats.highOpportunityProducts} icon={Flame} accent />
-          <div data-tour-id="tour-ai-lead-scoring">
-            <StatCard label={dict.dashboardHome.averageLeadScore} value={stats.averageOpportunityScore} icon={Gauge} />
-          </div>
-          <StatCard label={dict.dashboardHome.newLeadsToday} value={stats.newProductsToday} icon={Sparkles} />
+      {/* Market Snapshot — the four numbers that answer "how's the market looking right now,"
+          not a sales-pipeline executive summary. */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label={dict.dashboardHome.totalLeads} value={stats.totalProducts} icon={Package} />
+        <StatCard label={dict.dashboardHome.hotLeads} value={stats.highOpportunityProducts} icon={Flame} accent />
+        <div data-tour-id="tour-ai-lead-scoring">
+          <StatCard label={dict.dashboardHome.averageLeadScore} value={stats.averageOpportunityScore} icon={Gauge} />
         </div>
-      </ExecutiveSummarySection>
+        <StatCard label={dict.dashboardHome.newLeadsToday} value={stats.newProductsToday} icon={Sparkles} />
+      </div>
 
-      <DashboardSection icon="📅" sectionLabel={dict.evaluation.todaysReviewsTitle}>
-        <TodaysReviews items={todaysReviews} dict={dict} locale={locale} timeZone={companyTimezone} />
+      {/* Category Opportunity Map leads the analytical content — the single most
+          "market-intelligence" view on the page — instead of being buried under generic charts. */}
+      <DashboardSection icon={<LayoutGrid className="h-4 w-4" />} sectionLabel={dict.dashboardHome.leadsByIndustryChartTitle} defaultOpen>
+        <ProductsByCategoryChart
+          data={productsByCategory}
+          title={dict.dashboardHome.leadsByIndustryChartTitle}
+          emptyLabel={dict.dashboardHome.emptyStateTitle}
+        />
       </DashboardSection>
 
-      <DashboardSection icon="👥" sectionLabel={dict.dashboardHome.leadsPerMemberTitle}>
-        <Card>
-          {productsPerMember.length === 0 ? (
-            <p className="py-8 text-center text-sm text-slate-400 dark:text-slate-600">{dict.dashboardHome.leadsPerMemberEmpty}</p>
-          ) : (
-            <ul className="divide-y divide-slate-200 dark:divide-slate-800">
-              {productsPerMember.map((entry) => (
-                <li key={entry.userId} className="flex items-center justify-between py-2.5 text-sm">
-                  <span className="text-slate-800 dark:text-slate-200">{entry.name}</span>
-                  <span className="font-medium text-slate-600 dark:text-slate-400">{entry.count}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      </DashboardSection>
-
-      <DashboardSection icon="📊" sectionLabel="Charts">
+      <DashboardSection icon={<TrendingUp className="h-4 w-4" />} sectionLabel="Trend Intelligence">
         <div className="grid gap-4 lg:grid-cols-2">
           <ProductsByDayChart
             data={productsByDay}
@@ -144,15 +130,28 @@ export default async function DashboardOverviewPage() {
         />
       </DashboardSection>
 
-      <DashboardSection icon="🏭" sectionLabel={dict.dashboardHome.leadsByIndustryChartTitle}>
-        <ProductsByCategoryChart
-          data={productsByCategory}
-          title={dict.dashboardHome.leadsByIndustryChartTitle}
-          emptyLabel={dict.dashboardHome.emptyStateTitle}
-        />
+      <DashboardSection icon={<Calendar className="h-4 w-4" />} sectionLabel={dict.evaluation.todaysReviewsTitle}>
+        <TodaysReviews items={todaysReviews} dict={dict} locale={locale} timeZone={companyTimezone} />
       </DashboardSection>
 
-      <DashboardSection icon="🕒" sectionLabel={dict.dashboardHome.recentActivityTitle}>
+      <DashboardSection icon={<UsersRound className="h-4 w-4" />} sectionLabel={dict.dashboardHome.leadsPerMemberTitle}>
+        <Card>
+          {productsPerMember.length === 0 ? (
+            <p className="py-8 text-center text-sm text-stone-400 dark:text-stone-600">{dict.dashboardHome.leadsPerMemberEmpty}</p>
+          ) : (
+            <ul className="divide-y divide-stone-200 dark:divide-stone-800">
+              {productsPerMember.map((entry) => (
+                <li key={entry.userId} className="flex items-center justify-between py-2.5 text-sm">
+                  <span className="text-stone-800 dark:text-stone-200">{entry.name}</span>
+                  <span className="font-medium text-stone-600 dark:text-stone-400">{entry.count}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      </DashboardSection>
+
+      <DashboardSection icon={<Radio className="h-4 w-4" />} sectionLabel={dict.dashboardHome.recentActivityTitle}>
         <div data-tour-id="tour-audit-logs">
           <GroupedRecentActivity
             items={recentActivity}
