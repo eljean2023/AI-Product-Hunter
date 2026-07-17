@@ -78,7 +78,7 @@ export async function analyzeProductAction(_prevState: AddProductState, formData
   await notifyProductCreated(product);
 
   revalidatePath("/dashboard/products");
-  return { status: "success" };
+  return { status: "success", productId: product.id };
 }
 
 // Row-level delete from the products list — same admin gate and tenant-scoped deleteMany as

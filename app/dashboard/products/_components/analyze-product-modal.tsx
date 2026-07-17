@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 import { Plus, X } from "lucide-react";
 import { analyzeProductAction } from "../actions";
 import { INITIAL_ADD_PRODUCT_STATE } from "../add-product-state";
@@ -43,6 +44,7 @@ export function AnalyzeProductModal({
   const [customCategory, setCustomCategory] = useState("");
   const [state, formAction, isPending] = useActionState(analyzeProductAction, INITIAL_ADD_PRODUCT_STATE);
   const { toast } = useToast();
+  const router = useRouter();
 
   useEffect(() => setMounted(true), []);
 
@@ -50,6 +52,10 @@ export function AnalyzeProductModal({
     if (state.status === "success") {
       setOpen(false);
       toast({ title: dict.analyzeProduct.successToastTitle, description: dict.analyzeProduct.successToastDescription, variant: "success" });
+      // Jump straight to the scored result — the detail page is where the opportunity score
+      // and its explanation (positive signals / risks) actually live, so "after analysis" means
+      // landing there, not just refreshing the list in the background.
+      if (state.productId) router.push(`/dashboard/products/${state.productId}`);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
@@ -139,6 +145,14 @@ export function AnalyzeProductModal({
                   )}
                 </Field>
                 <input type="hidden" name="category" value={effectiveCategory} />
+
+                <div className="mt-1 flex items-center gap-2">
+                  <span className="h-px flex-1 bg-stone-200 dark:bg-stone-800" />
+                  <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-stone-400 dark:text-stone-500">
+                    {dict.analyzeProduct.optionalSectionLabel}
+                  </span>
+                  <span className="h-px flex-1 bg-stone-200 dark:bg-stone-800" />
+                </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <Field label={dict.analyzeProduct.supplierCostLabel}>
