@@ -430,6 +430,25 @@ export interface LanguageDictionary {
       categoryLabel: string;
       allCategories: string;
     };
+    sort: {
+      label: string;
+      score: string;
+      newest: string;
+      name: string;
+    };
+    card: {
+      marginLabel: string;
+      demandLabel: string;
+      competitionLabel: string;
+      priceLabel: string;
+      analyzedByPrefix: string;
+    };
+    priceBandLabels: {
+      low: string;
+      sweet: string;
+      mid: string;
+      high: string;
+    };
     emptyTitle: string;
     emptyDescription: string;
     pagination: {
@@ -578,6 +597,10 @@ export interface LanguageDictionary {
     noActivity: string;
     emptyStateTitle: string;
     emptyStateDescription: string;
+    analyticsSectionTitle: string;
+    quickSearchPlaceholder: string;
+    quickSearchButton: string;
+    exploreButton: string;
     myTasks: {
       title: string;
       subtitle: string;
@@ -1735,6 +1758,25 @@ export const languages: Record<Locale, LanguageDictionary> = {
         categoryLabel: "Category",
         allCategories: "All Categories",
       },
+      sort: {
+        label: "Sort by",
+        score: "Best Score",
+        newest: "Newest",
+        name: "Name",
+      },
+      card: {
+        marginLabel: "Margin",
+        demandLabel: "Demand",
+        competitionLabel: "Competition",
+        priceLabel: "Price",
+        analyzedByPrefix: "by",
+      },
+      priceBandLabels: {
+        low: "Low price",
+        sweet: "Sweet spot",
+        mid: "Mid-range",
+        high: "High price",
+      },
       emptyTitle: "No products yet",
       emptyDescription: "Products you analyze will appear here.",
       pagination: {
@@ -1871,8 +1913,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
     },
     dashboardHome: {
-      title: "Market Snapshot",
-      subtitle: "What's moving in your market right now.",
+      title: "Find Profitable Products",
+      subtitle: "Your product intelligence command center — opportunity scores, market signals, and recommendations at a glance.",
       memberSubtitle: "Your products and reviews, at a glance.",
       memberTitle: "Dashboard",
       todaysSummaryTitle: "Today's Summary",
@@ -1896,6 +1938,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
       noActivity: "No activity yet",
       emptyStateTitle: "No products yet",
       emptyStateDescription: "Once you start analyzing products, they'll show up here.",
+      analyticsSectionTitle: "Analytics",
+      quickSearchPlaceholder: "Search products to analyze...",
+      quickSearchButton: "Search",
+      exploreButton: "Open Product Explorer",
       myTasks: {
         title: "My Tasks",
         subtitle: "Overdue and upcoming reviews.",
@@ -3199,6 +3245,25 @@ export const languages: Record<Locale, LanguageDictionary> = {
         categoryLabel: "Categoría",
         allCategories: "Todas las Categorías",
       },
+      sort: {
+        label: "Ordenar por",
+        score: "Mejor Puntaje",
+        newest: "Más Recientes",
+        name: "Nombre",
+      },
+      card: {
+        marginLabel: "Margen",
+        demandLabel: "Demanda",
+        competitionLabel: "Competencia",
+        priceLabel: "Precio",
+        analyzedByPrefix: "por",
+      },
+      priceBandLabels: {
+        low: "Precio bajo",
+        sweet: "Rango ideal",
+        mid: "Rango medio",
+        high: "Precio alto",
+      },
       emptyTitle: "Aún no hay productos",
       emptyDescription: "Los productos que analices aparecerán aquí.",
       pagination: {
@@ -3335,8 +3400,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
     },
     dashboardHome: {
-      title: "Panorama del Mercado",
-      subtitle: "Lo que se mueve en tu mercado ahora mismo.",
+      title: "Encuentra Productos Rentables",
+      subtitle: "Tu centro de inteligencia de productos — puntajes de oportunidad, señales de mercado y recomendaciones de un vistazo.",
       memberSubtitle: "Tus productos y revisiones, de un vistazo.",
       memberTitle: "Panel de Control",
       todaysSummaryTitle: "Resumen de Hoy",
@@ -3360,6 +3425,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
       noActivity: "Aún no hay actividad",
       emptyStateTitle: "Aún no hay productos",
       emptyStateDescription: "Cuando empieces a analizar productos, aparecerán aquí.",
+      analyticsSectionTitle: "Analítica",
+      quickSearchPlaceholder: "Busca productos para analizar...",
+      quickSearchButton: "Buscar",
+      exploreButton: "Abrir Explorador de Productos",
       myTasks: {
         title: "Mis Tareas",
         subtitle: "Revisiones atrasadas y próximas.",
@@ -4661,6 +4730,25 @@ export const languages: Record<Locale, LanguageDictionary> = {
         categoryLabel: "Catégorie",
         allCategories: "Toutes les Catégories",
       },
+      sort: {
+        label: "Trier par",
+        score: "Meilleur Score",
+        newest: "Plus Récents",
+        name: "Nom",
+      },
+      card: {
+        marginLabel: "Marge",
+        demandLabel: "Demande",
+        competitionLabel: "Concurrence",
+        priceLabel: "Prix",
+        analyzedByPrefix: "par",
+      },
+      priceBandLabels: {
+        low: "Prix bas",
+        sweet: "Zone idéale",
+        mid: "Gamme moyenne",
+        high: "Prix élevé",
+      },
       emptyTitle: "Aucun produit pour le moment",
       emptyDescription: "Les produits que vous analysez apparaîtront ici.",
       pagination: {
@@ -4797,8 +4885,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
     },
     dashboardHome: {
-      title: "Panorama du Marché",
-      subtitle: "Ce qui bouge sur votre marché en ce moment.",
+      title: "Trouvez des Produits Rentables",
+      subtitle: "Votre centre d'intelligence produit — scores d'opportunité, signaux de marché et recommandations en un coup d'œil.",
       memberSubtitle: "Vos produits et révisions, en un coup d'œil.",
       memberTitle: "Tableau de Bord",
       todaysSummaryTitle: "Résumé du Jour",
@@ -4822,6 +4910,10 @@ export const languages: Record<Locale, LanguageDictionary> = {
       noActivity: "Aucune activité pour le moment",
       emptyStateTitle: "Aucun produit pour le moment",
       emptyStateDescription: "Dès que vous commencerez à analyser des produits, ils apparaîtront ici.",
+      analyticsSectionTitle: "Analytique",
+      quickSearchPlaceholder: "Rechercher des produits à analyser...",
+      quickSearchButton: "Rechercher",
+      exploreButton: "Ouvrir l'Explorateur de Produits",
       myTasks: {
         title: "Mes Tâches",
         subtitle: "Révisions en retard et à venir.",

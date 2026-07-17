@@ -61,7 +61,7 @@ export function AnalyzeProductModal({ dict, locked }: { dict: LanguageDictionary
       <button
         type="button"
         onClick={handleTriggerClick}
-        className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-sm font-medium text-white transition-colors duration-200 hover:bg-emerald-600"
+        className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 px-3 py-2 text-sm font-medium text-white transition-opacity duration-200 hover:opacity-90"
       >
         <Plus className="h-4 w-4" />
         {dict.analyzeProduct.button}
@@ -71,19 +71,19 @@ export function AnalyzeProductModal({ dict, locked }: { dict: LanguageDictionary
         mounted &&
         createPortal(
           <div className="fixed inset-0 z-[110] flex items-center justify-center overflow-y-auto p-4">
-            <div className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
-            <div className="relative w-full max-w-lg rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-emerald-500/10 dark:bg-slate-950">
+            <div className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm" onClick={() => setOpen(false)} />
+            <div className="relative w-full max-w-lg rounded-2xl border border-stone-200 bg-white p-6 shadow-xl dark:border-orange-500/10 dark:bg-stone-950">
               <button
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close"
-                className="absolute right-4 top-4 rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="absolute right-4 top-4 rounded-lg p-1 text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800"
               >
                 <X className="h-4 w-4" />
               </button>
 
-              <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">{dict.analyzeProduct.modalTitle}</p>
-              <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.analyzeProduct.modalSubtitle}</p>
+              <p className="text-sm font-semibold text-stone-900 dark:text-stone-50">{dict.analyzeProduct.modalTitle}</p>
+              <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">{dict.analyzeProduct.modalSubtitle}</p>
 
               {state.status === "error" && (
                 <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-700 dark:text-red-300">
@@ -166,14 +166,14 @@ export function AnalyzeProductModal({ dict, locked }: { dict: LanguageDictionary
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
-                    className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-900"
+                    className="rounded-lg border border-stone-300 px-4 py-2 text-sm font-medium text-stone-700 hover:bg-stone-50 dark:border-stone-700 dark:text-stone-300 dark:hover:bg-stone-900"
                   >
                     {dict.analyzeProduct.cancelButton}
                   </button>
                   <button
                     type="submit"
                     disabled={isPending}
-                    className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-2 text-sm font-medium text-white transition-opacity duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {isPending ? dict.analyzeProduct.saveButtonLoading : dict.analyzeProduct.saveButton}
                   </button>
@@ -188,12 +188,12 @@ export function AnalyzeProductModal({ dict, locked }: { dict: LanguageDictionary
 }
 
 const inputClass =
-  "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none transition-colors duration-200 focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/30 dark:border-slate-800 dark:bg-slate-950/60 dark:text-slate-100 dark:placeholder-slate-500";
+  "w-full rounded-lg border border-stone-300 bg-white px-3 py-2 text-sm text-stone-900 placeholder-stone-400 outline-none transition-colors duration-200 focus:border-orange-500/50 focus:ring-1 focus:ring-orange-500/30 dark:border-stone-800 dark:bg-stone-950/60 dark:text-stone-100 dark:placeholder-stone-500";
 
 function Field({ label, children }: { label: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1.5 block text-xs font-medium text-slate-600 dark:text-slate-400">{label}</span>
+      <span className="mb-1.5 block text-xs font-medium text-stone-600 dark:text-stone-400">{label}</span>
       {children}
     </label>
   );

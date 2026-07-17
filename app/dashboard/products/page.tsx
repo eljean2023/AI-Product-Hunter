@@ -1,4 +1,3 @@
-import { Package } from "lucide-react";
 import { requireSession } from "../../../lib/auth/session";
 import { prisma } from "../../../lib/prisma";
 import { getLocale } from "../../../lib/locale/cookie";
@@ -16,9 +15,8 @@ import { isTrialActive } from "../../../lib/subscriptions/trial";
 import { EvaluationStatus } from "../../../generated/prisma/client";
 import { AIGuide } from "../../../components/ai-guide/ai-guide";
 import { PageHeader } from "../_components/page-header";
-import { DashboardSection } from "../_components/dashboard-section";
 import { ProductsFilters } from "./_components/products-filters";
-import { ProductsTable } from "./_components/products-table";
+import { ProductsGrid } from "./_components/products-grid";
 import { Pagination } from "./_components/pagination";
 import { ProductLimitModal } from "./_components/product-limit-modal";
 import { ProductUsageMeter } from "../_components/product-usage-meter";
@@ -139,22 +137,17 @@ export default async function ProductsPage({
         <>
           <ProductsFilters dict={dict} categories={categories} />
 
-          <DashboardSection icon={<Package className="h-4 w-4" />} sectionLabel="Product Table" defaultOpen>
-            <ProductsTable
-              products={products}
-              dict={dict}
-              locale={locale}
-              timeZone={company?.timezone ?? "UTC"}
-              sortField={sortField}
-              sortDirection={sortDirection}
-              searchParams={params}
-              emptyTitle={emptyTitle}
-              emptyDescription={emptyDescription}
-              isAdmin={isAdmin}
-            />
+          <ProductsGrid
+            products={products}
+            dict={dict}
+            locale={locale}
+            timeZone={company?.timezone ?? "UTC"}
+            emptyTitle={emptyTitle}
+            emptyDescription={emptyDescription}
+            isAdmin={isAdmin}
+          />
 
-            {totalCount > 0 && <Pagination page={page} totalPages={totalPages} dict={dict} searchParams={params} />}
-          </DashboardSection>
+          {totalCount > 0 && <Pagination page={page} totalPages={totalPages} dict={dict} searchParams={params} />}
         </>
       )}
     </div>

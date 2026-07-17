@@ -4,8 +4,9 @@ import { getMockProductCategories, getMockProductsPage } from "../../../lib/demo
 import { MOCK_COMPANY_TIMEZONE } from "../../../lib/demo-sandbox/constants";
 import type { ProductSortField, SortDirection } from "../../../lib/products/queries";
 import { EvaluationStatus } from "../../../generated/prisma/client";
+import { PageHeader } from "../../dashboard/_components/page-header";
 import { ProductsFilters } from "../../dashboard/products/_components/products-filters";
-import { ProductsTable } from "../../dashboard/products/_components/products-table";
+import { ProductsGrid } from "../../dashboard/products/_components/products-grid";
 import { Pagination } from "../../dashboard/products/_components/pagination";
 
 interface ProductsPageSearchParams {
@@ -51,25 +52,13 @@ export default async function DemoSandboxProductsPage({
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50">{dict.products.title}</h1>
-        <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.products.subtitle}</p>
-      </div>
+      <PageHeader eyebrow={dict.nav.sectionWorkspace} title={dict.products.title} subtitle={dict.products.subtitle} />
 
       <div data-tour-id="tour-lead-inbound-capture">
         <ProductsFilters dict={dict} categories={categories} />
       </div>
 
-      <ProductsTable
-        products={products}
-        dict={dict}
-        locale={locale}
-        timeZone={MOCK_COMPANY_TIMEZONE}
-        sortField={sortField}
-        sortDirection={sortDirection}
-        searchParams={params}
-        basePath="/demo-sandbox"
-      />
+      <ProductsGrid products={products} dict={dict} locale={locale} timeZone={MOCK_COMPANY_TIMEZONE} basePath="/demo-sandbox" />
 
       {totalCount > 0 && (
         <Pagination page={page} totalPages={totalPages} dict={dict} searchParams={params} basePath="/demo-sandbox/products" />

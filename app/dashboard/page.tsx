@@ -22,6 +22,7 @@ import { PageHeader } from "./_components/page-header";
 import { DashboardSection } from "./_components/dashboard-section";
 import { StatCard } from "./_components/stat-card";
 import { ProductUsageMeter } from "./_components/product-usage-meter";
+import { DashboardQuickSearch } from "./_components/dashboard-quick-search";
 import { ProductsByDayChart } from "./_components/products-by-day-chart";
 import { ProductsByScoreChart } from "./_components/products-by-score-chart";
 import { ProductsByCategoryChart } from "./_components/products-by-category-chart";
@@ -80,6 +81,8 @@ export default async function DashboardOverviewPage() {
         action={<ProductUsageMeter usage={usage} />}
       />
 
+      <DashboardQuickSearch dict={dict} />
+
       <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.dashboard} />
 
       {isTrialLimited && (
@@ -99,9 +102,9 @@ export default async function DashboardOverviewPage() {
         <StatCard label={dict.dashboardHome.newLeadsToday} value={stats.newProductsToday} icon={Sparkles} />
       </div>
 
-      {/* Category Opportunity Map leads the analytical content — the single most
-          "market-intelligence" view on the page — instead of being buried under generic charts. */}
-      <DashboardSection icon={<LayoutGrid className="h-4 w-4" />} sectionLabel={dict.dashboardHome.leadsByIndustryChartTitle} defaultOpen>
+      {/* All analytical/chart sections start collapsed — the dashboard home's job is now a quick
+          scan + a fast path into Product Explorer, not a BI dashboard someone has to page through. */}
+      <DashboardSection icon={<LayoutGrid className="h-4 w-4" />} sectionLabel={dict.dashboardHome.leadsByIndustryChartTitle}>
         <ProductsByCategoryChart
           data={productsByCategory}
           title={dict.dashboardHome.leadsByIndustryChartTitle}
@@ -109,7 +112,7 @@ export default async function DashboardOverviewPage() {
         />
       </DashboardSection>
 
-      <DashboardSection icon={<TrendingUp className="h-4 w-4" />} sectionLabel="Trend Intelligence">
+      <DashboardSection icon={<TrendingUp className="h-4 w-4" />} sectionLabel={dict.dashboardHome.analyticsSectionTitle}>
         <div className="grid gap-4 lg:grid-cols-2">
           <ProductsByDayChart
             data={productsByDay}

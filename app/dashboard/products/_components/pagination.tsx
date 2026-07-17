@@ -21,16 +21,16 @@ export function Pagination({
 
   return (
     <div className="flex items-center justify-between">
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-stone-500">
         {dict.products.pagination.pageOf.replace("{current}", String(page)).replace("{total}", String(totalPages))}
       </p>
       <div className="flex items-center gap-2">
         <Link
           href={buildProductsHref(searchParams, { page: String(Math.max(1, page - 1)) }, basePath)}
           aria-disabled={!hasPrevious}
-          className={`flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 ${
+          className={`flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-sm text-stone-700 transition-colors duration-200 dark:border-stone-800 dark:bg-stone-900/60 dark:text-stone-300 ${
             hasPrevious
-              ? "hover:border-slate-300 hover:bg-slate-50 dark:hover:border-slate-600 dark:hover:bg-slate-900"
+              ? "hover:border-stone-300 hover:bg-stone-50 dark:hover:border-stone-600 dark:hover:bg-stone-900"
               : "pointer-events-none opacity-40"
           }`}
         >
@@ -40,9 +40,9 @@ export function Pagination({
         <Link
           href={buildProductsHref(searchParams, { page: String(page + 1) }, basePath)}
           aria-disabled={!hasNext}
-          className={`flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 ${
+          className={`flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-sm text-stone-700 transition-colors duration-200 dark:border-stone-800 dark:bg-stone-900/60 dark:text-stone-300 ${
             hasNext
-              ? "hover:border-slate-300 hover:bg-slate-50 dark:hover:border-slate-600 dark:hover:bg-slate-900"
+              ? "hover:border-stone-300 hover:bg-stone-50 dark:hover:border-stone-600 dark:hover:bg-stone-900"
               : "pointer-events-none opacity-40"
           }`}
         >
