@@ -13,7 +13,7 @@ export async function requireSession() {
 export async function requireSuperAdmin() {
   const session = await requireSession();
   if (session.user.role !== "SUPER_ADMIN") {
-    redirect("/dashboard");
+    redirect("/dashboard/products");
   }
   return session;
 }
@@ -34,7 +34,7 @@ export async function requireAdminOrTrialView() {
     const flags = await getCompanyFeatureFlags(session.user.companyId);
     return { session, isTrialLimited: !flags.productDiscovery };
   }
-  redirect("/dashboard");
+  redirect("/dashboard/products");
 }
 
 // The server-action counterpart to requireAdminOrTrialView(): same role rule (ADMIN/SUPER_ADMIN
@@ -46,7 +46,7 @@ export async function requireAdminOrTrialView() {
 export async function requireAdminAction() {
   const { session, isTrialLimited } = await requireAdminOrTrialView();
   if (isTrialLimited) {
-    redirect("/dashboard");
+    redirect("/dashboard/products");
   }
   return session;
 }
@@ -57,7 +57,7 @@ export async function requireAdminAction() {
 export async function requireBillingAccess() {
   const session = await requireSession();
   if (session.user.role === "USER") {
-    redirect("/dashboard");
+    redirect("/dashboard/products");
   }
   return session;
 }

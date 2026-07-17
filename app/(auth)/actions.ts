@@ -302,7 +302,7 @@ export async function loginAction(
     throw err;
   }
 
-  redirect("/dashboard");
+  redirect("/dashboard/products");
 }
 
 export async function requestPasswordResetAction(

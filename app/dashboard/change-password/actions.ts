@@ -51,5 +51,5 @@ export async function changePasswordAction(
     throw err;
   }
 
-  redirect("/dashboard");
+  redirect("/dashboard/products");
 }

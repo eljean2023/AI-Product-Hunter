@@ -31,7 +31,7 @@ export const authConfig: NextAuthConfig = {
         return NextResponse.redirect(new URL("/dashboard/change-password", request.nextUrl));
       }
       if (!auth.user.mustChangePassword && onChangePasswordPage) {
-        return NextResponse.redirect(new URL("/dashboard", request.nextUrl));
+        return NextResponse.redirect(new URL("/dashboard/products", request.nextUrl));
       }
       return true;
     },

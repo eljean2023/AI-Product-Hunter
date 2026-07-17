@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Menu, Package, Rocket, Settings, ShieldCheck, Sparkles, UsersRound, X } from "lucide-react";
+import { Menu, Package, Rocket, Settings, Sparkles, X } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { Logo } from "../../../components/brand/logo";
@@ -27,11 +27,11 @@ export function SandboxDashboardShell({ locale, theme, dict, children }: Sandbox
   const pathname = usePathname();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
+  // Mirrors the real dashboard's MVP nav (see dashboard-shell.tsx): Product Explorer is the
+  // whole workspace, Overview/Super Admin/Team are unlinked here too, not deleted (their route
+  // files and mock data stay put — see app/demo-sandbox/page.tsx, super-admin/, team/).
   const navItems = [
-    { href: SANDBOX_BASE_PATH, label: dict.nav.overview, icon: Compass },
     { href: `${SANDBOX_BASE_PATH}/products`, label: dict.nav.products, icon: Package },
-    { href: `${SANDBOX_BASE_PATH}/super-admin`, label: dict.nav.superAdmin, icon: ShieldCheck },
-    { href: `${SANDBOX_BASE_PATH}/team`, label: dict.teamSettings.title, icon: UsersRound },
     { href: `${SANDBOX_BASE_PATH}/settings`, label: dict.nav.settings, icon: Settings },
   ];
 

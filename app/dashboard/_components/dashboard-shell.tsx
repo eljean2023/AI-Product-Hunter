@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Compass, CreditCard, LineChart, Lock, Mail, Menu, Moon, Package, Search, Settings, ShieldCheck, Sun, TrendingUp, UsersRound, X, type LucideIcon } from "lucide-react";
+import { CreditCard, Lock, Menu, Moon, Package, Search, Settings, ShieldCheck, Sun, X, type LucideIcon } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { Logo } from "../../../components/brand/logo";
@@ -64,36 +64,17 @@ export function DashboardShell({
   // below once the trial ends without payment. A plain Member (USER) never qualifies here.
   const canManageCompany = userRole === "ADMIN" || userRole === "SUPER_ADMIN" || userRole === "DEMO";
 
-  // Every role gets a way back to their own home page — Admin's is the company-wide
-  // "Overview", a Member's is their personal "Dashboard" (a distinct page, not the admin one
-  // with cards hidden — see app/dashboard/_components/member-dashboard.tsx).
+  // MVP nav: a single Product Explorer entry is the whole "workspace" — Team, Team
+  // Performance, Market Analytics, and Marketing Center are unlinked here (not deleted, see
+  // their route files) per the product-research-only navigation pass. Overview's own route
+  // (/dashboard) is likewise no longer linked from the sidebar, though it's still where
+  // post-login/permission-fallback redirects land until that's revisited separately.
   const workspaceItems: NavItem[] = canManageCompany
-    ? [
-        { href: "/dashboard", label: dict.nav.overview, icon: Compass },
-        { href: "/dashboard/products", label: dict.nav.products, icon: Package },
-      ]
-    : [
-        { href: "/dashboard", label: dict.nav.dashboard, icon: Compass },
-        { href: "/dashboard/products", label: dict.nav.myProducts, icon: Package },
-      ];
-
-  // Owner/Admin (and DEMO mid-trial) only — a plain Member gets none of this, not even locked.
-  const teamManagementItems: NavItem[] = canManageCompany
-    ? [
-        { href: "/dashboard/team", label: dict.teamSettings.title, icon: UsersRound },
-        { href: "/dashboard/team/performance", label: dict.teamPerformance.navLink, icon: LineChart },
-      ]
-    : [];
-
-  // Split out from the old single "Company" bucket — market/data tools get their own
-  // "Intelligence" section instead of sitting next to Billing/Settings admin chores.
-  const intelligenceItems: NavItem[] = canManageCompany
-    ? [{ href: "/dashboard/analytics", label: dict.nav.analytics, icon: TrendingUp }]
-    : [];
+    ? [{ href: "/dashboard/products", label: dict.nav.products, icon: Package }]
+    : [{ href: "/dashboard/products", label: dict.nav.myProducts, icon: Package }];
 
   const companyItems: NavItem[] = canManageCompany
     ? [
-        { href: "/dashboard/marketing", label: dict.nav.marketingCenter, icon: Mail },
         // Hardcoded label (not dict.nav.*) — Billing had no sidebar entry before this and
         // adding it doesn't warrant touching the tri-language dictionary.
         { href: "/dashboard/billing", label: "Billing", icon: CreditCard },
@@ -112,8 +93,6 @@ export function DashboardShell({
 
   const sections: NavSection[] = [
     { heading: dict.nav.sectionWorkspace, items: workspaceItems },
-    { heading: dict.nav.sectionIntelligence, items: intelligenceItems },
-    { heading: dict.nav.sectionTeamManagement, items: teamManagementItems },
     { heading: dict.nav.sectionCompany, items: companyItems },
     { heading: dict.nav.sectionPlatformAdmin, items: platformAdminItems },
   ].filter((section) => section.items.length > 0);
