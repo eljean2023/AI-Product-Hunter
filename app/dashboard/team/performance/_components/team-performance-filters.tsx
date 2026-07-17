@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { TEAM_ACTIVITY_TYPES } from "../../../../../lib/leads/constants";
+import { TEAM_ACTIVITY_TYPES } from "../../../../../lib/products/constants";
 import type { LanguageDictionary } from "../../../../../utils/languages";
 import { activityTypeLabel } from "./team-activity-timeline";
 

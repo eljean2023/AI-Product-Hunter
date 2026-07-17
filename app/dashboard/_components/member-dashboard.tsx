@@ -1,12 +1,12 @@
-import { AlertTriangle, CalendarClock, Flame, Users } from "lucide-react";
+import { AlertTriangle, CalendarClock, Flame, Package } from "lucide-react";
 import { AIGuide } from "../../../components/ai-guide/ai-guide";
 import { getDictionary, type Locale } from "../../../utils/languages";
-import { getLeadsPage, getMemberDashboardSummary, getMemberTasks } from "../../../lib/leads/queries";
+import { getMemberDashboardSummary, getMemberTasks, getProductsPage } from "../../../lib/products/queries";
 import { StatCard } from "./stat-card";
 import { MemberTasksCard } from "./member-tasks-card";
-import { MemberLeadsPreview } from "./member-leads-preview";
+import { MemberProductsPreview } from "./member-products-preview";
 
-const LEADS_PREVIEW_COUNT = 5;
+const PRODUCTS_PREVIEW_COUNT = 5;
 
 export async function MemberDashboard({
   companyId,
@@ -21,10 +21,10 @@ export async function MemberDashboard({
 }) {
   const dict = getDictionary(locale);
 
-  const [summary, tasks, leadsPreview] = await Promise.all([
+  const [summary, tasks, productsPreview] = await Promise.all([
     getMemberDashboardSummary(companyId, userId, timeZone),
     getMemberTasks(companyId, userId),
-    getLeadsPage(companyId, { pageSize: LEADS_PREVIEW_COUNT, sortField: "createdAt", sortDirection: "desc" }, userId),
+    getProductsPage(companyId, { pageSize: PRODUCTS_PREVIEW_COUNT, sortField: "createdAt", sortDirection: "desc" }, userId),
   ]);
 
   return (
@@ -41,16 +41,16 @@ export async function MemberDashboard({
           {dict.dashboardHome.todaysSummaryTitle}
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label={dict.dashboardHome.assignedLeads} value={summary.assignedLeads} icon={Users} />
-          <StatCard label={dict.dashboardHome.followUpsTodayLabel} value={summary.followUpsToday} icon={CalendarClock} />
+          <StatCard label={dict.dashboardHome.assignedLeads} value={summary.productsAnalyzed} icon={Package} />
+          <StatCard label={dict.dashboardHome.followUpsTodayLabel} value={summary.reviewsToday} icon={CalendarClock} />
           <StatCard label={dict.dashboardHome.overdueLabel} value={summary.overdue} icon={AlertTriangle} accent={summary.overdue > 0} />
-          <StatCard label={dict.dashboardHome.hotLeads} value={summary.hotLeads} icon={Flame} />
+          <StatCard label={dict.dashboardHome.hotLeads} value={summary.highOpportunity} icon={Flame} />
         </div>
       </section>
 
       <MemberTasksCard tasks={tasks} dict={dict} locale={locale} timeZone={timeZone} />
 
-      <MemberLeadsPreview leads={leadsPreview.leads} dict={dict} />
+      <MemberProductsPreview products={productsPreview.products} dict={dict} />
     </div>
   );
 }

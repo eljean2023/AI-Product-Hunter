@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { GroupedActivityAccordion } from "../../../_components/grouped-activity-accordion";
 import { formatInTimeZone } from "../../../../../lib/datetime/timezone";
-import type { TeamActivityFeedItem } from "../../../../../lib/leads/queries";
+import type { TeamActivityFeedItem } from "../../../../../lib/products/queries";
 import type { ActivityType } from "../../../../../generated/prisma/client";
 import type { LanguageDictionary, Locale } from "../../../../../utils/languages";
 
@@ -9,22 +9,22 @@ import type { LanguageDictionary, Locale } from "../../../../../utils/languages"
 // display label for each ActivityType in exactly one place. Type-only ActivityType import +
 // plain string-literal cases (not the runtime enum object) so this stays safe to import from
 // a "use client" component (team-performance-filters.tsx) without pulling the Prisma
-// runtime into the browser bundle — same reasoning as lib/leads/constants.ts.
+// runtime into the browser bundle — same reasoning as lib/products/constants.ts.
 export function activityTypeLabel(type: ActivityType, dict: LanguageDictionary): string {
   switch (type) {
-    case "LEAD_ASSIGNED":
+    case "PRODUCT_WATCHLISTED":
       return dict.teamPerformance.activityTypeLeadAssigned;
-    case "LEAD_REASSIGNED":
+    case "PRODUCT_ANALYZED":
       return dict.teamPerformance.activityTypeLeadReassigned;
     case "NOTE_ADDED":
       return dict.teamPerformance.activityTypeNoteAdded;
-    case "SALES_STATUS_CHANGED":
+    case "PRODUCT_STATUS_CHANGED":
       return dict.teamPerformance.activityTypeSalesStatusChanged;
-    case "LEAD_WON":
+    case "PRODUCT_VALIDATED":
       return dict.teamPerformance.activityTypeLeadWon;
-    case "LEAD_LOST":
+    case "PRODUCT_REJECTED":
       return dict.teamPerformance.activityTypeLeadLost;
-    case "FOLLOWUP_SCHEDULED":
+    case "PRODUCT_CREATED":
       return dict.teamPerformance.activityTypeFollowupScheduled;
     default:
       return type;
@@ -74,15 +74,15 @@ export function TeamActivityTimeline({
                 <span className="font-medium text-slate-900 dark:text-slate-100">{item.userName ?? "—"}</span>
               )}
               <span className="text-slate-500">{activityTypeLabel(item.type, dict)}</span>
-              {item.leadName && (
+              {item.productName && (
                 <>
                   <span className="text-slate-400">·</span>
-                  {item.leadId ? (
-                    <Link href={`/dashboard/leads/${item.leadId}`} className="text-emerald-600 hover:underline dark:text-emerald-400">
-                      {item.leadName}
+                  {item.productId ? (
+                    <Link href={`/dashboard/products/${item.productId}`} className="text-emerald-600 hover:underline dark:text-emerald-400">
+                      {item.productName}
                     </Link>
                   ) : (
-                    <span className="text-slate-600 dark:text-slate-400">{item.leadName}</span>
+                    <span className="text-slate-600 dark:text-slate-400">{item.productName}</span>
                   )}
                 </>
               )}

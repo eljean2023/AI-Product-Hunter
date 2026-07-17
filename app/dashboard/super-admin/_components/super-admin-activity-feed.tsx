@@ -1,5 +1,5 @@
 import { Card } from "../../../../components/ui/card";
-import type { GlobalRecentActivityItem } from "../../../../lib/leads/queries";
+import type { GlobalRecentActivityItem } from "../../../../lib/products/queries";
 import type { LanguageDictionary, Locale } from "../../../../utils/languages";
 
 export function SuperAdminActivityFeed({

@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { AlertCircle, MoreHorizontal } from "lucide-react";
+import { AlertCircle, ClipboardList } from "lucide-react";
 import { Card } from "../../../components/ui/card";
 import { Badge, type BadgeVariant } from "../../../components/ui/badge";
 import { EmptyState } from "../../../components/ui/empty-state";
 import { formatInTimeZone, startOfDayInTimeZone } from "../../../lib/datetime/timezone";
-import type { MemberTaskItem } from "../../../lib/leads/queries";
+import type { MemberTaskItem } from "../../../lib/products/queries";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
-import { NEXT_ACTION_ICON } from "./todays-followups";
 
 type TaskStatus = "overdue" | "today" | "tomorrow" | "upcoming";
 
@@ -17,11 +16,11 @@ const STATUS_VARIANT: Record<TaskStatus, BadgeVariant> = {
   upcoming: "neutral",
 };
 
-// Overdue = strictly past the exact due instant (matches getLeadsNeedingAttention's overdue
+// Overdue = strictly past the exact due instant (matches getProductsNeedingAttention's overdue
 // definition); Today/Tomorrow are calendar-day buckets in the COMPANY's local day, not the
-// server's — same boundary technique as getTodaysFollowUps' query window.
-function classifyTaskStatus(followUpAt: Date, now: Date, timeZone: string): TaskStatus {
-  if (followUpAt.getTime() < now.getTime()) return "overdue";
+// server's — same boundary technique as getTodaysReviews' query window.
+function classifyTaskStatus(reviewAt: Date, now: Date, timeZone: string): TaskStatus {
+  if (reviewAt.getTime() < now.getTime()) return "overdue";
 
   const todayStart = startOfDayInTimeZone(now, timeZone);
   const tomorrowStart = new Date(todayStart);
@@ -29,8 +28,8 @@ function classifyTaskStatus(followUpAt: Date, now: Date, timeZone: string): Task
   const dayAfterStart = new Date(tomorrowStart);
   dayAfterStart.setUTCDate(dayAfterStart.getUTCDate() + 1);
 
-  if (followUpAt.getTime() < tomorrowStart.getTime()) return "today";
-  if (followUpAt.getTime() < dayAfterStart.getTime()) return "tomorrow";
+  if (reviewAt.getTime() < tomorrowStart.getTime()) return "today";
+  if (reviewAt.getTime() < dayAfterStart.getTime()) return "tomorrow";
   return "upcoming";
 }
 
@@ -64,22 +63,18 @@ export function MemberTasksCard({
       ) : (
         <ul className="divide-y divide-slate-200 dark:divide-slate-800">
           {tasks.map((task) => {
-            const Icon = (task.nextAction && NEXT_ACTION_ICON[task.nextAction]) || MoreHorizontal;
-            const actionLabel = task.nextAction
-              ? dict.followUp.nextActionOptions[task.nextAction as keyof typeof dict.followUp.nextActionOptions]
-              : null;
-            const status = classifyTaskStatus(task.followUpAt, now, timeZone);
+            const status = classifyTaskStatus(task.reviewAt, now, timeZone);
 
             return (
               <li key={task.id} className="flex items-center justify-between gap-3 py-3">
-                <Link href={`/dashboard/leads/${task.id}`} className="flex min-w-0 items-center gap-2.5">
-                  <Icon className="h-4 w-4 shrink-0 text-slate-400" />
+                <Link href={`/dashboard/products/${task.id}`} className="flex min-w-0 items-center gap-2.5">
+                  <ClipboardList className="h-4 w-4 shrink-0 text-slate-400" />
                   <span className="min-w-0">
                     <span className="block truncate text-sm font-medium text-slate-800 hover:text-emerald-500 dark:text-slate-200 dark:hover:text-emerald-300">
-                      {actionLabel ? `${actionLabel} ${task.name}` : task.name}
+                      {task.nextStep ? `${task.nextStep} — ${task.name}` : task.name}
                     </span>
                     <span className="block truncate text-xs text-slate-500 dark:text-slate-500">
-                      {task.companyName ?? "—"} · {formatInTimeZone(task.followUpAt, timeZone, locale, { dateStyle: "medium", timeStyle: "short" })}
+                      {task.category} · {formatInTimeZone(task.reviewAt, timeZone, locale, { dateStyle: "medium", timeStyle: "short" })}
                     </span>
                   </span>
                 </Link>

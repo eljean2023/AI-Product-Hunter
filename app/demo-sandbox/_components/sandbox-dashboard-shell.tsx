@@ -4,14 +4,14 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Bot, LayoutDashboard, Menu, Rocket, Settings, ShieldCheck, Sparkles, Users, UsersRound, X } from "lucide-react";
+import { Bot, LayoutDashboard, Menu, Package, Rocket, Settings, ShieldCheck, Sparkles, UsersRound, X } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { DashboardLocaleToggle } from "../../dashboard/_components/dashboard-locale-toggle";
 import { ThemeToggle } from "../../../components/theme-toggle";
 import { StartDemoTourButton } from "../../../components/demo-tour/start-demo-tour-button";
 import { cn } from "../../../lib/cn";
-import { MOCK_COMPANY_NAME, MOCK_FIRST_LEAD_ID, MOCK_USER_NAME } from "../../../lib/demo-sandbox/constants";
+import { MOCK_COMPANY_NAME, MOCK_FIRST_PRODUCT_ID, MOCK_USER_NAME } from "../../../lib/demo-sandbox/constants";
 
 const SANDBOX_BASE_PATH = "/demo-sandbox";
 
@@ -28,7 +28,7 @@ export function SandboxDashboardShell({ locale, theme, dict, children }: Sandbox
 
   const navItems = [
     { href: SANDBOX_BASE_PATH, label: dict.nav.overview, icon: LayoutDashboard },
-    { href: `${SANDBOX_BASE_PATH}/leads`, label: dict.nav.leads, icon: Users },
+    { href: `${SANDBOX_BASE_PATH}/products`, label: dict.nav.products, icon: Package },
     { href: `${SANDBOX_BASE_PATH}/super-admin`, label: dict.nav.superAdmin, icon: ShieldCheck },
     { href: `${SANDBOX_BASE_PATH}/team`, label: dict.teamSettings.title, icon: UsersRound },
     { href: `${SANDBOX_BASE_PATH}/settings`, label: dict.nav.settings, icon: Settings },
@@ -147,7 +147,7 @@ export function SandboxDashboardShell({ locale, theme, dict, children }: Sandbox
                 dict={dict}
                 isAdmin
                 isSuperAdmin
-                firstLeadId={MOCK_FIRST_LEAD_ID}
+                firstLeadId={MOCK_FIRST_PRODUCT_ID}
                 basePath={SANDBOX_BASE_PATH}
                 autoOpen
               />

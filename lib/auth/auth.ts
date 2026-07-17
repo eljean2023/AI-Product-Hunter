@@ -4,7 +4,7 @@ import { authConfig } from "./auth.config";
 import { verifyCredentials, RateLimitedSignInError } from "./credentials";
 import { loginSchema } from "../validation/auth.schemas";
 import { prisma } from "../prisma";
-import { checkRateLimit, getClientIp } from "../leads/rate-limit";
+import { checkRateLimit, getClientIp } from "../rate-limit";
 import { ActivityType } from "../../generated/prisma/client";
 
 export const { auth, signIn, signOut, handlers } = NextAuth({

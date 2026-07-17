@@ -3,20 +3,19 @@ import { Lock, Smartphone, Tablet, Timer, Zap } from "lucide-react";
 import { requireAdminOrTrialView } from "../../../lib/auth/session";
 import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
-import { NICHE_LABEL_KEYS } from "../../../lib/leads/constants";
 import {
-  getAgentResponseSpeedMetrics,
-  getIndustryPipelineMatrix,
-  getLeadVolumeForecast,
+  getAlertResponseSpeedMetrics,
+  getCategoryOpportunityMatrix,
+  getProductVolumeForecast,
   getPushSubscriptionStats,
-} from "../../../lib/leads/analytics-queries";
+} from "../../../lib/products/analytics-queries";
 import { AIGuide } from "../../../components/ai-guide/ai-guide";
 import { ExecutiveSummarySection } from "../_components/executive-summary-section";
 import { DashboardSection } from "../_components/dashboard-section";
 import { StatCard } from "../_components/stat-card";
-import { LeadVolumeForecastChart } from "../_components/lead-volume-forecast-chart";
-import { IndustryDominanceMatrixChart } from "../_components/industry-dominance-matrix-chart";
-import { AgentResponseSpeedChart } from "../_components/agent-response-speed-chart";
+import { ProductVolumeForecastChart } from "../_components/product-volume-forecast-chart";
+import { CategoryOpportunityMatrixChart } from "../_components/category-opportunity-matrix-chart";
+import { AlertResponseSpeedChart } from "../_components/alert-response-speed-chart";
 
 export default async function AnalyticsPage() {
   const { session, isTrialLimited } = await requireAdminOrTrialView();
@@ -52,7 +51,7 @@ function AnalyticsLockedState() {
       </div>
       <p className="text-sm font-semibold text-slate-900 dark:text-slate-50">Your trial has ended.</p>
       <p className="max-w-sm text-sm text-slate-600 dark:text-slate-400">
-        Upgrade to Starter to keep seeing analytics from your own leads.
+        Upgrade to Starter to keep seeing analytics from your own products.
       </p>
       <Link
         href="/dashboard/billing"
@@ -71,17 +70,12 @@ async function AnalyticsContent({
   dict: ReturnType<typeof getDictionary>;
   companyId: string;
 }) {
-  const [leadVolumeForecast, industryPipeline, responseSpeed, pushStats] = await Promise.all([
-    getLeadVolumeForecast(companyId),
-    getIndustryPipelineMatrix(companyId),
-    getAgentResponseSpeedMetrics(companyId),
+  const [productVolumeForecast, categoryOpportunity, responseSpeed, pushStats] = await Promise.all([
+    getProductVolumeForecast(companyId),
+    getCategoryOpportunityMatrix(companyId),
+    getAlertResponseSpeedMetrics(companyId),
     getPushSubscriptionStats(companyId),
   ]);
-
-  const translatedIndustryPipeline = industryPipeline.map((point) => {
-    const labelKey = NICHE_LABEL_KEYS[point.industry];
-    return { industry: labelKey ? dict.form.nicheOptions[labelKey] : point.industry, pipelineValue: point.pipelineValue };
-  });
 
   return (
     <>
@@ -95,26 +89,26 @@ async function AnalyticsContent({
       </ExecutiveSummarySection>
 
       <DashboardSection icon="📈" sectionLabel={dict.analyticsPage.leadVolumeForecastTitle}>
-        <LeadVolumeForecastChart
-          data={leadVolumeForecast}
+        <ProductVolumeForecastChart
+          data={productVolumeForecast}
           title={dict.analyticsPage.leadVolumeForecastTitle}
-          newLeadsLabel={dict.analyticsPage.leadVolumeNewLeadsLabel}
+          newProductsLabel={dict.analyticsPage.leadVolumeNewLeadsLabel}
           cumulativeLabel={dict.analyticsPage.leadVolumeCumulativeLabel}
           emptyLabel={dict.analyticsPage.emptyStateTitle}
         />
       </DashboardSection>
 
       <DashboardSection icon="🏭" sectionLabel={dict.analyticsPage.industryDominanceMatrixTitle}>
-        <IndustryDominanceMatrixChart
-          data={translatedIndustryPipeline}
+        <CategoryOpportunityMatrixChart
+          data={categoryOpportunity}
           title={dict.analyticsPage.industryDominanceMatrixTitle}
-          pipelineValueLabel={dict.analyticsPage.industryDominancePipelineValueLabel}
+          opportunityValueLabel={dict.analyticsPage.industryDominancePipelineValueLabel}
           emptyLabel={dict.analyticsPage.emptyStateTitle}
         />
       </DashboardSection>
 
       <DashboardSection icon="⚡" sectionLabel={dict.analyticsPage.agentResponseSpeedTitle}>
-        <AgentResponseSpeedChart
+        <AlertResponseSpeedChart
           data={responseSpeed.buckets}
           title={dict.analyticsPage.agentResponseSpeedTitle}
           averageSeconds={responseSpeed.averageSeconds}

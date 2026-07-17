@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { loginSchema } from "../../../../../lib/validation/auth.schemas";
 import { verifyCredentials } from "../../../../../lib/auth/credentials";
 import { issueMobileSession } from "../../../../../lib/auth/mobile-tokens";
-import { checkRateLimit, getClientIp } from "../../../../../lib/leads/rate-limit";
+import { checkRateLimit, getClientIp } from "../../../../../lib/rate-limit";
 
 // Mobile equivalent of the web Credentials sign-in — same loginSchema, same verifyCredentials()
 // used by auth.ts's authorize(), so there is exactly one place email+password is checked for

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Card } from "../../../../../components/ui/card";
 import { formatInTimeZone } from "../../../../../lib/datetime/timezone";
-import type { TeamPerformanceMemberRow } from "../../../../../lib/leads/queries";
+import type { TeamPerformanceMemberRow } from "../../../../../lib/products/queries";
 import type { LanguageDictionary, Locale } from "../../../../../utils/languages";
 
 export type TeamPerformanceTableRow = TeamPerformanceMemberRow & { activeToday: boolean };
@@ -56,12 +56,14 @@ export function TeamPerformanceTable({
                       {row.name}
                     </Link>
                   </td>
-                  <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{row.assignedLeads}</td>
-                  <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{row.hotLeads}</td>
-                  <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{row.negotiating}</td>
-                  <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{row.won}</td>
-                  <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{row.lost}</td>
-                  <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{row.followUpsDue}</td>
+                  <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{row.productsAnalyzed}</td>
+                  <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{row.highOpportunity}</td>
+                  <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">
+                    {row.productsAnalyzed - row.validated - row.rejected}
+                  </td>
+                  <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{row.validated}</td>
+                  <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{row.rejected}</td>
+                  <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{row.reviewsDue}</td>
                   <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{row.notesAdded}</td>
                   <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">{row.statusChanges}</td>
                   <td className="py-2 pr-4 text-slate-600 dark:text-slate-400">
@@ -74,7 +76,7 @@ export function TeamPerformanceTable({
                       ? formatInTimeZone(row.lastLoginAt, timeZone, locale, { dateStyle: "medium", timeStyle: "short" })
                       : dict.teamPerformance.never}
                   </td>
-                  <td className="py-2 pr-0 text-slate-600 dark:text-slate-400">{row.conversionRate}%</td>
+                  <td className="py-2 pr-0 text-slate-600 dark:text-slate-400">{row.validationRate}%</td>
                 </tr>
               ))}
             </tbody>

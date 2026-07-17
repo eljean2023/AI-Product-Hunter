@@ -6,10 +6,8 @@ import { NotificationChannel } from "../../../generated/prisma/client";
 import { AIGuide } from "../../../components/ai-guide/ai-guide";
 import { NotificationSettingsForm } from "./_components/notification-settings-form";
 import { ApiKeysSettings, type ApiKeyRow } from "./_components/api-keys-settings";
-import { LeadIngestionSettings } from "./_components/lead-ingestion-settings";
 import { MobileAppSettings } from "./_components/mobile-app-settings";
 import { SettingsSection } from "./_components/settings-section";
-import { getOrCreateLeadChannels } from "../../../lib/leads/channels";
 
 export default async function SettingsPage() {
   const { session, isTrialLimited } = await requireAdminOrTrialView();
@@ -24,20 +22,11 @@ export default async function SettingsPage() {
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
 
-  const [admin, configs, apiKeys, leadChannels] = await Promise.all([
+  const [admin, configs, apiKeys] = await Promise.all([
     prisma.user.findFirst({ where: { companyId, role: "ADMIN" }, orderBy: { createdAt: "asc" } }),
     prisma.notificationChannelConfig.findMany({ where: { companyId } }),
     prisma.apiKey.findMany({ where: { companyId }, orderBy: { createdAt: "desc" } }),
-    getOrCreateLeadChannels(companyId),
   ]);
-
-  // No hardcoded localhost fallback: if neither env var is configured (e.g. preview
-  // deployments), the client resolves the origin itself via window.location.origin
-  // so generated examples never show localhost in production.
-  const configuredBaseUrl = process.env.NEXT_PUBLIC_APP_URL ?? process.env.NEXTAUTH_URL ?? null;
-  const apiPath = "/api/v1/sales/assistant";
-  const embedFormPath = `/api/public/leads/${leadChannels.embedForm.token}`;
-  const webhookPath = `/api/public/leads/${leadChannels.webhook.token}`;
 
   const dateFormatter = new Intl.DateTimeFormat(locale === "es" ? "es-ES" : "en-US", {
     dateStyle: "medium",
@@ -90,10 +79,6 @@ export default async function SettingsPage() {
       <div data-tour-id="tour-api-integrations">
         <SettingsSection icon="🔑" sectionLabel={dict.settingsPage.apiAccessSectionTitle} subtitle={dict.settingsPage.apiAccessSectionSubtitle}>
           <ApiKeysSettings dict={dict} keys={apiKeyRows} locked={isTrialLimited} />
-
-          <div className="border-t border-slate-200 pt-6 dark:border-slate-800">
-            <LeadIngestionSettings dict={dict} baseUrl={configuredBaseUrl} apiPath={apiPath} />
-          </div>
         </SettingsSection>
       </div>
     </div>

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { buildLeadsHref } from "../../../../lib/leads/url";
+import { buildProductsHref } from "../../../../lib/products/url";
 import type { LanguageDictionary } from "../../../../utils/languages";
 
-// Reuses buildLeadsHref (it takes a basePath param, so it's not actually lead-specific) rather
+// Reuses buildProductsHref (it takes a basePath param, so it's not actually lead-specific) rather
 // than duplicating the query-string-preserving Prev/Next logic from
 // app/dashboard/leads/_components/pagination.tsx.
 export function EmailHistoryPagination({
@@ -28,7 +28,7 @@ export function EmailHistoryPagination({
       </p>
       <div className="flex items-center gap-2">
         <Link
-          href={buildLeadsHref(searchParams, { page: String(Math.max(1, page - 1)) }, "/dashboard/marketing")}
+          href={buildProductsHref(searchParams, { page: String(Math.max(1, page - 1)) }, "/dashboard/marketing")}
           aria-disabled={!hasPrevious}
           className={`flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 ${
             hasPrevious
@@ -40,7 +40,7 @@ export function EmailHistoryPagination({
           {t.previous}
         </Link>
         <Link
-          href={buildLeadsHref(searchParams, { page: String(page + 1) }, "/dashboard/marketing")}
+          href={buildProductsHref(searchParams, { page: String(page + 1) }, "/dashboard/marketing")}
           aria-disabled={!hasNext}
           className={`flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-700 transition-colors duration-200 dark:border-slate-800 dark:bg-slate-900/60 dark:text-slate-300 ${
             hasNext

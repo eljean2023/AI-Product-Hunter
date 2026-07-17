@@ -25,7 +25,7 @@ export async function MobileAppSettings({ dict, locale }: { dict: LanguageDictio
 
       <div className="flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
         <BellRing className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
-        <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">{copy.hotLeadCallout}</p>
+        <p className="text-xs font-medium text-emerald-700 dark:text-emerald-300">{copy.highOpportunityCallout}</p>
       </div>
 
       <div className="flex flex-col items-start gap-4 rounded-xl border border-slate-200 p-4 dark:border-slate-800 sm:flex-row sm:items-center">

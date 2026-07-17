@@ -7,7 +7,7 @@ import { retrieveCheckoutSession } from "../../../lib/stripe/subscriptions";
 import { activateFromCheckoutSession } from "../../../lib/stripe/webhookHandlers";
 import { getBillingHistoryForCompany } from "../../../lib/subscriptions/queries";
 import { getSubscriptionBadge } from "../../../lib/subscriptions/badge";
-import { getLeadUsage } from "../../../lib/leads/queries";
+import { getProductUsage } from "../../../lib/products/queries";
 import { getTrialDaysRemaining, isTrialActive } from "../../../lib/subscriptions/trial";
 import { resolveRequestCurrency } from "../../../lib/currency/detectCurrency";
 import { findLocalizedPrice } from "../../../lib/pricing/findLocalizedPrice";
@@ -19,7 +19,7 @@ import { DashboardSection } from "../_components/dashboard-section";
 import { PlanPicker, type PlanPickerPlan } from "../../../components/billing/plan-picker";
 import { ManageSubscriptionModalTrigger } from "./_components/manage-subscription-modal";
 import { UpgradePlanPicker } from "./_components/upgrade-plan-picker";
-import { LeadUsageMeter } from "../_components/lead-usage-meter";
+import { ProductUsageMeter } from "../_components/product-usage-meter";
 
 // Stripe Checkout's success_url lands here with ?session_id=... before the webhook
 // necessarily arrives. Pulling the session directly and re-running the same activation
@@ -68,7 +68,7 @@ export default async function BillingPage({
 
   const planCode = company?.subscriptionPlanCode ?? "FREE";
   const trialActive = company ? isTrialActive(company) : false;
-  const usage = await getLeadUsage(session.user.companyId, planCode, trialActive);
+  const usage = await getProductUsage(session.user.companyId, planCode, trialActive);
   const trialDaysRemaining = company ? getTrialDaysRemaining(company) : null;
   // Distinguishes "trial ran out, never subscribed" from a paid company that later canceled and
   // whose grace period expired — both collapse to EXPIRED, but only the former ever had no
@@ -159,7 +159,7 @@ export default async function BillingPage({
         )}
 
         <div className="mt-4">
-          <LeadUsageMeter usage={usage} />
+          <ProductUsageMeter usage={usage} />
         </div>
 
         {company?.stripeSubscriptionId && (

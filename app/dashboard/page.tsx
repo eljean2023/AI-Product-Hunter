@@ -1,34 +1,33 @@
-import { Flame, Gauge, Sparkles, Users } from "lucide-react";
+import { Flame, Gauge, Sparkles, Package } from "lucide-react";
 import { requireSession } from "../../lib/auth/session";
 import { prisma } from "../../lib/prisma";
 import { getLocale } from "../../lib/locale/cookie";
 import { getDictionary } from "../../utils/languages";
-import { NICHE_LABEL_KEYS } from "../../lib/leads/constants";
 import {
-  getConversionTrend,
+  getValidationTrend,
   getDashboardStats,
-  getLeadsByDayChartData,
-  getLeadsByIndustryChartData,
-  getLeadsByScoreChartData,
-  getLeadsPerMember,
-  getLeadUsage,
+  getProductsByDayChartData,
+  getProductsByCategoryChartData,
+  getProductsByScoreChartData,
+  getProductsPerMember,
+  getProductUsage,
   getRecentActivity,
-  getTodaysFollowUps,
-} from "../../lib/leads/queries";
+  getTodaysReviews,
+} from "../../lib/products/queries";
 import { getCompanyFeatureFlags } from "../../lib/subscriptions/features";
 import { isTrialActive } from "../../lib/subscriptions/trial";
 import { Card } from "../../components/ui/card";
 import { AIGuide } from "../../components/ai-guide/ai-guide";
 import { ExecutiveSummarySection } from "./_components/executive-summary-section";
 import { DashboardSection } from "./_components/dashboard-section";
-import { StatCard, MiniStatRow } from "./_components/stat-card";
-import { LeadUsageMeter } from "./_components/lead-usage-meter";
-import { LeadsByDayChart } from "./_components/leads-by-day-chart";
-import { LeadsByScoreChart } from "./_components/leads-by-score-chart";
-import { LeadsByIndustryChart } from "./_components/leads-by-industry-chart";
-import { ConversionTrendChart } from "./_components/conversion-trend-chart";
+import { StatCard } from "./_components/stat-card";
+import { ProductUsageMeter } from "./_components/product-usage-meter";
+import { ProductsByDayChart } from "./_components/products-by-day-chart";
+import { ProductsByScoreChart } from "./_components/products-by-score-chart";
+import { ProductsByCategoryChart } from "./_components/products-by-category-chart";
+import { ValidationTrendChart } from "./_components/validation-trend-chart";
 import { GroupedRecentActivity } from "./_components/grouped-recent-activity";
-import { TodaysFollowUps } from "./_components/todays-followups";
+import { TodaysReviews } from "./_components/todays-reviews";
 import { MemberDashboard } from "./_components/member-dashboard";
 
 export default async function DashboardOverviewPage() {
@@ -37,7 +36,7 @@ export default async function DashboardOverviewPage() {
   const dict = getDictionary(locale);
   const companyId = session.user.companyId;
   // Members (plain USER role) get an entirely separate personal-workspace dashboard — see
-  // app/dashboard/_components/member-dashboard.tsx — not this admin view with cards hidden.
+  // app/dashboard/_components/member-dashboard.tsx — not this admin view.
   const isAdminRole = session.user.role === "ADMIN" || session.user.role === "SUPER_ADMIN" || session.user.role === "DEMO";
 
   const companyRecord = await prisma.company.findUnique({
@@ -50,32 +49,27 @@ export default async function DashboardOverviewPage() {
     return <MemberDashboard companyId={companyId} userId={session.user.id} locale={locale} timeZone={companyTimezone} />;
   }
 
-  const [stats, leadsByDay, leadsByScore, leadsByIndustry, conversionTrend, recentActivity, todaysFollowUps, flags, leadsPerMember] =
+  const [stats, productsByDay, productsByScore, productsByCategory, validationTrend, recentActivity, todaysReviews, flags, productsPerMember] =
     await Promise.all([
       getDashboardStats(companyId, companyTimezone),
-      getLeadsByDayChartData(companyId, companyTimezone),
-      getLeadsByScoreChartData(companyId),
-      getLeadsByIndustryChartData(companyId),
-      getConversionTrend(companyId, companyTimezone),
+      getProductsByDayChartData(companyId, companyTimezone),
+      getProductsByScoreChartData(companyId),
+      getProductsByCategoryChartData(companyId),
+      getValidationTrend(companyId, companyTimezone),
       // Grouped by member and collapsed into an accordion below (GroupedRecentActivity), so a
       // higher take than the old flat table's 10 stays readable while giving each member's
       // group enough history to be worth expanding.
       getRecentActivity(companyId, 50),
-      getTodaysFollowUps(companyId, companyTimezone),
+      getTodaysReviews(companyId, companyTimezone),
       getCompanyFeatureFlags(companyId),
-      getLeadsPerMember(companyId),
+      getProductsPerMember(companyId),
     ]);
-  const isTrialLimited = !flags.leadManagement;
-  const usage = await getLeadUsage(
+  const isTrialLimited = !flags.productDiscovery;
+  const usage = await getProductUsage(
     companyId,
     companyRecord?.subscriptionPlanCode ?? "FREE",
     companyRecord ? isTrialActive(companyRecord) : false,
   );
-
-  const translatedIndustryData = leadsByIndustry.map((point) => {
-    const labelKey = NICHE_LABEL_KEYS[point.industry];
-    return { industry: labelKey ? dict.form.nicheOptions[labelKey] : point.industry, count: point.count };
-  });
 
   return (
     <div className="space-y-6">
@@ -85,7 +79,7 @@ export default async function DashboardOverviewPage() {
           <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.dashboardHome.subtitle}</p>
         </div>
         <div className="shrink-0 pt-1">
-          <LeadUsageMeter usage={usage} />
+          <ProductUsageMeter usage={usage} />
         </div>
       </div>
 
@@ -99,33 +93,26 @@ export default async function DashboardOverviewPage() {
 
       <ExecutiveSummarySection title="Executive Summary">
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label={dict.dashboardHome.totalLeads} value={stats.totalLeads} icon={Users} />
-          <StatCard label={dict.dashboardHome.hotLeads} value={stats.hotLeads} icon={Flame} accent />
+          <StatCard label={dict.dashboardHome.totalLeads} value={stats.totalProducts} icon={Package} />
+          <StatCard label={dict.dashboardHome.hotLeads} value={stats.highOpportunityProducts} icon={Flame} accent />
           <div data-tour-id="tour-ai-lead-scoring">
-            <StatCard label={dict.dashboardHome.averageLeadScore} value={stats.averageLeadScore} icon={Gauge} />
+            <StatCard label={dict.dashboardHome.averageLeadScore} value={stats.averageOpportunityScore} icon={Gauge} />
           </div>
-          <StatCard label={dict.dashboardHome.newLeadsToday} value={stats.newLeadsToday} icon={Sparkles} />
+          <StatCard label={dict.dashboardHome.newLeadsToday} value={stats.newProductsToday} icon={Sparkles} />
         </div>
-
-        <MiniStatRow
-          items={[
-            { label: dict.dashboardHome.assignedLeads, value: stats.assignedLeads },
-            { label: dict.dashboardHome.unassignedLeads, value: stats.unassignedLeads },
-          ]}
-        />
       </ExecutiveSummarySection>
 
-      <DashboardSection icon="📅" sectionLabel={dict.followUp.todaysFollowUpsTitle}>
-        <TodaysFollowUps items={todaysFollowUps} dict={dict} locale={locale} timeZone={companyTimezone} />
+      <DashboardSection icon="📅" sectionLabel={dict.evaluation.todaysReviewsTitle}>
+        <TodaysReviews items={todaysReviews} dict={dict} locale={locale} timeZone={companyTimezone} />
       </DashboardSection>
 
       <DashboardSection icon="👥" sectionLabel={dict.dashboardHome.leadsPerMemberTitle}>
         <Card>
-          {leadsPerMember.length === 0 ? (
+          {productsPerMember.length === 0 ? (
             <p className="py-8 text-center text-sm text-slate-400 dark:text-slate-600">{dict.dashboardHome.leadsPerMemberEmpty}</p>
           ) : (
             <ul className="divide-y divide-slate-200 dark:divide-slate-800">
-              {leadsPerMember.map((entry) => (
+              {productsPerMember.map((entry) => (
                 <li key={entry.userId} className="flex items-center justify-between py-2.5 text-sm">
                   <span className="text-slate-800 dark:text-slate-200">{entry.name}</span>
                   <span className="font-medium text-slate-600 dark:text-slate-400">{entry.count}</span>
@@ -138,28 +125,28 @@ export default async function DashboardOverviewPage() {
 
       <DashboardSection icon="📊" sectionLabel="Charts">
         <div className="grid gap-4 lg:grid-cols-2">
-          <LeadsByDayChart
-            data={leadsByDay}
+          <ProductsByDayChart
+            data={productsByDay}
             title={dict.dashboardHome.leadsByDayChartTitle}
             emptyLabel={dict.dashboardHome.emptyStateTitle}
           />
-          <LeadsByScoreChart
-            data={leadsByScore}
+          <ProductsByScoreChart
+            data={productsByScore}
             title={dict.dashboardHome.leadsByScoreChartTitle}
             emptyLabel={dict.dashboardHome.emptyStateTitle}
           />
         </div>
 
-        <ConversionTrendChart
-          data={conversionTrend}
+        <ValidationTrendChart
+          data={validationTrend}
           title={dict.dashboardHome.conversionTrendChartTitle}
           emptyLabel={dict.dashboardHome.emptyStateTitle}
         />
       </DashboardSection>
 
       <DashboardSection icon="🏭" sectionLabel={dict.dashboardHome.leadsByIndustryChartTitle}>
-        <LeadsByIndustryChart
-          data={translatedIndustryData}
+        <ProductsByCategoryChart
+          data={productsByCategory}
           title={dict.dashboardHome.leadsByIndustryChartTitle}
           emptyLabel={dict.dashboardHome.emptyStateTitle}
         />

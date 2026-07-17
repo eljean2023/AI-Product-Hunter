@@ -17,7 +17,7 @@ import {
 import type { LanguageDictionary } from "../../../utils/languages";
 import { Card } from "../../../components/ui/card";
 import { Badge } from "../../../components/ui/badge";
-import { HotLeadBadge } from "../../../components/ui/hot-lead-badge";
+import { HighOpportunityBadge } from "../../../components/ui/high-opportunity-badge";
 import { StatCard } from "../../dashboard/_components/stat-card";
 
 const CHART_ACCENT = "#10b981";
@@ -197,7 +197,7 @@ function OverviewSlide() {
             </div>
             <div className="flex shrink-0 items-center gap-2">
               {lead.score >= 80 ? (
-                <HotLeadBadge label={String(lead.score)} />
+                <HighOpportunityBadge label={String(lead.score)} />
               ) : (
                 <Badge variant="neutral">{lead.score}</Badge>
               )}
@@ -218,7 +218,7 @@ function LeadInsightSlide() {
           <p className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">{LEAD_INSIGHT.name}</p>
           <p className="truncate text-xs text-slate-500 dark:text-slate-400">{LEAD_INSIGHT.company}</p>
         </div>
-        <HotLeadBadge label={String(LEAD_INSIGHT.score)} />
+        <HighOpportunityBadge label={String(LEAD_INSIGHT.score)} />
       </div>
 
       <div className="mt-4 flex items-center justify-between rounded-xl border border-slate-200 px-4 py-3 dark:border-slate-800">

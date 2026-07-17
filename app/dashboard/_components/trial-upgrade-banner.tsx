@@ -25,7 +25,7 @@ export function TrialUpgradeBanner({ trialDaysRemaining, isLocked }: TrialUpgrad
     >
       <p className={isActiveTrial ? "text-sm text-emerald-800 dark:text-emerald-300" : "text-sm text-amber-800 dark:text-amber-300"}>
         {isActiveTrial
-          ? `${trialDaysRemaining} day${trialDaysRemaining === 1 ? "" : "s"} left in your free trial — full access to all features, no credit card required, up to 100 leads.`
+          ? `${trialDaysRemaining} day${trialDaysRemaining === 1 ? "" : "s"} left in your free trial — full access to all features, no credit card required, up to 100 products.`
           : "Your trial has ended. Subscribe to keep using premium features."}
       </p>
       <div className="flex shrink-0 gap-2">

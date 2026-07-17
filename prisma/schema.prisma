@@ -10,40 +10,16 @@ datasource db {
   provider = "postgresql"
 }
 
-enum LeadStatus {
-  PENDIENTE
-  CALIFICADO
-  CITA_AGENDADA
-}
-
-// Follow-up Assistant: manual, salesperson-driven pipeline stage — deliberately separate from
-// LeadStatus above (the AI/system qualification stage) and from leadScore/clientIntent (the AI
-// evaluation). Salespeople advance this by hand from first contact through Won/Lost; it never
-// influences and is never influenced by the AI scoring logic.
-enum SalesStatus {
+// Product research/evaluation pipeline stage — how far a seller has gotten in deciding
+// whether to actually source a product. Deliberately a single pipeline (unlike the old
+// AI Sales Assistant fork's split LeadStatus/SalesStatus) since there's no separate
+// "AI-determined" vs "salesperson-driven" distinction for product research.
+enum EvaluationStatus {
   NEW
-  ATTEMPTED_CONTACT
-  CONTACTED
-  FOLLOW_UP_SCHEDULED
-  NEGOTIATING
-  WON
-  LOST
-}
-
-// The salesperson-selected channel/type for a lead's next scheduled follow-up (Lead.nextAction).
-enum NextActionType {
-  CALL
-  EMAIL
-  WHATSAPP
-  MEETING
-  DEMO
-  PROPOSAL
-  OTHER
-}
-
-enum LeadChannelType {
-  EMBED_FORM
-  WEBHOOK
+  RESEARCHING
+  VALIDATED
+  SOURCING
+  REJECTED
 }
 
 enum UserRole {
@@ -59,14 +35,13 @@ enum TeamMemberStatus {
 }
 
 enum ActivityType {
-  LEAD_CREATED
-  LEAD_STATUS_CHANGED
-  LEAD_SCORED
-  APPOINTMENT_SCHEDULED
-  LEAD_ASSIGNED
+  PRODUCT_CREATED
+  PRODUCT_ANALYZED
+  PRODUCT_STATUS_CHANGED
+  PRODUCT_WATCHLISTED
+  PRODUCT_VALIDATED
+  PRODUCT_REJECTED
   NOTE_ADDED
-  SALES_STATUS_CHANGED
-  FOLLOWUP_SCHEDULED
   NOTIFICATION_SENT
   USER_REGISTERED
   USER_LOGIN
@@ -82,9 +57,6 @@ enum ActivityType {
   TRIAL_ENDED
   TRIAL_RESET
   TRIAL_LENGTH_CHANGED
-  LEAD_WON
-  LEAD_LOST
-  LEAD_REASSIGNED
 }
 
 enum SubscriptionStatus {
@@ -137,7 +109,7 @@ enum TemplateScope {
 }
 
 enum TemplateCategory {
-  AI_SALES_ASSISTANT
+  GENERAL
   SALES
   PROMOTION
   FOLLOW_UP
@@ -192,12 +164,10 @@ enum PlatformEventCategory {
 // Tenant-scoped notification types — deliberately a separate enum from PlatformEventType (see
 // TenantNotification below for why this is a separate table, not an extension of PlatformEvent).
 enum TenantNotificationType {
-  LEAD_CREATED
-  LEAD_HOT
-  LEAD_STATUS_CHANGED
-  APPOINTMENT_SCHEDULED
-  LEAD_ASSIGNED
-  FOLLOWUP_DUE
+  PRODUCT_CREATED
+  PRODUCT_HIGH_OPPORTUNITY
+  PRODUCT_STATUS_CHANGED
+  PRODUCT_REVIEW_DUE
   TEAM_MEMBER_ADDED
   TEAM_MEMBER_REMOVED
 }
@@ -210,7 +180,7 @@ model Company {
   phone     String?
   // IANA zone (e.g. "America/Mexico_City") — auto-detected from the registering admin's
   // browser at signup (see app/(auth)/actions.ts::registerAction), editable later in
-  // Settings. All Lead/ActivityLog timestamps are stored in UTC; every display site and
+  // Settings. All Product/ActivityLog timestamps are stored in UTC; every display site and
   // outbound email formats using THIS field via lib/datetime/timezone.ts, so every team
   // member and every email shows the identical local time regardless of who's viewing or
   // where the server process happens to be running.
@@ -237,14 +207,14 @@ model Company {
 
   users               User[]
   teamMembers         TeamMember[]
-  leads               Lead[]
+  products            Product[]
+  productWatchlist    ProductWatchlist[]
   activityLogs        ActivityLog[]
   notifications       Notification[]
   notificationConfigs NotificationChannelConfig[]
   apiKeys             ApiKey[]
   pushSubscriptions   UniversalPushSubscription[]
   payments            SubscriptionPayment[]
-  leadChannels        LeadChannel[]
   mobileDevices       MobileDevice[]
   tenantNotifications TenantNotification[]
   emailLogs           EmailLog[]
@@ -262,7 +232,7 @@ model User {
   passwordResetTokenHash String?
   passwordResetExpiresAt DateTime?
   // Set when an Admin removes an active collaborator (see team-actions.ts). We soft-disable
-  // instead of deleting the row because LeadNote.authorId and ActivityLog.userId reference it —
+  // instead of deleting the row because ProductNote.authorId and ActivityLog.userId reference it —
   // historical attribution ("Carlos added this note") must survive removal from the team.
   deactivatedAt          DateTime?
   // True right after an Admin creates this account with a temporary password (see
@@ -275,7 +245,9 @@ model User {
   updatedAt              DateTime  @updatedAt
 
   activityLogs           ActivityLog[]
-  leadNotes              LeadNote[]
+  productNotes           ProductNote[]
+  createdProducts        Product[]                    @relation("ProductCreatedBy")
+  watchlist              ProductWatchlist[]
   pushSubscriptions      UniversalPushSubscription[]
   mobileDevices          MobileDevice[]
   mobileRefreshTokens    MobileRefreshToken[]
@@ -285,7 +257,6 @@ model User {
   createdEmailTemplates  EmailTemplate[]             @relation("EmailTemplateCreatedBy")
   updatedEmailTemplates  EmailTemplate[]             @relation("EmailTemplateUpdatedBy")
   teamMemberInvite       TeamMember?                 @relation("TeamMemberUser")
-  assignedLeads          Lead[]                      @relation("LeadAssignedTo")
 
   @@index([companyId])
 }
@@ -309,112 +280,127 @@ model TeamMember {
   @@index([userId])
 }
 
-model Lead {
+// A product/category a seller is evaluating before deciding whether to source it on
+// Mercado Libre. Central entity of AI Product Hunter — replaces the old fork's Lead model.
+model Product {
   id        String   @id @default(cuid())
   companyId String?
   company   Company? @relation(fields: [companyId], references: [id], onDelete: SetNull)
 
-  name        String
-  email       String
-  phone       String
-  nicho       String
-  companyName String?
-  message     String
-  // How this lead entered the system (e.g. "Manual Entry", "CSV Import", "API", "Website
-  // Form", "Webhook", "Referral") — free text so ingestion paths and reps entering leads by
-  // hand can both use it. Nullable: legacy leads created before this field existed have none.
-  source      String?
+  name     String
+  category String
 
-  leadScore         Int     @default(0)
-  intentAnalysis    String?
-  clientIntent      String?
-  recommendedAction String?
-  confidenceScore   Float?
+  // User-provided inputs to the opportunity-score engine (lib/products/scoring.ts). All
+  // optional at the schema level so a quick search can be scored with partial info; the
+  // scoring engine treats missing inputs as "unknown" signals rather than failing.
+  supplierCost     Decimal?
+  sellingPrice     Decimal?
+  competitionLevel String? // LOW | MEDIUM | HIGH — user-claimed, not measured
+  estimatedDemand  String? // LOW | MEDIUM | HIGH — user-claimed, not measured
+  marginPct        Float? // derived from supplierCost/sellingPrice when both are present
 
-  status        LeadStatus @default(PENDIENTE)
-  scheduledDate DateTime?
+  opportunityScore       Int     @default(0)
+  // Structured signal payload (JSON) backing the "why is this interesting/risky" explanation —
+  // same encode/decode pattern as the old fork's intentAnalysis (see lib/products/analysis-format.ts).
+  marketAnalysis         String?
+  productRecommendation  String?
+  confidenceScore        Float?
 
-  // --- Follow-up Assistant: salesperson-owned, independent from the AI evaluation above.
-  // Editable by any authenticated team member in the company; never written by AI scoring
-  // logic. Every change here is logged to ActivityLog (SALES_STATUS_CHANGED / FOLLOWUP_SCHEDULED)
-  // so it appears in the same Lead Timeline the AI-scoring events already use.
-  //
-  // FUTURE (not implemented yet): AI-generated follow-up recommendations (e.g. "Call this lead
-  // tomorrow", "High probability of closing", "Customer requested pricing") are intentionally
-  // out of scope for now. When built, follow the LeadNote/LeadScore append-only pattern: a new
-  // `LeadRecommendation` model scoped to `leadId`, with fields like `code` (stable string, e.g.
-  // "CALL_TOMORROW"), `message` (rendered text), `confidenceScore` (Float?), `createdAt`, and
-  // `dismissedAt` (DateTime?, so a rep can clear a stale suggestion without deleting the audit
-  // row). No new table/migration is needed until then — ActivityLog.metadata (Json?) can carry
-  // structured recommendation data in the interim if a lighter-weight signal is needed sooner.
-  salesStatus SalesStatus     @default(NEW)
-  nextAction  NextActionType?
-  followUpAt  DateTime?
-  // Set by the follow-up reminder cron (app/api/cron/followup-reminders) the moment it emails
-  // the assignee, guaranteeing exactly-once delivery per scheduled follow-up. Reset to null by
-  // updateSalesWorkflowAction whenever followUpAt actually changes, so rescheduling re-arms
-  // exactly one future reminder instead of silently going quiet forever.
-  followUpReminderSentAt DateTime?
+  evaluationStatus EvaluationStatus @default(NEW)
+  nextStep         String?
+  reviewAt         DateTime?
 
-  // Admin/Owner-assignable via the Lead Assignment dropdown on the lead detail page (admin-only
-  // — see assignLeadAction). Drives per-member scoping on the leads list/dashboard/Team Member
-  // Details page for the assignee's own view.
-  assignedToId String?
-  assignedTo   User?   @relation("LeadAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+  // Who ran this search/evaluation — drives the per-member Team Performance stats
+  // (products evaluated/validated/rejected), mirroring the old fork's assignedToId pattern
+  // but attributing to the creator since there's no separate assignment workflow yet.
+  createdById String?
+  createdBy   User?   @relation("ProductCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
 
-  // True for the 5 sample leads seeded at registration so a new workspace's dashboard
-  // isn't empty on day one. Purged automatically the moment the company's first live lead
-  // comes in through an authenticated intake request (see app/api/v1/sales/assistant).
+  // True for the sample products seeded at registration so a new workspace's dashboard
+  // isn't empty on day one.
   isDemo Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  scoreHistory        LeadScore[]
-  notes               LeadNote[]
-  activityLogs        ActivityLog[]
-  notifications       Notification[]
+  analyses      ProductAnalysis[]
+  marketSignals MarketSignal[]
+  watchlistedBy ProductWatchlist[]
+  notes         ProductNote[]
+  activityLogs  ActivityLog[]
+  notifications Notification[]
   tenantNotifications TenantNotification[]
 
-  @@index([status])
-  @@index([nicho])
   @@index([companyId])
   @@index([companyId, isDemo])
-  @@index([salesStatus])
-  @@index([companyId, assignedToId])
-  @@index([companyId, followUpAt])
+  @@index([category])
+  @@index([evaluationStatus])
+  @@index([companyId, createdById])
+  @@index([companyId, reviewAt])
 }
 
-model LeadScore {
-  id        String     @id @default(cuid())
-  leadId    String
-  lead      Lead       @relation(fields: [leadId], references: [id], onDelete: Cascade)
-  score     Int
-  status    LeadStatus
-  reason    String?
-  createdAt DateTime   @default(now())
-
-  @@index([leadId])
-}
-
-model LeadNote {
+// Append-only opportunity-score history for a product — same role LeadScore played for
+// Lead: every (re)score gets a row here so the score's trend is auditable, while
+// Product.opportunityScore always holds just the latest value for fast list/filter queries.
+model ProductAnalysis {
   id        String   @id @default(cuid())
-  leadId    String
-  lead      Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  score     Int
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+}
+
+// One structured signal (a single reason the opportunity score moved up or down) backing a
+// scoring run — e.g. category=PRICE_ADVANTAGE weight=+12, category=SATURATED_MARKET weight=-8.
+// Rendered together to build the "why is this interesting or risky" explanation UI.
+model MarketSignal {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  category  String
+  weight    Int
+  detail    String?
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+}
+
+// A user's explicit "save this product to revisit later" marker — one row per (user, product).
+model ProductWatchlist {
+  id        String   @id @default(cuid())
+  companyId String
+  company   Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+  @@index([companyId])
+}
+
+model ProductNote {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   authorId  String
   author    User     @relation(fields: [authorId], references: [id])
   body      String
   createdAt DateTime @default(now())
 
-  @@index([leadId])
+  @@index([productId])
 }
 
 model ActivityLog {
   id        String       @id @default(cuid())
   companyId String?
   company   Company?     @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  leadId    String?
-  lead      Lead?        @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  productId String?
+  product   Product?     @relation(fields: [productId], references: [id], onDelete: Cascade)
   userId    String?
   user      User?        @relation(fields: [userId], references: [id], onDelete: SetNull)
   type      ActivityType
@@ -423,7 +409,7 @@ model ActivityLog {
   createdAt DateTime     @default(now())
 
   @@index([companyId])
-  @@index([leadId])
+  @@index([productId])
   @@index([createdAt])
 }
 
@@ -431,8 +417,8 @@ model Notification {
   id        String              @id @default(cuid())
   companyId String
   company   Company             @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  leadId    String?
-  lead      Lead?               @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  productId String?
+  product   Product?            @relation(fields: [productId], references: [id], onDelete: SetNull)
   channel   NotificationChannel
   status    NotificationStatus  @default(PENDING)
   payload   Json?
@@ -449,7 +435,7 @@ model Notification {
 // EmailLog row and their own Resend API call, so recipients never see each other). Powers the
 // per-plan daily send-limit check in lib/subscriptions/email-limits.ts (count of today's SENT
 // rows) and the send-history table on the page. Distinct from Notification: that table logs
-// automated lead-triggered alerts, this logs admin-initiated outbound marketing sends.
+// automated product-triggered alerts, this logs admin-initiated outbound marketing sends.
 model EmailLog {
   id          String         @id @default(cuid())
   companyId   String
@@ -532,7 +518,7 @@ model NotificationChannelConfig {
 // Universal cross-platform mobile push (iOS/APNs + Android/FCM) via the standard Web
 // Push protocol (VAPID) — one subscription row per browser/device registration, not
 // per-platform-SDK credential. Additive to the existing per-tenant notification channels
-// (Email/Slack/Webhook/WhatsApp above); a lead can fan out to both.
+// (Email/Slack/Webhook/WhatsApp above); a product event can fan out to both.
 model UniversalPushSubscription {
   id           String                 @id @default(cuid())
   userId       String?
@@ -564,24 +550,6 @@ model ApiKey {
   createdAt  DateTime  @default(now())
   revokedAt  DateTime?
 
-  @@index([companyId])
-}
-
-// Public lead-intake channels (Settings > Lead Ingestion). One row per (company, type) — a
-// "regenerate" action rotates `token` in place instead of creating a new row. Unlike ApiKey,
-// `token` is stored in plaintext: it must be redisplayed indefinitely in Settings (a persistent
-// endpoint identifier, not a one-time-reveal secret). Consumed by app/api/public/leads/[token].
-model LeadChannel {
-  id         String          @id @default(cuid())
-  companyId  String
-  company    Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
-  type       LeadChannelType
-  token      String          @unique
-  isEnabled  Boolean         @default(true)
-  lastUsedAt DateTime?
-  createdAt  DateTime        @default(now())
-
-  @@unique([companyId, type])
   @@index([companyId])
 }
 
@@ -695,7 +663,7 @@ model PlatformEvent {
   @@index([createdAt])
 }
 
-// Rotating, revocable refresh token for a mobile session (AI Sales Assistant Mobile). Auth.js
+// Rotating, revocable refresh token for a mobile session (AI Product Hunter Mobile). Auth.js
 // itself has no equivalent (the web JWT is a single stateless token, invalidated only by expiry
 // or secret rotation) — this is the one genuinely new piece of auth plumbing a mobile client
 // needs on top of the reused Auth.js identity/credential system. `tokenHash` is a sha256 of the
@@ -714,7 +682,7 @@ model MobileRefreshToken {
   @@index([userId])
 }
 
-// A mobile app installation registered for push notifications (AI Sales Assistant Mobile).
+// A mobile app installation registered for push notifications (AI Product Hunter Mobile).
 // `deviceId` — not `fcmToken` — is the identity anchor, since the FCM token can rotate while the
 // installation itself doesn't; register/unregister upsert on `deviceId`.
 model MobileDevice {
@@ -742,17 +710,15 @@ model MobileDevice {
 // access-control gate (it isn't supposed to be filterable to "my company" at all), and mixing the
 // two would risk exactly that gate going missing one day. Written by
 // lib/tenant-notifications/emit.ts, never by lib/platform-events/*.
-// `userId` null = broadcast to every active user in the company (the only mode implemented today,
-// since Lead has no assignee field yet); set = targeted to one user, for a future
-// "notifications relevant to my assigned leads" mode without another migration.
+// `userId` null = broadcast to every active user in the company; set = targeted to one user.
 model TenantNotification {
   id        String                 @id @default(cuid())
   companyId String
   company   Company                @relation(fields: [companyId], references: [id], onDelete: Cascade)
   userId    String?
   user      User?                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  leadId    String?
-  lead      Lead?                  @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  productId String?
+  product   Product?               @relation(fields: [productId], references: [id], onDelete: SetNull)
   type      TenantNotificationType
   title     String
   body      String?
@@ -762,7 +728,7 @@ model TenantNotification {
 
   @@index([companyId])
   @@index([userId])
-  @@index([leadId])
+  @@index([productId])
   @@index([createdAt])
 }
 

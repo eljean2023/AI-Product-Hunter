@@ -17,9 +17,9 @@ import { requireAdminOrTrialView } from "../../../../lib/auth/session";
 import { getLocale } from "../../../../lib/locale/cookie";
 import { getDictionary } from "../../../../utils/languages";
 import { prisma } from "../../../../lib/prisma";
-import { getMemberActivity, HOT_LEAD_SCORE_THRESHOLD } from "../../../../lib/leads/queries";
+import { getMemberActivity, STRONG_OPPORTUNITY_THRESHOLD } from "../../../../lib/products/queries";
 import { formatInTimeZone } from "../../../../lib/datetime/timezone";
-import { ActivityType, SalesStatus } from "../../../../generated/prisma/client";
+import { ActivityType, EvaluationStatus } from "../../../../generated/prisma/client";
 import { Card } from "../../../../components/ui/card";
 import { Badge } from "../../../../components/ui/badge";
 import { StatCard } from "../../_components/stat-card";
@@ -44,13 +44,13 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
   const companyId = session.user.companyId;
   const companyTimezone = company?.timezone ?? "UTC";
   const countedTypes = [
-    ActivityType.LEAD_STATUS_CHANGED,
+    ActivityType.PRODUCT_STATUS_CHANGED,
     ActivityType.NOTE_ADDED,
-    ActivityType.SALES_STATUS_CHANGED,
-    ActivityType.FOLLOWUP_SCHEDULED,
+    ActivityType.PRODUCT_VALIDATED,
+    ActivityType.PRODUCT_REJECTED,
   ];
 
-  const [activityCounts, lastLogin, memberActivity, assignedLeads, wonLeads, lostLeads, followUpsDue, hotLeads, negotiating] =
+  const [activityCounts, lastLogin, memberActivity, productsAnalyzed, validatedProducts, rejectedProducts, reviewsDue, highOpportunity, researching] =
     await Promise.all([
       prisma.activityLog.groupBy({
         by: ["type"],
@@ -63,18 +63,18 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
         select: { createdAt: true },
       }),
       getMemberActivity(companyId, userId, 20),
-      prisma.lead.count({ where: { companyId, assignedToId: userId } }),
-      prisma.lead.count({ where: { companyId, assignedToId: userId, salesStatus: SalesStatus.WON } }),
-      prisma.lead.count({ where: { companyId, assignedToId: userId, salesStatus: SalesStatus.LOST } }),
-      prisma.lead.count({ where: { companyId, assignedToId: userId, followUpAt: { lte: new Date() } } }),
-      prisma.lead.count({ where: { companyId, assignedToId: userId, leadScore: { gte: HOT_LEAD_SCORE_THRESHOLD } } }),
-      prisma.lead.count({ where: { companyId, assignedToId: userId, salesStatus: SalesStatus.NEGOTIATING } }),
+      prisma.product.count({ where: { companyId, createdById: userId } }),
+      prisma.product.count({ where: { companyId, createdById: userId, evaluationStatus: EvaluationStatus.VALIDATED } }),
+      prisma.product.count({ where: { companyId, createdById: userId, evaluationStatus: EvaluationStatus.REJECTED } }),
+      prisma.product.count({ where: { companyId, createdById: userId, reviewAt: { lte: new Date() } } }),
+      prisma.product.count({ where: { companyId, createdById: userId, opportunityScore: { gte: STRONG_OPPORTUNITY_THRESHOLD } } }),
+      prisma.product.count({ where: { companyId, createdById: userId, evaluationStatus: EvaluationStatus.RESEARCHING } }),
     ]);
 
   const countByType = Object.fromEntries(activityCounts.map((entry) => [entry.type, entry._count])) as Partial<
     Record<ActivityType, number>
   >;
-  const conversionRate = assignedLeads > 0 ? Math.round((wonLeads / assignedLeads) * 100) : 0;
+  const conversionRate = productsAnalyzed > 0 ? Math.round((validatedProducts / productsAnalyzed) * 100) : 0;
 
   const statusLabel = member.user.deactivatedAt
     ? dict.teamSettings.statusDeactivated
@@ -106,16 +106,16 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
       </Card>
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-        <StatCard label={dict.teamMemberDetail.statsLeadsUpdated} value={countByType[ActivityType.LEAD_STATUS_CHANGED] ?? 0} icon={RefreshCw} />
+        <StatCard label={dict.teamMemberDetail.statsLeadsUpdated} value={countByType[ActivityType.PRODUCT_STATUS_CHANGED] ?? 0} icon={RefreshCw} />
         <StatCard label={dict.teamMemberDetail.statsNotesAdded} value={countByType[ActivityType.NOTE_ADDED] ?? 0} icon={NotebookPen} />
         <StatCard
           label={dict.teamMemberDetail.statsSalesStatusChanges}
-          value={countByType[ActivityType.SALES_STATUS_CHANGED] ?? 0}
+          value={(countByType[ActivityType.PRODUCT_VALIDATED] ?? 0) + (countByType[ActivityType.PRODUCT_REJECTED] ?? 0)}
           icon={ClipboardList}
         />
         <StatCard
           label={dict.teamMemberDetail.statsFollowUpsScheduled}
-          value={countByType[ActivityType.FOLLOWUP_SCHEDULED] ?? 0}
+          value={reviewsDue}
           icon={CalendarClock}
         />
         <StatCard
@@ -144,12 +144,12 @@ export default async function TeamMemberDetailPage({ params }: { params: Promise
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-500">{dict.teamMemberDetail.futureReadyNotice}</p>
         </div>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <StatCard label={dict.teamMemberDetail.statsAssignedLeads} value={assignedLeads} icon={ClipboardList} />
-          <StatCard label={dict.teamMemberDetail.statsHotLeads} value={hotLeads} icon={Flame} accent />
-          <StatCard label={dict.teamMemberDetail.statsNegotiating} value={negotiating} icon={Handshake} />
-          <StatCard label={dict.teamMemberDetail.statsWonLeads} value={wonLeads} icon={CheckCircle2} />
-          <StatCard label={dict.teamMemberDetail.statsLostLeads} value={lostLeads} icon={XCircle} />
-          <StatCard label={dict.teamMemberDetail.statsFollowUpsDue} value={followUpsDue} icon={CalendarClock} />
+          <StatCard label={dict.teamMemberDetail.statsAssignedLeads} value={productsAnalyzed} icon={ClipboardList} />
+          <StatCard label={dict.teamMemberDetail.statsHotLeads} value={highOpportunity} icon={Flame} accent />
+          <StatCard label={dict.teamMemberDetail.statsNegotiating} value={researching} icon={Handshake} />
+          <StatCard label={dict.teamMemberDetail.statsWonLeads} value={validatedProducts} icon={CheckCircle2} />
+          <StatCard label={dict.teamMemberDetail.statsLostLeads} value={rejectedProducts} icon={XCircle} />
+          <StatCard label={dict.teamMemberDetail.statsFollowUpsDue} value={reviewsDue} icon={CalendarClock} />
           <StatCard label={dict.teamMemberDetail.statsConversionRate} value={`${conversionRate}%`} icon={Percent} />
         </div>
       </Card>

@@ -36,7 +36,7 @@ export function LockedFeatureModal({ open, onClose }: LockedFeatureModalProps) {
           Upgrade your plan to unlock this feature.
         </p>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          This action isn&apos;t available on the trial plan. Upgrade to unlock real leads, notifications, team access, and API keys.
+          This action isn&apos;t available on the trial plan. Upgrade to unlock unlimited product analysis, notifications, team access, and API keys.
         </p>
 
         <div className="mt-5 flex gap-2">

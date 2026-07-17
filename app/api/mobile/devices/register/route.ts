@@ -3,7 +3,7 @@ import { getMobileSession } from "../../../../../lib/auth/mobile-session";
 import { registerDeviceSchema } from "../../../../../lib/validation/mobile.schemas";
 import { prisma } from "../../../../../lib/prisma";
 import { PushPlatformType } from "../../../../../generated/prisma/client";
-import { getClientIp } from "../../../../../lib/leads/rate-limit";
+import { getClientIp } from "../../../../../lib/rate-limit";
 
 // Upserts a MobileDevice row keyed on deviceId (a stable per-installation identifier, not the
 // FCM token, which rotates — see the field notes on MobileDevice in schema.prisma). userId/

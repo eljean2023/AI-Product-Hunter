@@ -57,7 +57,7 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   const [[locale, theme], { company, flags }] = await Promise.all([localeThemePromise, dbWork]);
 
   const dict = getDictionary(locale);
-  const isTrialLimited = !flags.leadManagement;
+  const isTrialLimited = !flags.productDiscovery;
   const trialDaysRemaining = company ? getTrialDaysRemaining(company) : null;
 
   return (

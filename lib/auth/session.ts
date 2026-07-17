@@ -32,7 +32,7 @@ export async function requireAdminOrTrialView() {
   }
   if (session.user.role === "DEMO") {
     const flags = await getCompanyFeatureFlags(session.user.companyId);
-    return { session, isTrialLimited: !flags.leadManagement };
+    return { session, isTrialLimited: !flags.productDiscovery };
   }
   redirect("/dashboard");
 }

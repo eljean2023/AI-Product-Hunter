@@ -2,7 +2,7 @@ import { z } from "zod";
 import { EMAIL_SENDER_LANGUAGES } from "./email-sender.schemas";
 
 export const TEMPLATE_CATEGORIES = [
-  "AI_SALES_ASSISTANT",
+  "GENERAL",
   "SALES",
   "PROMOTION",
   "FOLLOW_UP",

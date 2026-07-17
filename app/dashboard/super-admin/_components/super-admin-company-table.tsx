@@ -5,7 +5,7 @@ export interface SuperAdminCompanyRow {
   id: string;
   name: string;
   userCount: number;
-  leadCount: number;
+  productCount: number;
   createdAtLabel: string;
 }
 
@@ -39,7 +39,7 @@ export function SuperAdminCompanyTable({
                 <tr key={company.id} className="border-b border-slate-100 last:border-0 dark:border-slate-900">
                   <td className="py-2 pr-4 text-slate-800 dark:text-slate-200">{company.name}</td>
                   <td className="py-2 pr-4 text-slate-500">{company.userCount}</td>
-                  <td className="py-2 pr-4 text-slate-500">{company.leadCount}</td>
+                  <td className="py-2 pr-4 text-slate-500">{company.productCount}</td>
                   <td className="py-2 pr-0 text-slate-500">{company.createdAtLabel}</td>
                 </tr>
               ))}

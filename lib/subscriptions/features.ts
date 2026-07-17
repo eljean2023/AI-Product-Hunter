@@ -2,7 +2,7 @@ import { prisma } from "../prisma";
 import { SubscriptionPlanCode, SubscriptionStatus } from "../../generated/prisma/client";
 
 export interface FeatureFlags {
-  leadManagement: boolean;
+  productDiscovery: boolean;
   dashboard: boolean;
   notifications: boolean;
   teamMembers: boolean;
@@ -13,7 +13,7 @@ export interface FeatureFlags {
 }
 
 const FREE_TIER_FLAGS: FeatureFlags = {
-  leadManagement: false,
+  productDiscovery: false,
   dashboard: false,
   notifications: false,
   teamMembers: false,
@@ -24,11 +24,11 @@ const FREE_TIER_FLAGS: FeatureFlags = {
 };
 
 // An active TRIAL company gets full feature access, no credit card required — every feature a
-// paid plan would unlock, gated only by the 100-lead cap enforced separately in lib/leads/queries.ts.
-// Once trialEndsAt passes (checked below, not just the DB status), it falls through to
-// FREE_TIER_FLAGS instead.
+// paid plan would unlock, gated only by the 100-product cap enforced separately in
+// lib/products/queries.ts. Once trialEndsAt passes (checked below, not just the DB status), it
+// falls through to FREE_TIER_FLAGS instead.
 const TRIAL_ACTIVE_FLAGS: FeatureFlags = {
-  leadManagement: true,
+  productDiscovery: true,
   dashboard: true,
   notifications: true,
   teamMembers: true,
@@ -61,13 +61,13 @@ export async function getCompanyFeatureFlags(companyId: string): Promise<Feature
   if (!hasAccess) return FREE_TIER_FLAGS;
 
   if (company.subscriptionPlanCode === SubscriptionPlanCode.FREE) {
-    return { ...FREE_TIER_FLAGS, leadManagement: true, dashboard: true, notifications: true, teamMembers: true };
+    return { ...FREE_TIER_FLAGS, productDiscovery: true, dashboard: true, notifications: true, teamMembers: true };
   }
 
   const plan = await prisma.subscriptionPlan.findUnique({ where: { code: company.subscriptionPlanCode } });
 
   return {
-    leadManagement: true,
+    productDiscovery: true,
     dashboard: true,
     notifications: true,
     teamMembers: true,

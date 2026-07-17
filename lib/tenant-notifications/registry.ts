@@ -10,23 +10,17 @@ interface TenantNotificationDefinition {
 // than lib/platform-events/registry.ts (no priority/category dimension): tenant notifications
 // don't feed a Super Admin severity triage view, just a per-company activity feed.
 const registry: Record<TenantNotificationType, TenantNotificationDefinition> = {
-  LEAD_CREATED: {
-    render: (m) => ({ title: `New lead: ${m.leadName}`, body: m.nicho ? `Niche: ${m.nicho}` : undefined }),
+  PRODUCT_CREATED: {
+    render: (m) => ({ title: `New product analyzed: ${m.productName}`, body: m.category ? `Category: ${m.category}` : undefined }),
   },
-  LEAD_HOT: {
-    render: (m) => ({ title: `Hot lead: ${m.leadName}`, body: `Scored ${m.leadScore}/100 — respond fast.` }),
+  PRODUCT_HIGH_OPPORTUNITY: {
+    render: (m) => ({ title: `High opportunity: ${m.productName}`, body: `Scored ${m.opportunityScore}/100 — worth a closer look.` }),
   },
-  LEAD_STATUS_CHANGED: {
-    render: (m) => ({ title: `${m.leadName}: status changed`, body: `${m.changedBy} set status to ${m.newStatus}.` }),
+  PRODUCT_STATUS_CHANGED: {
+    render: (m) => ({ title: `${m.productName}: status changed`, body: `${m.changedBy} set status to ${m.newStatus}.` }),
   },
-  APPOINTMENT_SCHEDULED: {
-    render: (m) => ({ title: `Demo booked: ${m.leadName}`, body: m.scheduledDate }),
-  },
-  LEAD_ASSIGNED: {
-    render: (m) => ({ title: `${m.assignedBy} assigned ${m.leadName} to you`, body: m.leadName }),
-  },
-  FOLLOWUP_DUE: {
-    render: (m) => ({ title: `Follow-up due: ${m.leadName}`, body: m.followUpAt }),
+  PRODUCT_REVIEW_DUE: {
+    render: (m) => ({ title: `Review due: ${m.productName}`, body: m.reviewAt }),
   },
   TEAM_MEMBER_ADDED: {
     render: (m) => ({ title: `${m.addedBy} added ${m.email} to the team` }),

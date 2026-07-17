@@ -2,45 +2,45 @@ import Link from "next/link";
 import { AlertTriangle, Flame, UserX } from "lucide-react";
 import { Card } from "../../../../../components/ui/card";
 import { formatInTimeZone } from "../../../../../lib/datetime/timezone";
-import type { AttentionLeadItem } from "../../../../../lib/leads/queries";
+import type { AttentionProductItem } from "../../../../../lib/products/queries";
 import type { LanguageDictionary, Locale } from "../../../../../utils/languages";
 
-function LeadList({
+function ProductList({
   items,
   emptyLabel,
   locale,
   timeZone,
   viewLabel,
-  showFollowUpDate,
+  showReviewDate,
 }: {
-  items: AttentionLeadItem[];
+  items: AttentionProductItem[];
   emptyLabel: string;
   locale: Locale;
   timeZone: string;
   viewLabel: string;
-  showFollowUpDate: boolean;
+  showReviewDate: boolean;
 }) {
   if (items.length === 0) {
     return <p className="py-3 text-sm text-slate-400 dark:text-slate-600">{emptyLabel}</p>;
   }
   return (
     <ul className="divide-y divide-slate-100 dark:divide-slate-900">
-      {items.map((lead) => (
-        <li key={lead.id} className="flex items-center justify-between gap-3 py-2">
+      {items.map((product) => (
+        <li key={product.id} className="flex items-center justify-between gap-3 py-2">
           <div className="min-w-0">
-            <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-200">{lead.name}</p>
-            {showFollowUpDate && lead.followUpAt && (
+            <p className="truncate text-sm font-medium text-slate-800 dark:text-slate-200">{product.name}</p>
+            {showReviewDate && product.reviewAt && (
               <p className="text-xs text-slate-500 dark:text-slate-500">
-                {formatInTimeZone(lead.followUpAt, timeZone, locale, { dateStyle: "medium", timeStyle: "short" })}
-                {lead.assignedToName ? ` · ${lead.assignedToName}` : ""}
+                {formatInTimeZone(product.reviewAt, timeZone, locale, { dateStyle: "medium", timeStyle: "short" })}
+                {product.createdByName ? ` · ${product.createdByName}` : ""}
               </p>
             )}
-            {!showFollowUpDate && (
-              <p className="text-xs text-slate-500 dark:text-slate-500">{lead.assignedToName ?? "—"}</p>
+            {!showReviewDate && (
+              <p className="text-xs text-slate-500 dark:text-slate-500">{product.createdByName ?? "—"}</p>
             )}
           </div>
           <Link
-            href={`/dashboard/leads/${lead.id}`}
+            href={`/dashboard/products/${product.id}`}
             className="shrink-0 text-xs font-medium text-emerald-600 hover:underline dark:text-emerald-400"
           >
             {viewLabel}
@@ -59,8 +59,8 @@ export function TeamNeedsAttention({
   locale,
   timeZone,
 }: {
-  overdueFollowUps: AttentionLeadItem[];
-  unassignedHotLeads: AttentionLeadItem[];
+  overdueFollowUps: AttentionProductItem[];
+  unassignedHotLeads: AttentionProductItem[];
   noActivityMembers: string[];
   dict: LanguageDictionary;
   locale: Locale;
@@ -73,13 +73,13 @@ export function TeamNeedsAttention({
           <AlertTriangle className="h-4 w-4 text-amber-500" />
           {dict.teamPerformance.attentionOverdueTitle}
         </h3>
-        <LeadList
+        <ProductList
           items={overdueFollowUps}
           emptyLabel={dict.teamPerformance.attentionOverdueEmptyState}
           locale={locale}
           timeZone={timeZone}
           viewLabel={dict.teamPerformance.viewLeadLink}
-          showFollowUpDate
+          showReviewDate
         />
       </Card>
 
@@ -88,13 +88,13 @@ export function TeamNeedsAttention({
           <Flame className="h-4 w-4 text-orange-500" />
           {dict.teamPerformance.attentionUnassignedHotTitle}
         </h3>
-        <LeadList
+        <ProductList
           items={unassignedHotLeads}
           emptyLabel={dict.teamPerformance.attentionUnassignedHotEmptyState}
           locale={locale}
           timeZone={timeZone}
           viewLabel={dict.teamPerformance.viewLeadLink}
-          showFollowUpDate={false}
+          showReviewDate={false}
         />
       </Card>
 

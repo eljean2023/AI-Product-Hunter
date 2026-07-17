@@ -1,23 +1,22 @@
-import { Flame, Gauge, Sparkles, Users } from "lucide-react";
+import { Flame, Gauge, Sparkles, Package } from "lucide-react";
 import { getLocale } from "../../lib/locale/cookie";
 import { getDictionary } from "../../utils/languages";
-import { NICHE_LABEL_KEYS } from "../../lib/leads/constants";
 import {
-  getMockConversionTrend,
+  getMockValidationTrend,
   getMockDashboardStats,
-  getMockLeadsByDayChartData,
-  getMockLeadsByIndustryChartData,
-  getMockLeadsByScoreChartData,
+  getMockProductsByDayChartData,
+  getMockProductsByCategoryChartData,
+  getMockProductsByScoreChartData,
   getMockRecentActivity,
-  getMockTodaysFollowUps,
+  getMockTodaysReviews,
 } from "../../lib/demo-sandbox/mock-data";
 import { StatCard } from "../dashboard/_components/stat-card";
-import { LeadsByDayChart } from "../dashboard/_components/leads-by-day-chart";
-import { LeadsByScoreChart } from "../dashboard/_components/leads-by-score-chart";
-import { LeadsByIndustryChart } from "../dashboard/_components/leads-by-industry-chart";
-import { ConversionTrendChart } from "../dashboard/_components/conversion-trend-chart";
+import { ProductsByDayChart } from "../dashboard/_components/products-by-day-chart";
+import { ProductsByScoreChart } from "../dashboard/_components/products-by-score-chart";
+import { ProductsByCategoryChart } from "../dashboard/_components/products-by-category-chart";
+import { ValidationTrendChart } from "../dashboard/_components/validation-trend-chart";
 import { RecentActivityTable } from "../dashboard/_components/recent-activity-table";
-import { TodaysFollowUps } from "../dashboard/_components/todays-followups";
+import { TodaysReviews } from "../dashboard/_components/todays-reviews";
 import { MOCK_COMPANY_TIMEZONE } from "../../lib/demo-sandbox/constants";
 
 export default async function DemoSandboxOverviewPage() {
@@ -25,17 +24,12 @@ export default async function DemoSandboxOverviewPage() {
   const dict = getDictionary(locale);
 
   const stats = getMockDashboardStats();
-  const leadsByDay = getMockLeadsByDayChartData();
-  const leadsByScore = getMockLeadsByScoreChartData();
-  const leadsByIndustry = getMockLeadsByIndustryChartData();
-  const conversionTrend = getMockConversionTrend();
+  const productsByDay = getMockProductsByDayChartData();
+  const productsByScore = getMockProductsByScoreChartData();
+  const productsByCategory = getMockProductsByCategoryChartData();
+  const validationTrend = getMockValidationTrend();
   const recentActivity = getMockRecentActivity();
-  const todaysFollowUps = getMockTodaysFollowUps();
-
-  const translatedIndustryData = leadsByIndustry.map((point) => {
-    const labelKey = NICHE_LABEL_KEYS[point.industry];
-    return { industry: labelKey ? dict.form.nicheOptions[labelKey] : point.industry, count: point.count };
-  });
+  const todaysReviews = getMockTodaysReviews();
 
   return (
     <div className="space-y-6">
@@ -44,8 +38,8 @@ export default async function DemoSandboxOverviewPage() {
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{dict.dashboardHome.subtitle}</p>
       </div>
 
-      <TodaysFollowUps
-        items={todaysFollowUps}
+      <TodaysReviews
+        items={todaysReviews}
         dict={dict}
         locale={locale}
         timeZone={MOCK_COMPANY_TIMEZONE}
@@ -53,34 +47,34 @@ export default async function DemoSandboxOverviewPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label={dict.dashboardHome.totalLeads} value={stats.totalLeads} icon={Users} />
-        <StatCard label={dict.dashboardHome.hotLeads} value={stats.hotLeads} icon={Flame} accent />
+        <StatCard label={dict.dashboardHome.totalLeads} value={stats.totalProducts} icon={Package} />
+        <StatCard label={dict.dashboardHome.hotLeads} value={stats.highOpportunityProducts} icon={Flame} accent />
         <div data-tour-id="tour-ai-lead-scoring">
-          <StatCard label={dict.dashboardHome.averageLeadScore} value={stats.averageLeadScore} icon={Gauge} />
+          <StatCard label={dict.dashboardHome.averageLeadScore} value={stats.averageOpportunityScore} icon={Gauge} />
         </div>
-        <StatCard label={dict.dashboardHome.newLeadsToday} value={stats.newLeadsToday} icon={Sparkles} />
+        <StatCard label={dict.dashboardHome.newLeadsToday} value={stats.newProductsToday} icon={Sparkles} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
-        <LeadsByDayChart
-          data={leadsByDay}
+        <ProductsByDayChart
+          data={productsByDay}
           title={dict.dashboardHome.leadsByDayChartTitle}
           emptyLabel={dict.dashboardHome.emptyStateTitle}
         />
-        <LeadsByScoreChart
-          data={leadsByScore}
+        <ProductsByScoreChart
+          data={productsByScore}
           title={dict.dashboardHome.leadsByScoreChartTitle}
           emptyLabel={dict.dashboardHome.emptyStateTitle}
         />
-        <LeadsByIndustryChart
-          data={translatedIndustryData}
+        <ProductsByCategoryChart
+          data={productsByCategory}
           title={dict.dashboardHome.leadsByIndustryChartTitle}
           emptyLabel={dict.dashboardHome.emptyStateTitle}
         />
       </div>
 
-      <ConversionTrendChart
-        data={conversionTrend}
+      <ValidationTrendChart
+        data={validationTrend}
         title={dict.dashboardHome.conversionTrendChartTitle}
         emptyLabel={dict.dashboardHome.emptyStateTitle}
       />

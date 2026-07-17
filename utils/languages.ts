@@ -1,6 +1,5 @@
-import type { ClientIntentCode, RecommendedActionCode } from "../lib/leads/scoring";
-import type { SignalCategory } from "../lib/leads/intent-phrases";
-import type { SalesStatusCode, NextActionCode } from "../lib/leads/constants";
+import type { ProductRecommendationCode } from "../lib/products/scoring";
+import type { EvaluationStatusCode } from "../lib/products/constants";
 import type { TemplateCategoryValue } from "../lib/marketing/template.schemas";
 import type { EmailSenderLanguage } from "../lib/marketing/email-sender.schemas";
 
@@ -82,7 +81,7 @@ export interface LanguageDictionary {
       workflowLabel: string;
     };
     dashboard: AIGuidePageContent;
-    leads: AIGuidePageContent;
+    products: AIGuidePageContent;
     analytics: AIGuidePageContent;
     billing: AIGuidePageContent;
     marketingCenter: AIGuidePageContent;
@@ -94,8 +93,8 @@ export interface LanguageDictionary {
     appName: string;
     overview: string;
     dashboard: string;
-    leads: string;
-    myLeads: string;
+    products: string;
+    myProducts: string;
     analytics: string;
     superAdmin: string;
     marketingCenter: string;
@@ -124,7 +123,7 @@ export interface LanguageDictionary {
     errorGeneric: string;
   };
   common: {
-    hotLeadLabel: string;
+    highOpportunityLabel: string;
     themeLight: string;
     themeDark: string;
   };
@@ -446,36 +445,26 @@ export interface LanguageDictionary {
     // (see lib/leads/rate-limit.ts) to prevent brute-force/spam abuse.
     rateLimitedError: string;
   };
-  leads: {
+  products: {
     title: string;
     subtitle: string;
     searchPlaceholder: string;
     columns: {
       name: string;
-      company: string;
-      email: string;
-      industry: string;
+      category: string;
       score: string;
-      status: string;
-      salesStatus: string;
-      nextFollowUp: string;
+      recommendation: string;
+      evaluationStatus: string;
+      nextReview: string;
       date: string;
-      source: string;
-      assignedTo: string;
-      unassigned: string;
+      createdBy: string;
       actions: string;
     };
     filters: {
-      statusLabel: string;
-      allStatuses: string;
-      industryLabel: string;
-      allIndustries: string;
-      salesStatusLabel: string;
-      allSalesStatuses: string;
-      assigneeLabel: string;
-      assigneeAllLeads: string;
-      assigneeMyLeads: string;
-      assigneeUnassigned: string;
+      evaluationStatusLabel: string;
+      allEvaluationStatuses: string;
+      categoryLabel: string;
+      allCategories: string;
     };
     emptyTitle: string;
     emptyDescription: string;
@@ -490,7 +479,7 @@ export interface LanguageDictionary {
       emptyTitle: string;
       emptyDescription: string;
     };
-    hotLeadsFilter: {
+    highOpportunityFilter: {
       label: string;
       priorityLabel: string;
       attentionMessage: string;
@@ -498,12 +487,11 @@ export interface LanguageDictionary {
       emptyDescription: string;
     };
   };
-  leadDetail: {
-    backToLeads: string;
-    leadInfoTitle: string;
-    companyInfoTitle: string;
+  productDetail: {
+    backToProducts: string;
+    productInfoTitle: string;
+    inputsTitle: string;
     aiAnalysisTitle: string;
-    intentLabel: string;
     recommendedActionLabel: string;
     confidenceLabel: string;
     notesTitle: string;
@@ -512,43 +500,34 @@ export interface LanguageDictionary {
     addNoteButton: string;
     timelineTitle: string;
     timelineEmpty: string;
-    intentLabels: Record<ClientIntentCode, string>;
-    actionLabels: Record<RecommendedActionCode, string>;
+    recommendationLabels: Record<ProductRecommendationCode, string>;
     aiExplanation: {
-      hotTitle: string;
-      warmTitle: string;
-      coldTitle: string;
-      positiveSignalsTitle: string;
-      negativeSignalsTitle: string;
-      urgencySignalsTitle: string;
-      comboBonusTitle: string;
-      buyingStageTitle: string;
-      quotePrefix: string;
+      strongTitle: string;
+      worthTestingTitle: string;
+      cautionTitle: string;
+      riskTitle: string;
+      factorsTitle: string;
+      comboHighlightsTitle: string;
       noSignalsDetected: string;
       confidenceLevels: { high: string; medium: string; low: string };
-      signalCategoryLabels: Record<SignalCategory, string>;
-      comboBonusLabels: Record<string, string>;
     };
     statusUpdateLabel: string;
-    deleteLeadButton: string;
-    deleteLeadConfirm: string;
-    assignedToLabel: string;
-    assignedToUpdateLabel: string;
-    assignedToUnassignedOption: string;
-    assignedToUnassignedBadge: string;
+    deleteProductButton: string;
+    deleteProductConfirm: string;
+    createdByLabel: string;
+    createdByUnknownBadge: string;
   };
-  followUp: {
+  evaluation: {
     cardTitle: string;
-    salesStatusLabel: string;
-    nextActionLabel: string;
-    followUpAtLabel: string;
-    nextActionNone: string;
+    evaluationStatusLabel: string;
+    nextStepLabel: string;
+    nextStepPlaceholder: string;
+    reviewAtLabel: string;
     saveButton: string;
     saveButtonLoading: string;
-    salesStatusOptions: Record<SalesStatusCode, string>;
-    nextActionOptions: Record<NextActionCode, string>;
-    todaysFollowUpsTitle: string;
-    todaysFollowUpsEmpty: string;
+    evaluationStatusOptions: Record<EvaluationStatusCode, string>;
+    todaysReviewsTitle: string;
+    todaysReviewsEmpty: string;
   };
   billing: {
     title: string;
@@ -990,139 +969,28 @@ export interface LanguageDictionary {
     mutationToastTitle: string;
     mutationToastDescription: string;
   };
-  addLead: {
+  analyzeProduct: {
     button: string;
     modalTitle: string;
     modalSubtitle: string;
-    firstNameLabel: string;
-    firstNamePlaceholder: string;
-    lastNameLabel: string;
-    lastNamePlaceholder: string;
-    emailLabel: string;
-    emailPlaceholder: string;
-    phoneLabel: string;
-    phonePlaceholder: string;
-    companyLabel: string;
-    companyPlaceholder: string;
-    industryLabel: string;
-    industryOtherOption: string;
-    industryOtherPlaceholder: string;
-    sourceLabel: string;
-    sourceOptions: {
-      referral: string;
-      website: string;
-      coldCall: string;
-      tradeShow: string;
-      socialMedia: string;
-      advertisement: string;
-      other: string;
-    };
-    sourceOtherPlaceholder: string;
-    notesLabel: string;
-    notesPlaceholder: string;
-    statusLabel: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    categoryLabel: string;
+    categoryOtherOption: string;
+    categoryOtherPlaceholder: string;
+    supplierCostLabel: string;
+    supplierCostPlaceholder: string;
+    sellingPriceLabel: string;
+    sellingPricePlaceholder: string;
+    competitionLevelLabel: string;
+    estimatedDemandLabel: string;
+    levelOptions: { LOW: string; MEDIUM: string; HIGH: string };
     cancelButton: string;
     saveButton: string;
     saveButtonLoading: string;
     successToastTitle: string;
     successToastDescription: string;
     genericError: string;
-  };
-  csvImport: {
-    button: string;
-    modalTitle: string;
-    stepUpload: string;
-    stepMap: string;
-    stepSummary: string;
-    fileInputLabel: string;
-    chooseFileButton: string;
-    noFileError: string;
-    parseError: string;
-    missingRequiredColumnError: string;
-    previewDescription: string;
-    previewHeader: string;
-    fieldOptions: {
-      firstName: string;
-      lastName: string;
-      fullName: string;
-      email: string;
-      phone: string;
-      companyName: string;
-      nicho: string;
-      source: string;
-      message: string;
-      status: string;
-      ignore: string;
-    };
-    backButton: string;
-    continueButton: string;
-    importButton: string;
-    importButtonLoading: string;
-    summaryTitle: string;
-    summaryTotal: string;
-    summarySucceeded: string;
-    summaryDuplicates: string;
-    summaryFailed: string;
-    summarySkipped: string;
-    summaryErrorsHeader: string;
-    doneButton: string;
-    genericError: string;
-  };
-  leadIngestionSettings: {
-    title: string;
-    subtitle: string;
-    onboardingTitle: string;
-    onboardingStep1Title: string;
-    onboardingStep1Description: string;
-    onboardingStep2Title: string;
-    onboardingStep2Description: string;
-    onboardingStep3Title: string;
-    onboardingStep3Description: string;
-    copyEndpointLabel: string;
-    endpointSectionTitle: string;
-    apiSectionTitle: string;
-    apiSectionDescription: string;
-    requiredFieldsLabel: string;
-    endpointLabel: string;
-    headerLabel: string;
-    headerDescription: string;
-    curlLabel: string;
-    jsLabel: string;
-    noApiKeyNotice: string;
-    successResponseLabel: string;
-    successResponseDescription: string;
-    afterSubmissionTitle: string;
-    afterSubmissionSteps: string[];
-    testApiTitle: string;
-    testApiDescription: string;
-    exampleRequestBodyLabel: string;
-    copyCurlButtonLabel: string;
-    copyJsonButtonLabel: string;
-    successExplanationTitle: string;
-    successExplanationBody: string;
-    pipelineTitle: string;
-    pipelineSteps: string[];
-    advancedDocsTitle: string;
-    apiReferenceTitle: string;
-    rawApiExamplesLabel: string;
-    troubleshootingSectionTitle: string;
-    troubleshooting401Title: string;
-    troubleshooting401Description: string;
-    troubleshooting403Title: string;
-    troubleshooting403Description: string;
-    troubleshooting400Title: string;
-    troubleshooting400Description: string;
-    troubleshooting500Title: string;
-    troubleshooting500Description: string;
-    embedFormSectionTitle: string;
-    embedFormSectionDescription: string;
-    embedSnippetLabel: string;
-    webhookSectionTitle: string;
-    webhookSectionDescription: string;
-    webhookUrlLabel: string;
-    examplePayloadLabel: string;
-    regenerateButton: string;
-    regeneratedToast: string;
   };
   integrations: {
     title: string;
@@ -1148,15 +1016,12 @@ export interface LanguageDictionary {
     installSteps: string[];
     settingsSectionTitle: string;
     settingsSectionSubtitle: string;
-    hotLeadCallout: string;
+    highOpportunityCallout: string;
   };
-  leadsOnboarding: {
+  productsOnboarding: {
     title: string;
     subtitle: string;
-    addManually: { title: string; description: string; cta: string };
-    importCsv: { title: string; description: string; cta: string };
-    connectApi: { title: string; description: string; cta: string };
-    embedForm: { title: string; description: string; cta: string };
+    analyzeFirst: { title: string; description: string; cta: string };
   };
   marketingCenter: {
     pageTitle: string;
@@ -1354,39 +1219,37 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       dashboard: {
         explanation:
-          "This is your daily command center. Every card and chart here reflects your pipeline in real time, scoped to the leads you can see.",
+          "This is your daily command center. Every card and chart here reflects your product research in real time, scoped to the products you can see.",
         bestPractices: [
-          "Start each day by checking Today's Follow-ups before anything else.",
-          "Review Hot Leads first — they're the most likely to convert.",
+          "Start each day by checking Today's Reviews before anything else.",
+          "Review High Opportunity products first — they're the most promising.",
           "Scan Recent Activity to see what your team did while you were away.",
         ],
         important: [
-          "Assigned Leads, Unassigned Leads, and Leads per Member are only visible to Admins.",
+          "Products Analyzed and Products per Member are only visible to Admins.",
           "Every number here updates instantly — there's nothing to refresh or recalculate.",
         ],
-        workflow: ["Check Today's Follow-ups", "Review Hot Leads", "Scan Recent Activity", "Act on anything overdue"],
+        workflow: ["Check Today's Reviews", "Review High Opportunity Products", "Scan Recent Activity", "Act on anything overdue"],
       },
-      leads: {
+      products: {
         explanation:
-          "Every lead is scored automatically by AI the moment it arrives, then tracked through two independent stages: AI Qualification (how good the lead looks) and Sales Status (where you are in actually closing it).",
+          "Every product is scored automatically the moment you analyze it, using the cost, price, competition, and demand you provide. The Opportunity Score is separate from the Evaluation Pipeline (where you are in actually deciding to source it).",
         bestPractices: [
-          "Contact Hot leads within the first hour whenever possible.",
-          "Keep Sales Status up to date — it powers Today's Follow-ups and Team Performance.",
-          "Assign every lead to a specific salesperson so nothing falls through the cracks.",
+          "Review High Opportunity products first — they're the most promising.",
+          "Keep the Evaluation Pipeline status up to date — it powers Today's Reviews and Team Performance.",
+          "Fill in supplier cost, selling price, competition, and demand for the most reliable score.",
         ],
         important: [
-          "Lead Score and Status (Pending / Qualified / Appointment Scheduled) are set automatically by AI and never touched by Sales Status.",
-          "Sales Status (New → Attempted Contact → ... → Won/Lost) is entirely manual — the AI never changes it for you.",
-          "Only Admins can assign or reassign leads.",
+          "Opportunity Score and Recommendation are set automatically and never touched by the Evaluation Pipeline.",
+          "Evaluation Status (New → Researching → Validated/Rejected/Sourcing) is entirely manual — scoring never changes it for you.",
         ],
         workflow: [
-          "Receive Lead",
-          "AI Qualification",
-          "Assign Salesperson",
-          "Contact Lead",
-          "Schedule Follow-up",
-          "Negotiation",
-          "Won / Lost",
+          "Search a Product",
+          "Enter Cost, Price, Competition, Demand",
+          "Review Opportunity Score",
+          "Research Further",
+          "Validate or Reject",
+          "Source",
         ],
       },
       analytics: {
@@ -1478,8 +1341,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       appName: "AI Sales Assistant",
       overview: "Overview",
       dashboard: "Dashboard",
-      leads: "Leads",
-      myLeads: "My Leads",
+      products: "Products",
+      myProducts: "My Products",
       analytics: "Analytics",
       superAdmin: "Platform Admin",
       marketingCenter: "Marketing Center",
@@ -1508,7 +1371,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       errorGeneric: "We couldn't send your request. Please try again in a moment.",
     },
     common: {
-      hotLeadLabel: "Hot Lead",
+      highOpportunityLabel: "High Opportunity",
       themeLight: "Light",
       themeDark: "Dark",
     },
@@ -1862,7 +1725,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       calendarWidgetTitle: "Calendar",
       nextAvailableSlot: "Next Available Slot",
       intentAnalysisTitle: "Intent Analysis",
-      leadScoreLabel: "Lead Score",
+      leadScoreLabel: "Opportunity Score",
       appointmentConfirmedTitle: "Appointment Confirmed",
       riskLevelLabel: "Follow-Up Urgency",
       confidenceLabel: "AI Confidence",
@@ -1953,156 +1816,100 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       rateLimitedError: "Too many attempts. Please wait a minute and try again.",
     },
-    leads: {
-      title: "Leads",
-      subtitle: "Search, filter, and manage every lead in your pipeline.",
-      searchPlaceholder: "Search by name, email, or company...",
+    products: {
+      title: "Products",
+      subtitle: "Search, filter, and manage every product opportunity you've analyzed.",
+      searchPlaceholder: "Search by name or category...",
       columns: {
         name: "Name",
-        company: "Company",
-        email: "Email",
-        industry: "Industry",
+        category: "Category",
         score: "Score",
-        status: "Status",
-        salesStatus: "Sales Status",
-        nextFollowUp: "Next Follow-up",
+        recommendation: "Recommendation",
+        evaluationStatus: "Status",
+        nextReview: "Next Review",
         date: "Date",
-        source: "Source",
-        assignedTo: "Assigned To",
-        unassigned: "Unassigned",
+        createdBy: "Analyzed By",
         actions: "Actions",
       },
       filters: {
-        statusLabel: "Status",
-        allStatuses: "All Statuses",
-        industryLabel: "Industry",
-        allIndustries: "All Industries",
-        salesStatusLabel: "Sales Status",
-        allSalesStatuses: "All Sales Statuses",
-        assigneeLabel: "Assigned To",
-        assigneeAllLeads: "All Leads",
-        assigneeMyLeads: "My Leads",
-        assigneeUnassigned: "Unassigned",
+        evaluationStatusLabel: "Status",
+        allEvaluationStatuses: "All Statuses",
+        categoryLabel: "Category",
+        allCategories: "All Categories",
       },
-      emptyTitle: "No leads yet",
-      emptyDescription: "Leads submitted through your intake form will appear here.",
+      emptyTitle: "No products yet",
+      emptyDescription: "Products you analyze will appear here.",
       pagination: {
         previous: "Previous",
         next: "Next",
         pageOf: "Page {current} of {total}",
       },
       member: {
-        title: "My Leads",
-        subtitle: "Leads assigned to you by your team, all in one place.",
-        emptyTitle: "No assigned leads",
-        emptyDescription: "You don't have any assigned leads yet. Once a lead is assigned to you, it'll show up here.",
+        title: "My Products",
+        subtitle: "Products you've analyzed, all in one place.",
+        emptyTitle: "No products yet",
+        emptyDescription: "You haven't analyzed any products yet. Search a product/category to get started.",
       },
-      hotLeadsFilter: {
-        label: "Hot Leads",
-        priorityLabel: "Priority Leads",
-        attentionMessage: "You have {count} Hot Leads requiring attention.",
-        emptyTitle: "No Hot Leads right now",
-        emptyDescription: "Leads scoring 80 or higher will show up here as soon as they come in.",
+      highOpportunityFilter: {
+        label: "High Opportunity",
+        priorityLabel: "Priority Products",
+        attentionMessage: "You have {count} High Opportunity products worth a closer look.",
+        emptyTitle: "No High Opportunity products right now",
+        emptyDescription: "Products scoring 75 or higher will show up here as soon as you analyze them.",
       },
     },
-    leadDetail: {
-      backToLeads: "Back to Leads",
-      leadInfoTitle: "Lead Information",
-      companyInfoTitle: "Company Information",
-      aiAnalysisTitle: "AI Analysis",
-      intentLabel: "Client Intent",
-      recommendedActionLabel: "Recommended Action",
+    productDetail: {
+      backToProducts: "Back to Products",
+      productInfoTitle: "Product Information",
+      inputsTitle: "Your Inputs",
+      aiAnalysisTitle: "Opportunity Analysis",
+      recommendedActionLabel: "Recommendation",
       confidenceLabel: "Confidence",
       notesTitle: "Notes",
       notesEmpty: "No notes yet.",
-      notesPlaceholder: "Add a note about this lead...",
+      notesPlaceholder: "Add a note about this product...",
       addNoteButton: "Add Note",
       timelineTitle: "Timeline",
       timelineEmpty: "No activity recorded yet.",
-      intentLabels: {
-        PURCHASING: "Purchasing",
-        READY_TO_BUY: "Ready to Buy",
-        DECISION_MAKER: "Decision Maker Engaged",
-        PRICE_EVALUATION: "Evaluating Price",
-        COMPARING_OPTIONS: "Comparing Options",
-        EARLY_RESEARCH: "Early Research",
-        GENERAL_INQUIRY: "General Inquiry",
-      },
-      actionLabels: {
-        CONTACT_IMMEDIATELY: "Contact immediately",
-        CONFIRM_APPOINTMENT: "Confirm the scheduled appointment",
-        SCHEDULE_FOLLOWUP: "Schedule a follow-up call",
-        NURTURE_SEQUENCE: "Add to nurture sequence",
+      recommendationLabels: {
+        STRONG_OPPORTUNITY: "Strong Opportunity",
+        WORTH_TESTING: "Worth Testing",
+        PROCEED_WITH_CAUTION: "Proceed with Caution",
+        HIGH_RISK: "High Risk",
       },
       aiExplanation: {
-        hotTitle: "Why this lead is HOT",
-        warmTitle: "Why this lead is WARM",
-        coldTitle: "Why this lead still needs nurturing",
-        positiveSignalsTitle: "Detected Buying Signals",
-        negativeSignalsTitle: "Points of Caution",
-        urgencySignalsTitle: "Urgency Signals",
-        comboBonusTitle: "Combination Bonus",
-        buyingStageTitle: "Buying Stage",
-        quotePrefix: "Client said",
-        noSignalsDetected: "No explicit buying signals detected yet — the score reflects the niche baseline.",
+        strongTitle: "Why this is a Strong Opportunity",
+        worthTestingTitle: "Why this is Worth Testing",
+        cautionTitle: "Why to Proceed with Caution",
+        riskTitle: "Why this is High Risk",
+        factorsTitle: "Scoring Factors",
+        comboHighlightsTitle: "Combination Highlights",
+        noSignalsDetected: "Not enough inputs yet to detect any strong signals — add cost, price, competition, and demand for a fuller picture.",
         confidenceLevels: { high: "High", medium: "Medium", low: "Low" },
-        signalCategoryLabels: {
-          GENERAL_INTEREST: "General interest",
-          PRICING: "Asked about pricing",
-          DEMO_REQUEST: "Requested a demo",
-          COMPARISON: "Comparing options",
-          BUDGET_APPROVED: "Budget approved",
-          DECISION_AUTHORITY: "Is the decision maker",
-          READY_TO_BUY: "Ready to buy",
-          PURCHASE_IMMEDIATE: "Wants to purchase now",
-          PROCUREMENT: "In procurement/contract stage",
-          PURCHASE_COMMITMENT: "Committed to purchase",
-          NEGATIVE: "Hesitation or objection",
-        },
-        comboBonusLabels: {
-          budget_ready_urgent: "Budget approved + ready to buy + urgency",
-          demo_ready_combo: "Requested a demo while ready to buy",
-          procurement_budget_combo: "Procurement moving with approved budget",
-          authority_ready_combo: "Decision maker ready to proceed",
-          price_comparison_combo: "Actively comparing on price",
-        },
       },
       statusUpdateLabel: "Update status",
-      deleteLeadButton: "Delete lead",
-      deleteLeadConfirm: "Delete this lead? This cannot be undone.",
-      assignedToLabel: "Assigned To",
-      assignedToUpdateLabel: "Reassign lead",
-      assignedToUnassignedOption: "Unassigned",
-      assignedToUnassignedBadge: "Unassigned",
+      deleteProductButton: "Delete product",
+      deleteProductConfirm: "Delete this product? This cannot be undone.",
+      createdByLabel: "Analyzed By",
+      createdByUnknownBadge: "Unknown",
     },
-    followUp: {
-      cardTitle: "Follow-up",
-      salesStatusLabel: "Sales Status",
-      nextActionLabel: "Next Action",
-      followUpAtLabel: "Follow-up Date & Time",
-      nextActionNone: "No action set",
+    evaluation: {
+      cardTitle: "Evaluation Pipeline",
+      evaluationStatusLabel: "Status",
+      nextStepLabel: "Next Step",
+      nextStepPlaceholder: "e.g. Order a sample, check supplier MOQ...",
+      reviewAtLabel: "Review Date & Time",
       saveButton: "Save",
       saveButtonLoading: "Saving...",
-      salesStatusOptions: {
+      evaluationStatusOptions: {
         NEW: "New",
-        ATTEMPTED_CONTACT: "Attempted Contact",
-        CONTACTED: "Contacted",
-        FOLLOW_UP_SCHEDULED: "Follow-up Scheduled",
-        NEGOTIATING: "Negotiating",
-        WON: "Won",
-        LOST: "Lost",
+        RESEARCHING: "Researching",
+        VALIDATED: "Validated",
+        SOURCING: "Sourcing",
+        REJECTED: "Rejected",
       },
-      nextActionOptions: {
-        CALL: "Call",
-        EMAIL: "Email",
-        WHATSAPP: "WhatsApp",
-        MEETING: "Meeting",
-        DEMO: "Demo",
-        PROPOSAL: "Proposal",
-        OTHER: "Other",
-      },
-      todaysFollowUpsTitle: "Today's Follow-ups",
-      todaysFollowUpsEmpty: "No follow-ups scheduled for today.",
+      todaysReviewsTitle: "Today's Reviews",
+      todaysReviewsEmpty: "No reviews scheduled for today.",
     },
     billing: {
       title: "Billing",
@@ -2167,33 +1974,33 @@ export const languages: Record<Locale, LanguageDictionary> = {
     },
     dashboardHome: {
       title: "Overview",
-      subtitle: "Your pipeline at a glance.",
-      memberSubtitle: "Your leads and follow-ups, at a glance.",
+      subtitle: "Your product opportunities at a glance.",
+      memberSubtitle: "Your products and reviews, at a glance.",
       memberTitle: "Dashboard",
       todaysSummaryTitle: "Today's Summary",
-      followUpsTodayLabel: "Follow-ups Today",
+      followUpsTodayLabel: "Reviews Today",
       overdueLabel: "Overdue",
-      totalLeads: "Total Leads",
-      hotLeads: "Hot Leads",
-      averageLeadScore: "Average Lead Score",
-      newLeadsToday: "New Leads Today",
-      assignedLeads: "Assigned Leads",
-      unassignedLeads: "Unassigned Leads",
-      leadsPerMemberTitle: "Leads per Member",
-      leadsPerMemberEmpty: "No leads assigned yet.",
-      leadsByDayChartTitle: "Leads by Day",
-      leadsByScoreChartTitle: "Leads by Score",
-      leadsByIndustryChartTitle: "Leads by Industry",
-      conversionTrendChartTitle: "Conversion Trends",
+      totalLeads: "Total Products",
+      hotLeads: "High Opportunity",
+      averageLeadScore: "Average Opportunity Score",
+      newLeadsToday: "New Products Today",
+      assignedLeads: "Products Analyzed",
+      unassignedLeads: "Pending Review",
+      leadsPerMemberTitle: "Products per Member",
+      leadsPerMemberEmpty: "No products analyzed yet.",
+      leadsByDayChartTitle: "Products by Day",
+      leadsByScoreChartTitle: "Products by Score",
+      leadsByIndustryChartTitle: "Products by Category",
+      conversionTrendChartTitle: "Validation Trends",
       recentActivityTitle: "Recent Activity",
       recentActivityCountLabel: "activities",
       recentActivitySystemLabel: "System",
       noActivity: "No activity yet",
-      emptyStateTitle: "No leads yet",
-      emptyStateDescription: "Once leads start coming in for your company, they'll show up here.",
+      emptyStateTitle: "No products yet",
+      emptyStateDescription: "Once you start analyzing products, they'll show up here.",
       myTasks: {
         title: "My Tasks",
-        subtitle: "Overdue and upcoming follow-ups.",
+        subtitle: "Overdue and upcoming reviews.",
         empty: "No tasks right now. You're all caught up.",
         statusOverdue: "Overdue",
         statusToday: "Today",
@@ -2201,38 +2008,38 @@ export const languages: Record<Locale, LanguageDictionary> = {
         statusUpcoming: "Upcoming",
       },
       myLeadsPreview: {
-        title: "My Leads",
-        viewAllLink: "View all leads",
+        title: "My Products",
+        viewAllLink: "View all products",
       },
     },
     analyticsPage: {
       title: "Analytics",
-      subtitle: "Pipeline forecasting, industry performance, and agent response speed.",
+      subtitle: "Opportunity forecasting, category performance, and alert response speed.",
       statActivePushDevices: "Active Push Devices",
       statIosDevices: "iOS Devices",
       statAndroidDevices: "Android Devices",
       statAvgResponseTime: "Avg. Response Time (sec)",
-      leadVolumeForecastTitle: "Lead Volume Forecast",
-      leadVolumeNewLeadsLabel: "New Leads",
-      leadVolumeCumulativeLabel: "Cumulative Leads",
-      industryDominanceMatrixTitle: "Industry Dominance Matrix",
-      industryDominancePipelineValueLabel: "Pipeline Value",
-      agentResponseSpeedTitle: "Agent Response Speed Metrics",
+      leadVolumeForecastTitle: "Product Volume Forecast",
+      leadVolumeNewLeadsLabel: "New Products",
+      leadVolumeCumulativeLabel: "Cumulative Products",
+      industryDominanceMatrixTitle: "Category Opportunity Matrix",
+      industryDominancePipelineValueLabel: "Opportunity Value",
+      agentResponseSpeedTitle: "Alert Response Speed Metrics",
       agentResponseSpeedAverageLabel: "Average",
       emptyStateTitle: "No data yet",
     },
     superAdminPage: {
       title: "Platform Admin",
-      subtitle: "Cross-tenant platform activity — lead, notification, and workspace volume across every company.",
+      subtitle: "Cross-tenant platform activity — product, notification, and workspace volume across every company.",
       statTotalCompanies: "Total Companies",
       statTotalUsers: "Total Users",
-      statTotalLeads: "Total Leads",
-      statHotLeads: "Hot Leads",
+      statTotalLeads: "Total Products",
+      statHotLeads: "High Opportunity",
       statNotificationsSent: "Notifications Sent",
       companyTableTitle: "Companies",
       companyTableName: "Company",
       companyTableUsers: "Users",
-      companyTableLeads: "Leads",
+      companyTableLeads: "Products",
       companyTableCreated: "Created",
       companyTableEmpty: "No companies yet.",
       activityFeedTitle: "Global Activity",
@@ -2282,22 +2089,22 @@ export const languages: Record<Locale, LanguageDictionary> = {
       backLink: "Back to Team",
       roleLabel: "Role",
       statusLabel: "Status",
-      statsLeadsUpdated: "Leads Updated",
+      statsLeadsUpdated: "Products Analyzed",
       statsNotesAdded: "Notes Added",
-      statsSalesStatusChanges: "Sales Status Changes",
-      statsFollowUpsScheduled: "Follow-ups Scheduled",
+      statsSalesStatusChanges: "Status Changes",
+      statsFollowUpsScheduled: "Reviews Scheduled",
       statsLastLogin: "Last Login",
       statsLastActivity: "Last Activity",
       never: "Never",
-      futureReadyTitle: "Lead Performance",
-      futureReadyNotice: "Performance across leads assigned to this member.",
-      statsAssignedLeads: "Assigned Leads",
-      statsWonLeads: "Won Leads",
-      statsLostLeads: "Lost Leads",
-      statsFollowUpsDue: "Follow-ups Due",
-      statsHotLeads: "Hot Leads",
-      statsNegotiating: "Negotiating",
-      statsConversionRate: "Conversion Rate",
+      futureReadyTitle: "Product Performance",
+      futureReadyNotice: "Performance across products analyzed by this member.",
+      statsAssignedLeads: "Products Analyzed",
+      statsWonLeads: "Validated",
+      statsLostLeads: "Rejected",
+      statsFollowUpsDue: "Reviews Due",
+      statsHotLeads: "High Opportunity",
+      statsNegotiating: "Researching",
+      statsConversionRate: "Validation Rate",
       activityTitle: "Recent Activity",
       activityEmptyState: "No activity yet.",
     },
@@ -2305,16 +2112,16 @@ export const languages: Record<Locale, LanguageDictionary> = {
       navLink: "Team Performance",
       backLink: "Back to Team",
       title: "Team Performance",
-      subtitle: "See what your sales team has done, at a glance.",
+      subtitle: "See what your team has analyzed, at a glance.",
       overviewTotalMembers: "Total Members",
       overviewActiveMembers: "Active Members",
-      overviewAssignedLeads: "Assigned Leads",
-      overviewHotLeads: "Hot Leads",
-      overviewNegotiating: "Negotiating",
-      overviewWon: "Won",
-      overviewLost: "Lost",
-      overviewFollowUpsToday: "Today's Follow-ups",
-      overviewFollowUpsOverdue: "Overdue Follow-ups",
+      overviewAssignedLeads: "Products Analyzed",
+      overviewHotLeads: "High Opportunity",
+      overviewNegotiating: "Researching",
+      overviewWon: "Validated",
+      overviewLost: "Rejected",
+      overviewFollowUpsToday: "Today's Reviews",
+      overviewFollowUpsOverdue: "Overdue Reviews",
       overviewActiveToday: "Active Today",
       overviewNoActivityToday: "No Activity Today",
       sectionSnapshotTitle: "Today's Snapshot",
@@ -2322,26 +2129,26 @@ export const languages: Record<Locale, LanguageDictionary> = {
       sectionNeedsAttentionTitle: "Needs Attention",
       topPerformersTitle: "Most Productive This Week",
       topPerformersEmptyState: "No activity yet this week.",
-      attentionOverdueTitle: "Overdue Follow-ups",
-      attentionOverdueEmptyState: "No overdue follow-ups. Nice work.",
-      attentionUnassignedHotTitle: "Unassigned Hot Leads",
-      attentionUnassignedHotEmptyState: "No unassigned hot leads.",
+      attentionOverdueTitle: "Overdue Reviews",
+      attentionOverdueEmptyState: "No overdue reviews. Nice work.",
+      attentionUnassignedHotTitle: "High Opportunity, Not Yet Started",
+      attentionUnassignedHotEmptyState: "No unstarted high-opportunity products.",
       attentionNoActivityEmptyState: "Everyone has been active today.",
-      viewLeadLink: "View lead",
+      viewLeadLink: "View product",
       tableTitle: "Team Performance",
       tableEmptyState: "No team members yet.",
       tableMember: "Member",
-      tableAssignedLeads: "Assigned Leads",
-      tableHot: "Hot",
-      tableNegotiating: "Negotiating",
-      tableWon: "Won",
-      tableLost: "Lost",
-      tableFollowUpsDue: "Follow-ups Due",
+      tableAssignedLeads: "Products Analyzed",
+      tableHot: "High Opp.",
+      tableNegotiating: "Researching",
+      tableWon: "Validated",
+      tableLost: "Rejected",
+      tableFollowUpsDue: "Reviews Due",
       tableNotesAdded: "Notes Added",
-      tableStatusChanges: "Lead Progress",
+      tableStatusChanges: "Product Progress",
       tableLastActivity: "Last Activity",
       tableLastLogin: "Last Login",
-      tableConversionRate: "Conversion Rate",
+      tableConversionRate: "Validation Rate",
       never: "Never",
       timelineTitle: "Activity Timeline",
       timelineEmptyState: "No activity in this range.",
@@ -2359,13 +2166,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
       filterMemberAll: "All Members",
       filterTypeLabel: "Activity Type",
       filterTypeAll: "All Activity",
-      activityTypeLeadAssigned: "Assigned Lead",
-      activityTypeLeadReassigned: "Reassigned Lead",
+      activityTypeLeadAssigned: "Product Watchlisted",
+      activityTypeLeadReassigned: "Product Analyzed",
       activityTypeNoteAdded: "Added Note",
-      activityTypeSalesStatusChanged: "Changed Sales Status",
-      activityTypeLeadWon: "Lead Won",
-      activityTypeLeadLost: "Lead Lost",
-      activityTypeFollowupScheduled: "Scheduled Follow-up",
+      activityTypeSalesStatusChanged: "Changed Status",
+      activityTypeLeadWon: "Product Validated",
+      activityTypeLeadLost: "Product Rejected",
+      activityTypeFollowupScheduled: "Product Created",
     },
     changePassword: {
       title: "Set a new password",
@@ -2657,180 +2464,54 @@ export const languages: Record<Locale, LanguageDictionary> = {
       mutationToastTitle: "This is a live demo",
       mutationToastDescription: "Sign up free to save changes like this.",
     },
-    addLead: {
-      button: "+ Add Lead",
-      modalTitle: "Add a Lead",
-      modalSubtitle: "Manually enter a lead's details to add them to your pipeline.",
-      firstNameLabel: "First Name",
-      firstNamePlaceholder: "Jane",
-      lastNameLabel: "Last Name",
-      lastNamePlaceholder: "Doe",
-      emailLabel: "Email",
-      emailPlaceholder: "jane@example.com",
-      phoneLabel: "Phone",
-      phonePlaceholder: "+1 555 234 9821",
-      companyLabel: "Company",
-      companyPlaceholder: "Example Realty Group",
-      industryLabel: "Industry",
-      industryOtherOption: "Other",
-      industryOtherPlaceholder: "Enter industry",
-      sourceLabel: "Source",
-      sourceOptions: {
-        referral: "Referral",
-        website: "Website",
-        coldCall: "Cold Call",
-        tradeShow: "Trade Show",
-        socialMedia: "Social Media",
-        advertisement: "Advertisement",
-        other: "Other",
-      },
-      sourceOtherPlaceholder: "Enter source",
-      notesLabel: "Notes",
-      notesPlaceholder: "Anything useful for the sales team...",
-      statusLabel: "Status",
+    analyzeProduct: {
+      button: "+ Analyze Product",
+      modalTitle: "Analyze a Product",
+      modalSubtitle: "Enter what you know about this product to get an opportunity score.",
+      nameLabel: "Product Name",
+      namePlaceholder: "Wireless Earbuds Pro",
+      categoryLabel: "Category",
+      categoryOtherOption: "Other",
+      categoryOtherPlaceholder: "Enter category",
+      supplierCostLabel: "Supplier Cost",
+      supplierCostPlaceholder: "8.50",
+      sellingPriceLabel: "Selling Price",
+      sellingPricePlaceholder: "29.99",
+      competitionLevelLabel: "Competition Level",
+      estimatedDemandLabel: "Estimated Demand",
+      levelOptions: { LOW: "Low", MEDIUM: "Medium", HIGH: "High" },
       cancelButton: "Cancel",
-      saveButton: "Save Lead",
-      saveButtonLoading: "Saving...",
-      successToastTitle: "Lead added",
-      successToastDescription: "The lead now appears in your pipeline.",
-      genericError: "Failed to save this lead. Please try again.",
-    },
-    csvImport: {
-      button: "Import Leads",
-      modalTitle: "Import Leads from CSV or Excel",
-      stepUpload: "Upload",
-      stepMap: "Map Columns",
-      stepSummary: "Summary",
-      fileInputLabel: "CSV or Excel file",
-      chooseFileButton: "Choose File",
-      noFileError: "Choose a CSV or Excel (.xlsx) file to continue.",
-      parseError: "Couldn't read that file. Make sure it's a valid .csv or .xlsx file.",
-      missingRequiredColumnError:
-        "We couldn't find a Name column. Make sure your CSV has a column like \"Name\" or \"Full Name\", or separate \"First Name\"/\"Last Name\" columns.",
-      previewDescription: "We automatically matched your columns. Here's a preview of the first rows before importing.",
-      previewHeader: "Preview",
-      fieldOptions: {
-        firstName: "First Name",
-        lastName: "Last Name",
-        fullName: "Name",
-        email: "Email",
-        phone: "Phone",
-        companyName: "Company",
-        nicho: "Industry",
-        source: "Source",
-        message: "Notes",
-        status: "Status",
-        ignore: "Don't import",
-      },
-      backButton: "Back",
-      continueButton: "Continue",
-      importButton: "Import Leads",
-      importButtonLoading: "Importing...",
-      summaryTitle: "Import complete",
-      summaryTotal: "Rows processed",
-      summarySucceeded: "Imported",
-      summaryDuplicates: "Duplicates",
-      summaryFailed: "Failed",
-      summarySkipped: "Skipped",
-      summaryErrorsHeader: "Issues",
-      doneButton: "Done",
-      genericError: "Import failed. Please try again.",
-    },
-    leadIngestionSettings: {
-      title: "Lead Ingestion",
-      subtitle: "Bring real leads in from your API, website, or automations.",
-      onboardingTitle: "How it works",
-      onboardingStep1Title: "Generate your API key",
-      onboardingStep1Description: "Create a key in the API Keys section above. You'll only see the full key once, so copy it right away.",
-      onboardingStep2Title: "Send your first lead",
-      onboardingStep2Description: "Use the Quick Test below to send a sample lead with cURL, or call the endpoint from your own system.",
-      onboardingStep3Title: "See the AI-qualified lead inside your dashboard",
-      onboardingStep3Description: "Within seconds it appears with a score, buyer intent, and a recommended next action.",
-      copyEndpointLabel: "Copy endpoint URL",
-      endpointSectionTitle: "Endpoint",
-      apiSectionTitle: "API Access",
-      apiSectionDescription: "POST JSON to create a lead using one of your API keys above.",
-      requiredFieldsLabel: "Required fields: name, email, phone, nicho, message. Optional: companyName.",
-      endpointLabel: "Endpoint: POST /api/v1/sales/assistant",
-      headerLabel: "Required header: x-api-key",
-      headerDescription:
-        "Every request must include your API key in the x-api-key header. Without it, the lead is not attached to your workspace and won't appear in your Leads dashboard — it's captured under the public demo account instead.",
-      curlLabel: "cURL",
-      jsLabel: "JavaScript (fetch)",
-      noApiKeyNotice: "Generate an API key above to see a working example.",
-      successResponseLabel: "Successful response: HTTP 201 Created",
-      successResponseDescription:
-        "A 201 response means the lead was successfully received and stored in your workspace. The response body includes the saved lead, its id, and companyId — confirm the companyId matches your workspace before troubleshooting further.",
-      afterSubmissionTitle: "What happens after a 201 response",
-      afterSubmissionSteps: [
-        "The lead is analyzed by AI.",
-        "A lead score is calculated.",
-        "Buyer intent is detected.",
-        "A recommended next action is generated.",
-        "The lead appears in your Leads dashboard.",
-      ],
-      testApiTitle: "Quick Test",
-      testApiDescription:
-        "Copy the example below and send it with your API key. A 201 response means it worked — the lead shows up in your dashboard right away.",
-      exampleRequestBodyLabel: "Example request body",
-      copyCurlButtonLabel: "Copy cURL",
-      copyJsonButtonLabel: "Copy JSON",
-      successExplanationTitle: "HTTP 201 Created",
-      successExplanationBody:
-        "Your lead was received successfully. Our AI analyzed the lead, calculated the score, detected buying intent, and added it to your sales dashboard.",
-      pipelineTitle: "From submission to your dashboard",
-      pipelineSteps: ["Incoming Lead", "AI Qualification", "Lead Score", "Sales Dashboard"],
-      advancedDocsTitle: "Advanced Documentation",
-      apiReferenceTitle: "API Reference & Examples",
-      rawApiExamplesLabel: "Raw API examples",
-      troubleshootingSectionTitle: "Troubleshooting",
-      troubleshooting401Title: "401 Invalid API Key",
-      troubleshooting401Description:
-        "The x-api-key header is missing, misspelled, or the key has been revoked. Copy the key exactly as shown when it was generated, or create a new one above.",
-      troubleshooting403Title: "403 Unauthorized workspace",
-      troubleshooting403Description:
-        "Your key is valid, but your workspace's current plan doesn't include API access, or you've reached your plan's lead limit. Upgrade your plan to continue sending live leads.",
-      troubleshooting400Title: "400 Validation error",
-      troubleshooting400Description:
-        "The request body is missing a required field (name, email, phone, nicho, message) or a field has an invalid format. The response's error message names the exact field.",
-      troubleshooting500Title: "500 Server error",
-      troubleshooting500Description:
-        "Something went wrong while saving the lead on our end. Retry the request — if it keeps failing, contact support with the timestamp of the failed request.",
-      embedFormSectionTitle: "Website Embed Form",
-      embedFormSectionDescription: "Paste this snippet into your website to capture leads directly into your pipeline.",
-      embedSnippetLabel: "Embed snippet",
-      webhookSectionTitle: "Webhooks",
-      webhookSectionDescription: "Send a JSON payload to this URL from Zapier, your CRM, or any automation to create a lead.",
-      webhookUrlLabel: "Webhook URL",
-      examplePayloadLabel: "Example payload",
-      regenerateButton: "Regenerate",
-      regeneratedToast: "A new URL was generated. Update anywhere the old one was used.",
+      saveButton: "Analyze Product",
+      saveButtonLoading: "Analyzing...",
+      successToastTitle: "Product analyzed",
+      successToastDescription: "The product now appears in your list.",
+      genericError: "Failed to analyze this product. Please try again.",
     },
     integrations: {
       title: "Integrations",
-      subtitle: "Connect the tools you already use to send leads automatically.",
+      subtitle: "Connect the tools you already use.",
       comingSoonBadge: "Coming Soon",
       connectButton: "Connect",
       facebookLeadAds: { name: "Facebook Lead Ads", description: "Sync leads captured from your Facebook lead forms." },
       zapier: {
         name: "Zapier",
-        description: "Send leads from 6000+ apps using Zapier's Webhooks action.",
+        description: "Automate workflows with 6000+ apps using Zapier's Webhooks action.",
         viewWebhookLink: "View webhook setup",
       },
       hubspot: { name: "HubSpot", description: "Two-way sync with your HubSpot CRM contacts." },
-      salesforce: { name: "Salesforce", description: "Push qualified leads straight into Salesforce." },
+      salesforce: { name: "Salesforce", description: "Push validated products straight into Salesforce." },
     },
     mobileApp: {
-      pageTitle: "AI Sales Assistant Mobile",
+      pageTitle: "AI Product Hunter Mobile",
       pageDescription:
-        "Manage leads, get hot-lead alerts, and stay on top of your pipeline from your Android phone.",
+        "Analyze products, get high-opportunity alerts, and stay on top of your research from your Android phone.",
       versionLabel: "Version",
       lastUpdatedLabel: "Last updated",
       requirementsTitle: "Android requirements",
       requirements: [
         "Android 8.0 (Oreo) or higher",
         "Around 40 MB of free storage",
-        "An internet connection to sync leads",
+        "An internet connection to sync products",
       ],
       downloadButtonLabel: "Download for Android",
       downloadUnavailableLabel: "Download coming soon",
@@ -2840,34 +2521,19 @@ export const languages: Record<Locale, LanguageDictionary> = {
         'Tap "Download for Android" and wait for the file to finish downloading.',
         "Open the downloaded file. If prompted, allow installs from this browser/source in Settings.",
         'Tap "Install" and wait for the app to finish installing.',
-        "Open AI Sales Assistant and sign in with your existing account.",
+        "Open AI Product Hunter and sign in with your existing account.",
       ],
       settingsSectionTitle: "Mobile App",
       settingsSectionSubtitle: "Share the Android app with your team using the QR code or download link below.",
-      hotLeadCallout: "Install the mobile app to receive Hot Lead notifications instantly.",
+      highOpportunityCallout: "Install the mobile app to receive High Opportunity notifications instantly.",
     },
-    leadsOnboarding: {
-      title: "Get your first leads in",
-      subtitle: "Choose how you'd like to start capturing real leads.",
-      addManually: {
-        title: "Add manually",
-        description: "Enter a lead's details yourself in a couple of clicks.",
-        cta: "Add a Lead",
-      },
-      importCsv: {
-        title: "Import a CSV",
-        description: "Bulk-upload leads from a spreadsheet export.",
-        cta: "Import CSV",
-      },
-      connectApi: {
-        title: "Connect your API",
-        description: "POST leads from your own systems using an API key.",
-        cta: "View API Docs",
-      },
-      embedForm: {
-        title: "Embed a website form",
-        description: "Drop a snippet on your site to capture visitors as leads.",
-        cta: "Get Embed Code",
+    productsOnboarding: {
+      title: "Analyze your first product",
+      subtitle: "Search a product or category to get an opportunity score.",
+      analyzeFirst: {
+        title: "Analyze a product",
+        description: "Enter a product's details to get a score in seconds.",
+        cta: "Analyze a Product",
       },
     },
     marketingCenter: {
@@ -2885,7 +2551,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         savingButton: "Saving…",
         languageLabels: { en: "English", es: "Spanish" },
         categoryLabels: {
-          AI_SALES_ASSISTANT: "AI Sales Assistant",
+          GENERAL: "General",
           SALES: "Sales",
           PROMOTION: "Promotion",
           FOLLOW_UP: "Follow-up",
@@ -3072,44 +2738,42 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       dashboard: {
         explanation:
-          "Este es tu centro de control diario. Cada tarjeta y gráfico refleja tu embudo de ventas en tiempo real, según los clientes potenciales que puedes ver.",
+          "Este es tu centro de control diario. Cada tarjeta y gráfico refleja tu investigación de productos en tiempo real, según los productos que puedes ver.",
         bestPractices: [
-          "Empieza cada día revisando los Seguimientos de Hoy antes que nada.",
-          "Revisa primero los Clientes Potenciales Calientes — son los más propensos a convertir.",
+          "Empieza cada día revisando las Revisiones de Hoy antes que nada.",
+          "Revisa primero los productos de Alta Oportunidad — son los más prometedores.",
           "Consulta la Actividad Reciente para ver qué hizo tu equipo mientras no estabas.",
         ],
         important: [
-          "Clientes Asignados, Sin Asignar y Clientes por Miembro solo son visibles para Administradores.",
+          "Productos Analizados y Productos por Miembro solo son visibles para Administradores.",
           "Cada número aquí se actualiza al instante — no hay nada que refrescar ni recalcular.",
         ],
         workflow: [
-          "Revisar Seguimientos de Hoy",
-          "Revisar Clientes Calientes",
+          "Revisar las Revisiones de Hoy",
+          "Revisar Productos de Alta Oportunidad",
           "Consultar Actividad Reciente",
           "Actuar sobre lo que esté atrasado",
         ],
       },
-      leads: {
+      products: {
         explanation:
-          "Cada cliente potencial recibe una puntuación automática de la IA en el momento en que llega, y luego se sigue en dos etapas independientes: Calificación IA (qué tan bueno se ve el cliente) y Estado de Venta (en qué punto estás para cerrarlo).",
+          "Cada producto recibe una puntuación automática en el momento en que lo analizas, usando el costo, precio, competencia y demanda que proporciones. El Puntaje de Oportunidad es independiente del Pipeline de Evaluación (en qué punto estás para decidir abastecerlo).",
         bestPractices: [
-          "Contacta a los clientes Calientes dentro de la primera hora siempre que sea posible.",
-          "Mantén el Estado de Venta actualizado — impulsa los Seguimientos de Hoy y el Rendimiento del Equipo.",
-          "Asigna cada cliente potencial a un vendedor específico para que nada se pierda.",
+          "Revisa primero los productos de Alta Oportunidad — son los más prometedores.",
+          "Mantén el estado del Pipeline de Evaluación actualizado — impulsa las Revisiones de Hoy y el Rendimiento del Equipo.",
+          "Completa costo del proveedor, precio de venta, competencia y demanda para obtener el puntaje más confiable.",
         ],
         important: [
-          "La Puntuación y el Estado (Pendiente / Calificado / Cita Agendada) los establece la IA automáticamente y nunca los modifica el Estado de Venta.",
-          "El Estado de Venta (Nuevo → Contacto Intentado → ... → Ganado/Perdido) es totalmente manual — la IA nunca lo cambia por ti.",
-          "Solo los Administradores pueden asignar o reasignar clientes potenciales.",
+          "El Puntaje de Oportunidad y la Recomendación se calculan automáticamente y nunca los modifica el Pipeline de Evaluación.",
+          "El Estado de Evaluación (Nuevo → Investigando → Validado/Rechazado/Abasteciendo) es totalmente manual — la puntuación nunca lo cambia por ti.",
         ],
         workflow: [
-          "Recibir Cliente Potencial",
-          "Calificación IA",
-          "Asignar Vendedor",
-          "Contactar Cliente",
-          "Programar Seguimiento",
-          "Negociación",
-          "Ganado / Perdido",
+          "Buscar un Producto",
+          "Ingresar Costo, Precio, Competencia, Demanda",
+          "Revisar el Puntaje de Oportunidad",
+          "Investigar Más",
+          "Validar o Rechazar",
+          "Abastecer",
         ],
       },
       analytics: {
@@ -3206,8 +2870,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       appName: "Asistente de Ventas IA",
       overview: "Resumen",
       dashboard: "Panel de Control",
-      leads: "Clientes Potenciales",
-      myLeads: "Mis Clientes Potenciales",
+      products: "Productos",
+      myProducts: "Mis Productos",
       analytics: "Analítica",
       superAdmin: "Administración de Plataforma",
       marketingCenter: "Centro de Marketing",
@@ -3236,7 +2900,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       errorGeneric: "No pudimos enviar tu solicitud. Inténtalo de nuevo en un momento.",
     },
     common: {
-      hotLeadLabel: "Cliente Potencial Caliente",
+      highOpportunityLabel: "Alta Oportunidad",
       themeLight: "Claro",
       themeDark: "Oscuro",
     },
@@ -3591,7 +3255,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       calendarWidgetTitle: "Calendario",
       nextAvailableSlot: "Próximo Horario Disponible",
       intentAnalysisTitle: "Análisis de Intención",
-      leadScoreLabel: "Puntaje del Cliente",
+      leadScoreLabel: "Puntaje de Oportunidad",
       appointmentConfirmedTitle: "Cita Confirmada",
       riskLevelLabel: "Urgencia de Seguimiento",
       confidenceLabel: "Confianza de la IA",
@@ -3682,156 +3346,100 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       rateLimitedError: "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
     },
-    leads: {
-      title: "Clientes Potenciales",
-      subtitle: "Busca, filtra y gestiona cada cliente potencial en tu cartera.",
-      searchPlaceholder: "Buscar por nombre, correo o empresa...",
+    products: {
+      title: "Productos",
+      subtitle: "Busca, filtra y gestiona cada oportunidad de producto que has analizado.",
+      searchPlaceholder: "Buscar por nombre o categoría...",
       columns: {
         name: "Nombre",
-        company: "Empresa",
-        email: "Correo",
-        industry: "Industria",
+        category: "Categoría",
         score: "Puntaje",
-        status: "Estado",
-        salesStatus: "Estado de Venta",
-        nextFollowUp: "Próximo Seguimiento",
+        recommendation: "Recomendación",
+        evaluationStatus: "Estado",
+        nextReview: "Próxima Revisión",
         date: "Fecha",
-        source: "Origen",
-        assignedTo: "Asignado A",
-        unassigned: "Sin Asignar",
+        createdBy: "Analizado Por",
         actions: "Acciones",
       },
       filters: {
-        statusLabel: "Estado",
-        allStatuses: "Todos los Estados",
-        industryLabel: "Industria",
-        allIndustries: "Todas las Industrias",
-        salesStatusLabel: "Estado de Venta",
-        allSalesStatuses: "Todos los Estados de Venta",
-        assigneeLabel: "Asignado A",
-        assigneeAllLeads: "Todos los Clientes Potenciales",
-        assigneeMyLeads: "Mis Clientes Potenciales",
-        assigneeUnassigned: "Sin Asignar",
+        evaluationStatusLabel: "Estado",
+        allEvaluationStatuses: "Todos los Estados",
+        categoryLabel: "Categoría",
+        allCategories: "Todas las Categorías",
       },
-      emptyTitle: "Aún no hay clientes potenciales",
-      emptyDescription: "Los clientes potenciales enviados a través de tu formulario aparecerán aquí.",
+      emptyTitle: "Aún no hay productos",
+      emptyDescription: "Los productos que analices aparecerán aquí.",
       pagination: {
         previous: "Anterior",
         next: "Siguiente",
         pageOf: "Página {current} de {total}",
       },
       member: {
-        title: "Mis Clientes Potenciales",
-        subtitle: "Los clientes potenciales que te han asignado, todos en un solo lugar.",
-        emptyTitle: "Sin clientes potenciales asignados",
-        emptyDescription: "Aún no tienes clientes potenciales asignados. En cuanto te asignen uno, aparecerá aquí.",
+        title: "Mis Productos",
+        subtitle: "Los productos que has analizado, todos en un solo lugar.",
+        emptyTitle: "Aún no hay productos",
+        emptyDescription: "Aún no has analizado ningún producto. Busca un producto o categoría para comenzar.",
       },
-      hotLeadsFilter: {
-        label: "Clientes Potenciales Calientes",
-        priorityLabel: "Clientes Potenciales Prioritarios",
-        attentionMessage: "Tienes {count} Clientes Potenciales Calientes que requieren atención.",
-        emptyTitle: "No hay Clientes Potenciales Calientes por ahora",
-        emptyDescription: "Los clientes potenciales con una puntuación de 80 o más aparecerán aquí en cuanto lleguen.",
+      highOpportunityFilter: {
+        label: "Alta Oportunidad",
+        priorityLabel: "Productos Prioritarios",
+        attentionMessage: "Tienes {count} productos de Alta Oportunidad que merecen atención.",
+        emptyTitle: "No hay productos de Alta Oportunidad por ahora",
+        emptyDescription: "Los productos con un puntaje de 75 o más aparecerán aquí en cuanto los analices.",
       },
     },
-    leadDetail: {
-      backToLeads: "Volver a Clientes Potenciales",
-      leadInfoTitle: "Información del Cliente",
-      companyInfoTitle: "Información de la Empresa",
-      aiAnalysisTitle: "Análisis de IA",
-      intentLabel: "Intención del Cliente",
-      recommendedActionLabel: "Acción Recomendada",
+    productDetail: {
+      backToProducts: "Volver a Productos",
+      productInfoTitle: "Información del Producto",
+      inputsTitle: "Tus Datos",
+      aiAnalysisTitle: "Análisis de Oportunidad",
+      recommendedActionLabel: "Recomendación",
       confidenceLabel: "Confianza",
       notesTitle: "Notas",
       notesEmpty: "Aún no hay notas.",
-      notesPlaceholder: "Agrega una nota sobre este cliente potencial...",
+      notesPlaceholder: "Agrega una nota sobre este producto...",
       addNoteButton: "Agregar Nota",
       timelineTitle: "Cronología",
       timelineEmpty: "Aún no hay actividad registrada.",
-      intentLabels: {
-        PURCHASING: "Comprando",
-        READY_TO_BUY: "Listo para Comprar",
-        DECISION_MAKER: "Responsable de Decisión",
-        PRICE_EVALUATION: "Evaluando Precio",
-        COMPARING_OPTIONS: "Comparando Opciones",
-        EARLY_RESEARCH: "Investigación Temprana",
-        GENERAL_INQUIRY: "Consulta General",
-      },
-      actionLabels: {
-        CONTACT_IMMEDIATELY: "Contactar de inmediato",
-        CONFIRM_APPOINTMENT: "Confirmar la cita agendada",
-        SCHEDULE_FOLLOWUP: "Agendar una llamada de seguimiento",
-        NURTURE_SEQUENCE: "Agregar a secuencia de nutrición",
+      recommendationLabels: {
+        STRONG_OPPORTUNITY: "Oportunidad Fuerte",
+        WORTH_TESTING: "Vale la Pena Probar",
+        PROCEED_WITH_CAUTION: "Proceder con Cautela",
+        HIGH_RISK: "Alto Riesgo",
       },
       aiExplanation: {
-        hotTitle: "Por qué este cliente potencial está CALIENTE",
-        warmTitle: "Por qué este cliente potencial está TIBIO",
-        coldTitle: "Por qué este cliente potencial aún necesita seguimiento",
-        positiveSignalsTitle: "Señales de Compra Detectadas",
-        negativeSignalsTitle: "Puntos de Atención",
-        urgencySignalsTitle: "Señales de Urgencia",
-        comboBonusTitle: "Bono por Combinación",
-        buyingStageTitle: "Etapa de Compra",
-        quotePrefix: "El cliente dijo",
-        noSignalsDetected: "Aún no se detectaron señales de compra explícitas — la puntuación refleja el valor base del nicho.",
+        strongTitle: "Por qué es una Oportunidad Fuerte",
+        worthTestingTitle: "Por qué Vale la Pena Probar",
+        cautionTitle: "Por qué Proceder con Cautela",
+        riskTitle: "Por qué es de Alto Riesgo",
+        factorsTitle: "Factores de Puntuación",
+        comboHighlightsTitle: "Combinaciones Destacadas",
+        noSignalsDetected: "Aún no hay suficientes datos para detectar señales fuertes — agrega costo, precio, competencia y demanda para un panorama más completo.",
         confidenceLevels: { high: "Alta", medium: "Media", low: "Baja" },
-        signalCategoryLabels: {
-          GENERAL_INTEREST: "Interés general",
-          PRICING: "Preguntó por el precio",
-          DEMO_REQUEST: "Solicitó una demo",
-          COMPARISON: "Comparando opciones",
-          BUDGET_APPROVED: "Presupuesto aprobado",
-          DECISION_AUTHORITY: "Es quien toma la decisión",
-          READY_TO_BUY: "Listo para comprar",
-          PURCHASE_IMMEDIATE: "Quiere comprar ahora",
-          PROCUREMENT: "En etapa de contrato/compras",
-          PURCHASE_COMMITMENT: "Comprometido a comprar",
-          NEGATIVE: "Duda u objeción",
-        },
-        comboBonusLabels: {
-          budget_ready_urgent: "Presupuesto aprobado + listo para comprar + urgencia",
-          demo_ready_combo: "Solicitó una demo estando listo para comprar",
-          procurement_budget_combo: "Proceso de compra en marcha con presupuesto aprobado",
-          authority_ready_combo: "Quien decide está listo para avanzar",
-          price_comparison_combo: "Comparando precios activamente",
-        },
       },
       statusUpdateLabel: "Actualizar estado",
-      deleteLeadButton: "Eliminar cliente potencial",
-      deleteLeadConfirm: "¿Eliminar este cliente potencial? Esta acción no se puede deshacer.",
-      assignedToLabel: "Asignado A",
-      assignedToUpdateLabel: "Reasignar cliente potencial",
-      assignedToUnassignedOption: "Sin Asignar",
-      assignedToUnassignedBadge: "Sin Asignar",
+      deleteProductButton: "Eliminar producto",
+      deleteProductConfirm: "¿Eliminar este producto? Esta acción no se puede deshacer.",
+      createdByLabel: "Analizado Por",
+      createdByUnknownBadge: "Desconocido",
     },
-    followUp: {
-      cardTitle: "Seguimiento",
-      salesStatusLabel: "Estado de Venta",
-      nextActionLabel: "Próxima Acción",
-      followUpAtLabel: "Fecha y Hora de Seguimiento",
-      nextActionNone: "Sin acción definida",
+    evaluation: {
+      cardTitle: "Pipeline de Evaluación",
+      evaluationStatusLabel: "Estado",
+      nextStepLabel: "Próximo Paso",
+      nextStepPlaceholder: "Ej. Pedir una muestra, verificar cantidad mínima del proveedor...",
+      reviewAtLabel: "Fecha y Hora de Revisión",
       saveButton: "Guardar",
       saveButtonLoading: "Guardando...",
-      salesStatusOptions: {
+      evaluationStatusOptions: {
         NEW: "Nuevo",
-        ATTEMPTED_CONTACT: "Contacto Intentado",
-        CONTACTED: "Contactado",
-        FOLLOW_UP_SCHEDULED: "Seguimiento Agendado",
-        NEGOTIATING: "Negociando",
-        WON: "Ganado",
-        LOST: "Perdido",
+        RESEARCHING: "Investigando",
+        VALIDATED: "Validado",
+        SOURCING: "Abasteciendo",
+        REJECTED: "Rechazado",
       },
-      nextActionOptions: {
-        CALL: "Llamada",
-        EMAIL: "Correo",
-        WHATSAPP: "WhatsApp",
-        MEETING: "Reunión",
-        DEMO: "Demostración",
-        PROPOSAL: "Propuesta",
-        OTHER: "Otro",
-      },
-      todaysFollowUpsTitle: "Seguimientos de Hoy",
-      todaysFollowUpsEmpty: "No hay seguimientos programados para hoy.",
+      todaysReviewsTitle: "Revisiones de Hoy",
+      todaysReviewsEmpty: "No hay revisiones programadas para hoy.",
     },
     billing: {
       title: "Facturación",
@@ -3896,72 +3504,72 @@ export const languages: Record<Locale, LanguageDictionary> = {
     },
     dashboardHome: {
       title: "Resumen",
-      subtitle: "Tu cartera de un vistazo.",
-      memberSubtitle: "Tus clientes potenciales y seguimientos, de un vistazo.",
+      subtitle: "Tus oportunidades de producto de un vistazo.",
+      memberSubtitle: "Tus productos y revisiones, de un vistazo.",
       memberTitle: "Panel de Control",
       todaysSummaryTitle: "Resumen de Hoy",
-      followUpsTodayLabel: "Seguimientos de Hoy",
-      overdueLabel: "Atrasados",
-      totalLeads: "Clientes Potenciales Totales",
-      hotLeads: "Clientes Potenciales Calientes",
-      averageLeadScore: "Puntaje Promedio",
+      followUpsTodayLabel: "Revisiones de Hoy",
+      overdueLabel: "Atrasadas",
+      totalLeads: "Productos Totales",
+      hotLeads: "Alta Oportunidad",
+      averageLeadScore: "Puntaje Promedio de Oportunidad",
       newLeadsToday: "Nuevos Hoy",
-      assignedLeads: "Clientes Potenciales Asignados",
-      unassignedLeads: "Clientes Potenciales Sin Asignar",
-      leadsPerMemberTitle: "Clientes Potenciales por Miembro",
-      leadsPerMemberEmpty: "Aún no hay clientes potenciales asignados.",
-      leadsByDayChartTitle: "Clientes Potenciales por Día",
-      leadsByScoreChartTitle: "Clientes Potenciales por Puntaje",
-      leadsByIndustryChartTitle: "Clientes Potenciales por Industria",
-      conversionTrendChartTitle: "Tendencias de Conversión",
+      assignedLeads: "Productos Analizados",
+      unassignedLeads: "Pendientes de Revisión",
+      leadsPerMemberTitle: "Productos por Miembro",
+      leadsPerMemberEmpty: "Aún no hay productos analizados.",
+      leadsByDayChartTitle: "Productos por Día",
+      leadsByScoreChartTitle: "Productos por Puntaje",
+      leadsByIndustryChartTitle: "Productos por Categoría",
+      conversionTrendChartTitle: "Tendencias de Validación",
       recentActivityTitle: "Actividad Reciente",
       recentActivityCountLabel: "actividades",
       recentActivitySystemLabel: "Sistema",
       noActivity: "Aún no hay actividad",
-      emptyStateTitle: "Aún no hay clientes potenciales",
-      emptyStateDescription: "Cuando empiecen a llegar clientes potenciales para tu empresa, aparecerán aquí.",
+      emptyStateTitle: "Aún no hay productos",
+      emptyStateDescription: "Cuando empieces a analizar productos, aparecerán aquí.",
       myTasks: {
         title: "Mis Tareas",
-        subtitle: "Seguimientos atrasados y próximos.",
+        subtitle: "Revisiones atrasadas y próximas.",
         empty: "No tienes tareas pendientes por ahora. Estás al día.",
-        statusOverdue: "Atrasado",
+        statusOverdue: "Atrasada",
         statusToday: "Hoy",
         statusTomorrow: "Mañana",
-        statusUpcoming: "Próximo",
+        statusUpcoming: "Próxima",
       },
       myLeadsPreview: {
-        title: "Mis Clientes Potenciales",
-        viewAllLink: "Ver todos los clientes potenciales",
+        title: "Mis Productos",
+        viewAllLink: "Ver todos los productos",
       },
     },
     analyticsPage: {
       title: "Analítica",
-      subtitle: "Pronóstico de cartera, desempeño por industria y velocidad de respuesta del agente.",
+      subtitle: "Pronóstico de oportunidades, desempeño por categoría y velocidad de respuesta de alertas.",
       statActivePushDevices: "Dispositivos Push Activos",
       statIosDevices: "Dispositivos iOS",
       statAndroidDevices: "Dispositivos Android",
       statAvgResponseTime: "Tiempo de Respuesta Promedio (seg)",
-      leadVolumeForecastTitle: "Pronóstico de Volumen de Clientes Potenciales",
-      leadVolumeNewLeadsLabel: "Nuevos Clientes Potenciales",
-      leadVolumeCumulativeLabel: "Clientes Potenciales Acumulados",
-      industryDominanceMatrixTitle: "Matriz de Dominancia por Industria",
-      industryDominancePipelineValueLabel: "Valor de Cartera",
-      agentResponseSpeedTitle: "Métricas de Velocidad de Respuesta del Agente",
+      leadVolumeForecastTitle: "Pronóstico de Volumen de Productos",
+      leadVolumeNewLeadsLabel: "Nuevos Productos",
+      leadVolumeCumulativeLabel: "Productos Acumulados",
+      industryDominanceMatrixTitle: "Matriz de Oportunidad por Categoría",
+      industryDominancePipelineValueLabel: "Valor de Oportunidad",
+      agentResponseSpeedTitle: "Métricas de Velocidad de Respuesta de Alertas",
       agentResponseSpeedAverageLabel: "Promedio",
       emptyStateTitle: "Aún no hay datos",
     },
     superAdminPage: {
       title: "Administración de Plataforma",
-      subtitle: "Actividad de la plataforma entre inquilinos: volumen de clientes potenciales, notificaciones y espacios de trabajo en todas las empresas.",
+      subtitle: "Actividad de la plataforma entre inquilinos: volumen de productos, notificaciones y espacios de trabajo en todas las empresas.",
       statTotalCompanies: "Empresas Totales",
       statTotalUsers: "Usuarios Totales",
-      statTotalLeads: "Clientes Potenciales Totales",
-      statHotLeads: "Clientes Potenciales Calientes",
+      statTotalLeads: "Productos Totales",
+      statHotLeads: "Alta Oportunidad",
       statNotificationsSent: "Notificaciones Enviadas",
       companyTableTitle: "Empresas",
       companyTableName: "Empresa",
       companyTableUsers: "Usuarios",
-      companyTableLeads: "Clientes Potenciales",
+      companyTableLeads: "Productos",
       companyTableCreated: "Creada",
       companyTableEmpty: "Aún no hay empresas.",
       activityFeedTitle: "Actividad Global",
@@ -4011,22 +3619,22 @@ export const languages: Record<Locale, LanguageDictionary> = {
       backLink: "Volver al Equipo",
       roleLabel: "Rol",
       statusLabel: "Estado",
-      statsLeadsUpdated: "Clientes Potenciales Actualizados",
+      statsLeadsUpdated: "Productos Analizados",
       statsNotesAdded: "Notas Agregadas",
-      statsSalesStatusChanges: "Cambios de Estado de Venta",
-      statsFollowUpsScheduled: "Seguimientos Programados",
+      statsSalesStatusChanges: "Cambios de Estado",
+      statsFollowUpsScheduled: "Revisiones Programadas",
       statsLastLogin: "Último Inicio de Sesión",
       statsLastActivity: "Última Actividad",
       never: "Nunca",
-      futureReadyTitle: "Rendimiento de Clientes Potenciales",
-      futureReadyNotice: "Rendimiento en los clientes potenciales asignados a este miembro.",
-      statsAssignedLeads: "Clientes Potenciales Asignados",
-      statsWonLeads: "Clientes Potenciales Ganados",
-      statsLostLeads: "Clientes Potenciales Perdidos",
-      statsFollowUpsDue: "Seguimientos Pendientes",
-      statsHotLeads: "Clientes Potenciales Calientes",
-      statsNegotiating: "En Negociación",
-      statsConversionRate: "Tasa de Conversión",
+      futureReadyTitle: "Rendimiento de Productos",
+      futureReadyNotice: "Rendimiento en los productos analizados por este miembro.",
+      statsAssignedLeads: "Productos Analizados",
+      statsWonLeads: "Validados",
+      statsLostLeads: "Rechazados",
+      statsFollowUpsDue: "Revisiones Pendientes",
+      statsHotLeads: "Alta Oportunidad",
+      statsNegotiating: "Investigando",
+      statsConversionRate: "Tasa de Validación",
       activityTitle: "Actividad Reciente",
       activityEmptyState: "Aún no hay actividad.",
     },
@@ -4034,16 +3642,16 @@ export const languages: Record<Locale, LanguageDictionary> = {
       navLink: "Rendimiento del Equipo",
       backLink: "Volver al Equipo",
       title: "Rendimiento del Equipo",
-      subtitle: "Observa de un vistazo lo que ha hecho tu equipo de ventas.",
+      subtitle: "Observa de un vistazo lo que ha analizado tu equipo.",
       overviewTotalMembers: "Miembros Totales",
       overviewActiveMembers: "Miembros Activos",
-      overviewAssignedLeads: "Clientes Potenciales Asignados",
-      overviewHotLeads: "Clientes Potenciales Calientes",
-      overviewNegotiating: "En Negociación",
-      overviewWon: "Ganados",
-      overviewLost: "Perdidos",
-      overviewFollowUpsToday: "Seguimientos de Hoy",
-      overviewFollowUpsOverdue: "Seguimientos Atrasados",
+      overviewAssignedLeads: "Productos Analizados",
+      overviewHotLeads: "Alta Oportunidad",
+      overviewNegotiating: "Investigando",
+      overviewWon: "Validados",
+      overviewLost: "Rechazados",
+      overviewFollowUpsToday: "Revisiones de Hoy",
+      overviewFollowUpsOverdue: "Revisiones Atrasadas",
       overviewActiveToday: "Activos Hoy",
       overviewNoActivityToday: "Sin Actividad Hoy",
       sectionSnapshotTitle: "Resumen de Hoy",
@@ -4051,26 +3659,26 @@ export const languages: Record<Locale, LanguageDictionary> = {
       sectionNeedsAttentionTitle: "Requiere Atención",
       topPerformersTitle: "Más Productivos Esta Semana",
       topPerformersEmptyState: "Aún no hay actividad esta semana.",
-      attentionOverdueTitle: "Seguimientos Atrasados",
-      attentionOverdueEmptyState: "No hay seguimientos atrasados. Buen trabajo.",
-      attentionUnassignedHotTitle: "Clientes Potenciales Calientes Sin Asignar",
-      attentionUnassignedHotEmptyState: "No hay clientes potenciales calientes sin asignar.",
+      attentionOverdueTitle: "Revisiones Atrasadas",
+      attentionOverdueEmptyState: "No hay revisiones atrasadas. Buen trabajo.",
+      attentionUnassignedHotTitle: "Alta Oportunidad Sin Iniciar",
+      attentionUnassignedHotEmptyState: "No hay productos de alta oportunidad sin iniciar.",
       attentionNoActivityEmptyState: "Todos han estado activos hoy.",
-      viewLeadLink: "Ver cliente potencial",
+      viewLeadLink: "Ver producto",
       tableTitle: "Rendimiento del Equipo",
       tableEmptyState: "Aún no hay miembros del equipo.",
       tableMember: "Miembro",
-      tableAssignedLeads: "Clientes Potenciales Asignados",
-      tableHot: "Calientes",
-      tableNegotiating: "En Negociación",
-      tableWon: "Ganados",
-      tableLost: "Perdidos",
-      tableFollowUpsDue: "Seguimientos Pendientes",
+      tableAssignedLeads: "Productos Analizados",
+      tableHot: "Alta Op.",
+      tableNegotiating: "Investigando",
+      tableWon: "Validados",
+      tableLost: "Rechazados",
+      tableFollowUpsDue: "Revisiones Pendientes",
       tableNotesAdded: "Notas Agregadas",
-      tableStatusChanges: "Progreso del Cliente",
+      tableStatusChanges: "Progreso del Producto",
       tableLastActivity: "Última Actividad",
       tableLastLogin: "Último Inicio de Sesión",
-      tableConversionRate: "Tasa de Conversión",
+      tableConversionRate: "Tasa de Validación",
       never: "Nunca",
       timelineTitle: "Línea de Tiempo de Actividad",
       timelineEmptyState: "No hay actividad en este rango.",
@@ -4088,13 +3696,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
       filterMemberAll: "Todos los Miembros",
       filterTypeLabel: "Tipo de Actividad",
       filterTypeAll: "Toda la Actividad",
-      activityTypeLeadAssigned: "Asignó Cliente Potencial",
-      activityTypeLeadReassigned: "Reasignó Cliente Potencial",
+      activityTypeLeadAssigned: "Producto en Lista de Seguimiento",
+      activityTypeLeadReassigned: "Producto Analizado",
       activityTypeNoteAdded: "Agregó Nota",
-      activityTypeSalesStatusChanged: "Cambió Estado de Venta",
-      activityTypeLeadWon: "Cliente Potencial Ganado",
-      activityTypeLeadLost: "Cliente Potencial Perdido",
-      activityTypeFollowupScheduled: "Programó Seguimiento",
+      activityTypeSalesStatusChanged: "Cambió Estado",
+      activityTypeLeadWon: "Producto Validado",
+      activityTypeLeadLost: "Producto Rechazado",
+      activityTypeFollowupScheduled: "Producto Creado",
     },
     changePassword: {
       title: "Establece una nueva contraseña",
@@ -4386,158 +3994,32 @@ export const languages: Record<Locale, LanguageDictionary> = {
       mutationToastTitle: "Esta es una demo en vivo",
       mutationToastDescription: "Regístrate gratis para guardar cambios como este.",
     },
-    addLead: {
-      button: "+ Agregar Cliente Potencial",
-      modalTitle: "Agregar Cliente Potencial",
-      modalSubtitle: "Ingresa manualmente los datos de un cliente potencial para agregarlo a tu embudo.",
-      firstNameLabel: "Nombre",
-      firstNamePlaceholder: "Jane",
-      lastNameLabel: "Apellido",
-      lastNamePlaceholder: "Doe",
-      emailLabel: "Correo",
-      emailPlaceholder: "jane@ejemplo.com",
-      phoneLabel: "Teléfono",
-      phonePlaceholder: "+1 555 234 9821",
-      companyLabel: "Empresa",
-      companyPlaceholder: "Inmobiliaria Ejemplo",
-      industryLabel: "Industria",
-      industryOtherOption: "Otra",
-      industryOtherPlaceholder: "Ingresa la industria",
-      sourceLabel: "Origen",
-      sourceOptions: {
-        referral: "Referido",
-        website: "Sitio Web",
-        coldCall: "Llamada en Frío",
-        tradeShow: "Feria Comercial",
-        socialMedia: "Redes Sociales",
-        advertisement: "Publicidad",
-        other: "Otro",
-      },
-      sourceOtherPlaceholder: "Ingresa el origen",
-      notesLabel: "Notas",
-      notesPlaceholder: "Algo útil para el equipo de ventas...",
-      statusLabel: "Estado",
+    analyzeProduct: {
+      button: "+ Analizar Producto",
+      modalTitle: "Analizar un Producto",
+      modalSubtitle: "Ingresa lo que sabes sobre este producto para obtener un puntaje de oportunidad.",
+      nameLabel: "Nombre del Producto",
+      namePlaceholder: "Audífonos Inalámbricos Pro",
+      categoryLabel: "Categoría",
+      categoryOtherOption: "Otra",
+      categoryOtherPlaceholder: "Ingresa la categoría",
+      supplierCostLabel: "Costo del Proveedor",
+      supplierCostPlaceholder: "8.50",
+      sellingPriceLabel: "Precio de Venta",
+      sellingPricePlaceholder: "29.99",
+      competitionLevelLabel: "Nivel de Competencia",
+      estimatedDemandLabel: "Demanda Estimada",
+      levelOptions: { LOW: "Baja", MEDIUM: "Media", HIGH: "Alta" },
       cancelButton: "Cancelar",
-      saveButton: "Guardar Cliente",
-      saveButtonLoading: "Guardando...",
-      successToastTitle: "Cliente agregado",
-      successToastDescription: "El cliente potencial ahora aparece en tu embudo.",
-      genericError: "No se pudo guardar este cliente potencial. Intenta de nuevo.",
-    },
-    csvImport: {
-      button: "Importar Clientes",
-      modalTitle: "Importar Clientes desde CSV o Excel",
-      stepUpload: "Subir",
-      stepMap: "Mapear Columnas",
-      stepSummary: "Resumen",
-      fileInputLabel: "Archivo CSV o Excel",
-      chooseFileButton: "Elegir Archivo",
-      noFileError: "Elige un archivo CSV o Excel (.xlsx) para continuar.",
-      parseError: "No pudimos leer ese archivo. Verifica que sea un archivo .csv o .xlsx válido.",
-      missingRequiredColumnError:
-        "No encontramos una columna de Nombre. Asegúrate de que tu CSV tenga una columna como \"Nombre\" o \"Nombre Completo\", o columnas separadas de \"Nombre\"/\"Apellido\".",
-      previewDescription: "Emparejamos automáticamente tus columnas. Aquí tienes una vista previa de las primeras filas antes de importar.",
-      previewHeader: "Vista previa",
-      fieldOptions: {
-        firstName: "Nombre",
-        lastName: "Apellido",
-        fullName: "Nombre",
-        email: "Correo",
-        phone: "Teléfono",
-        companyName: "Empresa",
-        nicho: "Industria",
-        source: "Origen",
-        message: "Notas",
-        status: "Estado",
-        ignore: "No importar",
-      },
-      backButton: "Atrás",
-      continueButton: "Continuar",
-      importButton: "Importar Clientes",
-      importButtonLoading: "Importando...",
-      summaryTitle: "Importación completa",
-      summaryTotal: "Filas procesadas",
-      summarySucceeded: "Importados",
-      summaryDuplicates: "Duplicados",
-      summaryFailed: "Fallidos",
-      summarySkipped: "Omitidos",
-      summaryErrorsHeader: "Incidencias",
-      doneButton: "Listo",
-      genericError: "Falló la importación. Intenta de nuevo.",
-    },
-    leadIngestionSettings: {
-      title: "Ingesta de Clientes Potenciales",
-      subtitle: "Trae clientes potenciales reales desde tu API, sitio web o automatizaciones.",
-      onboardingTitle: "Cómo funciona",
-      onboardingStep1Title: "Genera tu llave de API",
-      onboardingStep1Description: "Crea una llave en la sección de Llaves de API de arriba. Solo verás la llave completa una vez, así que cópiala de inmediato.",
-      onboardingStep2Title: "Envía tu primer cliente potencial",
-      onboardingStep2Description: "Usa la Prueba Rápida de abajo para enviar un cliente de ejemplo con cURL, o llama al endpoint desde tu propio sistema.",
-      onboardingStep3Title: "Mira al cliente potencial calificado por IA en tu panel",
-      onboardingStep3Description: "En segundos aparece con un puntaje, intención de compra y una acción recomendada.",
-      copyEndpointLabel: "Copiar URL del endpoint",
-      endpointSectionTitle: "Endpoint",
-      apiSectionTitle: "Acceso a la API",
-      apiSectionDescription: "Envía un POST con JSON para crear un cliente usando una de tus llaves de API de arriba.",
-      requiredFieldsLabel: "Campos requeridos: name, email, phone, nicho, message. Opcional: companyName.",
-      endpointLabel: "Endpoint: POST /api/v1/sales/assistant",
-      headerLabel: "Encabezado requerido: x-api-key",
-      headerDescription:
-        "Toda solicitud debe incluir tu llave de API en el encabezado x-api-key. Sin él, el cliente no se asocia a tu espacio de trabajo y no aparecerá en tu panel de Clientes Potenciales — se captura en la cuenta de demostración pública en su lugar.",
-      curlLabel: "cURL",
-      jsLabel: "JavaScript (fetch)",
-      noApiKeyNotice: "Genera una llave de API arriba para ver un ejemplo funcional.",
-      successResponseLabel: "Respuesta exitosa: HTTP 201 Created",
-      successResponseDescription:
-        "Una respuesta 201 significa que el cliente potencial se recibió y guardó correctamente en tu espacio de trabajo. El cuerpo de la respuesta incluye el cliente guardado, su id y companyId — confirma que el companyId coincide con tu espacio de trabajo antes de investigar más a fondo.",
-      afterSubmissionTitle: "Qué sucede después de una respuesta 201",
-      afterSubmissionSteps: [
-        "El cliente potencial es analizado por IA.",
-        "Se calcula un puntaje de calidad (lead score).",
-        "Se detecta la intención de compra.",
-        "Se genera una acción recomendada.",
-        "El cliente potencial aparece en tu panel de Clientes Potenciales.",
-      ],
-      testApiTitle: "Prueba Rápida",
-      testApiDescription:
-        "Copia el ejemplo de abajo y envíalo con tu llave de API. Una respuesta 201 confirma que funcionó — el cliente aparecerá en tu panel de inmediato.",
-      exampleRequestBodyLabel: "Ejemplo de cuerpo de la solicitud",
-      copyCurlButtonLabel: "Copiar cURL",
-      copyJsonButtonLabel: "Copiar JSON",
-      successExplanationTitle: "HTTP 201 Created",
-      successExplanationBody:
-        "Tu cliente potencial se recibió correctamente. Nuestra IA analizó el cliente, calculó el puntaje, detectó la intención de compra y lo añadió a tu panel de ventas.",
-      pipelineTitle: "Del envío a tu panel",
-      pipelineSteps: ["Cliente Entrante", "Calificación por IA", "Puntaje del Cliente", "Panel de Ventas"],
-      advancedDocsTitle: "Documentación avanzada",
-      apiReferenceTitle: "Referencia y ejemplos de la API",
-      rawApiExamplesLabel: "Ejemplos de la API en bruto",
-      troubleshootingSectionTitle: "Solución de problemas",
-      troubleshooting401Title: "401 Llave de API inválida",
-      troubleshooting401Description:
-        "Falta el encabezado x-api-key, está mal escrito, o la llave fue revocada. Copia la llave exactamente como se mostró al generarla, o crea una nueva arriba.",
-      troubleshooting403Title: "403 Espacio de trabajo no autorizado",
-      troubleshooting403Description:
-        "Tu llave es válida, pero el plan actual de tu espacio de trabajo no incluye acceso a la API, o alcanzaste el límite de clientes potenciales de tu plan. Mejora tu plan para seguir enviando clientes reales.",
-      troubleshooting400Title: "400 Error de validación",
-      troubleshooting400Description:
-        "Falta un campo requerido en el cuerpo de la solicitud (name, email, phone, nicho, message) o un campo tiene un formato inválido. El mensaje de error de la respuesta indica el campo exacto.",
-      troubleshooting500Title: "500 Error del servidor",
-      troubleshooting500Description:
-        "Algo salió mal de nuestro lado al guardar el cliente potencial. Reintenta la solicitud — si sigue fallando, contacta a soporte con la hora de la solicitud fallida.",
-      embedFormSectionTitle: "Formulario Embebido del Sitio Web",
-      embedFormSectionDescription: "Pega este fragmento en tu sitio web para capturar clientes directamente en tu embudo.",
-      embedSnippetLabel: "Fragmento embebido",
-      webhookSectionTitle: "Webhooks",
-      webhookSectionDescription: "Envía un JSON a esta URL desde Zapier, tu CRM o cualquier automatización para crear un cliente.",
-      webhookUrlLabel: "URL del Webhook",
-      examplePayloadLabel: "Ejemplo de payload",
-      regenerateButton: "Regenerar",
-      regeneratedToast: "Se generó una nueva URL. Actualízala donde se usaba la anterior.",
+      saveButton: "Analizar Producto",
+      saveButtonLoading: "Analizando...",
+      successToastTitle: "Producto analizado",
+      successToastDescription: "El producto ahora aparece en tu lista.",
+      genericError: "No se pudo analizar este producto. Intenta de nuevo.",
     },
     integrations: {
       title: "Integraciones",
-      subtitle: "Conecta las herramientas que ya usas para enviar clientes potenciales automáticamente.",
+      subtitle: "Conecta las herramientas que ya usas.",
       comingSoonBadge: "Próximamente",
       connectButton: "Conectar",
       facebookLeadAds: {
@@ -4546,23 +4028,23 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       zapier: {
         name: "Zapier",
-        description: "Envía clientes desde más de 6000 apps usando la acción Webhooks de Zapier.",
+        description: "Automatiza flujos con más de 6000 apps usando la acción Webhooks de Zapier.",
         viewWebhookLink: "Ver configuración de webhook",
       },
       hubspot: { name: "HubSpot", description: "Sincronización bidireccional con tus contactos de HubSpot CRM." },
-      salesforce: { name: "Salesforce", description: "Envía clientes calificados directamente a Salesforce." },
+      salesforce: { name: "Salesforce", description: "Envía productos validados directamente a Salesforce." },
     },
     mobileApp: {
-      pageTitle: "AI Sales Assistant Móvil",
+      pageTitle: "AI Product Hunter Móvil",
       pageDescription:
-        "Gestiona clientes potenciales, recibe alertas de clientes calientes y controla tu pipeline desde tu teléfono Android.",
+        "Analiza productos, recibe alertas de alta oportunidad y controla tu investigación desde tu teléfono Android.",
       versionLabel: "Versión",
       lastUpdatedLabel: "Última actualización",
       requirementsTitle: "Requisitos de Android",
       requirements: [
         "Android 8.0 (Oreo) o superior",
         "Alrededor de 40 MB de almacenamiento libre",
-        "Conexión a internet para sincronizar clientes potenciales",
+        "Conexión a internet para sincronizar productos",
       ],
       downloadButtonLabel: "Descargar para Android",
       downloadUnavailableLabel: "Descarga próximamente",
@@ -4572,35 +4054,20 @@ export const languages: Record<Locale, LanguageDictionary> = {
         'Toca "Descargar para Android" y espera a que termine la descarga.',
         "Abre el archivo descargado. Si se te solicita, permite instalar desde este navegador/origen en Ajustes.",
         'Toca "Instalar" y espera a que termine la instalación.',
-        "Abre AI Sales Assistant e inicia sesión con tu cuenta existente.",
+        "Abre AI Product Hunter e inicia sesión con tu cuenta existente.",
       ],
       settingsSectionTitle: "Aplicación Móvil",
       settingsSectionSubtitle:
         "Comparte la app de Android con tu equipo usando el código QR o el enlace de descarga a continuación.",
-      hotLeadCallout: "Instala la app móvil para recibir notificaciones de Cliente Potencial Caliente al instante.",
+      highOpportunityCallout: "Instala la app móvil para recibir notificaciones de Alta Oportunidad al instante.",
     },
-    leadsOnboarding: {
-      title: "Consigue tus primeros clientes potenciales",
-      subtitle: "Elige cómo quieres empezar a capturar clientes potenciales reales.",
-      addManually: {
-        title: "Agregar manualmente",
-        description: "Ingresa los datos de un cliente potencial tú mismo en un par de clics.",
-        cta: "Agregar Cliente",
-      },
-      importCsv: {
-        title: "Importar un CSV",
-        description: "Sube clientes en lote desde una exportación de hoja de cálculo.",
-        cta: "Importar CSV",
-      },
-      connectApi: {
-        title: "Conecta tu API",
-        description: "Envía clientes desde tus propios sistemas usando una llave de API.",
-        cta: "Ver Documentación de la API",
-      },
-      embedForm: {
-        title: "Embebe un formulario en tu sitio",
-        description: "Coloca un fragmento en tu sitio para capturar visitantes como clientes potenciales.",
-        cta: "Obtener Código",
+    productsOnboarding: {
+      title: "Analiza tu primer producto",
+      subtitle: "Busca un producto o categoría para obtener un puntaje de oportunidad.",
+      analyzeFirst: {
+        title: "Analizar un producto",
+        description: "Ingresa los datos de un producto para obtener un puntaje en segundos.",
+        cta: "Analizar un Producto",
       },
     },
     marketingCenter: {
@@ -4618,7 +4085,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         savingButton: "Guardando…",
         languageLabels: { en: "Inglés", es: "Español" },
         categoryLabels: {
-          AI_SALES_ASSISTANT: "Asistente de Ventas IA",
+          GENERAL: "General",
           SALES: "Ventas",
           PROMOTION: "Promoción",
           FOLLOW_UP: "Seguimiento",
@@ -4805,39 +4272,37 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       dashboard: {
         explanation:
-          "Ceci est votre centre de contrôle quotidien. Chaque carte et chaque graphique reflète votre pipeline en temps réel, selon les prospects que vous pouvez voir.",
+          "Ceci est votre centre de contrôle quotidien. Chaque carte et chaque graphique reflète vos recherches de produits en temps réel, selon les produits que vous pouvez voir.",
         bestPractices: [
-          "Commencez chaque journée en consultant les Suivis du Jour avant toute chose.",
-          "Examinez d'abord les Prospects Chauds — ce sont les plus susceptibles de convertir.",
+          "Commencez chaque journée en consultant les Révisions du Jour avant toute chose.",
+          "Examinez d'abord les produits à Haute Opportunité — ce sont les plus prometteurs.",
           "Consultez l'Activité Récente pour voir ce que votre équipe a fait en votre absence.",
         ],
         important: [
-          "Prospects Attribués, Non Attribués et Prospects par Membre ne sont visibles que par les Administrateurs.",
+          "Produits Analysés et Produits par Membre ne sont visibles que par les Administrateurs.",
           "Chaque chiffre ici se met à jour instantanément — rien à actualiser ni à recalculer.",
         ],
-        workflow: ["Vérifier les Suivis du Jour", "Examiner les Prospects Chauds", "Consulter l'Activité Récente", "Agir sur tout retard"],
+        workflow: ["Vérifier les Révisions du Jour", "Examiner les Produits à Haute Opportunité", "Consulter l'Activité Récente", "Agir sur tout retard"],
       },
-      leads: {
+      products: {
         explanation:
-          "Chaque prospect reçoit automatiquement une note de l'IA dès son arrivée, puis est suivi à travers deux étapes indépendantes : la Qualification IA (à quel point le prospect semble prometteur) et le Statut de Vente (où vous en êtes réellement pour conclure).",
+          "Chaque produit reçoit automatiquement un score dès que vous l'analysez, à partir du coût, du prix, de la concurrence et de la demande que vous fournissez. Le Score d'Opportunité est indépendant du Pipeline d'Évaluation (où vous en êtes pour décider de l'approvisionner).",
         bestPractices: [
-          "Contactez les prospects Chauds dans l'heure qui suit chaque fois que possible.",
-          "Gardez le Statut de Vente à jour — il alimente les Suivis du Jour et la Performance de l'Équipe.",
-          "Attribuez chaque prospect à un vendeur précis pour que rien ne passe entre les mailles du filet.",
+          "Examinez d'abord les produits à Haute Opportunité — ce sont les plus prometteurs.",
+          "Gardez le statut du Pipeline d'Évaluation à jour — il alimente les Révisions du Jour et la Performance de l'Équipe.",
+          "Renseignez le coût fournisseur, le prix de vente, la concurrence et la demande pour un score plus fiable.",
         ],
         important: [
-          "La Note et le Statut (En Attente / Qualifié / Rendez-vous Planifié) sont définis automatiquement par l'IA et ne sont jamais modifiés par le Statut de Vente.",
-          "Le Statut de Vente (Nouveau → Contact Tenté → ... → Gagné/Perdu) est entièrement manuel — l'IA ne le change jamais à votre place.",
-          "Seuls les Administrateurs peuvent attribuer ou réattribuer des prospects.",
+          "Le Score d'Opportunité et la Recommandation sont calculés automatiquement et ne sont jamais modifiés par le Pipeline d'Évaluation.",
+          "Le Statut d'Évaluation (Nouveau → En Recherche → Validé/Rejeté/Approvisionnement) est entièrement manuel — le score ne le change jamais à votre place.",
         ],
         workflow: [
-          "Réception du Prospect",
-          "Qualification IA",
-          "Attribution au Vendeur",
-          "Contact du Prospect",
-          "Planification du Suivi",
-          "Négociation",
-          "Gagné / Perdu",
+          "Rechercher un Produit",
+          "Saisir Coût, Prix, Concurrence, Demande",
+          "Examiner le Score d'Opportunité",
+          "Approfondir la Recherche",
+          "Valider ou Rejeter",
+          "Approvisionner",
         ],
       },
       analytics: {
@@ -4934,8 +4399,8 @@ export const languages: Record<Locale, LanguageDictionary> = {
       appName: "Assistant de Ventes IA",
       overview: "Aperçu",
       dashboard: "Tableau de Bord",
-      leads: "Prospects",
-      myLeads: "Mes Prospects",
+      products: "Produits",
+      myProducts: "Mes Produits",
       analytics: "Analytique",
       superAdmin: "Administration de la Plateforme",
       marketingCenter: "Centre Marketing",
@@ -4964,7 +4429,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       errorGeneric: "Nous n'avons pas pu envoyer votre demande. Veuillez réessayer dans un instant.",
     },
     common: {
-      hotLeadLabel: "Prospect Chaud",
+      highOpportunityLabel: "Haute Opportunité",
       themeLight: "Clair",
       themeDark: "Sombre",
     },
@@ -5318,7 +4783,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
       calendarWidgetTitle: "Calendrier",
       nextAvailableSlot: "Prochain Créneau Disponible",
       intentAnalysisTitle: "Analyse de l'Intention",
-      leadScoreLabel: "Score du Prospect",
+      leadScoreLabel: "Score d'Opportunité",
       appointmentConfirmedTitle: "Rendez-vous Confirmé",
       riskLevelLabel: "Urgence de Suivi",
       confidenceLabel: "Confiance de l'IA",
@@ -5409,156 +4874,100 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       rateLimitedError: "Trop de tentatives. Veuillez patienter une minute puis réessayer.",
     },
-    leads: {
-      title: "Prospects",
-      subtitle: "Recherchez, filtrez et gérez chaque prospect de votre portefeuille.",
-      searchPlaceholder: "Rechercher par nom, courriel ou entreprise...",
+    products: {
+      title: "Produits",
+      subtitle: "Recherchez, filtrez et gérez chaque opportunité de produit analysée.",
+      searchPlaceholder: "Rechercher par nom ou catégorie...",
       columns: {
         name: "Nom",
-        company: "Entreprise",
-        email: "Courriel",
-        industry: "Secteur",
+        category: "Catégorie",
         score: "Score",
-        status: "Statut",
-        salesStatus: "Statut de Vente",
-        nextFollowUp: "Prochain Suivi",
+        recommendation: "Recommandation",
+        evaluationStatus: "Statut",
+        nextReview: "Prochaine Révision",
         date: "Date",
-        source: "Source",
-        assignedTo: "Attribué À",
-        unassigned: "Non Attribué",
+        createdBy: "Analysé Par",
         actions: "Actions",
       },
       filters: {
-        statusLabel: "Statut",
-        allStatuses: "Tous les Statuts",
-        industryLabel: "Secteur",
-        allIndustries: "Tous les Secteurs",
-        salesStatusLabel: "Statut de Vente",
-        allSalesStatuses: "Tous les Statuts de Vente",
-        assigneeLabel: "Attribué À",
-        assigneeAllLeads: "Tous les Prospects",
-        assigneeMyLeads: "Mes Prospects",
-        assigneeUnassigned: "Non Attribué",
+        evaluationStatusLabel: "Statut",
+        allEvaluationStatuses: "Tous les Statuts",
+        categoryLabel: "Catégorie",
+        allCategories: "Toutes les Catégories",
       },
-      emptyTitle: "Aucun prospect pour le moment",
-      emptyDescription: "Les prospects soumis via votre formulaire de saisie apparaîtront ici.",
+      emptyTitle: "Aucun produit pour le moment",
+      emptyDescription: "Les produits que vous analysez apparaîtront ici.",
       pagination: {
         previous: "Précédent",
         next: "Suivant",
         pageOf: "Page {current} sur {total}",
       },
       member: {
-        title: "Mes Prospects",
-        subtitle: "Les prospects qui vous ont été attribués, tous au même endroit.",
-        emptyTitle: "Aucun prospect attribué",
-        emptyDescription: "Vous n'avez pas encore de prospect attribué. Dès qu'un prospect vous sera attribué, il apparaîtra ici.",
+        title: "Mes Produits",
+        subtitle: "Les produits que vous avez analysés, tous au même endroit.",
+        emptyTitle: "Aucun produit pour le moment",
+        emptyDescription: "Vous n'avez pas encore analysé de produit. Recherchez un produit ou une catégorie pour commencer.",
       },
-      hotLeadsFilter: {
-        label: "Prospects Chauds",
-        priorityLabel: "Prospects Prioritaires",
-        attentionMessage: "Vous avez {count} Prospects Chauds nécessitant votre attention.",
-        emptyTitle: "Aucun Prospect Chaud pour le moment",
-        emptyDescription: "Les prospects avec un score de 80 ou plus apparaîtront ici dès qu'ils arriveront.",
+      highOpportunityFilter: {
+        label: "Haute Opportunité",
+        priorityLabel: "Produits Prioritaires",
+        attentionMessage: "Vous avez {count} produits à Haute Opportunité méritant votre attention.",
+        emptyTitle: "Aucun produit à Haute Opportunité pour le moment",
+        emptyDescription: "Les produits avec un score de 75 ou plus apparaîtront ici dès que vous les analyserez.",
       },
     },
-    leadDetail: {
-      backToLeads: "Retour aux Prospects",
-      leadInfoTitle: "Informations sur le Prospect",
-      companyInfoTitle: "Informations sur l'Entreprise",
-      aiAnalysisTitle: "Analyse par IA",
-      intentLabel: "Intention du Client",
-      recommendedActionLabel: "Action Recommandée",
+    productDetail: {
+      backToProducts: "Retour aux Produits",
+      productInfoTitle: "Informations sur le Produit",
+      inputsTitle: "Vos Données",
+      aiAnalysisTitle: "Analyse d'Opportunité",
+      recommendedActionLabel: "Recommandation",
       confidenceLabel: "Confiance",
       notesTitle: "Notes",
       notesEmpty: "Aucune note pour le moment.",
-      notesPlaceholder: "Ajouter une note sur ce prospect...",
+      notesPlaceholder: "Ajouter une note sur ce produit...",
       addNoteButton: "Ajouter une Note",
       timelineTitle: "Chronologie",
       timelineEmpty: "Aucune activité enregistrée pour le moment.",
-      intentLabels: {
-        PURCHASING: "En Achat",
-        READY_TO_BUY: "Prêt à Acheter",
-        DECISION_MAKER: "Décideur Impliqué",
-        PRICE_EVALUATION: "Évaluation du Prix",
-        COMPARING_OPTIONS: "Comparaison d'Options",
-        EARLY_RESEARCH: "Recherche Préliminaire",
-        GENERAL_INQUIRY: "Demande Générale",
-      },
-      actionLabels: {
-        CONTACT_IMMEDIATELY: "Contacter immédiatement",
-        CONFIRM_APPOINTMENT: "Confirmer le rendez-vous fixé",
-        SCHEDULE_FOLLOWUP: "Planifier un appel de suivi",
-        NURTURE_SEQUENCE: "Ajouter à la séquence de maturation",
+      recommendationLabels: {
+        STRONG_OPPORTUNITY: "Forte Opportunité",
+        WORTH_TESTING: "Vaut la Peine d'Essayer",
+        PROCEED_WITH_CAUTION: "Procéder avec Prudence",
+        HIGH_RISK: "Risque Élevé",
       },
       aiExplanation: {
-        hotTitle: "Pourquoi ce prospect est CHAUD",
-        warmTitle: "Pourquoi ce prospect est TIÈDE",
-        coldTitle: "Pourquoi ce prospect a encore besoin de suivi",
-        positiveSignalsTitle: "Signaux d'Achat Détectés",
-        negativeSignalsTitle: "Points de Vigilance",
-        urgencySignalsTitle: "Signaux d'Urgence",
-        comboBonusTitle: "Bonus de Combinaison",
-        buyingStageTitle: "Étape d'Achat",
-        quotePrefix: "Le client a dit",
-        noSignalsDetected: "Aucun signal d'achat explicite détecté pour l'instant — le score reflète la base du secteur.",
+        strongTitle: "Pourquoi c'est une Forte Opportunité",
+        worthTestingTitle: "Pourquoi ça Vaut la Peine d'Essayer",
+        cautionTitle: "Pourquoi Procéder avec Prudence",
+        riskTitle: "Pourquoi le Risque est Élevé",
+        factorsTitle: "Facteurs de Score",
+        comboHighlightsTitle: "Combinaisons Notables",
+        noSignalsDetected: "Pas encore assez de données pour détecter des signaux forts — ajoutez le coût, le prix, la concurrence et la demande pour une image plus complète.",
         confidenceLevels: { high: "Élevée", medium: "Moyenne", low: "Faible" },
-        signalCategoryLabels: {
-          GENERAL_INTEREST: "Intérêt général",
-          PRICING: "A demandé le prix",
-          DEMO_REQUEST: "A demandé une démo",
-          COMPARISON: "Compare les options",
-          BUDGET_APPROVED: "Budget approuvé",
-          DECISION_AUTHORITY: "Est le décideur",
-          READY_TO_BUY: "Prêt à acheter",
-          PURCHASE_IMMEDIATE: "Veut acheter maintenant",
-          PROCUREMENT: "En phase d'achat/contrat",
-          PURCHASE_COMMITMENT: "Engagé à acheter",
-          NEGATIVE: "Hésitation ou objection",
-        },
-        comboBonusLabels: {
-          budget_ready_urgent: "Budget approuvé + prêt à acheter + urgence",
-          demo_ready_combo: "A demandé une démo tout en étant prêt à acheter",
-          procurement_budget_combo: "Processus d'achat en cours avec budget approuvé",
-          authority_ready_combo: "Le décideur est prêt à avancer",
-          price_comparison_combo: "Compare activement les prix",
-        },
       },
       statusUpdateLabel: "Mettre à jour le statut",
-      deleteLeadButton: "Supprimer le prospect",
-      deleteLeadConfirm: "Supprimer ce prospect? Cette action est irréversible.",
-      assignedToLabel: "Attribué À",
-      assignedToUpdateLabel: "Réattribuer le prospect",
-      assignedToUnassignedOption: "Non Attribué",
-      assignedToUnassignedBadge: "Non Attribué",
+      deleteProductButton: "Supprimer le produit",
+      deleteProductConfirm: "Supprimer ce produit? Cette action est irréversible.",
+      createdByLabel: "Analysé Par",
+      createdByUnknownBadge: "Inconnu",
     },
-    followUp: {
-      cardTitle: "Suivi",
-      salesStatusLabel: "Statut de Vente",
-      nextActionLabel: "Prochaine Action",
-      followUpAtLabel: "Date et Heure de Suivi",
-      nextActionNone: "Aucune action définie",
+    evaluation: {
+      cardTitle: "Pipeline d'Évaluation",
+      evaluationStatusLabel: "Statut",
+      nextStepLabel: "Prochaine Étape",
+      nextStepPlaceholder: "Ex. Commander un échantillon, vérifier la quantité minimale du fournisseur...",
+      reviewAtLabel: "Date et Heure de Révision",
       saveButton: "Enregistrer",
       saveButtonLoading: "Enregistrement...",
-      salesStatusOptions: {
+      evaluationStatusOptions: {
         NEW: "Nouveau",
-        ATTEMPTED_CONTACT: "Contact Tenté",
-        CONTACTED: "Contacté",
-        FOLLOW_UP_SCHEDULED: "Suivi Planifié",
-        NEGOTIATING: "En Négociation",
-        WON: "Gagné",
-        LOST: "Perdu",
+        RESEARCHING: "En Recherche",
+        VALIDATED: "Validé",
+        SOURCING: "Approvisionnement",
+        REJECTED: "Rejeté",
       },
-      nextActionOptions: {
-        CALL: "Appel",
-        EMAIL: "Courriel",
-        WHATSAPP: "WhatsApp",
-        MEETING: "Réunion",
-        DEMO: "Démonstration",
-        PROPOSAL: "Proposition",
-        OTHER: "Autre",
-      },
-      todaysFollowUpsTitle: "Suivis du Jour",
-      todaysFollowUpsEmpty: "Aucun suivi prévu aujourd'hui.",
+      todaysReviewsTitle: "Révisions du Jour",
+      todaysReviewsEmpty: "Aucune révision prévue aujourd'hui.",
     },
     billing: {
       title: "Facturation",
@@ -5623,33 +5032,33 @@ export const languages: Record<Locale, LanguageDictionary> = {
     },
     dashboardHome: {
       title: "Aperçu",
-      subtitle: "Votre portefeuille en un coup d'œil.",
-      memberSubtitle: "Vos prospects et suivis, en un coup d'œil.",
+      subtitle: "Vos opportunités de produit en un coup d'œil.",
+      memberSubtitle: "Vos produits et révisions, en un coup d'œil.",
       memberTitle: "Tableau de Bord",
       todaysSummaryTitle: "Résumé du Jour",
-      followUpsTodayLabel: "Suivis Aujourd'hui",
+      followUpsTodayLabel: "Révisions Aujourd'hui",
       overdueLabel: "En Retard",
-      totalLeads: "Prospects Totaux",
-      hotLeads: "Prospects Chauds",
-      averageLeadScore: "Score Moyen des Prospects",
-      newLeadsToday: "Nouveaux Prospects Aujourd'hui",
-      assignedLeads: "Prospects Attribués",
-      unassignedLeads: "Prospects Non Attribués",
-      leadsPerMemberTitle: "Prospects par Membre",
-      leadsPerMemberEmpty: "Aucun prospect attribué pour le moment.",
-      leadsByDayChartTitle: "Prospects par Jour",
-      leadsByScoreChartTitle: "Prospects par Score",
-      leadsByIndustryChartTitle: "Prospects par Secteur",
-      conversionTrendChartTitle: "Tendances de Conversion",
+      totalLeads: "Produits Totaux",
+      hotLeads: "Haute Opportunité",
+      averageLeadScore: "Score d'Opportunité Moyen",
+      newLeadsToday: "Nouveaux Produits Aujourd'hui",
+      assignedLeads: "Produits Analysés",
+      unassignedLeads: "En Attente de Révision",
+      leadsPerMemberTitle: "Produits par Membre",
+      leadsPerMemberEmpty: "Aucun produit analysé pour le moment.",
+      leadsByDayChartTitle: "Produits par Jour",
+      leadsByScoreChartTitle: "Produits par Score",
+      leadsByIndustryChartTitle: "Produits par Catégorie",
+      conversionTrendChartTitle: "Tendances de Validation",
       recentActivityTitle: "Activité Récente",
       recentActivityCountLabel: "activités",
       recentActivitySystemLabel: "Système",
       noActivity: "Aucune activité pour le moment",
-      emptyStateTitle: "Aucun prospect pour le moment",
-      emptyStateDescription: "Une fois que des prospects commenceront à arriver pour votre entreprise, ils apparaîtront ici.",
+      emptyStateTitle: "Aucun produit pour le moment",
+      emptyStateDescription: "Dès que vous commencerez à analyser des produits, ils apparaîtront ici.",
       myTasks: {
         title: "Mes Tâches",
-        subtitle: "Suivis en retard et à venir.",
+        subtitle: "Révisions en retard et à venir.",
         empty: "Aucune tâche pour le moment. Vous êtes à jour.",
         statusOverdue: "En retard",
         statusToday: "Aujourd'hui",
@@ -5657,38 +5066,38 @@ export const languages: Record<Locale, LanguageDictionary> = {
         statusUpcoming: "À venir",
       },
       myLeadsPreview: {
-        title: "Mes Prospects",
-        viewAllLink: "Voir tous les prospects",
+        title: "Mes Produits",
+        viewAllLink: "Voir tous les produits",
       },
     },
     analyticsPage: {
       title: "Analytique",
-      subtitle: "Prévision du portefeuille, performance par secteur et vitesse de réponse de l'agent.",
+      subtitle: "Prévision d'opportunités, performance par catégorie et vitesse de réponse des alertes.",
       statActivePushDevices: "Appareils Push Actifs",
       statIosDevices: "Appareils iOS",
       statAndroidDevices: "Appareils Android",
       statAvgResponseTime: "Temps de Réponse Moyen (sec)",
-      leadVolumeForecastTitle: "Prévision du Volume de Prospects",
-      leadVolumeNewLeadsLabel: "Nouveaux Prospects",
-      leadVolumeCumulativeLabel: "Prospects Cumulés",
-      industryDominanceMatrixTitle: "Matrice de Dominance par Secteur",
-      industryDominancePipelineValueLabel: "Valeur du Portefeuille",
-      agentResponseSpeedTitle: "Métriques de Vitesse de Réponse de l'Agent",
+      leadVolumeForecastTitle: "Prévision du Volume de Produits",
+      leadVolumeNewLeadsLabel: "Nouveaux Produits",
+      leadVolumeCumulativeLabel: "Produits Cumulés",
+      industryDominanceMatrixTitle: "Matrice d'Opportunité par Catégorie",
+      industryDominancePipelineValueLabel: "Valeur d'Opportunité",
+      agentResponseSpeedTitle: "Métriques de Vitesse de Réponse des Alertes",
       agentResponseSpeedAverageLabel: "Moyenne",
       emptyStateTitle: "Aucune donnée pour le moment",
     },
     superAdminPage: {
       title: "Administration de la Plateforme",
-      subtitle: "Activité de la plateforme entre locataires — volume de prospects, de notifications et d'espaces de travail dans toutes les entreprises.",
+      subtitle: "Activité de la plateforme entre locataires — volume de produits, de notifications et d'espaces de travail dans toutes les entreprises.",
       statTotalCompanies: "Entreprises Totales",
       statTotalUsers: "Utilisateurs Totaux",
-      statTotalLeads: "Prospects Totaux",
-      statHotLeads: "Prospects Chauds",
+      statTotalLeads: "Produits Totaux",
+      statHotLeads: "Haute Opportunité",
       statNotificationsSent: "Notifications Envoyées",
       companyTableTitle: "Entreprises",
       companyTableName: "Entreprise",
       companyTableUsers: "Utilisateurs",
-      companyTableLeads: "Prospects",
+      companyTableLeads: "Produits",
       companyTableCreated: "Créée",
       companyTableEmpty: "Aucune entreprise pour le moment.",
       activityFeedTitle: "Activité Globale",
@@ -5738,22 +5147,22 @@ export const languages: Record<Locale, LanguageDictionary> = {
       backLink: "Retour à l'Équipe",
       roleLabel: "Rôle",
       statusLabel: "Statut",
-      statsLeadsUpdated: "Prospects Mis à Jour",
+      statsLeadsUpdated: "Produits Analysés",
       statsNotesAdded: "Notes Ajoutées",
-      statsSalesStatusChanges: "Changements de Statut de Vente",
-      statsFollowUpsScheduled: "Suivis Planifiés",
+      statsSalesStatusChanges: "Changements de Statut",
+      statsFollowUpsScheduled: "Révisions Planifiées",
       statsLastLogin: "Dernière Connexion",
       statsLastActivity: "Dernière Activité",
       never: "Jamais",
-      futureReadyTitle: "Performance des Prospects",
-      futureReadyNotice: "Performance sur les prospects attribués à ce membre.",
-      statsAssignedLeads: "Prospects Attribués",
-      statsWonLeads: "Prospects Gagnés",
-      statsLostLeads: "Prospects Perdus",
-      statsFollowUpsDue: "Suivis en Attente",
-      statsHotLeads: "Prospects Chauds",
-      statsNegotiating: "En Négociation",
-      statsConversionRate: "Taux de Conversion",
+      futureReadyTitle: "Performance des Produits",
+      futureReadyNotice: "Performance sur les produits analysés par ce membre.",
+      statsAssignedLeads: "Produits Analysés",
+      statsWonLeads: "Validés",
+      statsLostLeads: "Rejetés",
+      statsFollowUpsDue: "Révisions en Attente",
+      statsHotLeads: "Haute Opportunité",
+      statsNegotiating: "En Recherche",
+      statsConversionRate: "Taux de Validation",
       activityTitle: "Activité Récente",
       activityEmptyState: "Aucune activité pour le moment.",
     },
@@ -5761,16 +5170,16 @@ export const languages: Record<Locale, LanguageDictionary> = {
       navLink: "Performance de l'Équipe",
       backLink: "Retour à l'Équipe",
       title: "Performance de l'Équipe",
-      subtitle: "Voyez d'un coup d'œil ce que votre équipe de vente a accompli.",
+      subtitle: "Voyez d'un coup d'œil ce que votre équipe a analysé.",
       overviewTotalMembers: "Membres Totaux",
       overviewActiveMembers: "Membres Actifs",
-      overviewAssignedLeads: "Prospects Attribués",
-      overviewHotLeads: "Prospects Chauds",
-      overviewNegotiating: "En Négociation",
-      overviewWon: "Gagnés",
-      overviewLost: "Perdus",
-      overviewFollowUpsToday: "Suivis du Jour",
-      overviewFollowUpsOverdue: "Suivis en Retard",
+      overviewAssignedLeads: "Produits Analysés",
+      overviewHotLeads: "Haute Opportunité",
+      overviewNegotiating: "En Recherche",
+      overviewWon: "Validés",
+      overviewLost: "Rejetés",
+      overviewFollowUpsToday: "Révisions du Jour",
+      overviewFollowUpsOverdue: "Révisions en Retard",
       overviewActiveToday: "Actifs Aujourd'hui",
       overviewNoActivityToday: "Aucune Activité Aujourd'hui",
       sectionSnapshotTitle: "Aperçu du Jour",
@@ -5778,26 +5187,26 @@ export const languages: Record<Locale, LanguageDictionary> = {
       sectionNeedsAttentionTitle: "Nécessite de l'Attention",
       topPerformersTitle: "Les Plus Productifs Cette Semaine",
       topPerformersEmptyState: "Aucune activité cette semaine pour l'instant.",
-      attentionOverdueTitle: "Suivis en Retard",
-      attentionOverdueEmptyState: "Aucun suivi en retard. Bon travail.",
-      attentionUnassignedHotTitle: "Prospects Chauds Non Attribués",
-      attentionUnassignedHotEmptyState: "Aucun prospect chaud non attribué.",
+      attentionOverdueTitle: "Révisions en Retard",
+      attentionOverdueEmptyState: "Aucune révision en retard. Bon travail.",
+      attentionUnassignedHotTitle: "Haute Opportunité Non Démarrée",
+      attentionUnassignedHotEmptyState: "Aucun produit à haute opportunité non démarré.",
       attentionNoActivityEmptyState: "Tout le monde a été actif aujourd'hui.",
-      viewLeadLink: "Voir le prospect",
+      viewLeadLink: "Voir le produit",
       tableTitle: "Performance de l'Équipe",
       tableEmptyState: "Aucun membre d'équipe pour le moment.",
       tableMember: "Membre",
-      tableAssignedLeads: "Prospects Attribués",
-      tableHot: "Chauds",
-      tableNegotiating: "En Négociation",
-      tableWon: "Gagnés",
-      tableLost: "Perdus",
-      tableFollowUpsDue: "Suivis en Attente",
+      tableAssignedLeads: "Produits Analysés",
+      tableHot: "Haute Opp.",
+      tableNegotiating: "En Recherche",
+      tableWon: "Validés",
+      tableLost: "Rejetés",
+      tableFollowUpsDue: "Révisions en Attente",
       tableNotesAdded: "Notes Ajoutées",
-      tableStatusChanges: "Progression du Prospect",
+      tableStatusChanges: "Progression du Produit",
       tableLastActivity: "Dernière Activité",
       tableLastLogin: "Dernière Connexion",
-      tableConversionRate: "Taux de Conversion",
+      tableConversionRate: "Taux de Validation",
       never: "Jamais",
       timelineTitle: "Chronologie d'Activité",
       timelineEmptyState: "Aucune activité dans cette période.",
@@ -5815,13 +5224,13 @@ export const languages: Record<Locale, LanguageDictionary> = {
       filterMemberAll: "Tous les Membres",
       filterTypeLabel: "Type d'Activité",
       filterTypeAll: "Toute l'Activité",
-      activityTypeLeadAssigned: "Prospect Attribué",
-      activityTypeLeadReassigned: "Prospect Réattribué",
+      activityTypeLeadAssigned: "Produit en Liste de Suivi",
+      activityTypeLeadReassigned: "Produit Analysé",
       activityTypeNoteAdded: "Note Ajoutée",
-      activityTypeSalesStatusChanged: "Statut de Vente Modifié",
-      activityTypeLeadWon: "Prospect Gagné",
-      activityTypeLeadLost: "Prospect Perdu",
-      activityTypeFollowupScheduled: "Suivi Planifié",
+      activityTypeSalesStatusChanged: "Statut Modifié",
+      activityTypeLeadWon: "Produit Validé",
+      activityTypeLeadLost: "Produit Rejeté",
+      activityTypeFollowupScheduled: "Produit Créé",
     },
     changePassword: {
       title: "Définissez un nouveau mot de passe",
@@ -6113,158 +5522,32 @@ export const languages: Record<Locale, LanguageDictionary> = {
       mutationToastTitle: "Ceci est une démo en direct",
       mutationToastDescription: "Inscrivez-vous gratuitement pour enregistrer ce type de modification.",
     },
-    addLead: {
-      button: "+ Ajouter un Prospect",
-      modalTitle: "Ajouter un Prospect",
-      modalSubtitle: "Saisissez manuellement les informations d'un prospect pour l'ajouter à votre pipeline.",
-      firstNameLabel: "Prénom",
-      firstNamePlaceholder: "Jane",
-      lastNameLabel: "Nom",
-      lastNamePlaceholder: "Doe",
-      emailLabel: "Courriel",
-      emailPlaceholder: "jane@exemple.com",
-      phoneLabel: "Téléphone",
-      phonePlaceholder: "+1 555 234 9821",
-      companyLabel: "Entreprise",
-      companyPlaceholder: "Groupe Immobilier Exemple",
-      industryLabel: "Secteur",
-      industryOtherOption: "Autre",
-      industryOtherPlaceholder: "Saisir le secteur",
-      sourceLabel: "Source",
-      sourceOptions: {
-        referral: "Recommandation",
-        website: "Site Web",
-        coldCall: "Appel à Froid",
-        tradeShow: "Salon Professionnel",
-        socialMedia: "Réseaux Sociaux",
-        advertisement: "Publicité",
-        other: "Autre",
-      },
-      sourceOtherPlaceholder: "Saisir la source",
-      notesLabel: "Notes",
-      notesPlaceholder: "Toute information utile pour l'équipe commerciale...",
-      statusLabel: "Statut",
+    analyzeProduct: {
+      button: "+ Analyser un Produit",
+      modalTitle: "Analyser un Produit",
+      modalSubtitle: "Saisissez ce que vous savez sur ce produit pour obtenir un score d'opportunité.",
+      nameLabel: "Nom du Produit",
+      namePlaceholder: "Écouteurs Sans Fil Pro",
+      categoryLabel: "Catégorie",
+      categoryOtherOption: "Autre",
+      categoryOtherPlaceholder: "Saisir la catégorie",
+      supplierCostLabel: "Coût Fournisseur",
+      supplierCostPlaceholder: "8.50",
+      sellingPriceLabel: "Prix de Vente",
+      sellingPricePlaceholder: "29.99",
+      competitionLevelLabel: "Niveau de Concurrence",
+      estimatedDemandLabel: "Demande Estimée",
+      levelOptions: { LOW: "Faible", MEDIUM: "Moyenne", HIGH: "Élevée" },
       cancelButton: "Annuler",
-      saveButton: "Enregistrer le Prospect",
-      saveButtonLoading: "Enregistrement...",
-      successToastTitle: "Prospect ajouté",
-      successToastDescription: "Le prospect apparaît maintenant dans votre pipeline.",
-      genericError: "Échec de l'enregistrement de ce prospect. Veuillez réessayer.",
-    },
-    csvImport: {
-      button: "Importer des Prospects",
-      modalTitle: "Importer des Prospects depuis un CSV ou Excel",
-      stepUpload: "Téléverser",
-      stepMap: "Associer les Colonnes",
-      stepSummary: "Résumé",
-      fileInputLabel: "Fichier CSV ou Excel",
-      chooseFileButton: "Choisir un Fichier",
-      noFileError: "Choisissez un fichier CSV ou Excel (.xlsx) pour continuer.",
-      parseError: "Impossible de lire ce fichier. Vérifiez qu'il s'agit d'un fichier .csv ou .xlsx valide.",
-      missingRequiredColumnError:
-        "Nous n'avons pas trouvé de colonne Nom. Assurez-vous que votre CSV comporte une colonne comme « Nom » ou « Nom Complet », ou des colonnes séparées « Prénom »/« Nom ».",
-      previewDescription: "Nous avons automatiquement associé vos colonnes. Voici un aperçu des premières lignes avant l'importation.",
-      previewHeader: "Aperçu",
-      fieldOptions: {
-        firstName: "Prénom",
-        lastName: "Nom",
-        fullName: "Nom",
-        email: "Courriel",
-        phone: "Téléphone",
-        companyName: "Entreprise",
-        nicho: "Secteur",
-        source: "Source",
-        message: "Notes",
-        status: "Statut",
-        ignore: "Ne pas importer",
-      },
-      backButton: "Retour",
-      continueButton: "Continuer",
-      importButton: "Importer les Prospects",
-      importButtonLoading: "Importation...",
-      summaryTitle: "Importation terminée",
-      summaryTotal: "Lignes traitées",
-      summarySucceeded: "Importés",
-      summaryDuplicates: "Doublons",
-      summaryFailed: "Échoués",
-      summarySkipped: "Ignorés",
-      summaryErrorsHeader: "Problèmes",
-      doneButton: "Terminé",
-      genericError: "Échec de l'importation. Veuillez réessayer.",
-    },
-    leadIngestionSettings: {
-      title: "Ingestion de Prospects",
-      subtitle: "Importez de vrais prospects depuis votre API, votre site web ou vos automatisations.",
-      onboardingTitle: "Comment ça marche",
-      onboardingStep1Title: "Générez votre clé API",
-      onboardingStep1Description: "Créez une clé dans la section Clés API ci-dessus. Vous ne verrez la clé complète qu'une seule fois, copiez-la donc immédiatement.",
-      onboardingStep2Title: "Envoyez votre premier prospect",
-      onboardingStep2Description: "Utilisez le Test Rapide ci-dessous pour envoyer un prospect d'exemple avec cURL, ou appelez l'endpoint depuis votre propre système.",
-      onboardingStep3Title: "Consultez le prospect qualifié par l'IA dans votre tableau de bord",
-      onboardingStep3Description: "En quelques secondes, il apparaît avec un score, une intention d'achat et une action recommandée.",
-      copyEndpointLabel: "Copier l'URL de l'endpoint",
-      endpointSectionTitle: "Endpoint",
-      apiSectionTitle: "Accès API",
-      apiSectionDescription: "Envoyez un POST en JSON pour créer un prospect avec l'une de vos clés API ci-dessus.",
-      requiredFieldsLabel: "Champs requis : name, email, phone, nicho, message. Optionnel : companyName.",
-      endpointLabel: "Endpoint : POST /api/v1/sales/assistant",
-      headerLabel: "En-tête requis : x-api-key",
-      headerDescription:
-        "Chaque requête doit inclure votre clé API dans l'en-tête x-api-key. Sans cela, le prospect n'est pas rattaché à votre espace de travail et n'apparaîtra pas dans votre tableau de bord des Prospects — il est capturé sous le compte de démonstration public à la place.",
-      curlLabel: "cURL",
-      jsLabel: "JavaScript (fetch)",
-      noApiKeyNotice: "Générez une clé API ci-dessus pour voir un exemple fonctionnel.",
-      successResponseLabel: "Réponse réussie : HTTP 201 Created",
-      successResponseDescription:
-        "Une réponse 201 signifie que le prospect a été reçu et enregistré avec succès dans votre espace de travail. Le corps de la réponse inclut le prospect enregistré, son id et son companyId — vérifiez que le companyId correspond à votre espace de travail avant d'investiguer davantage.",
-      afterSubmissionTitle: "Que se passe-t-il après une réponse 201",
-      afterSubmissionSteps: [
-        "Le prospect est analysé par l'IA.",
-        "Un score de qualité (lead score) est calculé.",
-        "L'intention d'achat est détectée.",
-        "Une action recommandée est générée.",
-        "Le prospect apparaît dans votre tableau de bord des Prospects.",
-      ],
-      testApiTitle: "Test Rapide",
-      testApiDescription:
-        "Copiez l'exemple ci-dessous et envoyez-le avec votre clé API. Une réponse 201 confirme que ça fonctionne — le prospect apparaîtra immédiatement dans votre tableau de bord.",
-      exampleRequestBodyLabel: "Exemple de corps de requête",
-      copyCurlButtonLabel: "Copier cURL",
-      copyJsonButtonLabel: "Copier JSON",
-      successExplanationTitle: "HTTP 201 Created",
-      successExplanationBody:
-        "Votre prospect a été reçu avec succès. Notre IA a analysé le prospect, calculé le score, détecté l'intention d'achat et l'a ajouté à votre tableau de bord commercial.",
-      pipelineTitle: "De l'envoi à votre tableau de bord",
-      pipelineSteps: ["Prospect Entrant", "Qualification IA", "Score du Prospect", "Tableau de Bord"],
-      advancedDocsTitle: "Documentation avancée",
-      apiReferenceTitle: "Référence et exemples de l'API",
-      rawApiExamplesLabel: "Exemples bruts de l'API",
-      troubleshootingSectionTitle: "Dépannage",
-      troubleshooting401Title: "401 Clé API invalide",
-      troubleshooting401Description:
-        "L'en-tête x-api-key est manquant, mal orthographié, ou la clé a été révoquée. Copiez la clé exactement telle qu'elle a été affichée lors de sa génération, ou créez-en une nouvelle ci-dessus.",
-      troubleshooting403Title: "403 Espace de travail non autorisé",
-      troubleshooting403Description:
-        "Votre clé est valide, mais le plan actuel de votre espace de travail n'inclut pas l'accès API, ou vous avez atteint la limite de prospects de votre plan. Passez à un plan supérieur pour continuer à envoyer des prospects réels.",
-      troubleshooting400Title: "400 Erreur de validation",
-      troubleshooting400Description:
-        "Un champ requis est manquant dans le corps de la requête (name, email, phone, nicho, message) ou un champ a un format invalide. Le message d'erreur de la réponse indique le champ exact.",
-      troubleshooting500Title: "500 Erreur serveur",
-      troubleshooting500Description:
-        "Une erreur est survenue de notre côté lors de l'enregistrement du prospect. Réessayez la requête — si le problème persiste, contactez le support avec l'horodatage de la requête échouée.",
-      embedFormSectionTitle: "Formulaire Intégré au Site Web",
-      embedFormSectionDescription: "Collez cet extrait sur votre site web pour capturer des prospects directement dans votre pipeline.",
-      embedSnippetLabel: "Extrait à intégrer",
-      webhookSectionTitle: "Webhooks",
-      webhookSectionDescription: "Envoyez un JSON à cette URL depuis Zapier, votre CRM ou toute automatisation pour créer un prospect.",
-      webhookUrlLabel: "URL du Webhook",
-      examplePayloadLabel: "Exemple de charge utile",
-      regenerateButton: "Régénérer",
-      regeneratedToast: "Une nouvelle URL a été générée. Mettez-la à jour partout où l'ancienne était utilisée.",
+      saveButton: "Analyser le Produit",
+      saveButtonLoading: "Analyse en cours...",
+      successToastTitle: "Produit analysé",
+      successToastDescription: "Le produit apparaît maintenant dans votre liste.",
+      genericError: "Échec de l'analyse de ce produit. Veuillez réessayer.",
     },
     integrations: {
       title: "Intégrations",
-      subtitle: "Connectez les outils que vous utilisez déjà pour envoyer des prospects automatiquement.",
+      subtitle: "Connectez les outils que vous utilisez déjà.",
       comingSoonBadge: "Bientôt Disponible",
       connectButton: "Connecter",
       facebookLeadAds: {
@@ -6273,23 +5556,23 @@ export const languages: Record<Locale, LanguageDictionary> = {
       },
       zapier: {
         name: "Zapier",
-        description: "Envoyez des prospects depuis plus de 6000 applications via l'action Webhooks de Zapier.",
+        description: "Automatisez des workflows avec plus de 6000 applications via l'action Webhooks de Zapier.",
         viewWebhookLink: "Voir la configuration du webhook",
       },
       hubspot: { name: "HubSpot", description: "Synchronisation bidirectionnelle avec vos contacts HubSpot CRM." },
-      salesforce: { name: "Salesforce", description: "Envoyez directement les prospects qualifiés vers Salesforce." },
+      salesforce: { name: "Salesforce", description: "Envoyez directement les produits validés vers Salesforce." },
     },
     mobileApp: {
-      pageTitle: "AI Sales Assistant Mobile",
+      pageTitle: "AI Product Hunter Mobile",
       pageDescription:
-        "Gérez vos prospects, recevez des alertes de prospects chauds et suivez votre pipeline depuis votre téléphone Android.",
+        "Analysez des produits, recevez des alertes de haute opportunité et suivez vos recherches depuis votre téléphone Android.",
       versionLabel: "Version",
       lastUpdatedLabel: "Dernière mise à jour",
       requirementsTitle: "Configuration Android requise",
       requirements: [
         "Android 8.0 (Oreo) ou supérieur",
         "Environ 40 Mo d'espace de stockage libre",
-        "Une connexion internet pour synchroniser les prospects",
+        "Une connexion internet pour synchroniser les produits",
       ],
       downloadButtonLabel: "Télécharger pour Android",
       downloadUnavailableLabel: "Téléchargement bientôt disponible",
@@ -6299,35 +5582,20 @@ export const languages: Record<Locale, LanguageDictionary> = {
         "Appuyez sur « Télécharger pour Android » et attendez la fin du téléchargement.",
         "Ouvrez le fichier téléchargé. Si demandé, autorisez l'installation depuis ce navigateur/source dans les Paramètres.",
         "Appuyez sur « Installer » et attendez la fin de l'installation.",
-        "Ouvrez AI Sales Assistant et connectez-vous avec votre compte existant.",
+        "Ouvrez AI Product Hunter et connectez-vous avec votre compte existant.",
       ],
       settingsSectionTitle: "Application Mobile",
       settingsSectionSubtitle:
         "Partagez l'application Android avec votre équipe grâce au code QR ou au lien de téléchargement ci-dessous.",
-      hotLeadCallout: "Installez l'application mobile pour recevoir instantanément les notifications de Prospect Chaud.",
+      highOpportunityCallout: "Installez l'application mobile pour recevoir instantanément les notifications de Haute Opportunité.",
     },
-    leadsOnboarding: {
-      title: "Obtenez vos premiers prospects",
-      subtitle: "Choisissez comment vous souhaitez commencer à capturer de vrais prospects.",
-      addManually: {
-        title: "Ajouter manuellement",
-        description: "Saisissez vous-même les informations d'un prospect en quelques clics.",
-        cta: "Ajouter un Prospect",
-      },
-      importCsv: {
-        title: "Importer un CSV",
-        description: "Téléversez des prospects en masse depuis un export de tableur.",
-        cta: "Importer un CSV",
-      },
-      connectApi: {
-        title: "Connectez votre API",
-        description: "Envoyez des prospects depuis vos propres systèmes via une clé API.",
-        cta: "Voir la Documentation API",
-      },
-      embedForm: {
-        title: "Intégrez un formulaire sur votre site",
-        description: "Placez un extrait sur votre site pour capturer les visiteurs comme prospects.",
-        cta: "Obtenir le Code",
+    productsOnboarding: {
+      title: "Analysez votre premier produit",
+      subtitle: "Recherchez un produit ou une catégorie pour obtenir un score d'opportunité.",
+      analyzeFirst: {
+        title: "Analyser un produit",
+        description: "Saisissez les informations d'un produit pour obtenir un score en quelques secondes.",
+        cta: "Analyser un Produit",
       },
     },
     marketingCenter: {
@@ -6345,7 +5613,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         savingButton: "Enregistrement…",
         languageLabels: { en: "Anglais", es: "Espagnol" },
         categoryLabels: {
-          AI_SALES_ASSISTANT: "Assistant de Ventes IA",
+          GENERAL: "Général",
           SALES: "Ventes",
           PROMOTION: "Promotion",
           FOLLOW_UP: "Suivi",

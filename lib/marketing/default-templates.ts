@@ -17,62 +17,56 @@ export interface DefaultPlatformTemplate {
 // is only ever read once per template, on first seed.
 export const DEFAULT_PLATFORM_TEMPLATES: DefaultPlatformTemplate[] = [
   {
-    name: "AI Sales Assistant Launch",
+    name: "AI Product Hunter Launch",
     language: "en",
-    category: "AI_SALES_ASSISTANT",
-    subject: "Never Lose a Lead Again — Start Closing More Customers with AI",
+    category: "GENERAL",
+    subject: "Stop Guessing — Know a Product's Potential Before You Buy",
     message: `Hello,
 
-Are you losing potential customers because your team can't respond fast enough?
+Are you tired of sourcing products on Mercado Libre without knowing if they'll actually sell?
 
-Never Lose a Lead Again.
+Find Winning Products Before You Invest.
 
-AI Sales Assistant automatically follows up with your leads, keeps your pipeline organized, and helps your business convert more opportunities into paying customers.
+AI Product Hunter analyzes demand, competition, pricing, and margin for any product idea, giving you an Opportunity Score and a clear recommendation before you spend a peso on inventory.
 
 Start your FREE 14-day trial
 No credit card required.
 
 Getting started is simple:
 • Create your free account.
-• Import your leads:
-   - Manually
-   - CSV file
-   - Supported integrations
-• Let AI automatically engage with your leads.
-• Receive instant notifications by Email, Slack, or directly on your phone using our mobile app.
-• Track everything from your dashboard.
+• Search a product or category.
+• Enter your supplier cost, selling price, competition, and demand.
+• Get an instant Opportunity Score with a full explanation.
+• Track every product you're evaluating in one dashboard.
 
-Start today and discover how AI Sales Assistant can help you save time, respond faster, and grow your business.
+Start today and discover how AI Product Hunter helps you source smarter and avoid costly guesses.
 
 ${APP_URL}`,
   },
   {
-    name: "Lanzamiento AI Sales Assistant",
+    name: "Lanzamiento AI Product Hunter",
     language: "es",
-    category: "AI_SALES_ASSISTANT",
-    subject: "Nunca Pierdas un Cliente Potencial — Empieza a Vender Más con Inteligencia Artificial",
+    category: "GENERAL",
+    subject: "Deja de Adivinar — Conoce el Potencial de un Producto Antes de Comprarlo",
     message: `Hola,
 
-¿Estás perdiendo clientes potenciales porque tu equipo no puede responder lo suficientemente rápido?
+¿Estás cansado de buscar productos para Mercado Libre sin saber si realmente se van a vender?
 
-Nunca Pierdas un Cliente Potencial.
+Encuentra Productos Ganadores Antes de Invertir.
 
-AI Sales Assistant automatiza el seguimiento de tus prospectos, mantiene organizado tu proceso comercial y te ayuda a convertir más oportunidades en clientes reales.
+AI Product Hunter analiza la demanda, la competencia, el precio y el margen de cualquier idea de producto, dándote un Puntaje de Oportunidad y una recomendación clara antes de gastar un peso en inventario.
 
 Comienza tu prueba GRATUITA de 14 días
 No necesitas tarjeta de crédito.
 
 Es muy fácil comenzar:
 • Crea tu cuenta gratuita.
-• Agrega tus prospectos:
-   - Manualmente
-   - Mediante un archivo CSV
-   - Desde integraciones compatibles
-• Deja que la Inteligencia Artificial haga el seguimiento automáticamente.
-• Recibe notificaciones en tiempo real por correo electrónico, Slack o directamente en tu teléfono mediante nuestra aplicación móvil.
-• Monitorea todos tus resultados desde el panel de control.
+• Busca un producto o categoría.
+• Ingresa tu costo de proveedor, precio de venta, competencia y demanda.
+• Obtén un Puntaje de Oportunidad instantáneo con una explicación completa.
+• Monitorea todos los productos que estás evaluando desde un solo panel.
 
-Empieza hoy y descubre cómo AI Sales Assistant puede ayudarte a ahorrar tiempo, responder más rápido y aumentar tus ventas.
+Empieza hoy y descubre cómo AI Product Hunter te ayuda a comprar de forma más inteligente y evitar errores costosos.
 
 ${APP_URL}`,
   },

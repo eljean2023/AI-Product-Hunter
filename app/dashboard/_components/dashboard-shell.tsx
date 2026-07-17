@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { BarChart3, CreditCard, LayoutDashboard, LineChart, Lock, Mail, Menu, Moon, Search, Settings, ShieldCheck, Sun, Users, UsersRound, X } from "lucide-react";
+import { BarChart3, CreditCard, LayoutDashboard, LineChart, Lock, Mail, Menu, Moon, Package, Search, Settings, ShieldCheck, Sun, UsersRound, X } from "lucide-react";
 import type { LanguageDictionary, Locale } from "../../../utils/languages";
 import type { Theme } from "../../../lib/theme/cookie";
 import { Logo } from "../../../components/brand/logo";
@@ -70,11 +70,11 @@ export function DashboardShell({
   const workspaceItems: NavItem[] = canManageCompany
     ? [
         { href: "/dashboard", label: dict.nav.overview, icon: LayoutDashboard },
-        { href: "/dashboard/leads", label: dict.nav.leads, icon: Users },
+        { href: "/dashboard/products", label: dict.nav.products, icon: Package },
       ]
     : [
         { href: "/dashboard", label: dict.nav.dashboard, icon: LayoutDashboard },
-        { href: "/dashboard/leads", label: dict.nav.myLeads, icon: Users },
+        { href: "/dashboard/products", label: dict.nav.myProducts, icon: Package },
       ];
 
   // Owner/Admin (and DEMO mid-trial) only — a plain Member gets none of this, not even locked.
@@ -117,7 +117,7 @@ export function DashboardShell({
   // it must stay reachable regardless of isTrialLimited.
   const lockedNavHrefs = new Set(
     isTrialLimited
-      ? ["/dashboard", "/dashboard/leads", "/dashboard/analytics", "/dashboard/settings", "/dashboard/team", "/dashboard/marketing", "/dashboard/team/performance"]
+      ? ["/dashboard", "/dashboard/products", "/dashboard/analytics", "/dashboard/settings", "/dashboard/team", "/dashboard/marketing", "/dashboard/team/performance"]
       : [],
   );
 

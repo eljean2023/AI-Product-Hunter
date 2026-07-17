@@ -1,9 +1,10 @@
 import { prisma } from "../lib/prisma";
 import { hashPassword } from "../lib/auth/password";
-import { DEMO_COMPANY_NAME } from "../lib/leads/demo-company";
+import { DEMO_COMPANY_NAME } from "../lib/products/demo-company";
+import { calculateOpportunityScore, deriveConfidenceScore, deriveProductRecommendation, buildMarketAnalysis } from "../lib/products/scoring";
 import { ActivityType, SubscriptionPlanCode } from "../generated/prisma/client";
 
-const DEMO_ADMIN_EMAIL = "demo@aisalesassistant.com";
+const DEMO_ADMIN_EMAIL = "demo@aiproducthunter.com";
 const DEMO_ADMIN_PASSWORD = process.env.DEMO_PASSWORD ?? "DemoPass123!";
 
 // Starter/Professional prices match the values already live on the public pricing page;
@@ -42,6 +43,23 @@ const DEFAULT_PLANS = [
   },
 ] as const;
 
+// A handful of sample products for the seeded demo workspace, spanning strong/worth-testing/
+// risky outcomes so the dashboard shows a realistic mix instead of all-green data.
+const DEMO_PRODUCT_SEEDS: Array<{
+  name: string;
+  category: string;
+  supplierCost: number;
+  sellingPrice: number;
+  competitionLevel: "LOW" | "MEDIUM" | "HIGH";
+  estimatedDemand: "LOW" | "MEDIUM" | "HIGH";
+}> = [
+  { name: "Resistance Bands Set", category: "SportsOutdoors", supplierCost: 3.5, sellingPrice: 22.99, competitionLevel: "LOW", estimatedDemand: "HIGH" },
+  { name: "Bluetooth Smartwatch", category: "Electronics", supplierCost: 15, sellingPrice: 49.99, competitionLevel: "MEDIUM", estimatedDemand: "HIGH" },
+  { name: "Screen Protector 3-Pack", category: "Electronics", supplierCost: 0.8, sellingPrice: 4.99, competitionLevel: "HIGH", estimatedDemand: "MEDIUM" },
+  { name: "Ceramic Plant Pot Set", category: "HomeGarden", supplierCost: 6, sellingPrice: 28.99, competitionLevel: "MEDIUM", estimatedDemand: "MEDIUM" },
+  { name: "Pet Grooming Glove", category: "PetSupplies", supplierCost: 2, sellingPrice: 12.99, competitionLevel: "HIGH", estimatedDemand: "HIGH" },
+];
+
 async function main() {
   for (const plan of DEFAULT_PLANS) {
     await prisma.subscriptionPlan.upsert({
@@ -77,6 +95,56 @@ async function main() {
       },
     });
     console.log(`Seeded demo login: ${DEMO_ADMIN_EMAIL} / ${DEMO_ADMIN_PASSWORD}`);
+
+    const existingProducts = await prisma.product.count({ where: { companyId: company.id } });
+    if (existingProducts === 0) {
+      for (const seed of DEMO_PRODUCT_SEEDS) {
+        const { score, signals } = calculateOpportunityScore(seed);
+        const productRecommendation = deriveProductRecommendation(score);
+        const confidenceScore = deriveConfidenceScore(seed, signals);
+        const marketAnalysis = buildMarketAnalysis(seed.category, score, signals, confidenceScore);
+        const marginPct = signals.marginPct !== null ? Math.round(signals.marginPct * 10000) / 100 : null;
+
+        const product = await prisma.product.create({
+          data: {
+            companyId: company.id,
+            name: seed.name,
+            category: seed.category,
+            supplierCost: seed.supplierCost,
+            sellingPrice: seed.sellingPrice,
+            competitionLevel: seed.competitionLevel,
+            estimatedDemand: seed.estimatedDemand,
+            marginPct,
+            opportunityScore: score,
+            marketAnalysis,
+            productRecommendation,
+            confidenceScore,
+            createdById: admin.id,
+          },
+        });
+
+        await prisma.productAnalysis.create({
+          data: { productId: product.id, score, reason: marketAnalysis },
+        });
+
+        for (const hit of signals.hits) {
+          await prisma.marketSignal.create({
+            data: { productId: product.id, category: hit.category, weight: hit.weight, detail: hit.detail },
+          });
+        }
+
+        await prisma.activityLog.create({
+          data: {
+            companyId: company.id,
+            productId: product.id,
+            userId: admin.id,
+            type: ActivityType.PRODUCT_CREATED,
+            message: `Product "${product.name}" was analyzed (score ${score}).`,
+          },
+        });
+      }
+      console.log(`Seeded ${DEMO_PRODUCT_SEEDS.length} demo products.`);
+    }
   } else {
     console.log(`Demo admin already exists: ${DEMO_ADMIN_EMAIL}`);
   }

@@ -6,7 +6,7 @@ import { getLocale } from "../../../lib/locale/cookie";
 import { getDictionary } from "../../../utils/languages";
 import { prisma } from "../../../lib/prisma";
 import { getTeamSeatUsage } from "../../../lib/subscriptions/team";
-import { getRecentActivity, getTeamMemberLastActivity } from "../../../lib/leads/queries";
+import { getRecentActivity, getTeamMemberLastActivity } from "../../../lib/products/queries";
 import { formatInTimeZone } from "../../../lib/datetime/timezone";
 import { TeamMembersSettings, type TeamMemberRow } from "../settings/_components/team-members-settings";
 import { TeamUsageMeter } from "./_components/team-usage-meter";

@@ -1,6 +1,6 @@
 import { Card } from "../../../components/ui/card";
 import { formatInTimeZone } from "../../../lib/datetime/timezone";
-import type { RecentActivityItem } from "../../../lib/leads/queries";
+import type { RecentActivityItem } from "../../../lib/products/queries";
 import type { Locale } from "../../../utils/languages";
 
 export function RecentActivityTable({
@@ -34,7 +34,7 @@ export function RecentActivityTable({
                   </td>
                   <td className="py-3 pr-4 text-slate-800 dark:text-slate-200">{item.message}</td>
                   <td className="whitespace-nowrap py-3 text-right text-slate-500">
-                    {item.userName ?? item.leadName ?? "—"}
+                    {item.userName ?? item.productName ?? "—"}
                   </td>
                 </tr>
               ))}

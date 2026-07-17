@@ -8,7 +8,7 @@ import { signIn } from "../../lib/auth/auth";
 import { RateLimitedSignInError } from "../../lib/auth/credentials";
 import { hashPassword, generateResetToken, hashResetToken } from "../../lib/auth/password";
 import { sendPasswordResetEmail, sendWelcomeEmail } from "../../lib/notifications/send";
-import { checkRateLimit, getClientIp } from "../../lib/leads/rate-limit";
+import { checkRateLimit, getClientIp } from "../../lib/rate-limit";
 import {
   registerSchema,
   loginSchema,
@@ -16,8 +16,8 @@ import {
   resetPasswordSchema,
 } from "../../lib/validation/auth.schemas";
 import { ActivityType } from "../../generated/prisma/client";
-import { buildIntentAnalysis, calculateLeadScore, deriveAiAnalysis, deriveLeadStatus } from "../../lib/leads/scoring";
-import { getNextAvailableHourInTimeZone, isValidTimeZone } from "../../lib/datetime/timezone";
+import { buildMarketAnalysis, calculateOpportunityScore, deriveConfidenceScore, deriveProductRecommendation } from "../../lib/products/scoring";
+import { isValidTimeZone } from "../../lib/datetime/timezone";
 import { addDays, getDefaultTrialDays } from "../../lib/subscriptions/trial";
 import { emitPlatformEvent } from "../../lib/platform-events/emit";
 import { resolveRequestCurrency } from "../../lib/currency/detectCurrency";
@@ -25,64 +25,64 @@ import type { AuthActionState } from "./auth-state";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-// Five sample leads seeded for every new workspace so the dashboard shows an active
-// pipeline from day one instead of an empty state. Each is flagged isDemo: true and gets
-// purged automatically the moment the company's first live lead arrives (see
-// app/api/v1/sales/assistant/route.ts). Scores/status are derived from the same scoring
-// pipeline real leads go through, so the seeded data matches what a real lead would look
-// like for its niche and message.
-const DEMO_LEAD_SEEDS: Array<{
+// Five sample products seeded for every new workspace so the dashboard shows real opportunity
+// data from day one instead of an empty state. Each is flagged isDemo: true and gets purged
+// automatically the moment the company's first real analysis lands (see
+// lib/products/create-product.ts's purgeDemoProductsIfNeeded). Scores are derived from the same
+// scoring pipeline real products go through, so the seeded data matches what a real search
+// would produce for its inputs.
+const DEMO_PRODUCT_SEEDS: Array<{
   name: string;
-  email: string;
-  phone: string;
-  nicho: string;
-  companyName: string;
-  message: string;
+  category: string;
+  supplierCost: number;
+  sellingPrice: number;
+  competitionLevel: "LOW" | "MEDIUM" | "HIGH";
+  estimatedDemand: "LOW" | "MEDIUM" | "HIGH";
   daysAgo: number;
 }> = [
   {
-    name: "Morgan Ellis",
-    email: "morgan.ellis@example.com",
-    phone: "+15550101001",
-    nicho: "Clinica",
-    companyName: "Example Wellness Clinic",
-    message: "Looking for a way to manage patient inquiries from our website.",
+    name: "Yoga Mat Premium",
+    category: "SportsOutdoors",
+    supplierCost: 4,
+    sellingPrice: 24.99,
+    competitionLevel: "LOW",
+    estimatedDemand: "HIGH",
     daysAgo: 9,
   },
   {
-    name: "Taylor Brooks",
-    email: "taylor.brooks@example.com",
-    phone: "+15550101002",
-    nicho: "BienesRaices",
-    companyName: "Example Realty Group",
-    message: "We're interested in a demo for our listing inquiries.",
+    name: "Wireless Earbuds Pro",
+    category: "Electronics",
+    supplierCost: 8.5,
+    sellingPrice: 29.99,
+    competitionLevel: "MEDIUM",
+    estimatedDemand: "HIGH",
     daysAgo: 6,
   },
   {
-    name: "Jordan Lee",
-    email: "jordan.lee@example.com",
-    phone: "+15550101003",
-    nicho: "Seguros",
-    companyName: "Example Insurance Co.",
-    message: "Just browsing options for lead automation right now.",
+    name: "Generic Phone Case",
+    category: "Electronics",
+    supplierCost: 1.5,
+    sellingPrice: 6.99,
+    competitionLevel: "HIGH",
+    estimatedDemand: "MEDIUM",
     daysAgo: 12,
   },
   {
-    name: "Casey Ramirez",
-    email: "casey.ramirez@example.com",
-    phone: "+15550101004",
-    nicho: "Abogados",
-    companyName: "Example Law Partners",
-    message: "This is urgent — we're ready to buy and need this set up today.",
+    name: "Kitchen Knife Set",
+    category: "HomeGarden",
+    supplierCost: 12,
+    sellingPrice: 45,
+    competitionLevel: "MEDIUM",
+    estimatedDemand: "MEDIUM",
     daysAgo: 2,
   },
   {
-    name: "Riley Chen",
-    email: "riley.chen@example.com",
-    phone: "+15550101005",
-    nicho: "Autos",
-    companyName: "Example Auto Group",
-    message: "Can you send a quote for the dealership plan?",
+    name: "LED Strip Lights",
+    category: "HomeGarden",
+    supplierCost: 3,
+    sellingPrice: 15.99,
+    competitionLevel: "HIGH",
+    estimatedDemand: "HIGH",
     daysAgo: 4,
   },
 ];
@@ -165,45 +165,65 @@ export async function registerAction(
       });
 
       const now = Date.now();
-      for (const seed of DEMO_LEAD_SEEDS) {
-        const { score, signals } = calculateLeadScore(seed.nicho, seed.message);
-        const status = deriveLeadStatus(score);
-        const { clientIntent, recommendedAction, confidenceScore } = deriveAiAnalysis(status, signals);
-        const intentAnalysis = buildIntentAnalysis(seed.nicho, score, signals, confidenceScore);
+      for (const seed of DEMO_PRODUCT_SEEDS) {
+        const { score, signals } = calculateOpportunityScore({
+          category: seed.category,
+          supplierCost: seed.supplierCost,
+          sellingPrice: seed.sellingPrice,
+          competitionLevel: seed.competitionLevel,
+          estimatedDemand: seed.estimatedDemand,
+        });
+        const productRecommendation = deriveProductRecommendation(score);
+        const confidenceScore = deriveConfidenceScore(
+          {
+            category: seed.category,
+            supplierCost: seed.supplierCost,
+            sellingPrice: seed.sellingPrice,
+            competitionLevel: seed.competitionLevel,
+            estimatedDemand: seed.estimatedDemand,
+          },
+          signals,
+        );
+        const marketAnalysis = buildMarketAnalysis(seed.category, score, signals, confidenceScore);
+        const marginPct = signals.marginPct !== null ? Math.round(signals.marginPct * 10000) / 100 : null;
         const createdAt = new Date(now - seed.daysAgo * DAY_MS);
-        const scheduledDate = status === "CITA_AGENDADA" ? getNextAvailableHourInTimeZone(createdAt, timezone) : null;
 
-        const demoLead = await tx.lead.create({
+        const demoProduct = await tx.product.create({
           data: {
             companyId: company.id,
             isDemo: true,
             name: seed.name,
-            email: seed.email,
-            phone: seed.phone,
-            nicho: seed.nicho,
-            companyName: seed.companyName,
-            message: seed.message,
-            leadScore: score,
-            intentAnalysis,
-            clientIntent,
-            recommendedAction,
+            category: seed.category,
+            supplierCost: seed.supplierCost,
+            sellingPrice: seed.sellingPrice,
+            competitionLevel: seed.competitionLevel,
+            estimatedDemand: seed.estimatedDemand,
+            marginPct,
+            opportunityScore: score,
+            marketAnalysis,
+            productRecommendation,
             confidenceScore,
-            status,
-            scheduledDate,
+            createdById: user.id,
             createdAt,
           },
         });
 
-        await tx.leadScore.create({
-          data: { leadId: demoLead.id, score, status, reason: intentAnalysis, createdAt },
+        await tx.productAnalysis.create({
+          data: { productId: demoProduct.id, score, reason: marketAnalysis, createdAt },
         });
+
+        for (const hit of signals.hits) {
+          await tx.marketSignal.create({
+            data: { productId: demoProduct.id, category: hit.category, weight: hit.weight, detail: hit.detail, createdAt },
+          });
+        }
 
         await tx.activityLog.create({
           data: {
             companyId: company.id,
-            leadId: demoLead.id,
-            type: ActivityType.LEAD_CREATED,
-            message: `Lead "${demoLead.name}" submitted the public intake form.`,
+            productId: demoProduct.id,
+            type: ActivityType.PRODUCT_CREATED,
+            message: `Product "${demoProduct.name}" was analyzed (score ${score}).`,
             createdAt,
           },
         });

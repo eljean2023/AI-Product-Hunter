@@ -11,7 +11,7 @@ export async function writeTenantNotificationRecord(
       type: event.type,
       companyId: event.companyId,
       userId: event.userId,
-      leadId: event.leadId,
+      productId: event.productId,
       title: rendered.title,
       body: rendered.body,
       metadata: event.metadata ? (event.metadata as unknown as Prisma.InputJsonValue) : undefined,

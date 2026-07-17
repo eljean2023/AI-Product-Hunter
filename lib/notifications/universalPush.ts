@@ -14,7 +14,7 @@ export interface UniversalPushPayload {
   title: string;
   body: string;
   url?: string;
-  leadId?: string;
+  productId?: string;
 }
 
 interface PushDeliveryResult {
@@ -67,9 +67,9 @@ async function deliverToSubscription(
 }
 
 // Fans one alert out to every ACTIVE subscription for a company (iOS + Android
-// simultaneously) — this is the broker `notifyHotLead` calls once a lead crosses the
-// hot-lead threshold. Subscriptions whose endpoint the push service reports as gone are
-// flipped to DISABLED so future broadcasts stop retrying them.
+// simultaneously) — this is the broker `notifyHighOpportunityProduct` calls once a product
+// crosses the strong-opportunity threshold. Subscriptions whose endpoint the push service
+// reports as gone are flipped to DISABLED so future broadcasts stop retrying them.
 export async function broadcastUniversalPush(companyId: string, payload: UniversalPushPayload): Promise<void> {
   const subscriptions = await prisma.universalPushSubscription.findMany({
     where: { companyId, status: PushSubscriptionStatus.ACTIVE },

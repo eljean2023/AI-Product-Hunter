@@ -5,13 +5,13 @@ import { getLocale } from "../../../../lib/locale/cookie";
 import { getDictionary } from "../../../../utils/languages";
 import { prisma } from "../../../../lib/prisma";
 import {
-  getLeadsNeedingAttention,
+  getProductsNeedingAttention,
   getTeamActivityFeed,
   getTeamPerformanceByMember,
   getTeamPerformanceOverview,
   getTeamWeeklyActivityCounts,
-} from "../../../../lib/leads/queries";
-import { TEAM_ACTIVITY_TYPES } from "../../../../lib/leads/constants";
+} from "../../../../lib/products/queries";
+import { TEAM_ACTIVITY_TYPES } from "../../../../lib/products/constants";
 import {
   getTimeZoneOffsetMinutes,
   startOfDayInTimeZone,
@@ -22,7 +22,7 @@ import { ActivityType } from "../../../../generated/prisma/client";
 import { AIGuide } from "../../../../components/ai-guide/ai-guide";
 import { Badge } from "../../../../components/ui/badge";
 import { StatCard, MiniStatRow } from "../../_components/stat-card";
-import { Pagination } from "../../leads/_components/pagination";
+import { Pagination } from "../../products/_components/pagination";
 import { TeamPerformanceTable } from "./_components/team-performance-table";
 import { TeamPerformanceFilters, type PerformanceRange } from "./_components/team-performance-filters";
 import { TeamActivityTimeline } from "./_components/team-activity-timeline";
@@ -136,7 +136,7 @@ export default async function TeamPerformancePage({
     getTeamPerformanceOverview(companyId, companyTimezone),
     getTeamActivityFeed(companyId, { from, to, memberId, activityType }, page),
     getTeamWeeklyActivityCounts(companyId, byMember.map((row) => row.userId), weekStart),
-    getLeadsNeedingAttention(companyId),
+    getProductsNeedingAttention(companyId),
   ]);
 
   const teamMemberIdByUserId = Object.fromEntries(
@@ -152,7 +152,7 @@ export default async function TeamPerformancePage({
   const activeTodayCount = rowsWithActivity.filter((row) => row.activeToday).length;
   const noActivityMembers = rowsWithActivity.filter((row) => !row.activeToday).map((row) => row.name);
   const needsAttentionCount =
-    needsAttention.overdueFollowUps.length + needsAttention.unassignedHotLeads.length + noActivityMembers.length;
+    needsAttention.overdueReviews.length + needsAttention.highOpportunityUnstarted.length + noActivityMembers.length;
 
   const weeklyActivityByUserId = new Map(weeklyActivity.map((row) => [row.userId, row.weeklyActivityCount]));
   const topPerformerRows = byMember.map((row) => ({
@@ -183,18 +183,18 @@ export default async function TeamPerformancePage({
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatCard label={dict.teamPerformance.overviewTotalMembers} value={totalMembers} icon={UsersRound} />
           <StatCard label={dict.teamPerformance.overviewActiveMembers} value={activeMembers} icon={UserCheck} accent />
-          <StatCard label={dict.teamPerformance.overviewAssignedLeads} value={resolvedOverview.assignedLeads} icon={ClipboardList} />
-          <StatCard label={dict.teamPerformance.overviewHotLeads} value={resolvedOverview.hotLeads} icon={Flame} accent />
+          <StatCard label={dict.teamPerformance.overviewAssignedLeads} value={resolvedOverview.productsAnalyzed} icon={ClipboardList} />
+          <StatCard label={dict.teamPerformance.overviewHotLeads} value={resolvedOverview.highOpportunity} icon={Flame} accent />
         </div>
         <MiniStatRow
           items={[
             { label: dict.teamPerformance.overviewActiveToday, value: activeTodayCount },
             { label: dict.teamPerformance.overviewNoActivityToday, value: noActivityMembers.length },
-            { label: dict.teamPerformance.overviewNegotiating, value: resolvedOverview.negotiating },
-            { label: dict.teamPerformance.overviewWon, value: resolvedOverview.won },
-            { label: dict.teamPerformance.overviewLost, value: resolvedOverview.lost },
-            { label: dict.teamPerformance.overviewFollowUpsToday, value: resolvedOverview.followUpsToday },
-            { label: dict.teamPerformance.overviewFollowUpsOverdue, value: resolvedOverview.followUpsOverdue },
+            { label: dict.teamPerformance.overviewNegotiating, value: resolvedOverview.researching },
+            { label: dict.teamPerformance.overviewWon, value: resolvedOverview.validated },
+            { label: dict.teamPerformance.overviewLost, value: resolvedOverview.rejected },
+            { label: dict.teamPerformance.overviewFollowUpsToday, value: resolvedOverview.reviewsToday },
+            { label: dict.teamPerformance.overviewFollowUpsOverdue, value: resolvedOverview.reviewsOverdue },
           ]}
         />
       </section>
@@ -213,8 +213,8 @@ export default async function TeamPerformancePage({
         badge={<Badge variant={needsAttentionCount > 0 ? "warning" : "neutral"}>{needsAttentionCount}</Badge>}
       >
         <TeamNeedsAttention
-          overdueFollowUps={needsAttention.overdueFollowUps}
-          unassignedHotLeads={needsAttention.unassignedHotLeads}
+          overdueFollowUps={needsAttention.overdueReviews}
+          unassignedHotLeads={needsAttention.highOpportunityUnstarted}
           noActivityMembers={noActivityMembers}
           dict={dict}
           locale={locale}

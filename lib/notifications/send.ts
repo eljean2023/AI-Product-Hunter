@@ -5,7 +5,7 @@ import { broadcastUniversalPush } from "./universalPush";
 import { getCompanyFeatureFlags } from "../subscriptions/features";
 import { emitTenantNotification } from "../tenant-notifications/emit";
 import { wrapEmailBody, escapeHtml } from "../email/signature";
-import { formatInTimeZone } from "../datetime/timezone";
+import { PRODUCT_NAME } from "../constants";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
 
@@ -14,8 +14,8 @@ const RESEND_API_URL = "https://api.resend.com/emails";
 // mail still has a valid, deliverable From address instead of a placeholder domain.
 const RESEND_FROM = process.env.FROM_EMAIL ?? "eliacejeanultidev@gmail.com";
 
-// Platform-operator inbox for cross-tenant alerts (hot leads / demo bookings on the
-// public marketing site, where there's no real per-tenant admin to notify).
+// Platform-operator inbox for cross-tenant alerts (e.g. system-level notices with no real
+// per-tenant admin to notify).
 export const ADMIN_EMAIL = process.env.ADMIN_EMAIL ?? "eliacejeanultidev@gmail.com";
 
 // Destination inbox for the dashboard's "Contact Support" form
@@ -199,45 +199,43 @@ export async function sendSmsNotification(toPhoneNumber: string, text: string): 
   }
 }
 
-export interface HotLeadInput {
+export interface HighOpportunityProductInput {
   id: string;
   name: string;
-  email: string;
-  nicho: string;
-  leadScore: number;
+  category: string;
+  opportunityScore: number;
   companyId: string | null;
 }
 
-// Fires all enabled channels for a lead that just crossed the hot-lead threshold.
+// Fires all enabled channels for a product that just crossed the strong-opportunity threshold.
 // Failures on individual channels are recorded on their Notification row rather than
-// thrown, so one broken Slack webhook can't take down email delivery or the lead-create
+// thrown, so one broken Slack webhook can't take down email delivery or the product-create
 // response that triggered this.
-export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
-  if (!lead.companyId) return;
+export async function notifyHighOpportunityProduct(product: HighOpportunityProductInput): Promise<void> {
+  if (!product.companyId) return;
 
   const [admin, channelConfigs, flags] = await Promise.all([
     // DEMO accounts are a company's owner for the length of its trial (see registerAction) and
     // are only promoted to ADMIN on first paid subscription (see stripe/webhookHandlers.ts) — so
-    // this alert has to reach them too, or every trial company's hot-lead emails go silently
-    // unsent for the entire trial. SUPER_ADMIN is intentionally excluded, unchanged from before.
-    prisma.user.findFirst({ where: { companyId: lead.companyId, role: { in: ["ADMIN", "DEMO"] } }, orderBy: { createdAt: "asc" } }),
-    prisma.notificationChannelConfig.findMany({ where: { companyId: lead.companyId, isEnabled: true } }),
-    getCompanyFeatureFlags(lead.companyId),
+    // this alert has to reach them too, or every trial company's alert emails go silently unsent
+    // for the entire trial. SUPER_ADMIN is intentionally excluded, unchanged from before.
+    prisma.user.findFirst({ where: { companyId: product.companyId, role: { in: ["ADMIN", "DEMO"] } }, orderBy: { createdAt: "asc" } }),
+    prisma.notificationChannelConfig.findMany({ where: { companyId: product.companyId, isEnabled: true } }),
+    getCompanyFeatureFlags(product.companyId),
   ]);
 
-  const subject = `Hot Lead: ${lead.name} scored ${lead.leadScore}`;
+  const subject = `High Opportunity: ${product.name} scored ${product.opportunityScore}`;
   // Kept raw for the plain-text channels below (Slack/WhatsApp/SMS/webhook) — only the HTML
   // email body needs an escaped copy, since that's the one place this can be interpreted as
-  // markup instead of displayed as text. lead.name/email/nicho are attacker-controlled: the
-  // public, unauthenticated lead-intake API is exactly how this function gets called.
-  const summary = `${lead.name} (${lead.email}) in ${lead.nicho} just scored ${lead.leadScore}/100 — respond fast.`;
-  const emailSummary = `${escapeHtml(lead.name)} (${escapeHtml(lead.email)}) in ${escapeHtml(lead.nicho)} just scored ${lead.leadScore}/100 — respond fast.`;
+  // markup instead of displayed as text.
+  const summary = `${product.name} (${product.category}) just scored ${product.opportunityScore}/100 — worth a closer look.`;
+  const emailSummary = `${escapeHtml(product.name)} (${escapeHtml(product.category)}) just scored ${product.opportunityScore}/100 — worth a closer look.`;
   const html = wrapEmailBody(`<p>${emailSummary}</p>`);
 
   const deliveries: Promise<void>[] = [];
 
   if (admin) {
-    deliveries.push(deliverAndRecord(lead.companyId, lead.id, NotificationChannel.EMAIL, { to: admin.email, subject }, () =>
+    deliveries.push(deliverAndRecord(product.companyId, product.id, NotificationChannel.EMAIL, { to: admin.email, subject }, () =>
       sendEmailNotification(admin.email, subject, html),
     ));
   }
@@ -248,14 +246,14 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
     if (config.channel === NotificationChannel.SLACK) {
       const url = (config.config as { url?: string } | null)?.url;
       if (!url) continue;
-      deliveries.push(deliverAndRecord(lead.companyId, lead.id, NotificationChannel.SLACK, { url, text: summary }, () =>
+      deliveries.push(deliverAndRecord(product.companyId, product.id, NotificationChannel.SLACK, { url, text: summary }, () =>
         sendSlackNotification(url, summary),
       ));
     } else if (config.channel === NotificationChannel.WEBHOOK) {
       const url = (config.config as { url?: string } | null)?.url;
       if (!url) continue;
-      const payload = { event: "lead.hot", lead };
-      deliveries.push(deliverAndRecord(lead.companyId, lead.id, NotificationChannel.WEBHOOK, { url, payload }, () =>
+      const payload = { event: "product.high_opportunity", product };
+      deliveries.push(deliverAndRecord(product.companyId, product.id, NotificationChannel.WEBHOOK, { url, payload }, () =>
         sendWebhookNotification(url, payload),
       ));
     } else if (config.channel === NotificationChannel.WHATSAPP) {
@@ -264,7 +262,7 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
       if (!apiToken || !phoneNumber) continue;
       whatsappRecipient = phoneNumber;
       deliveries.push(
-        deliverAndRecord(lead.companyId, lead.id, NotificationChannel.WHATSAPP, { phoneNumber, text: summary }, () =>
+        deliverAndRecord(product.companyId, product.id, NotificationChannel.WHATSAPP, { phoneNumber, text: summary }, () =>
           sendWhatsAppNotification(apiToken, phoneNumber, summary),
         ),
       );
@@ -273,7 +271,7 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
       const { phoneNumber } = (config.config as { phoneNumber?: string } | null) ?? {};
       if (!phoneNumber) continue;
       deliveries.push(
-        deliverAndRecord(lead.companyId, lead.id, NotificationChannel.SMS, { phoneNumber, text: summary }, () =>
+        deliverAndRecord(product.companyId, product.id, NotificationChannel.SMS, { phoneNumber, text: summary }, () =>
           sendSmsNotification(phoneNumber, summary),
         ),
       );
@@ -285,188 +283,62 @@ export async function notifyHotLead(lead: HotLeadInput): Promise<void> {
   // Universal cross-platform mobile push (iOS + Android via Web Push/VAPID) — fans out
   // independently of the per-tenant channel toggles above, straight to every ACTIVE
   // UniversalPushSubscription registered for this company.
-  await broadcastUniversalPush(lead.companyId, {
-    title: `Hot Lead: ${lead.name}`,
+  await broadcastUniversalPush(product.companyId, {
+    title: `High Opportunity: ${product.name}`,
     body: summary,
-    url: `/dashboard/leads/${lead.id}`,
-    leadId: lead.id,
+    url: `/dashboard/products/${product.id}`,
+    productId: product.id,
   });
 
   // Tenant in-app/mobile-push notification (TenantNotification + MobileDevice) — independent of
   // the per-tenant channel toggles and the UniversalPushSubscription broadcast above; gated on
   // the company's `notifications` feature flag inside emitTenantNotification itself.
   await emitTenantNotification({
-    type: "LEAD_HOT",
-    companyId: lead.companyId,
-    leadId: lead.id,
-    metadata: { leadName: lead.name, leadScore: lead.leadScore },
+    type: "PRODUCT_HIGH_OPPORTUNITY",
+    companyId: product.companyId,
+    productId: product.id,
+    metadata: { productName: product.name, opportunityScore: product.opportunityScore },
   });
 
   await prisma.activityLog.create({
     data: {
-      companyId: lead.companyId,
-      leadId: lead.id,
+      companyId: product.companyId,
+      productId: product.id,
       type: ActivityType.NOTIFICATION_SENT,
-      message: `Hot lead alert sent for "${lead.name}" (score ${lead.leadScore}).`,
+      message: `High-opportunity alert sent for "${product.name}" (score ${product.opportunityScore}).`,
     },
   });
 
   await prisma.activityLog.create({
     data: {
-      companyId: lead.companyId,
-      leadId: lead.id,
+      companyId: product.companyId,
+      productId: product.id,
       type: ActivityType.NOTIFICATION_SENT,
-      message: `Universal mobile push network triggered. High-priority alert dispatched to iOS and Android devices for "${lead.name}".`,
+      message: `Universal mobile push network triggered. High-priority alert dispatched to iOS and Android devices for "${product.name}".`,
     },
   });
 
   if (whatsappRecipient) {
     await prisma.activityLog.create({
       data: {
-        companyId: lead.companyId,
-        leadId: lead.id,
+        companyId: product.companyId,
+        productId: product.id,
         type: ActivityType.NOTIFICATION_SENT,
-        message: `WhatsApp hot lead alert pushed to sales team manager for "${lead.name}".`,
+        message: `WhatsApp high-opportunity alert pushed to team for "${product.name}".`,
         metadata: { phoneNumber: whatsappRecipient } as Prisma.InputJsonValue,
       },
     });
   }
 }
 
-export interface DemoBookingInput {
-  id: string;
-  name: string;
-  email: string;
-  nicho: string;
-  companyName: string | null;
-  scheduledDate: Date;
-  companyId: string | null;
-}
-
-// Fires when a public intake submission scores high enough to auto-schedule an
-// appointment (status CITA_AGENDADA). Distinct from notifyHotLead: a booked demo is
-// notable even at a score below the hot-lead threshold, and the operator needs to know
-// a specific time slot was promised to a prospect.
-export async function notifyDemoBooked(lead: DemoBookingInput): Promise<void> {
-  const company = lead.companyId
-    ? await prisma.company.findUnique({ where: { id: lead.companyId }, select: { timezone: true } })
-    : null;
-  // Formats in the lead's own company's timezone (not the server's, not the platform
-  // operator's) — this is the same instant that'll show up in that company's Lead Timeline,
-  // so the admin-alert email and the in-app view always agree.
-  const formattedDate = formatInTimeZone(lead.scheduledDate, company?.timezone ?? "UTC", "en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-  const subject = `Demo booked: ${lead.name}`;
-  // lead.name/email/companyName are attacker-controlled — reachable via the public,
-  // unauthenticated lead-intake API — so they're escaped before landing in the HTML body.
-  const safeCompanyName = lead.companyName ? ` from ${escapeHtml(lead.companyName)}` : "";
-  const summary = `${escapeHtml(lead.name)} (${escapeHtml(lead.email)})${safeCompanyName} booked a demo for ${formattedDate}.`;
-  const html = wrapEmailBody(`<p>${summary}</p>`);
-
-  const result = await sendEmailNotification(ADMIN_EMAIL, subject, html);
-
-  if (!lead.companyId) return;
-
-  await prisma.notification.create({
-    data: {
-      companyId: lead.companyId,
-      leadId: lead.id,
-      channel: NotificationChannel.EMAIL,
-      status: result.ok ? NotificationStatus.SENT : NotificationStatus.FAILED,
-      payload: { to: ADMIN_EMAIL, subject } as Prisma.InputJsonValue,
-      error: result.error ?? null,
-      sentAt: result.ok ? new Date() : null,
-    },
-  });
-
-  await prisma.activityLog.create({
-    data: {
-      companyId: lead.companyId,
-      leadId: lead.id,
-      type: ActivityType.NOTIFICATION_SENT,
-      message: `Demo booking alert sent for "${lead.name}" (${formattedDate}).`,
-    },
-  });
-
-  await emitTenantNotification({
-    type: "APPOINTMENT_SCHEDULED",
-    companyId: lead.companyId,
-    leadId: lead.id,
-    metadata: { leadName: lead.name, scheduledDate: formattedDate },
-  });
-}
-
-export interface FollowUpDueInput {
-  id: string;
-  name: string;
-  nextAction: string | null;
-  followUpAt: Date;
-  companyId: string;
-  assignedTo: { id: string; name: string; email: string };
-  companyTimezone: string;
-}
-
-// Fires from the follow-up reminder cron (app/api/cron/followup-reminders) for a lead whose
-// follow-up time has passed — emails ONLY the assigned member (never company-wide/admin; admins
-// already get company-wide visibility via the dashboard's "Today's Follow-ups" widget, see
-// getTodaysFollowUps). Caller guarantees exactly-once delivery per scheduled event via
-// Lead.followUpReminderSentAt — this function just sends and logs, it never touches that field.
-export async function notifyFollowUpDue(lead: FollowUpDueInput): Promise<void> {
-  // Same instant, same company timezone as the Lead Timeline and the dashboard widget already
-  // show for this lead — the whole point of this function existing is that the email can never
-  // disagree with what's on screen.
-  const formattedDate = formatInTimeZone(lead.followUpAt, lead.companyTimezone, "en", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  });
-  const subject = `Follow-up due: ${lead.name}`;
-  const actionText = lead.nextAction ? ` (${escapeHtml(lead.nextAction)})` : "";
-  const summary = `Your follow-up${actionText} with ${escapeHtml(lead.name)} was due ${formattedDate}.`;
-  const html = wrapEmailBody(`<p>Hi ${escapeHtml(lead.assignedTo.name)},</p><p>${summary}</p>`);
-
-  const result = await sendEmailNotification(lead.assignedTo.email, subject, html);
-
-  await prisma.notification.create({
-    data: {
-      companyId: lead.companyId,
-      leadId: lead.id,
-      channel: NotificationChannel.EMAIL,
-      status: result.ok ? NotificationStatus.SENT : NotificationStatus.FAILED,
-      payload: { to: lead.assignedTo.email, subject } as Prisma.InputJsonValue,
-      error: result.error ?? null,
-      sentAt: result.ok ? new Date() : null,
-    },
-  });
-
-  await prisma.activityLog.create({
-    data: {
-      companyId: lead.companyId,
-      leadId: lead.id,
-      userId: lead.assignedTo.id,
-      type: ActivityType.NOTIFICATION_SENT,
-      message: `Follow-up reminder sent to ${lead.assignedTo.name} for "${lead.name}" (${formattedDate}).`,
-    },
-  });
-
-  await emitTenantNotification({
-    type: "FOLLOWUP_DUE",
-    companyId: lead.companyId,
-    leadId: lead.id,
-    userId: lead.assignedTo.id,
-    metadata: { leadName: lead.name, followUpAt: formattedDate },
-  });
-}
-
-// Password reset is account-security-critical and not tied to a lead/notification-channel
+// Password reset is account-security-critical and not tied to a product/notification-channel
 // config, so it bypasses the per-tenant Notification bookkeeping used above and just
 // delivers directly. Caller is responsible for not leaking delivery failures to the
 // requester (to avoid user-enumeration via error responses).
 export async function sendPasswordResetEmail(to: string, resetUrl: string): Promise<DeliveryResult> {
   const subject = "Reset your password";
   const html = wrapEmailBody(`
-    <p>We received a request to reset your AI Sales Assistant password.</p>
+    <p>We received a request to reset your ${PRODUCT_NAME} password.</p>
     <p><a href="${resetUrl}">Click here to choose a new password</a>. This link expires in 1 hour.</p>
     <p>If you didn't request this, you can safely ignore this email.</p>
   `);
@@ -477,13 +349,13 @@ export async function sendPasswordResetEmail(to: string, resetUrl: string): Prom
 // reset email, so a delivery failure is logged by the caller but never blocks or rolls
 // back the registration itself.
 export async function sendWelcomeEmail(to: string, name: string): Promise<DeliveryResult> {
-  const subject = "Welcome to AI Sales Assistant";
+  const subject = `Welcome to ${PRODUCT_NAME}`;
   // name is the registrant's own free-text input from the register form — escape before
   // it lands in the HTML body.
   const html = wrapEmailBody(`
     <p>Hi ${escapeHtml(name)},</p>
-    <p>Your AI Sales Assistant workspace is ready to go.</p>
-    <p>Log in any time to start tracking leads and appointments.</p>
+    <p>Your ${PRODUCT_NAME} workspace is ready to go.</p>
+    <p>Log in any time to start researching product opportunities.</p>
   `);
   return sendEmailNotification(to, subject, html);
 }
@@ -500,13 +372,13 @@ export async function sendWelcomeTeamMemberEmail(
   loginUrl: string,
   tempPassword: string,
 ): Promise<DeliveryResult> {
-  const subject = `Your ${companyName} workspace account on AI Sales Assistant is ready`;
+  const subject = `Your ${companyName} workspace account on ${PRODUCT_NAME} is ready`;
   // name/companyName are free-text fields set by the inviting admin — escape before they
   // land in the HTML body. tempPassword is system-generated/typed by the admin, not
   // attacker-controlled HTML, but escape it too for consistency.
   const html = wrapEmailBody(`
     <p>Hi ${escapeHtml(name)},</p>
-    <p>An admin created your account on <strong>${escapeHtml(companyName)}</strong>'s AI Sales Assistant workspace.</p>
+    <p>An admin created your account on <strong>${escapeHtml(companyName)}</strong>'s ${PRODUCT_NAME} workspace.</p>
     <p><a href="${loginUrl}">Log in here</a> with the credentials below. You'll be asked to set your own password the first time you sign in.</p>
     <p>Email: ${escapeHtml(to)}<br/>Temporary password: ${escapeHtml(tempPassword)}</p>
   `);
@@ -554,13 +426,13 @@ export async function sendSupportRequestConfirmation(
 
 async function deliverAndRecord(
   companyId: string,
-  leadId: string,
+  productId: string,
   channel: NotificationChannel,
   payload: Record<string, unknown>,
   send: () => Promise<DeliveryResult>,
 ): Promise<void> {
   const notification = await prisma.notification.create({
-    data: { companyId, leadId, channel, status: NotificationStatus.PENDING, payload: payload as Prisma.InputJsonValue },
+    data: { companyId, productId, channel, status: NotificationStatus.PENDING, payload: payload as Prisma.InputJsonValue },
   });
 
   const result = await send();

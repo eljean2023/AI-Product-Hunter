@@ -1,6 +1,6 @@
 import { GroupedActivityAccordion } from "./grouped-activity-accordion";
 import { formatInTimeZone } from "../../../lib/datetime/timezone";
-import type { RecentActivityItem } from "../../../lib/leads/queries";
+import type { RecentActivityItem } from "../../../lib/products/queries";
 import type { Locale } from "../../../utils/languages";
 
 // Admin/Super Admin dashboard's Recent Activity — same RecentActivityItem feed as

@@ -14,7 +14,6 @@ import { FeaturesSection } from "./features-section";
 import { IntegrationsSection } from "./integrations-section";
 import { TestimonialsSection } from "./testimonials-section";
 import { PricingSection } from "./pricing-section";
-import { LeadIntakeSection } from "./lead-intake-section";
 import { FinalCtaSection } from "./final-cta-section";
 import { FooterSection } from "./footer-section";
 
@@ -59,7 +58,6 @@ export function MarketingPageClient({
       <IntegrationsSection dict={dict} />
       <TestimonialsSection dict={dict} />
       <PricingSection dict={dict} isLoggedIn={isLoggedIn} locale={locale} livePrices={livePrices} checkoutCurrency={checkoutCurrency} />
-      <LeadIntakeSection locale={locale} dict={dict} />
       <FinalCtaSection dict={dict} locale={locale} onLocaleChange={setLocale} />
       <FooterSection dict={dict} />
     </div>
