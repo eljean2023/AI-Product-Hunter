@@ -20,8 +20,7 @@ import { ProductsGrid } from "./_components/products-grid";
 import { Pagination } from "./_components/pagination";
 import { ProductLimitModal } from "./_components/product-limit-modal";
 import { ProductUsageMeter } from "../_components/product-usage-meter";
-import { AnalyzeProductModal } from "./_components/analyze-product-modal";
-import { ProductsOnboarding } from "./_components/products-onboarding";
+import { MarketScannerHero } from "./_components/market-scanner-hero";
 import { HighOpportunityIndicator } from "./_components/high-opportunity-indicator";
 
 interface ProductsPageSearchParams {
@@ -65,35 +64,32 @@ export default async function ProductsPage({
   const page = params.page ? Math.max(1, Number.parseInt(params.page, 10) || 1) : 1;
   const priority = isAdmin && params.priority === "high" ? ("high" as const) : undefined;
 
-  const [{ products, totalCount, totalPages }, categories, company, totalProductsForCompany, flags, highOpportunityCount] =
-    await Promise.all([
-      getProductsPage(
-        companyId,
-        {
-          search: params.search,
-          evaluationStatus,
-          category: params.category || undefined,
-          createdBy: isAdmin ? params.createdBy || undefined : undefined,
-          priority,
-          sortField,
-          sortDirection,
-          page,
-        },
-        viewerUserId,
-      ),
-      getProductCategories(companyId),
-      prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true, timezone: true } }),
-      prisma.product.count({ where: { companyId } }),
-      getCompanyFeatureFlags(companyId),
-      isAdmin ? getHighOpportunityCount(companyId) : Promise.resolve(0),
-    ]);
+  const [{ products, totalCount, totalPages }, categories, company, flags, highOpportunityCount] = await Promise.all([
+    getProductsPage(
+      companyId,
+      {
+        search: params.search,
+        evaluationStatus,
+        category: params.category || undefined,
+        createdBy: isAdmin ? params.createdBy || undefined : undefined,
+        priority,
+        sortField,
+        sortDirection,
+        page,
+      },
+      viewerUserId,
+    ),
+    getProductCategories(companyId),
+    prisma.company.findUnique({ where: { id: companyId }, select: { subscriptionPlanCode: true, subscriptionStatus: true, trialEndsAt: true, timezone: true } }),
+    getCompanyFeatureFlags(companyId),
+    isAdmin ? getHighOpportunityCount(companyId) : Promise.resolve(0),
+  ]);
   const isTrialLimited = !flags.productDiscovery;
   const usage = await getProductUsage(
     companyId,
     company?.subscriptionPlanCode ?? "FREE",
     company ? isTrialActive(company) : false,
   );
-  const hasNoProductsAtAll = totalProductsForCompany === 0;
 
   const emptyTitle = !isAdmin
     ? dict.products.member.emptyTitle
@@ -118,10 +114,11 @@ export default async function ProductsPage({
           <div className="flex shrink-0 items-center gap-3">
             {isAdmin && highOpportunityCount > 0 && <HighOpportunityIndicator count={highOpportunityCount} dict={dict} />}
             <ProductUsageMeter usage={usage} />
-            <AnalyzeProductModal dict={dict} locked={isTrialLimited} />
           </div>
         }
       />
+
+      <MarketScannerHero dict={dict} locked={isTrialLimited} />
 
       <AIGuide labels={dict.aiGuide.common} content={dict.aiGuide.products} />
 
@@ -131,25 +128,28 @@ export default async function ProductsPage({
         </p>
       )}
 
-      {hasNoProductsAtAll ? (
-        <ProductsOnboarding dict={dict} locked={isTrialLimited} />
-      ) : (
-        <>
-          <ProductsFilters dict={dict} categories={categories} />
+      <div className="space-y-3">
+        <div>
+          <h2 className="text-sm font-semibold text-stone-900 dark:text-stone-50">
+            {dict.products.marketScanner.recentHeading}
+          </h2>
+          <p className="text-xs text-stone-500 dark:text-stone-500">{dict.products.marketScanner.recentSubtitle}</p>
+        </div>
 
-          <ProductsGrid
-            products={products}
-            dict={dict}
-            locale={locale}
-            timeZone={company?.timezone ?? "UTC"}
-            emptyTitle={emptyTitle}
-            emptyDescription={emptyDescription}
-            isAdmin={isAdmin}
-          />
+        <ProductsFilters dict={dict} categories={categories} />
 
-          {totalCount > 0 && <Pagination page={page} totalPages={totalPages} dict={dict} searchParams={params} />}
-        </>
-      )}
+        <ProductsGrid
+          products={products}
+          dict={dict}
+          locale={locale}
+          timeZone={company?.timezone ?? "UTC"}
+          emptyTitle={emptyTitle}
+          emptyDescription={emptyDescription}
+          isAdmin={isAdmin}
+        />
+
+        {totalCount > 0 && <Pagination page={page} totalPages={totalPages} dict={dict} searchParams={params} />}
+      </div>
     </div>
   );
 }

@@ -19,8 +19,24 @@ function formatCategoryCode(code: string): string {
   return code.replace(/([a-z])([A-Z])/g, "$1 $2");
 }
 
-export function AnalyzeProductModal({ dict, locked }: { dict: LanguageDictionary; locked: boolean }) {
-  const [open, setOpen] = useState(false);
+export function AnalyzeProductModal({
+  dict,
+  locked,
+  initialName = "",
+  open: controlledOpen,
+  onOpenChange,
+  hideTrigger = false,
+}: {
+  dict: LanguageDictionary;
+  locked: boolean;
+  initialName?: string;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const [mounted, setMounted] = useState(false);
   const [lockedModalOpen, setLockedModalOpen] = useState(false);
   const [category, setCategory] = useState(CATEGORY_CODES[0]);
@@ -58,14 +74,16 @@ export function AnalyzeProductModal({ dict, locked }: { dict: LanguageDictionary
   return (
     <>
       <LockedFeatureModal open={lockedModalOpen} onClose={() => setLockedModalOpen(false)} />
-      <button
-        type="button"
-        onClick={handleTriggerClick}
-        className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 px-3 py-2 text-sm font-medium text-white transition-opacity duration-200 hover:opacity-90"
-      >
-        <Plus className="h-4 w-4" />
-        {dict.analyzeProduct.button}
-      </button>
+      {!hideTrigger && (
+        <button
+          type="button"
+          onClick={handleTriggerClick}
+          className="flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-600 px-3 py-2 text-sm font-medium text-white transition-opacity duration-200 hover:opacity-90"
+        >
+          <Plus className="h-4 w-4" />
+          {dict.analyzeProduct.button}
+        </button>
+      )}
 
       {open &&
         mounted &&
@@ -93,7 +111,13 @@ export function AnalyzeProductModal({ dict, locked }: { dict: LanguageDictionary
 
               <form action={formAction} onSubmit={guardSubmit} className="mt-4 space-y-3">
                 <Field label={dict.analyzeProduct.nameLabel}>
-                  <input name="name" required placeholder={dict.analyzeProduct.namePlaceholder} className={inputClass} />
+                  <input
+                    name="name"
+                    required
+                    defaultValue={initialName}
+                    placeholder={dict.analyzeProduct.namePlaceholder}
+                    className={inputClass}
+                  />
                 </Field>
 
                 <Field label={dict.analyzeProduct.categoryLabel}>

@@ -413,6 +413,14 @@ export interface LanguageDictionary {
     title: string;
     subtitle: string;
     searchPlaceholder: string;
+    marketScanner: {
+      title: string;
+      subtitle: string;
+      inputPlaceholder: string;
+      analyzeButton: string;
+      recentHeading: string;
+      recentSubtitle: string;
+    };
     columns: {
       name: string;
       category: string;
@@ -1741,6 +1749,14 @@ export const languages: Record<Locale, LanguageDictionary> = {
       title: "Products",
       subtitle: "Search, filter, and manage every product opportunity you've analyzed.",
       searchPlaceholder: "Search by name or category...",
+      marketScanner: {
+        title: "Market Scanner",
+        subtitle: "Type a product idea and get an instant opportunity score.",
+        inputPlaceholder: "e.g. Collagen powder, weighted blanket, phone tripod...",
+        analyzeButton: "Analyze Opportunity",
+        recentHeading: "Recent analyzed opportunities",
+        recentSubtitle: "Your analysis history and watchlist.",
+      },
       columns: {
         name: "Name",
         category: "Category",
@@ -1788,7 +1804,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         title: "My Products",
         subtitle: "Products you've analyzed, all in one place.",
         emptyTitle: "No products yet",
-        emptyDescription: "You haven't analyzed any products yet. Search a product/category to get started.",
+        emptyDescription: "You haven't analyzed any products yet. Use the Market Scanner above to get started.",
       },
       highOpportunityFilter: {
         label: "High Opportunity",
@@ -3228,6 +3244,14 @@ export const languages: Record<Locale, LanguageDictionary> = {
       title: "Productos",
       subtitle: "Busca, filtra y gestiona cada oportunidad de producto que has analizado.",
       searchPlaceholder: "Buscar por nombre o categoría...",
+      marketScanner: {
+        title: "Escáner de Mercado",
+        subtitle: "Escribe una idea de producto y obtén un puntaje de oportunidad al instante.",
+        inputPlaceholder: "ej. Colágeno en polvo, manta con peso, trípode para celular...",
+        analyzeButton: "Analizar Oportunidad",
+        recentHeading: "Oportunidades analizadas recientemente",
+        recentSubtitle: "Tu historial de análisis y lista de seguimiento.",
+      },
       columns: {
         name: "Nombre",
         category: "Categoría",
@@ -3275,7 +3299,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         title: "Mis Productos",
         subtitle: "Los productos que has analizado, todos en un solo lugar.",
         emptyTitle: "Aún no hay productos",
-        emptyDescription: "Aún no has analizado ningún producto. Busca un producto o categoría para comenzar.",
+        emptyDescription: "Aún no has analizado ningún producto. Usa el Escáner de Mercado de arriba para comenzar.",
       },
       highOpportunityFilter: {
         label: "Alta Oportunidad",
@@ -4713,6 +4737,14 @@ export const languages: Record<Locale, LanguageDictionary> = {
       title: "Produits",
       subtitle: "Recherchez, filtrez et gérez chaque opportunité de produit analysée.",
       searchPlaceholder: "Rechercher par nom ou catégorie...",
+      marketScanner: {
+        title: "Scanner de Marché",
+        subtitle: "Saisissez une idée de produit et obtenez un score d'opportunité instantané.",
+        inputPlaceholder: "ex. Collagène en poudre, couverture lestée, trépied pour téléphone...",
+        analyzeButton: "Analyser l'Opportunité",
+        recentHeading: "Opportunités analysées récemment",
+        recentSubtitle: "Votre historique d'analyse et liste de suivi.",
+      },
       columns: {
         name: "Nom",
         category: "Catégorie",
@@ -4760,7 +4792,7 @@ export const languages: Record<Locale, LanguageDictionary> = {
         title: "Mes Produits",
         subtitle: "Les produits que vous avez analysés, tous au même endroit.",
         emptyTitle: "Aucun produit pour le moment",
-        emptyDescription: "Vous n'avez pas encore analysé de produit. Recherchez un produit ou une catégorie pour commencer.",
+        emptyDescription: "Vous n'avez pas encore analysé de produit. Utilisez le Scanner de Marché ci-dessus pour commencer.",
       },
       highOpportunityFilter: {
         label: "Haute Opportunité",
