@@ -18,32 +18,9 @@ interface PricingPlan {
   featured: boolean;
 }
 
-interface HowItWorksStep {
+interface DiscoveryWorkflowStep {
   title: string;
   description: string;
-}
-
-interface RoiBenefit {
-  title: string;
-  description: string;
-}
-
-interface WhoIsThisForItem {
-  title: string;
-  description: string;
-}
-
-interface AnimatedMetric {
-  value: number;
-  suffix: string;
-  label: string;
-}
-
-interface Testimonial {
-  quote: string;
-  name: string;
-  title: string;
-  company: string;
 }
 
 interface FeatureItem {
@@ -51,8 +28,13 @@ interface FeatureItem {
   description: string;
 }
 
-interface IntegrationItem {
-  name: string;
+interface OpportunitySignal {
+  title: string;
+  description: string;
+}
+
+interface OpportunityRecommendation {
+  label: string;
   description: string;
 }
 
@@ -181,9 +163,7 @@ export interface LanguageDictionary {
       headline: string;
       subheadline: string;
       primaryCtaGetStarted: string;
-      secondaryCtaWatchDemo: string;
       trustMicrocopy: string;
-      demoComingSoon: string;
     };
     demoModal: {
       title: string;
@@ -230,34 +210,23 @@ export interface LanguageDictionary {
         };
       };
     };
-    howItWorks: {
-      title: string;
-      subtitle: string;
-      steps: HowItWorksStep[];
-    };
-    roi: {
-      title: string;
-      highlight: string;
-      benefits: RoiBenefit[];
-    };
-    whoIsThisFor: {
-      title: string;
-      subtitle: string;
-      items: WhoIsThisForItem[];
-    };
-    metricsBar: {
-      title: string;
-      metrics: AnimatedMetric[];
-    };
     dashboardPreview: {
       title: string;
       subtitle: string;
       liveLabel: string;
     };
-    testimonials: {
+    opportunityScore: {
       title: string;
       subtitle: string;
-      items: Testimonial[];
+      signalsTitle: string;
+      signals: OpportunitySignal[];
+      recommendationsTitle: string;
+      recommendations: OpportunityRecommendation[];
+    };
+    discoveryWorkflow: {
+      title: string;
+      subtitle: string;
+      steps: DiscoveryWorkflowStep[];
     };
     pricing: {
       title: string;
@@ -271,12 +240,6 @@ export interface LanguageDictionary {
       subtitle: string;
       items: FeatureItem[];
     };
-    integrations: {
-      title: string;
-      subtitle: string;
-      comingSoonLabel: string;
-      items: IntegrationItem[];
-    };
     faq: {
       title: string;
       subtitle: string;
@@ -285,7 +248,7 @@ export interface LanguageDictionary {
     finalCta: {
       headline: string;
       subheadline: string;
-      watchDemoButton: string;
+      ctaButton: string;
     };
     trustBadges: {
       security: string;
@@ -1428,12 +1391,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
         login: "Log In",
       },
       hero: {
-        headline: "Never Lose a Lead Again",
-        subheadline: "Respond, qualify, and prioritize your prospects in under 60 seconds using AI.",
-        primaryCtaGetStarted: "Get Started",
-        secondaryCtaWatchDemo: "Watch Demo",
+        headline: "Discover Profitable Products Before Everyone Else",
+        subheadline:
+          "AI Product Hunter scores every product idea for margin, demand, and competition — so you know exactly what's worth listing before you spend a single dollar on inventory.",
+        primaryCtaGetStarted: "Start Hunting Products",
         trustMicrocopy: "No credit card required · Cancel anytime",
-        demoComingSoon: "Demo video coming soon",
       },
       demoModal: {
         title: "Watch the AI Sales Assistant in Action",
@@ -1480,194 +1442,128 @@ export const languages: Record<Locale, LanguageDictionary> = {
           },
         },
       },
-      howItWorks: {
-        title: "How It Works",
-        subtitle: "From form submission to a notified sales rep in seconds.",
-        steps: [
-          { title: "Customer submits a form", description: "A prospect fills out your bilingual intake form in seconds." },
-          { title: "AI enriches company information", description: "We automatically enrich the lead with company and industry context." },
-          { title: "AI scores the lead", description: "A composite score and buying-intent analysis are generated instantly." },
-          { title: "Your team gets notified instantly", description: "Hot leads trigger real-time alerts so your team responds first." },
-        ],
-      },
-      roi: {
-        title: "The ROI Is Obvious",
-        highlight: "If losing a single customer costs your business $5,000, AI Sales Assistant pays for itself.",
-        benefits: [
-          { title: "Faster response time", description: "Engage prospects in seconds, not hours, while intent is highest." },
-          { title: "Higher conversion rates", description: "Prioritized, pre-qualified leads convert more often." },
-          { title: "Better lead prioritization", description: "Your team spends time on the leads most likely to close." },
-          { title: "Less manual work", description: "Automated scoring and routing removes manual triage entirely." },
-        ],
-      },
-      whoIsThisFor: {
-        title: "Who Is This For?",
-        subtitle: "Built for any team that can't afford to let a lead go cold.",
-        items: [
-          { title: "Agencies", description: "Manage every client's pipeline without a single inquiry slipping through." },
-          { title: "Real Estate", description: "Respond to buyer and renter inquiries before the competition does." },
-          { title: "Consultants", description: "Qualify prospects automatically and spend your time on high-value calls." },
-          { title: "Small Businesses", description: "Compete with bigger teams using instant, automated follow-up." },
-        ],
-      },
-      metricsBar: {
-        title: "Results teams see after switching",
-        metrics: [
-          { value: 10, suffix: "x", label: "Faster response" },
-          { value: 3, suffix: "x", label: "More qualified leads" },
-          { value: 90, suffix: "%", label: "Better follow-up" },
-        ],
-      },
       dashboardPreview: {
-        title: "See It In Action",
-        subtitle: "A live look at your dashboard — real leads, real scores, real time.",
+        title: "Your Product Research Command Center",
+        subtitle: "One dashboard for every product you're evaluating — opportunity scores, market signals, and competitive data in real time.",
         liveLabel: "Live",
       },
-      testimonials: {
-        title: "Trusted by Growing Teams",
-        subtitle: "See what sales leaders are saying.",
-        items: [
-          {
-            quote: "We stopped losing leads to slow response times. Our close rate jumped in the first month.",
-            name: "Sarah Mitchell",
-            title: "VP of Sales",
-            company: "Northgate Realty",
-          },
-          {
-            quote: "The lead scoring alone paid for the subscription. Our reps only chase leads worth chasing now.",
-            name: "David Chen",
-            title: "Director of Growth",
-            company: "Chen & Associates Law",
-          },
-          {
-            quote: "Setup took an afternoon. The instant notifications changed how fast our team follows up.",
-            name: "Maria Alvarez",
-            title: "Operations Manager",
-            company: "Alvarez Auto Group",
-          },
+      opportunityScore: {
+        title: "One Score. Four Signals. Zero Guesswork.",
+        subtitle:
+          "Every product you evaluate gets a single 0–100 Opportunity Score built from four weighted market signals, plus a plain-language recommendation you can act on immediately.",
+        signalsTitle: "What drives the score",
+        signals: [
+          { title: "Margin Health", description: "Your selling price vs. supplier cost — the foundation of whether a product can actually be profitable." },
+          { title: "Demand Level", description: "How strong buyer interest is in this category right now." },
+          { title: "Competition Level", description: "How crowded the field already is — low competition with strong demand is where opportunity lives." },
+          { title: "Price Positioning", description: "Where your price sits in the category, and whether that band converts." },
+        ],
+        recommendationsTitle: "What the score tells you to do",
+        recommendations: [
+          { label: "Strong Opportunity", description: "Every signal lines up. This is the product worth moving on first." },
+          { label: "Worth Testing", description: "Solid fundamentals with some uncertainty — worth a small test order before scaling." },
+          { label: "Proceed with Caution", description: "At least one weak signal. Dig deeper before committing real inventory budget." },
+          { label: "High Risk", description: "The math doesn't work yet — margin, demand, or competition is working against you." },
+        ],
+      },
+      discoveryWorkflow: {
+        title: "From Idea to Inventory Decision in Minutes",
+        subtitle: "A simple, repeatable workflow for evaluating any product before you commit budget to it.",
+        steps: [
+          { title: "Enter a product idea", description: "Add a product name, category, supplier cost, and selling price — no spreadsheets required." },
+          { title: "AI scores the opportunity", description: "Our scoring engine instantly weighs margin, demand, competition, and price positioning into one 0–100 score." },
+          { title: "Review the recommendation", description: "Get a clear Strong Opportunity, Worth Testing, Proceed with Caution, or High Risk verdict — with the reasoning behind it." },
+          { title: "Track it on your watchlist", description: "Add promising products to a watchlist and revisit them as market signals shift." },
         ],
       },
       pricing: {
-        title: "Simple, Transparent Pricing",
-        subtitle: "Start free, upgrade as your pipeline grows.",
+        title: "Simple Pricing for Serious Sellers",
+        subtitle: "Start free, upgrade when you're ready to track more products.",
         mostPopularLabel: "Most Popular",
         plans: [
-          { name: "Starter", price: "$99", priceSuffix: "/month", description: "For small teams getting started with lead automation.", cta: "Get Started", featured: false },
-          { name: "Professional", price: "$299", priceSuffix: "/month", description: "For growing teams that need deeper insights and priority support.", cta: "Get Started", featured: true },
-          { name: "Enterprise", price: "Custom", priceSuffix: "pricing", description: "For organizations with advanced security and integration needs.", cta: "Book a Demo", featured: false },
+          { name: "Starter", price: "$99", priceSuffix: "/month", description: "For sellers testing their first few product ideas.", cta: "Get Started", featured: false },
+          { name: "Professional", price: "$299", priceSuffix: "/month", description: "For sellers actively building a pipeline of validated products.", cta: "Get Started", featured: true },
+          { name: "Enterprise", price: "Custom", priceSuffix: "pricing", description: "For teams and agencies managing product research at scale.", cta: "Get Started", featured: false },
         ],
         features: [
-          "Unlimited AI Lead Scoring",
-          "Real-Time Notifications",
-          "Operations Dashboard",
-          "Team Management",
+          "Unlimited Opportunity Scoring",
+          "Real-Time Market Signals",
+          "Product Watchlists",
+          "Competitive Analysis Tools",
           "Priority Support",
         ],
       },
       features: {
-        title: "Everything You Need to Convert More Leads",
-        subtitle: "Purpose-built for high-value niches that can't afford slow follow-up.",
+        title: "Everything You Need to Spot the Next Winning Product",
+        subtitle: "Four ways AI Product Hunter helps you find, validate, and beat competitors to profitable products.",
         items: [
-          { title: "Instant Lead Scoring", description: "AI evaluates buying intent the moment a lead comes in, not hours later." },
-          { title: "Smart Scheduling", description: "Qualified leads are automatically booked into your next open time slot." },
-          { title: "Bilingual Intake", description: "Capture leads in English and Spanish with zero extra setup." },
-          { title: "Real-Time Alerts", description: "Your team is notified the second a lead goes hot, on the channel they use." },
-          { title: "Pipeline Analytics", description: "Track conversion trends, lead quality, and rep performance in one view." },
-          { title: "Team Collaboration", description: "Notes, timelines, and activity logs keep your whole team aligned." },
-        ],
-      },
-      integrations: {
-        title: "Works With Your Existing Stack",
-        subtitle: "Connect AI Sales Assistant to the tools your team already uses.",
-        comingSoonLabel: "Coming Soon",
-        items: [
-          { name: "Slack", description: "Get hot lead alerts posted straight to your team channel." },
-          { name: "HubSpot", description: "Sync qualified leads and activity into your CRM automatically." },
-          { name: "Salesforce", description: "Push scored leads into your existing Salesforce pipeline." },
-          { name: "Microsoft Teams", description: "Route notifications to Teams for teams that live in Microsoft 365." },
-          { name: "Gmail", description: "Trigger follow-up emails the moment a lead is qualified." },
+          { title: "Opportunity Scoring", description: "Every product gets a 0–100 score built from margin health, demand strength, competition level, and price positioning — not a gut feeling." },
+          { title: "Market Intelligence", description: "Surface the signals that separate a fad from a real opportunity, so you stop guessing and start deciding with data." },
+          { title: "Competitive Analysis", description: "See how crowded a category really is before you commit inventory dollars to it." },
+          { title: "Margin & Pricing Insight", description: "Model supplier cost against selling price instantly to know your real margin before you order a single unit." },
+          { title: "Product Watchlists", description: "Track promising products over time and get notified the moment their opportunity score shifts." },
+          { title: "Explainable Recommendations", description: "Every score comes with a plain-language breakdown of exactly why it's a Strong Opportunity, Worth Testing, or High Risk." },
         ],
       },
       faq: {
         title: "Frequently Asked Questions",
-        subtitle: "Everything you need to know before getting started.",
+        subtitle: "Everything you need to know before your first product evaluation.",
         items: [
           {
-            question: "How fast does AI Sales Assistant respond to new leads?",
-            answer: "Leads are scored and routed in under 60 seconds, so your team can respond while intent is highest.",
+            question: "What is AI Product Hunter?",
+            answer: "AI Product Hunter analyzes product ideas — margin, demand, competition, and pricing — and turns them into a single Opportunity Score, so you know what's worth listing before you spend on inventory.",
           },
           {
-            question: "Do I need to install anything?",
-            answer: "No complex installation required. Just create your account, configure your workspace, and optionally connect your website or API. Install our mobile app if you want real-time notifications on the go — you'll be up and running in just a few minutes.",
+            question: "How is the Opportunity Score calculated?",
+            answer: "We combine four weighted signals — margin health, demand level, competition level, and price positioning — into a single 0–100 score, along with a Strong Opportunity, Worth Testing, Proceed with Caution, or High Risk recommendation.",
           },
           {
-            question: "Is my data secure?",
-            answer: "Yes. All data is encrypted in transit and at rest, and we never share or sell your leads.",
+            question: "Do I need Mercado Libre seller data to use this?",
+            answer: "No — you provide your own cost, price, category, and market observations, and our scoring engine turns them into a structured opportunity analysis. Live marketplace data integration is coming in a later phase.",
           },
           {
-            question: "Can I use this in Spanish and English?",
-            answer: "Yes — the entire intake experience and dashboard support both languages out of the box.",
+            question: "Can I track multiple products at once?",
+            answer: "Yes — add any product to a watchlist and revisit it as market signals shift over time.",
           },
           {
-            question: "What happens to leads that aren't ready to buy?",
-            answer: "They're automatically added to a nurture sequence so your team can follow up at the right time.",
+            question: "Is my product data private?",
+            answer: "Yes. Every account's data is fully isolated, encrypted in transit and at rest, and never shared or sold.",
+          },
+          {
+            question: "What if a product scores low?",
+            answer: "A low score isn't a dead end — it tells you exactly which signal (margin, demand, competition, or price) is working against you, so you can adjust before committing budget.",
           },
           {
             question: "Can I cancel anytime?",
             answer: "Yes, every plan is month-to-month with no long-term contract required.",
           },
           {
-            question: "What is SoftUnited AI?",
-            answer: "An AI-powered sales assistant that captures, qualifies, and follows up with your leads automatically, so no opportunity slips through the cracks.",
-          },
-          {
-            question: "How does AI follow up with my leads?",
-            answer: "The assistant messages new leads instantly on their preferred channel, answers common questions, and hands off hot leads to your team the moment they're ready to buy.",
-          },
-          {
-            question: "Can I import my existing leads?",
-            answer: "Yes — bring leads in through our API, a website embed form, or webhooks from tools like Zapier and your CRM.",
-          },
-          {
-            question: "What happens after my free trial ends?",
-            answer: "You keep your data and setup — just choose a paid plan to keep leads flowing in. No surprise charges, ever.",
-          },
-          {
             question: "Can I change my plan later?",
             answer: "Anytime. Upgrade, downgrade, or cancel directly from your billing settings with no penalties.",
           },
           {
-            question: "Do you offer integrations?",
-            answer: "Yes — connect Slack, webhooks, and your favorite automation tools, with more integrations added regularly.",
+            question: "Can I use this in Spanish and English?",
+            answer: "Yes — the entire product research experience and dashboard support English, Spanish, and French out of the box.",
           },
           {
-            question: "How does SoftUnited AI work?",
-            answer: "It's simple: 1) create your account, 2) import or capture leads from your website, API, or integrations, 3) our AI automatically follows up with each one, 4) you get notified instantly by email or the mobile app, 5) you manage everything from your dashboard, and 6) you convert more leads into customers.",
-          },
-          {
-            question: "Why should I use SoftUnited AI?",
-            answer: "Because every lead you don't follow up on fast enough is a lost sale. SoftUnited AI responds instantly, works 24/7, and keeps every opportunity organized — so you save time, respond faster, increase conversions, and grow your business without lifting a finger.",
-          },
-          {
-            question: "How do notifications work?",
-            answer: "You'll never miss important lead activity. SoftUnited AI sends instant alerts by email and through the mobile app, so you get real-time updates the moment a lead engages, replies, or is ready to buy.",
+            question: "What is SoftUnited AI?",
+            answer: "SoftUnited AI is the company behind AI Product Hunter — building focused AI tools for online sellers, starting with product opportunity discovery.",
           },
         ],
       },
       finalCta: {
-        headline: "See AI Sales Assistant in Action",
-        subheadline:
-          "Watch a product demo showing how AI Sales Assistant automatically qualifies new leads, identifies Hot Leads, instantly notifies your sales team, schedules follow-ups, and helps convert more leads into customers.",
-        watchDemoButton: "Watch Product Demo",
+        headline: "Stop Guessing. Start Scoring Your Next Product.",
+        subheadline: "Join AI Product Hunter free and get an Opportunity Score for your first product idea in under two minutes.",
+        ctaButton: "Start Discovering Products",
       },
       trustBadges: {
         security: "Bank-Level Security",
         gdpr: "GDPR Compliant",
-        fastResponse: "< 60s Response Time",
+        fastResponse: "Instant Opportunity Scoring",
         aiPowered: "AI-Powered",
       },
       footer: {
-        tagline: "AI-powered lead management and sales automation.",
+        tagline: "AI-powered product research and market intelligence for online sellers.",
         faqLink: "Frequently Asked Questions",
       },
     },
@@ -2959,12 +2855,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
         login: "Iniciar Sesión",
       },
       hero: {
-        headline: "Nunca Pierdas un Cliente Potencial",
-        subheadline: "Responde, califica y prioriza a tus prospectos en menos de 60 segundos usando IA.",
-        primaryCtaGetStarted: "Comenzar",
-        secondaryCtaWatchDemo: "Ver Demo",
+        headline: "Descubre Productos Rentables Antes que Todos los Demás",
+        subheadline:
+          "AI Product Hunter califica cada idea de producto según margen, demanda y competencia — para que sepas qué vale la pena publicar antes de gastar un solo dólar en inventario.",
+        primaryCtaGetStarted: "Empezar a Buscar Productos",
         trustMicrocopy: "No se requiere tarjeta de crédito · Cancela cuando quieras",
-        demoComingSoon: "Video de demostración próximamente",
       },
       demoModal: {
         title: "Mira al Asistente de Ventas IA en Acción",
@@ -3011,194 +2906,128 @@ export const languages: Record<Locale, LanguageDictionary> = {
           },
         },
       },
-      howItWorks: {
-        title: "Cómo Funciona",
-        subtitle: "Desde el envío del formulario hasta notificar a un representante en segundos.",
-        steps: [
-          { title: "El cliente envía un formulario", description: "Un prospecto completa tu formulario bilingüe en segundos." },
-          { title: "La IA enriquece la información de la empresa", description: "Enriquecemos automáticamente el cliente potencial con contexto de empresa e industria." },
-          { title: "La IA califica al cliente potencial", description: "Se genera al instante un puntaje compuesto y un análisis de intención de compra." },
-          { title: "Tu equipo recibe una notificación instantánea", description: "Los clientes potenciales calientes activan alertas en tiempo real para que tu equipo responda primero." },
-        ],
-      },
-      roi: {
-        title: "El Retorno de Inversión Es Evidente",
-        highlight: "Si perder un solo cliente le cuesta a tu negocio $5,000, AI Sales Assistant se paga solo.",
-        benefits: [
-          { title: "Tiempo de respuesta más rápido", description: "Contacta a los prospectos en segundos, no en horas, cuando la intención es más alta." },
-          { title: "Mayores tasas de conversión", description: "Los clientes potenciales priorizados y precalificados convierten más." },
-          { title: "Mejor priorización de clientes potenciales", description: "Tu equipo dedica tiempo a los clientes potenciales con más probabilidad de cerrar." },
-          { title: "Menos trabajo manual", description: "La calificación y enrutamiento automatizados eliminan por completo la clasificación manual." },
-        ],
-      },
-      whoIsThisFor: {
-        title: "¿Para Quién Es Esto?",
-        subtitle: "Ideal para cualquier equipo que no puede darse el lujo de dejar enfriar un cliente potencial.",
-        items: [
-          { title: "Agencias", description: "Gestiona el pipeline de cada cliente sin que se te escape ni una sola consulta." },
-          { title: "Bienes Raíces", description: "Responde a compradores e inquilinos antes que la competencia." },
-          { title: "Consultores", description: "Califica prospectos automáticamente y dedica tu tiempo a las llamadas de más valor." },
-          { title: "Pequeños Negocios", description: "Compite con equipos más grandes usando seguimiento instantáneo y automatizado." },
-        ],
-      },
-      metricsBar: {
-        title: "Resultados que ven los equipos al cambiar",
-        metrics: [
-          { value: 10, suffix: "x", label: "Respuesta más rápida" },
-          { value: 3, suffix: "x", label: "Más leads calificados" },
-          { value: 90, suffix: "%", label: "Mejor seguimiento" },
-        ],
-      },
       dashboardPreview: {
-        title: "Míralo en Acción",
-        subtitle: "Una vista en vivo de tu panel — leads reales, puntajes reales, en tiempo real.",
+        title: "Tu Centro de Investigación de Productos",
+        subtitle: "Un solo panel para cada producto que estás evaluando — puntajes de oportunidad, señales de mercado y datos de competencia en tiempo real.",
         liveLabel: "En Vivo",
       },
-      testimonials: {
-        title: "La Confianza de Equipos en Crecimiento",
-        subtitle: "Esto dicen los líderes de ventas.",
-        items: [
-          {
-            quote: "Dejamos de perder clientes potenciales por respuestas lentas. Nuestra tasa de cierre subió en el primer mes.",
-            name: "Sarah Mitchell",
-            title: "VP de Ventas",
-            company: "Northgate Realty",
-          },
-          {
-            quote: "Solo la calificación de clientes potenciales pagó la suscripción. Nuestros representantes ahora solo persiguen lo que vale la pena.",
-            name: "David Chen",
-            title: "Director de Crecimiento",
-            company: "Chen & Associates Law",
-          },
-          {
-            quote: "La configuración tomó una tarde. Las notificaciones instantáneas cambiaron la velocidad de seguimiento de nuestro equipo.",
-            name: "Maria Alvarez",
-            title: "Gerente de Operaciones",
-            company: "Alvarez Auto Group",
-          },
+      opportunityScore: {
+        title: "Un Puntaje. Cuatro Señales. Cero Suposiciones.",
+        subtitle:
+          "Cada producto que evalúas recibe un único Puntaje de Oportunidad de 0 a 100, construido a partir de cuatro señales de mercado ponderadas, más una recomendación clara que puedes aplicar de inmediato.",
+        signalsTitle: "Qué determina el puntaje",
+        signals: [
+          { title: "Salud del Margen", description: "Tu precio de venta frente al costo del proveedor — la base de si un producto puede ser realmente rentable." },
+          { title: "Nivel de Demanda", description: "Qué tan fuerte es el interés de los compradores en esta categoría ahora mismo." },
+          { title: "Nivel de Competencia", description: "Qué tan saturado está el mercado — poca competencia con alta demanda es donde vive la oportunidad." },
+          { title: "Posicionamiento de Precio", description: "Dónde se ubica tu precio dentro de la categoría, y si esa franja realmente convierte." },
+        ],
+        recommendationsTitle: "Qué te dice hacer el puntaje",
+        recommendations: [
+          { label: "Oportunidad Fuerte", description: "Todas las señales coinciden. Este es el producto que vale la pena mover primero." },
+          { label: "Vale la Pena Probar", description: "Fundamentos sólidos con algo de incertidumbre — vale la pena un pedido de prueba pequeño antes de escalar." },
+          { label: "Proceder con Cautela", description: "Al menos una señal débil. Investiga más antes de comprometer presupuesto real de inventario." },
+          { label: "Alto Riesgo", description: "Los números aún no funcionan — el margen, la demanda o la competencia están en tu contra." },
+        ],
+      },
+      discoveryWorkflow: {
+        title: "De la Idea a la Decisión de Inventario en Minutos",
+        subtitle: "Un flujo de trabajo simple y repetible para evaluar cualquier producto antes de comprometer presupuesto.",
+        steps: [
+          { title: "Ingresa una idea de producto", description: "Agrega nombre, categoría, costo de proveedor y precio de venta — sin hojas de cálculo." },
+          { title: "La IA califica la oportunidad", description: "Nuestro motor de puntuación pondera al instante margen, demanda, competencia y posicionamiento de precio en un solo puntaje de 0 a 100." },
+          { title: "Revisa la recomendación", description: "Obtén un veredicto claro — Oportunidad Fuerte, Vale la Pena Probar, Proceder con Cautela o Alto Riesgo — con el razonamiento detrás." },
+          { title: "Agrégalo a tu lista de seguimiento", description: "Guarda los productos prometedores y revísalos a medida que cambian las señales de mercado." },
         ],
       },
       pricing: {
-        title: "Precios Simples y Transparentes",
-        subtitle: "Comienza gratis, mejora a medida que crece tu cartera.",
+        title: "Precios Simples para Vendedores Serios",
+        subtitle: "Comienza gratis, mejora cuando estés listo para seguir más productos.",
         mostPopularLabel: "Más Popular",
         plans: [
-          { name: "Starter", price: "$99", priceSuffix: "/mes", description: "Para equipos pequeños que inician con la automatización de clientes potenciales.", cta: "Comenzar", featured: false },
-          { name: "Professional", price: "$299", priceSuffix: "/mes", description: "Para equipos en crecimiento que necesitan más información y soporte prioritario.", cta: "Comenzar", featured: true },
-          { name: "Enterprise", price: "Personalizado", priceSuffix: "", description: "Para organizaciones con necesidades avanzadas de seguridad e integración.", cta: "Agendar Demo", featured: false },
+          { name: "Starter", price: "$99", priceSuffix: "/mes", description: "Para vendedores que están probando sus primeras ideas de producto.", cta: "Comenzar", featured: false },
+          { name: "Professional", price: "$299", priceSuffix: "/mes", description: "Para vendedores que construyen activamente una cartera de productos validados.", cta: "Comenzar", featured: true },
+          { name: "Enterprise", price: "Personalizado", priceSuffix: "", description: "Para equipos y agencias que gestionan investigación de productos a gran escala.", cta: "Comenzar", featured: false },
         ],
         features: [
-          "Calificación ilimitada de clientes potenciales con IA",
-          "Notificaciones en tiempo real",
-          "Panel de operaciones",
-          "Gestión de equipos",
-          "Soporte prioritario",
+          "Puntuación de Oportunidad Ilimitada",
+          "Señales de Mercado en Tiempo Real",
+          "Listas de Seguimiento de Productos",
+          "Herramientas de Análisis Competitivo",
+          "Soporte Prioritario",
         ],
       },
       features: {
-        title: "Todo lo que Necesitas para Convertir Más Clientes",
-        subtitle: "Diseñado para nichos de alto valor que no pueden permitirse un seguimiento lento.",
+        title: "Todo lo que Necesitas para Detectar el Próximo Producto Ganador",
+        subtitle: "Cuatro formas en que AI Product Hunter te ayuda a encontrar, validar y adelantarte a la competencia en productos rentables.",
         items: [
-          { title: "Calificación Instantánea", description: "La IA evalúa la intención de compra en el momento en que llega un cliente potencial." },
-          { title: "Agenda Inteligente", description: "Los clientes potenciales calificados se agendan automáticamente en el próximo horario disponible." },
-          { title: "Recepción Bilingüe", description: "Captura clientes potenciales en inglés y español sin configuración adicional." },
-          { title: "Alertas en Tiempo Real", description: "Tu equipo es notificado en el momento en que un cliente potencial se pone caliente." },
-          { title: "Analítica de Cartera", description: "Sigue las tendencias de conversión, calidad y desempeño del equipo en un solo lugar." },
-          { title: "Colaboración en Equipo", description: "Notas, cronologías y registros de actividad mantienen a todo el equipo alineado." },
-        ],
-      },
-      integrations: {
-        title: "Funciona con tus Herramientas Actuales",
-        subtitle: "Conecta AI Sales Assistant con las herramientas que tu equipo ya usa.",
-        comingSoonLabel: "Próximamente",
-        items: [
-          { name: "Slack", description: "Recibe alertas de clientes potenciales calientes directo en tu canal de equipo." },
-          { name: "HubSpot", description: "Sincroniza clientes potenciales calificados y actividad con tu CRM automáticamente." },
-          { name: "Salesforce", description: "Envía clientes potenciales calificados a tu cartera existente en Salesforce." },
-          { name: "Microsoft Teams", description: "Enruta notificaciones a Teams para equipos que trabajan en Microsoft 365." },
-          { name: "Gmail", description: "Activa correos de seguimiento en el momento en que un cliente potencial se califica." },
+          { title: "Puntuación de Oportunidad", description: "Cada producto recibe un puntaje de 0 a 100 basado en salud del margen, fuerza de la demanda, nivel de competencia y posicionamiento de precio — no una corazonada." },
+          { title: "Inteligencia de Mercado", description: "Detecta las señales que separan una moda pasajera de una oportunidad real, para que dejes de adivinar y decidas con datos." },
+          { title: "Análisis Competitivo", description: "Descubre qué tan saturada está realmente una categoría antes de comprometer dólares de inventario." },
+          { title: "Inteligencia de Margen y Precio", description: "Modela el costo del proveedor frente al precio de venta al instante para conocer tu margen real antes de pedir una sola unidad." },
+          { title: "Listas de Seguimiento", description: "Sigue productos prometedores a lo largo del tiempo y recibe una notificación en cuanto cambie su puntaje de oportunidad." },
+          { title: "Recomendaciones Explicables", description: "Cada puntaje viene con un desglose en lenguaje claro de por qué es una Oportunidad Fuerte, Vale la Pena Probar o Alto Riesgo." },
         ],
       },
       faq: {
         title: "Preguntas Frecuentes",
-        subtitle: "Todo lo que necesitas saber antes de comenzar.",
+        subtitle: "Todo lo que necesitas saber antes de tu primera evaluación de producto.",
         items: [
           {
-            question: "¿Qué tan rápido responde AI Sales Assistant a nuevos clientes potenciales?",
-            answer: "Los clientes potenciales se califican y enrutan en menos de 60 segundos, para que tu equipo responda cuando la intención es más alta.",
+            question: "¿Qué es AI Product Hunter?",
+            answer: "AI Product Hunter analiza ideas de producto — margen, demanda, competencia y precio — y las convierte en un único Puntaje de Oportunidad, para que sepas qué vale la pena publicar antes de invertir en inventario.",
           },
           {
-            question: "¿Necesito instalar algo?",
-            answer: "No se requiere una instalación compleja. Solo crea tu cuenta, configura tu espacio de trabajo y, si quieres, conecta tu sitio web o API. Instala nuestra app móvil si deseas notificaciones en tiempo real — estarás operativo en solo unos minutos.",
+            question: "¿Cómo se calcula el Puntaje de Oportunidad?",
+            answer: "Combinamos cuatro señales ponderadas — salud del margen, nivel de demanda, nivel de competencia y posicionamiento de precio — en un solo puntaje de 0 a 100, junto con una recomendación de Oportunidad Fuerte, Vale la Pena Probar, Proceder con Cautela o Alto Riesgo.",
           },
           {
-            question: "¿Mis datos están seguros?",
-            answer: "Sí. Todos los datos se cifran en tránsito y en reposo, y nunca compartimos ni vendemos tus clientes potenciales.",
+            question: "¿Necesito datos de vendedor de Mercado Libre para usar esto?",
+            answer: "No — tú proporcionas tu propio costo, precio, categoría y observaciones de mercado, y nuestro motor de puntuación las convierte en un análisis de oportunidad estructurado. La integración con datos de mercado en vivo llega en una fase posterior.",
           },
           {
-            question: "¿Puedo usarlo en español e inglés?",
-            answer: "Sí — toda la experiencia de recepción y el panel de control soportan ambos idiomas de forma nativa.",
+            question: "¿Puedo seguir varios productos a la vez?",
+            answer: "Sí — agrega cualquier producto a una lista de seguimiento y revísalo a medida que cambian las señales de mercado.",
           },
           {
-            question: "¿Qué pasa con los clientes potenciales que no están listos para comprar?",
-            answer: "Se agregan automáticamente a una secuencia de nutrición para que tu equipo dé seguimiento en el momento adecuado.",
+            question: "¿Mis datos de producto son privados?",
+            answer: "Sí. Los datos de cada cuenta están completamente aislados, cifrados en tránsito y en reposo, y nunca se comparten ni se venden.",
+          },
+          {
+            question: "¿Qué pasa si un producto obtiene un puntaje bajo?",
+            answer: "Un puntaje bajo no es un callejón sin salida — te dice exactamente qué señal (margen, demanda, competencia o precio) está en tu contra, para que ajustes antes de comprometer presupuesto.",
           },
           {
             question: "¿Puedo cancelar cuando quiera?",
             answer: "Sí, todos los planes son mes a mes sin contrato a largo plazo.",
           },
           {
-            question: "¿Qué es SoftUnited AI?",
-            answer: "Un asistente de ventas con IA que capta, califica y da seguimiento a tus clientes potenciales automáticamente, para que ninguna oportunidad se pierda.",
-          },
-          {
-            question: "¿Cómo da seguimiento la IA a mis clientes potenciales?",
-            answer: "El asistente contacta a los nuevos clientes potenciales al instante por su canal preferido, responde preguntas comunes y transfiere a tu equipo los que están listos para comprar.",
-          },
-          {
-            question: "¿Puedo importar mis clientes potenciales existentes?",
-            answer: "Sí — impórtalos mediante nuestra API, un formulario embebido en tu sitio o webhooks desde herramientas como Zapier y tu CRM.",
-          },
-          {
-            question: "¿Qué pasa cuando termina mi prueba gratuita?",
-            answer: "Conservas tus datos y configuración — solo elige un plan de pago para seguir recibiendo clientes potenciales. Sin cargos sorpresa.",
-          },
-          {
             question: "¿Puedo cambiar mi plan más adelante?",
             answer: "Cuando quieras. Sube, baja o cancela directamente desde la configuración de facturación, sin penalizaciones.",
           },
           {
-            question: "¿Ofrecen integraciones?",
-            answer: "Sí — conecta Slack, webhooks y tus herramientas de automatización favoritas; agregamos más integraciones continuamente.",
+            question: "¿Puedo usarlo en español e inglés?",
+            answer: "Sí — toda la experiencia de investigación de productos y el panel de control soportan inglés, español y francés de forma nativa.",
           },
           {
-            question: "¿Cómo funciona SoftUnited AI?",
-            answer: "Es simple: 1) crea tu cuenta, 2) importa o capta clientes potenciales desde tu sitio web, API o integraciones, 3) nuestra IA da seguimiento automáticamente a cada uno, 4) recibes notificaciones al instante por correo o la app móvil, 5) gestionas todo desde tu panel de control, y 6) conviertes más clientes potenciales en clientes reales.",
-          },
-          {
-            question: "¿Por qué debería usar SoftUnited AI?",
-            answer: "Porque cada cliente potencial al que no das seguimiento a tiempo es una venta perdida. SoftUnited AI responde al instante, trabaja las 24 horas y mantiene cada oportunidad organizada — así ahorras tiempo, respondes más rápido, aumentas tus conversiones y haces crecer tu negocio sin esfuerzo adicional.",
-          },
-          {
-            question: "¿Cómo funcionan las notificaciones?",
-            answer: "Nunca te perderás actividad importante de tus clientes potenciales. SoftUnited AI envía alertas instantáneas por correo electrónico y por la app móvil, para que recibas actualizaciones en tiempo real en el momento en que un cliente potencial interactúa, responde o está listo para comprar.",
+            question: "¿Qué es SoftUnited AI?",
+            answer: "SoftUnited AI es la empresa detrás de AI Product Hunter — creamos herramientas de IA enfocadas para vendedores en línea, comenzando con el descubrimiento de oportunidades de producto.",
           },
         ],
       },
       finalCta: {
-        headline: "Mira a AI Sales Assistant en Acción",
-        subheadline:
-          "Mira una demo del producto que muestra cómo AI Sales Assistant califica automáticamente nuevos clientes potenciales, identifica Hot Leads, notifica al instante a tu equipo de ventas, programa seguimientos y ayuda a convertir más clientes potenciales en clientes.",
-        watchDemoButton: "Ver Demo del Producto",
+        headline: "Deja de Adivinar. Empieza a Puntuar tu Próximo Producto.",
+        subheadline: "Únete a AI Product Hunter gratis y obtén un Puntaje de Oportunidad para tu primera idea de producto en menos de dos minutos.",
+        ctaButton: "Empezar a Descubrir Productos",
       },
       trustBadges: {
         security: "Seguridad de Nivel Bancario",
         gdpr: "Cumple con GDPR",
-        fastResponse: "Respuesta en < 60s",
+        fastResponse: "Puntuación Instantánea",
         aiPowered: "Impulsado por IA",
       },
       footer: {
-        tagline: "Gestión de clientes potenciales y automatización de ventas impulsada por IA.",
+        tagline: "Investigación de productos e inteligencia de mercado impulsada por IA para vendedores en línea.",
         faqLink: "FAQ",
       },
     },
@@ -4488,12 +4317,11 @@ export const languages: Record<Locale, LanguageDictionary> = {
         login: "Se Connecter",
       },
       hero: {
-        headline: "Ne Perdez Plus Jamais un Prospect",
-        subheadline: "Répondez, qualifiez et priorisez vos prospects en moins de 60 secondes grâce à l'IA.",
-        primaryCtaGetStarted: "Commencer",
-        secondaryCtaWatchDemo: "Regarder la Démo",
+        headline: "Découvrez des Produits Rentables Avant Tout le Monde",
+        subheadline:
+          "AI Product Hunter évalue chaque idée de produit selon la marge, la demande et la concurrence — pour que vous sachiez ce qui vaut la peine d'être vendu avant de dépenser un seul dollar en inventaire.",
+        primaryCtaGetStarted: "Commencer la Recherche",
         trustMicrocopy: "Aucune carte de crédit requise · Annulez à tout moment",
-        demoComingSoon: "Vidéo de démonstration à venir",
       },
       demoModal: {
         title: "Découvrez l'Assistant de Vente IA en Action",
@@ -4540,194 +4368,128 @@ export const languages: Record<Locale, LanguageDictionary> = {
           },
         },
       },
-      howItWorks: {
-        title: "Comment Ça Fonctionne",
-        subtitle: "De la soumission du formulaire à la notification d'un représentant en quelques secondes.",
-        steps: [
-          { title: "Le client soumet un formulaire", description: "Un prospect remplit votre formulaire de saisie bilingue en quelques secondes." },
-          { title: "L'IA enrichit les informations de l'entreprise", description: "Nous enrichissons automatiquement le prospect avec le contexte de l'entreprise et du secteur." },
-          { title: "L'IA évalue le prospect", description: "Un score composite et une analyse de l'intention d'achat sont générés instantanément." },
-          { title: "Votre équipe est notifiée instantanément", description: "Les prospects chauds déclenchent des alertes en temps réel pour que votre équipe réponde en premier." },
-        ],
-      },
-      roi: {
-        title: "Le Retour sur Investissement Est Évident",
-        highlight: "Si la perte d'un seul client coûte 5 000 $ à votre entreprise, AI Sales Assistant se rentabilise de lui-même.",
-        benefits: [
-          { title: "Temps de réponse plus rapide", description: "Engagez les prospects en quelques secondes, pas en heures, lorsque l'intention est la plus forte." },
-          { title: "Taux de conversion plus élevés", description: "Les prospects priorisés et préqualifiés convertissent plus souvent." },
-          { title: "Meilleure priorisation des prospects", description: "Votre équipe consacre du temps aux prospects les plus susceptibles de conclure." },
-          { title: "Moins de travail manuel", description: "L'évaluation et l'acheminement automatisés éliminent entièrement le tri manuel." },
-        ],
-      },
-      whoIsThisFor: {
-        title: "Pour Qui Est-Ce Fait ?",
-        subtitle: "Conçu pour toute équipe qui ne peut pas se permettre de laisser un prospect refroidir.",
-        items: [
-          { title: "Agences", description: "Gérez le pipeline de chaque client sans qu'une seule demande ne passe à travers." },
-          { title: "Immobilier", description: "Répondez aux acheteurs et locataires avant la concurrence." },
-          { title: "Consultants", description: "Qualifiez les prospects automatiquement et concentrez-vous sur les appels à forte valeur." },
-          { title: "Petites Entreprises", description: "Rivalisez avec de plus grandes équipes grâce à un suivi instantané et automatisé." },
-        ],
-      },
-      metricsBar: {
-        title: "Résultats observés après le passage à l'IA",
-        metrics: [
-          { value: 10, suffix: "x", label: "Réponse plus rapide" },
-          { value: 3, suffix: "x", label: "Plus de leads qualifiés" },
-          { value: 90, suffix: "%", label: "Meilleur suivi" },
-        ],
-      },
       dashboardPreview: {
-        title: "Voyez-le en Action",
-        subtitle: "Un aperçu en direct de votre tableau de bord — vrais prospects, vrais scores, temps réel.",
+        title: "Votre Centre de Recherche de Produits",
+        subtitle: "Un seul tableau de bord pour chaque produit que vous évaluez — scores d'opportunité, signaux de marché et données concurrentielles en temps réel.",
         liveLabel: "En Direct",
       },
-      testimonials: {
-        title: "La Confiance d'Équipes en Croissance",
-        subtitle: "Découvrez ce que disent les chefs de vente.",
-        items: [
-          {
-            quote: "Nous avons cessé de perdre des prospects à cause de temps de réponse lents. Notre taux de conclusion a bondi dès le premier mois.",
-            name: "Sarah Mitchell",
-            title: "VP des Ventes",
-            company: "Northgate Realty",
-          },
-          {
-            quote: "L'évaluation des prospects à elle seule a payé l'abonnement. Nos représentants ne poursuivent maintenant que les prospects qui en valent la peine.",
-            name: "David Chen",
-            title: "Directeur de la Croissance",
-            company: "Chen & Associates Law",
-          },
-          {
-            quote: "La configuration a pris un après-midi. Les notifications instantanées ont changé la rapidité du suivi de notre équipe.",
-            name: "Maria Alvarez",
-            title: "Gestionnaire des Opérations",
-            company: "Alvarez Auto Group",
-          },
+      opportunityScore: {
+        title: "Un Score. Quatre Signaux. Zéro Supposition.",
+        subtitle:
+          "Chaque produit que vous évaluez reçoit un score d'opportunité unique de 0 à 100, construit à partir de quatre signaux de marché pondérés, ainsi qu'une recommandation claire que vous pouvez appliquer immédiatement.",
+        signalsTitle: "Ce qui détermine le score",
+        signals: [
+          { title: "Santé de la Marge", description: "Votre prix de vente par rapport au coût du fournisseur — le fondement de la rentabilité réelle d'un produit." },
+          { title: "Niveau de Demande", description: "La force de l'intérêt des acheteurs pour cette catégorie en ce moment." },
+          { title: "Niveau de Concurrence", description: "À quel point le marché est déjà saturé — peu de concurrence avec une forte demande, c'est là que se trouve l'opportunité." },
+          { title: "Positionnement du Prix", description: "Où se situe votre prix dans la catégorie, et si cette fourchette convertit réellement." },
+        ],
+        recommendationsTitle: "Ce que le score vous dit de faire",
+        recommendations: [
+          { label: "Opportunité Forte", description: "Tous les signaux concordent. C'est le produit à privilégier en premier." },
+          { label: "Vaut la Peine d'Essayer", description: "Des fondamentaux solides avec un peu d'incertitude — une petite commande test avant de passer à l'échelle." },
+          { label: "Procéder avec Prudence", description: "Au moins un signal faible. Approfondissez avant d'engager un vrai budget d'inventaire." },
+          { label: "Risque Élevé", description: "Les chiffres ne fonctionnent pas encore — la marge, la demande ou la concurrence jouent contre vous." },
+        ],
+      },
+      discoveryWorkflow: {
+        title: "De l'Idée à la Décision d'Inventaire en Quelques Minutes",
+        subtitle: "Un flux de travail simple et répétable pour évaluer n'importe quel produit avant d'y engager un budget.",
+        steps: [
+          { title: "Entrez une idée de produit", description: "Ajoutez un nom de produit, une catégorie, un coût fournisseur et un prix de vente — sans tableur." },
+          { title: "L'IA évalue l'opportunité", description: "Notre moteur de scoring pondère instantanément la marge, la demande, la concurrence et le positionnement du prix en un seul score de 0 à 100." },
+          { title: "Consultez la recommandation", description: "Obtenez un verdict clair — Opportunité Forte, Vaut la Peine d'Essayer, Procéder avec Prudence ou Risque Élevé — avec le raisonnement derrière." },
+          { title: "Suivez-le dans votre liste de surveillance", description: "Ajoutez les produits prometteurs à une liste de surveillance et revisitez-les à mesure que les signaux de marché évoluent." },
         ],
       },
       pricing: {
-        title: "Tarification Simple et Transparente",
-        subtitle: "Commencez gratuitement, évoluez à mesure que votre portefeuille grandit.",
+        title: "Tarification Simple pour Vendeurs Sérieux",
+        subtitle: "Commencez gratuitement, évoluez quand vous êtes prêt à suivre plus de produits.",
         mostPopularLabel: "Le Plus Populaire",
         plans: [
-          { name: "Starter", price: "99 $", priceSuffix: "/mois", description: "Pour les petites équipes qui débutent avec l'automatisation des prospects.", cta: "Commencer", featured: false },
-          { name: "Professional", price: "299 $", priceSuffix: "/mois", description: "Pour les équipes en croissance qui ont besoin d'analyses approfondies et d'un soutien prioritaire.", cta: "Commencer", featured: true },
-          { name: "Enterprise", price: "Personnalisé", priceSuffix: "", description: "Pour les organisations ayant des besoins avancés en matière de sécurité et d'intégration.", cta: "Réserver une Démo", featured: false },
+          { name: "Starter", price: "99 $", priceSuffix: "/mois", description: "Pour les vendeurs qui testent leurs premières idées de produits.", cta: "Commencer", featured: false },
+          { name: "Professional", price: "299 $", priceSuffix: "/mois", description: "Pour les vendeurs qui bâtissent activement un portefeuille de produits validés.", cta: "Commencer", featured: true },
+          { name: "Enterprise", price: "Personnalisé", priceSuffix: "", description: "Pour les équipes et agences qui gèrent la recherche de produits à grande échelle.", cta: "Commencer", featured: false },
         ],
         features: [
-          "Évaluation illimitée des prospects par IA",
-          "Notifications en temps réel",
-          "Tableau de bord des opérations",
-          "Gestion d'équipe",
-          "Soutien prioritaire",
+          "Scoring d'Opportunité Illimité",
+          "Signaux de Marché en Temps Réel",
+          "Listes de Surveillance de Produits",
+          "Outils d'Analyse Concurrentielle",
+          "Soutien Prioritaire",
         ],
       },
       features: {
-        title: "Tout Ce Qu'il Faut pour Convertir Plus de Prospects",
-        subtitle: "Conçu pour les secteurs à forte valeur qui ne peuvent pas se permettre un suivi lent.",
+        title: "Tout Ce Qu'il Faut pour Repérer le Prochain Produit Gagnant",
+        subtitle: "Quatre façons dont AI Product Hunter vous aide à trouver, valider et devancer la concurrence sur des produits rentables.",
         items: [
-          { title: "Évaluation Instantanée des Prospects", description: "L'IA évalue l'intention d'achat dès l'arrivée d'un prospect, pas des heures plus tard." },
-          { title: "Planification Intelligente", description: "Les prospects qualifiés sont automatiquement réservés au prochain créneau disponible." },
-          { title: "Saisie Bilingue", description: "Capturez des prospects en anglais et en espagnol sans configuration supplémentaire." },
-          { title: "Alertes en Temps Réel", description: "Votre équipe est notifiée à la seconde où un prospect devient chaud, sur le canal qu'elle utilise." },
-          { title: "Analytique du Portefeuille", description: "Suivez les tendances de conversion, la qualité des prospects et la performance des représentants en un seul endroit." },
-          { title: "Collaboration d'Équipe", description: "Notes, chronologies et journaux d'activité gardent toute votre équipe alignée." },
-        ],
-      },
-      integrations: {
-        title: "Fonctionne avec Vos Outils Actuels",
-        subtitle: "Connectez AI Sales Assistant aux outils que votre équipe utilise déjà.",
-        comingSoonLabel: "Bientôt Disponible",
-        items: [
-          { name: "Slack", description: "Recevez les alertes de prospects chauds directement dans le canal de votre équipe." },
-          { name: "HubSpot", description: "Synchronisez automatiquement les prospects qualifiés et l'activité avec votre CRM." },
-          { name: "Salesforce", description: "Envoyez les prospects évalués vers votre portefeuille Salesforce existant." },
-          { name: "Microsoft Teams", description: "Acheminez les notifications vers Teams pour les équipes qui travaillent dans Microsoft 365." },
-          { name: "Gmail", description: "Déclenchez des courriels de suivi dès qu'un prospect est qualifié." },
+          { title: "Scoring d'Opportunité", description: "Chaque produit reçoit un score de 0 à 100 basé sur la santé de la marge, la force de la demande, le niveau de concurrence et le positionnement du prix — pas une intuition." },
+          { title: "Intelligence de Marché", description: "Repérez les signaux qui distinguent une mode passagère d'une réelle opportunité, pour arrêter de deviner et décider avec des données." },
+          { title: "Analyse Concurrentielle", description: "Découvrez à quel point une catégorie est réellement saturée avant d'y engager des dollars d'inventaire." },
+          { title: "Intelligence de Marge et de Prix", description: "Modélisez instantanément le coût fournisseur par rapport au prix de vente pour connaître votre marge réelle avant de commander une seule unité." },
+          { title: "Listes de Surveillance", description: "Suivez les produits prometteurs dans le temps et soyez averti dès que leur score d'opportunité change." },
+          { title: "Recommandations Explicables", description: "Chaque score s'accompagne d'une explication en langage clair de la raison pour laquelle il s'agit d'une Opportunité Forte, d'un produit à Tester ou d'un Risque Élevé." },
         ],
       },
       faq: {
         title: "Questions Fréquemment Posées",
-        subtitle: "Tout ce que vous devez savoir avant de commencer.",
+        subtitle: "Tout ce que vous devez savoir avant votre première évaluation de produit.",
         items: [
           {
-            question: "À quelle vitesse AI Sales Assistant répond-il aux nouveaux prospects?",
-            answer: "Les prospects sont évalués et acheminés en moins de 60 secondes, afin que votre équipe puisse répondre lorsque l'intention est la plus forte.",
+            question: "Qu'est-ce qu'AI Product Hunter?",
+            answer: "AI Product Hunter analyse les idées de produits — marge, demande, concurrence et prix — et les transforme en un score d'opportunité unique, pour que vous sachiez ce qui vaut la peine d'être vendu avant d'investir dans l'inventaire.",
           },
           {
-            question: "Dois-je installer quelque chose?",
-            answer: "Aucune installation complexe n'est requise. Créez simplement votre compte, configurez votre espace de travail et connectez, si vous le souhaitez, votre site web ou votre API. Installez notre application mobile pour recevoir des notifications en temps réel — vous serez opérationnel en quelques minutes seulement.",
+            question: "Comment le score d'opportunité est-il calculé?",
+            answer: "Nous combinons quatre signaux pondérés — santé de la marge, niveau de demande, niveau de concurrence et positionnement du prix — en un seul score de 0 à 100, accompagné d'une recommandation Opportunité Forte, Vaut la Peine d'Essayer, Procéder avec Prudence ou Risque Élevé.",
           },
           {
-            question: "Mes données sont-elles sécurisées?",
-            answer: "Oui. Toutes les données sont chiffrées en transit et au repos, et nous ne partageons ni ne vendons jamais vos prospects.",
+            question: "Ai-je besoin de données vendeur Mercado Libre pour utiliser ceci?",
+            answer: "Non — vous fournissez votre propre coût, prix, catégorie et observations de marché, et notre moteur de scoring les transforme en une analyse d'opportunité structurée. L'intégration de données de marché en direct arrive dans une phase ultérieure.",
           },
           {
-            question: "Puis-je l'utiliser en français et en anglais?",
-            answer: "Oui — toute l'expérience de saisie et le tableau de bord prennent en charge plusieurs langues dès le départ.",
+            question: "Puis-je suivre plusieurs produits à la fois?",
+            answer: "Oui — ajoutez n'importe quel produit à une liste de surveillance et revisitez-le à mesure que les signaux de marché évoluent.",
           },
           {
-            question: "Qu'advient-il des prospects qui ne sont pas prêts à acheter?",
-            answer: "Ils sont automatiquement ajoutés à une séquence de maturation afin que votre équipe puisse assurer un suivi au bon moment.",
+            question: "Mes données produit sont-elles privées?",
+            answer: "Oui. Les données de chaque compte sont entièrement isolées, chiffrées en transit et au repos, et jamais partagées ni vendues.",
+          },
+          {
+            question: "Que se passe-t-il si un produit obtient un score faible?",
+            answer: "Un score faible n'est pas une impasse — il vous indique exactement quel signal (marge, demande, concurrence ou prix) joue contre vous, afin que vous puissiez ajuster avant d'engager un budget.",
           },
           {
             question: "Puis-je annuler à tout moment?",
             answer: "Oui, chaque forfait est mensuel, sans contrat à long terme requis.",
           },
           {
-            question: "Qu'est-ce que SoftUnited AI?",
-            answer: "Un assistant commercial propulsé par l'IA qui capte, qualifie et relance vos prospects automatiquement, pour qu'aucune opportunité ne vous échappe.",
-          },
-          {
-            question: "Comment l'IA relance-t-elle mes prospects?",
-            answer: "L'assistant contacte instantanément les nouveaux prospects sur leur canal préféré, répond aux questions courantes et transmet à votre équipe ceux prêts à acheter.",
-          },
-          {
-            question: "Puis-je importer mes prospects existants?",
-            answer: "Oui — importez-les via notre API, un formulaire intégré à votre site, ou des webhooks depuis des outils comme Zapier et votre CRM.",
-          },
-          {
-            question: "Que se passe-t-il après la fin de mon essai gratuit?",
-            answer: "Vous conservez vos données et votre configuration — choisissez simplement un forfait payant pour continuer à recevoir des prospects. Aucun frais surprise.",
-          },
-          {
             question: "Puis-je changer de forfait plus tard?",
             answer: "À tout moment. Mettez à niveau, rétrogradez ou annulez directement depuis les paramètres de facturation, sans pénalité.",
           },
           {
-            question: "Proposez-vous des intégrations?",
-            answer: "Oui — connectez Slack, des webhooks et vos outils d'automatisation préférés; de nouvelles intégrations sont ajoutées régulièrement.",
+            question: "Puis-je l'utiliser en français et en anglais?",
+            answer: "Oui — toute l'expérience de recherche de produits et le tableau de bord prennent en charge l'anglais, l'espagnol et le français dès le départ.",
           },
           {
-            question: "Comment fonctionne SoftUnited AI?",
-            answer: "C'est simple : 1) créez votre compte, 2) importez ou captez des prospects depuis votre site web, votre API ou vos intégrations, 3) notre IA relance automatiquement chacun d'eux, 4) vous êtes averti instantanément par courriel ou via l'application mobile, 5) vous gérez tout depuis votre tableau de bord, et 6) vous convertissez davantage de prospects en clients.",
-          },
-          {
-            question: "Pourquoi utiliser SoftUnited AI?",
-            answer: "Parce que chaque prospect relancé trop tard est une vente perdue. SoftUnited AI répond instantanément, fonctionne 24 h/24 et 7 j/7, et garde chaque opportunité organisée — vous gagnez du temps, répondez plus vite, augmentez vos conversions et faites croître votre entreprise sans effort supplémentaire.",
-          },
-          {
-            question: "Comment fonctionnent les notifications?",
-            answer: "Vous ne manquerez jamais une activité importante de vos prospects. SoftUnited AI envoie des alertes instantanées par courriel et via l'application mobile, afin que vous receviez des mises à jour en temps réel dès qu'un prospect interagit, répond ou est prêt à acheter.",
+            question: "Qu'est-ce que SoftUnited AI?",
+            answer: "SoftUnited AI est l'entreprise derrière AI Product Hunter — nous créons des outils d'IA ciblés pour les vendeurs en ligne, en commençant par la découverte d'opportunités de produits.",
           },
         ],
       },
       finalCta: {
-        headline: "Découvrez AI Sales Assistant en Action",
-        subheadline:
-          "Regardez une démo du produit montrant comment AI Sales Assistant qualifie automatiquement les nouveaux prospects, identifie les Hot Leads, avertit instantanément votre équipe de ventes, planifie les suivis et aide à convertir plus de prospects en clients.",
-        watchDemoButton: "Regarder la Démo du Produit",
+        headline: "Arrêtez de Deviner. Commencez à Évaluer Votre Prochain Produit.",
+        subheadline: "Rejoignez AI Product Hunter gratuitement et obtenez un score d'opportunité pour votre première idée de produit en moins de deux minutes.",
+        ctaButton: "Commencer à Découvrir des Produits",
       },
       trustBadges: {
         security: "Sécurité de Niveau Bancaire",
         gdpr: "Conforme au RGPD",
-        fastResponse: "Réponse en < 60s",
+        fastResponse: "Scoring Instantané",
         aiPowered: "Propulsé par l'IA",
       },
       footer: {
-        tagline: "Gestion des prospects et automatisation des ventes propulsées par l'IA.",
+        tagline: "Recherche de produits et intelligence de marché propulsées par l'IA pour les vendeurs en ligne.",
         faqLink: "FAQ",
       },
     },

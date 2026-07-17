@@ -5,15 +5,12 @@ import type { Theme } from "../../../lib/theme/cookie";
 import { usePublicLocale } from "../../../lib/locale/usePublicLocale";
 import { MarketingHeader } from "./marketing-header";
 import { HeroSection } from "./hero-section";
-import { DashboardPreviewSection } from "./dashboard-preview-section";
-import { WhoIsThisForSection } from "./who-is-this-for-section";
-import { AnimatedMetricsSection } from "./animated-metrics-section";
-import { HowItWorksSection } from "./how-it-works-section";
-import { RoiSection } from "./roi-section";
 import { FeaturesSection } from "./features-section";
-import { IntegrationsSection } from "./integrations-section";
-import { TestimonialsSection } from "./testimonials-section";
+import { DashboardPreviewSection } from "./dashboard-preview-section";
+import { OpportunityScoreSection } from "./opportunity-score-section";
+import { ProductDiscoveryWorkflowSection } from "./product-discovery-workflow-section";
 import { PricingSection } from "./pricing-section";
+import { FaqSection } from "./faq-section";
 import { FinalCtaSection } from "./final-cta-section";
 import { FooterSection } from "./footer-section";
 
@@ -48,17 +45,14 @@ export function MarketingPageClient({
         dict={dict}
         theme={theme}
       />
-      <HeroSection dict={dict} locale={locale} onLocaleChange={setLocale} />
-      <DashboardPreviewSection dict={dict} />
-      <WhoIsThisForSection dict={dict} />
-      <AnimatedMetricsSection dict={dict} />
-      <HowItWorksSection dict={dict} />
-      <RoiSection dict={dict} />
+      <HeroSection dict={dict} />
       <FeaturesSection dict={dict} />
-      <IntegrationsSection dict={dict} />
-      <TestimonialsSection dict={dict} />
+      <DashboardPreviewSection dict={dict} />
+      <OpportunityScoreSection dict={dict} />
+      <ProductDiscoveryWorkflowSection dict={dict} />
       <PricingSection dict={dict} isLoggedIn={isLoggedIn} locale={locale} livePrices={livePrices} checkoutCurrency={checkoutCurrency} />
-      <FinalCtaSection dict={dict} locale={locale} onLocaleChange={setLocale} />
+      <FaqSection dict={dict} />
+      <FinalCtaSection dict={dict} />
       <FooterSection dict={dict} />
     </div>
   );

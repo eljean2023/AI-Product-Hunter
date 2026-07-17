@@ -12,7 +12,7 @@ export function FooterSection({ dict }: { dict: LanguageDictionary }) {
         <nav className="flex items-center gap-4 text-sm">
           <Link
             href="/faq"
-            className="text-slate-500 transition-colors duration-200 hover:text-emerald-500 dark:text-slate-400 dark:hover:text-emerald-300"
+            className="text-slate-500 transition-colors duration-200 hover:text-orange-500 dark:text-slate-400 dark:hover:text-orange-300"
           >
             {dict.marketing.footer.faqLink}
           </Link>

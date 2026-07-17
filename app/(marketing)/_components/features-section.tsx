@@ -1,8 +1,8 @@
-import { BarChart3, CalendarCheck2, Globe2, MessageSquareText, UsersRound, Zap } from "lucide-react";
+import { BarChart3, Eye, Percent, Sparkles, Target, TrendingUp } from "lucide-react";
 import type { LanguageDictionary } from "../../../utils/languages";
 import { Card } from "../../../components/ui/card";
 
-const FEATURE_ICONS = [Zap, CalendarCheck2, Globe2, MessageSquareText, BarChart3, UsersRound];
+const FEATURE_ICONS = [Target, TrendingUp, BarChart3, Percent, Eye, Sparkles];
 
 export function FeaturesSection({ dict }: { dict: LanguageDictionary }) {
   return (
@@ -17,8 +17,8 @@ export function FeaturesSection({ dict }: { dict: LanguageDictionary }) {
           const Icon = FEATURE_ICONS[index % FEATURE_ICONS.length];
           return (
             <Card key={item.title} className="transition-shadow duration-200 hover:shadow-lg hover:shadow-black/5 dark:hover:shadow-black/20">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-emerald-500/30 bg-emerald-500/10">
-                <Icon className="h-5 w-5 text-emerald-500" />
+              <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-orange-500/30 bg-orange-500/10">
+                <Icon className="h-5 w-5 text-orange-500" />
               </div>
               <h3 className="mt-4 text-base font-semibold text-slate-900 dark:text-slate-100">{item.title}</h3>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{item.description}</p>

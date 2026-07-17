@@ -30,13 +30,13 @@ export function MarketingHeader({
           <LocaleToggle locale={locale} onChange={onLocaleChange} className="hidden sm:flex" />
           <Link
             href="/login"
-            className="hidden text-sm font-medium text-slate-600 transition-colors hover:text-emerald-500 dark:text-slate-300 dark:hover:text-emerald-300 sm:inline-block"
+            className="hidden text-sm font-medium text-slate-600 transition-colors hover:text-orange-500 dark:text-slate-300 dark:hover:text-orange-300 sm:inline-block"
           >
             {dict.marketing.header.login}
           </Link>
           <Link
             href="/register"
-            className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-emerald-500/20 transition-colors duration-200 hover:bg-emerald-600"
+            className="rounded-lg bg-orange-500 px-4 py-2 text-sm font-medium text-white shadow-sm shadow-orange-500/20 transition-colors duration-200 hover:bg-orange-600"
           >
             {dict.marketing.header.getStarted}
           </Link>
